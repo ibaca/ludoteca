@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {initial,update,select,engagement} from '../src/engine.js';import {items} from '../src/content.js';
+test('content has unique ids and valid answers',()=>{assert.equal(new Set(items.map(i=>i.id)).size,items.length);for(const i of items){assert.equal(i.answers.filter(a=>a===i.correct).length,1);assert.ok(i.hint)}});
+test('selection respects word limits',()=>{const i=select(items,initial(),[],{maxWords:6});assert.ok(i);assert.ok(i.text.split(/\s+/).length<=6)});
+test('assisted answers do not inflate mastery',()=>{const m=initial();assert.deepEqual(update(m,items[0],{first:true,correct:true,help:true}),m)});
+test('feedback omission is not a like',()=>{assert.equal(engagement([{type:'feedback.omitted'}]).likes,0)});
+test('selection remains valid across 10000 iterations',()=>{let m=initial(),events=[];for(let n=0;n<10000;n++){const i=select(items,m,events);assert.ok(i);m=update(m,i,{first:true,correct:n%3!==0,help:false});events.push({type:'started',item:i.id});if(events.length>100)events.shift()}});
