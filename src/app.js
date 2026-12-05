@@ -236,23 +236,25 @@ function advance() {
 function storyMap(open='') {
   const readings=personalizedReadings();
   const recent=catalogProgress(db.events);
-  const stateLabel=n=>['Pendiente','Empezada','Saltada','Superada'][n??0];
+  const status=(kind,label)=>'<span class="catalog-status status-'+kind+'"><span aria-hidden="true">'+
+    ({pending:'○',active:'◐',skipped:'↪',complete:'✓'}[kind])+'</span> '+label+'</span>';
+  const readingStatus=n=>status(['pending','active','skipped','complete'][n??0],['Pendiente','Empezada','Saltada','Superada'][n??0]);
   const adventures=adventureCatalog.map(a=>{
     const current=a.story&&usableLantern(db[a.id],a.story)&&db[a.id].phase!=='finished'?db[a.id]:null;
     const available=a.story?lanternAllowed(db.settings,personalizeStory(a.story,db.cast)):pizzaAllowed(db.settings,db.cast);
     const routeCount=a.routes.filter(r=>recent.routes.has(a.id+'/'+r.id)).length;
     const finished=recent.finishes.get(a.id)??0;
-    const marker=current?'En curso · capítulo '+(a.story.nodes[current.node].step+1)+' de '+a.total:
-      routeCount||finished?'Con finales alcanzados':a.chapters.some(c=>recent.chapters.has(a.id+'/'+c.id))?'Empezada':'Pendiente';
-    return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong><span>'+marker+' · '+a.total+' capítulos por partida · '+routeCount+'/'+a.routes.length+' rutas registradas</span></summary>'+
+    const marker=current?status('active','En curso · capítulo '+(a.story.nodes[current.node].step+1)+' de '+a.total):
+      routeCount||finished?status('complete','Con finales alcanzados'):a.chapters.some(c=>recent.chapters.has(a.id+'/'+c.id))?status('active','Empezada'):status('pending','Pendiente');
+    return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong><span>'+marker+' '+a.total+' capítulos por partida · '+routeCount+'/'+a.routes.length+' rutas registradas</span></summary>'+
       (!available?'<p class="muted">No disponible con los filtros actuales de Familia.</p>':'')+
       '<button data-free="'+a.id+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':'Jugar eligiendo sobre la marcha')+'</button>'+
-      '<h3>Rutas y variantes</h3>'+(current?'<p class="muted">Probar una ruta no cambia el punto guardado del cuento.</p>':'')+'<ul class="catalog-list">'+a.routes.map((r,i)=>{
+      '<h3>Rutas y variantes</h3>'+(current?'<p class="muted">Probar una ruta no cambia el punto guardado del cuento.</p>':'')+'<ul class="catalog-list">'+a.routes.map(r=>{
         const plays=recent.routes.get(a.id+'/'+r.id)??0;
-        return '<li><div><strong>'+esc(r.label)+'</strong><span>'+(plays?'Final alcanzado · '+plays+(plays===1?' vez':' veces'):'Sin final registrado')+'</span></div><button data-game="'+a.id+'" data-route="'+i+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button></li>';
+        return '<li><div><strong>'+esc(r.label)+'</strong><div class="catalog-meta">'+(plays?status('complete','Final alcanzado · '+plays+(plays===1?' vez':' veces')):status('pending','Sin final registrado'))+'</div></div><button data-game="'+a.id+'" data-map-route="'+esc(r.id)+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button></li>';
       }).join('')+'</ul>'+
       '<details><summary>Ver todos los capítulos y su estado</summary><ul class="catalog-list">'+a.chapters.map(c=>
-        '<li><div><strong>'+(c.step+1)+'. '+esc(c.title)+'</strong><span>'+stateLabel(recent.chapters.get(a.id+'/'+c.id))+'</span></div></li>'
+        '<li><div><strong>'+(c.step+1)+'. '+esc(c.title)+'</strong><div class="catalog-meta">'+readingStatus(recent.chapters.get(a.id+'/'+c.id))+'</div></div></li>'
       ).join('')+'</ul></details></details>';
   }).join('');
   const levels=[1,2,3].map(level=>{
@@ -262,7 +264,7 @@ function storyMap(open='') {
       const available=practiceEligible(r,db.settings);
       const played=recent.readings.get(r.id)===3;
       const title=r.text.match(/^.*?[.!?](?=\s|$)/u)?.[0]??r.text;
-      return '<li><div><strong>'+esc(title)+'</strong><span>'+esc(r.world?getWorld(r.world).name:'Todos los mundos')+' · '+stateLabel(recent.readings.get(r.id))+(available?'':' · Filtrada')+'</span></div><button data-reading="'+r.id+'" aria-label="'+(played?'Repetir: ':'Leer: ')+esc(title)+'"'+(available?'':' disabled')+'>'+(played?'Repetir':'Leer')+'</button></li>';
+      return '<li><div><strong>'+esc(title)+'</strong><div class="catalog-meta">'+readingStatus(recent.readings.get(r.id))+'<span>'+esc(r.world?getWorld(r.world).name:'Todos los mundos')+(available?'':' · Filtrada')+'</span></div></div><button data-reading="'+r.id+'" aria-label="'+(played?'Repetir: ':'Leer: ')+esc(title)+'"'+(available?'':' disabled')+'>'+(played?'Repetir':'Leer')+'</button></li>';
     }).join('')+'</ul></details>';
   }).join('');
   shell('<section class="catalog"><h2 tabindex="-1" id="catalog-title">🗺️ Mapa de historias</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><p class="muted">La barra de cada partida solo muestra sus pasos. Aquí puedes elegir una lectura, ver el progreso y probar cualquier ruta sin desbloquear niveles.</p><div class="row catalog-launch"><button id="catalog-home">← Inicio</button><button id="catalog-family">Familia</button></div>'+
@@ -271,9 +273,10 @@ function storyMap(open='') {
     '<details class="panel catalog-group" id="map-readings"'+(open.startsWith('level-')||open==='readings'?' open':'')+'><summary><strong>📖 Lecturas cortas</strong><span>'+readings.length+' textos · 3 niveles de dificultad</span></summary><p class="muted">En una partida normal el juego elige cinco textos. Desde aquí eliges uno sin recalcular el nivel del perfil.</p>'+levels+'</details></section>');
   bind('catalog-home',home);bind('catalog-family',panel);
   root.querySelectorAll('[data-free]').forEach(button=>button.onclick=()=>launchAdventure(button.dataset.free));
-  root.querySelectorAll('[data-route]').forEach(button=>button.onclick=()=>{
+  root.querySelectorAll('[data-map-route]').forEach(button=>button.onclick=()=>{
     const a=adventureCatalog.find(a=>a.id===button.dataset.game);
-    launchAdventure(a.id,a.routes[Number(button.dataset.route)]);
+    const route=a.routes.find(r=>r.id===button.dataset.mapRoute);
+    if(route)launchAdventure(a.id,route);
   });
   root.querySelectorAll('[data-reading]').forEach(button=>button.onclick=()=>startPractice(readings.find(r=>r.id===button.dataset.reading)));
   const target=open?document.getElementById('map-'+open)?.querySelector('summary'):null;

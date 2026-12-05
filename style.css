@@ -108,3 +108,14 @@ header:has(#game-home){position:sticky;top:0;z-index:2;background:color-mix(in s
 .catalog-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .catalog-list strong{font-size:.91em;line-height:1.3}
 .catalog button{min-height:44px;font-size:.85em;padding:8px 12px}.catalog button:disabled{opacity:.55;cursor:default}
+/* Let the text wrap, never the action. Keep the same action column on narrow phones. */
+.catalog-list li{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:12px}
+.catalog-list button{white-space:nowrap;overflow-wrap:normal;word-break:normal;min-inline-size:5.4em;font-weight:650;padding-inline:10px}
+.catalog-list li>div{min-width:0}
+.catalog-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px}
+.catalog .catalog-status{display:inline-flex;align-items:center;gap:.3em;border-radius:999px;padding:2px 8px;font-size:.73rem;font-weight:750;line-height:1.55;vertical-align:baseline}
+.catalog .catalog-status span{display:inline;font-size:1.12em;font-weight:800;color:inherit}
+.catalog .status-pending{background:#edf0f3;color:#4a5867}
+.catalog .status-active{background:#e2edff;color:#254d80}
+.catalog .status-skipped{background:#ffead1;color:#743e0c}
+.catalog .status-complete{background:#dcefd6;color:#24562d}
