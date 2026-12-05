@@ -1,3 +1,4 @@
+import {applyReadingStyle, readingOptions, renderReading} from './reading-format.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
@@ -31,6 +32,7 @@ function shell(html,mode=null) {
   stopReading();
   clock.change(db,mode);
   document.body.dataset.world=getWorld(db?.world).id;
+  applyReadingStyle(document.body,db?.reading);
   root.innerHTML='<header><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio"><span aria-hidden="true">✦</span> Ludoteca</button></h1>'+(db?'<nav class="row" aria-label="Navegación">'+(mode?'<button id="game-home">← Inicio</button>':'')+'<button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header><p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
   if(mode)window.scrollTo(0,0);
   bind('brand-home',()=>leave(db?home:choose));
@@ -65,11 +67,36 @@ function changeWorld() {
     e.preventDefault();db.world=getWorld(new FormData(e.target).get('world')).id;home();save();
   });
 }
+function readingFields(value) {
+  const prefs=readingOptions(value);
+  const fields=[
+    ['font','Tipo de letra',[['system','Del dispositivo'],['andika','Andika (iniciación a la lectura)'],['opendyslexic','OpenDyslexic']]],
+    ['size','Tamaño de letra',[['normal','Normal'],['large','Grande'],['larger','Muy grande']]],
+    ['spacing','Espacio entre letras',[['normal','Normal'],['roomy','Un poco más']]],
+    ['punctuation','Inicio y final de frase',[['natural','Como en un libro'],['marked','Marcar mayúscula y punto'],['lines','Marcar y separar frases']]]
+  ];
+  return '<fieldset class="reading-settings"><legend>Cómo se ve la lectura</legend><div class="reading-fields">'+fields.map(([id,label,choices])=>
+    '<label>'+label+'<select name="read-'+id+'">'+choices.map(([key,text])=>
+    '<option value="'+key+'"'+(key===prefs[id]?' selected':'')+'>'+text+'</option>').join('')+'</select></label>'
+  ).join('')+'</div><p class="muted">Prueba la letra y las pausas; no hay una combinación que funcione mejor para todos.</p><div id="reading-preview"><p class="muted">Vista previa</p><article class="story"></article></div></fieldset>';
+}
+function readFormat(form) {
+  const data=new FormData(form);
+  return readingOptions(Object.fromEntries(['font','size','spacing','punctuation'].map(key=>[key,data.get('read-'+key)])));
+}
 function editProfile(profile) {
   const avatar=profile?.avatar??avatars[household.profiles.length%avatars.length];
-  shell('<h2>'+(profile?'Editar perfil':'Crear perfil')+'</h2><form id="profile-form" class="panel"><label for="profile-name">Apodo</label><input id="profile-name" name="name" required maxlength="24" autocomplete="off" value="'+esc(profile?.name??'')+'"><label for="profile-avatar">Dibujo</label><select id="profile-avatar" name="avatar">'+avatars.map((emoji,i)=>'<option value="'+emoji+'"'+(avatar===emoji?' selected':'')+'>'+emoji+' '+['Zorro','Gato','Unicornio','Rana','Búho','Panda'][i]+'</option>').join('')+'</select>'+worldPicks(getWorld(profile?.world).id)+'<p id="profile-error" role="alert"></p><div class="row"><button id="cancel-profile" type="button">Volver</button><button class="primary">Guardar perfil</button></div></form>');
+  shell('<h2>'+(profile?'Editar perfil':'Crear perfil')+'</h2><form id="profile-form" class="panel"><label for="profile-name">Apodo</label><input id="profile-name" name="name" required maxlength="24" autocomplete="off" value="'+esc(profile?.name??'')+'"><label for="profile-avatar">Dibujo</label><select id="profile-avatar" name="avatar">'+avatars.map((emoji,i)=>'<option value="'+emoji+'"'+(avatar===emoji?' selected':'')+'>'+emoji+' '+['Zorro','Gato','Unicornio','Rana','Búho','Panda'][i]+'</option>').join('')+'</select>'+worldPicks(getWorld(profile?.world).id)+readingFields(profile?.reading)+'<p id="profile-error" role="alert"></p><div class="row"><button id="cancel-profile" type="button">Volver</button><button class="primary">Guardar perfil</button></div></form>');
   bind('cancel-profile',profile?panel:choose);
-  root.querySelector('#profile-form').addEventListener('submit',e=>{
+  const form=root.querySelector('#profile-form');
+  const preview=root.querySelector('#reading-preview');
+  function showPreview() {
+    const prefs=applyReadingStyle(preview,readFormat(form));
+    renderReading(preview.querySelector('article'),'Mía lleva un farol. La luz brilla. ¿Qué verá al cruzar el puente?',prefs);
+  }
+  form.addEventListener('change',showPreview);
+  showPreview();
+  form.addEventListener('submit',e=>{
     e.preventDefault();
     const name=cleanName(root.querySelector('#profile-name').value);
     const error=root.querySelector('#profile-error');
@@ -81,7 +108,7 @@ function editProfile(profile) {
     if(profile){profile.name=name;profile.avatar=selected;db=profile;}
     else {db=createProfile(crypto.randomUUID(),name,selected);household.profiles.push(db);}
     db.world=getWorld(new FormData(e.target).get('world')).id;
-    home();save();
+    db.reading=readFormat(form);home();save();
   });
 }
 function home() {
@@ -92,7 +119,7 @@ function home() {
     '<div class="game-cards"><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">Jugar a las historias</button></section>'+
     '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section></div>');
   bind('change-world',changeWorld);
-  bind('pizza', () => playPizza(root, shell, home, db.settings, log));
+  bind('pizza', () => playPizza(root, shell, home, db.settings, log, db.reading));
   bind('start', startPractice);
 }
 function startPractice() {
@@ -106,7 +133,7 @@ function next() {
   const answers=[...item.answers];
   for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
   shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">Reto '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article><p id="message" aria-live="polite"></p><h2 tabindex="-1" id="reading-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div>','practice');
-  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;});
+  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;},db.reading);
   function mark(state) {
     sessionSteps[session]=state;
     root.querySelector('#reading-steps').innerHTML=stepsMarkup(sessionSteps,session);

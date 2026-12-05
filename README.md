@@ -41,3 +41,7 @@ Al responder aparece un aviso modal. Una respuesta incorrecta permite reintentar
 ## Escuchar una palabra
 
 En el texto de cada lectura, tanto en las historias como en la pizza, se puede tocar una palabra para oírla. Se usa la síntesis de voz del navegador, con una voz local en español si se encuentra. Si no está disponible, depende de las voces y servicios del dispositivo; no se usa el micrófono ni un servidor de Ludoteca. En la práctica, escuchar una palabra se considera ayuda para la estimación del nivel.
+
+## Ajustes de lectura
+
+En Familia → Editar perfil, el lector puede elegir la fuente del dispositivo, Andika o OpenDyslexic, con tres tamaños, espaciado opcional y tres formas de presentar las frases. Marcar los límites no cambia el texto ni las preguntas; también se mantiene la pronunciación al tocar palabras. Andika y OpenDyslexic se alojan con el juego bajo SIL OFL (licencias en `fonts/`) y se pueden cargar sin conexión tras la primera visita.

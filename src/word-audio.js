@@ -1,3 +1,4 @@
+import {renderReading} from './reading-format.js';
 export function pieces(text) {
   return String(text??'').split(/([\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*)/u);
 }
@@ -52,9 +53,8 @@ export function createSpeaker(synth,Utterance) {
 const reader=createSpeaker(globalThis.speechSynthesis,globalThis.SpeechSynthesisUtterance);
 export const stopReading=reader.stop;
 
-export function enableWordAudio(article,text,onHeard) {
-  article.textContent=text;
-  if(!reader.supported)return;
+export function enableWordAudio(article,text,onHeard,format) {
+  if(!reader.supported){renderReading(article,text,format);return;}
   const note=document.createElement('p');
   note.className='word-note';
   note.textContent='🔊 Toca una palabra para oírla.';
@@ -68,9 +68,7 @@ export function enableWordAudio(article,text,onHeard) {
     article.setAttribute('aria-describedby',note.id);
   }
   const buttons=[];
-  const characters=pieces(text);
-  article.replaceChildren(...characters.map((part,index)=>{
-    if(index%2===0)return document.createTextNode(part);
+  renderReading(article,text,format,part=>{
     const button=document.createElement('button');
     button.type='button';
     button.className='word-button';
@@ -100,5 +98,5 @@ export function enableWordAudio(article,text,onHeard) {
     });
     buttons.push(button);
     return button;
-  }));
+  });
 }

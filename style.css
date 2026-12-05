@@ -38,3 +38,21 @@ body:has(.answer-dialog[open]){overflow:hidden}
 header:has(#game-home){position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--mist),white 47%);border-radius:0 0 16px 16px;padding:4px 8px;box-shadow:0 3px 8px #172a2118}
 .word-note,.word-status:not(:empty){font-size:clamp(14px,4vw,16px);color:var(--accent-deep);margin:10px 0}.word-note+.story{margin-top:5px}.word-status:empty{display:none}.word-status:not(:empty){border-radius:11px;background:#fff3c9;padding:8px 10px}.story .word-button{display:inline-block;font:inherit;letter-spacing:inherit;line-height:inherit;color:inherit;background:transparent;border:0;border-radius:.18em;padding:0;min-height:0;touch-action:manipulation;vertical-align:baseline}.story .word-button:focus-visible,.story .word-button[data-speaking="true"]{outline:2px solid var(--accent);outline-offset:1px;background:var(--mist)}
 @media(hover:hover){.story .word-button:hover{background:var(--mist);text-decoration:underline;text-underline-offset:.15em}}
+@font-face{font-family:Andika;src:url('fonts/Andika-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:OpenDyslexic;src:url('fonts/OpenDyslexic-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+[data-read-font="andika"]{--read-font:Andika,system-ui,sans-serif}
+[data-read-font="opendyslexic"]{--read-font:OpenDyslexic,system-ui,sans-serif}
+[data-read-font="system"]{--read-font:system-ui,sans-serif}
+[data-read-size="normal"]{--read-size:clamp(23px,5vw,33px);--read-answer:1em}
+[data-read-size="large"]{--read-size:clamp(27px,6.1vw,39px);--read-answer:1.13em}
+[data-read-size="larger"]{--read-size:clamp(32px,7vw,46px);--read-answer:1.24em}
+[data-read-spacing="normal"]{--read-letter:.01em;--read-word:normal}
+[data-read-spacing="roomy"]{--read-letter:.055em;--read-word:.12em}
+.story{font-family:var(--read-font,system-ui),sans-serif;font-size:var(--read-size);letter-spacing:var(--read-letter);word-spacing:var(--read-word);line-height:1.57;overflow-wrap:anywhere}
+#reading-question,.pizza-game h3,.branch-game h3,.answers button{font-family:var(--read-font,system-ui),sans-serif;letter-spacing:var(--read-letter)}
+.answers button{font-size:var(--read-answer)}
+.story .word-button{max-width:100%;overflow-wrap:anywhere}
+.reading-sentence .sentence-start,.reading-sentence .sentence-end{color:#603016;background:#ffedc8;border-radius:.16em}
+.reading-sentence .sentence-start{font-weight:750}.reading-sentence .sentence-end{font-weight:900;font-size:1.16em;margin-inline-end:.06em}
+[data-punctuation="lines"] .reading-sentence{display:block}[data-punctuation="lines"] .reading-sentence+.reading-sentence{border-block-start:1px solid var(--line);margin-block-start:.38em;padding-block-start:.36em}
+.reading-settings{min-inline-size:0;border:1px solid var(--line);border-radius:16px;margin:12px 0;padding:12px}.reading-settings legend{font-weight:750}.reading-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px}.reading-fields label{margin:0;font-size:16px;font-weight:650}.reading-fields select{display:block;margin-top:3px;width:100%;font-size:15px}.reading-settings .story{margin:8px 0;box-shadow:none;padding:14px}

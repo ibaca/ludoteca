@@ -49,7 +49,7 @@ function visual(index, pick, message) {
   return '<figure class="pizza-visual" aria-label="'+title+'">'+svg+'<figcaption>'+(message||title)+'</figcaption></figure>';
 }
 
-export function playPizza(root, shell, home, settings, log=()=>{}) {
+export function playPizza(root, shell, home, settings, log=()=>{}, reading) {
   const playable=allowed(settings);
   let index = 0;
   let pick = {};
@@ -79,7 +79,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}) {
     const c=chapter(index,pick);
     let closed=false;
     frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article><p id="pizza-feedback" role="status"></p><h3>'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
-    enableWordAudio(root.querySelector('#pizza-story'),c.body);
+    enableWordAudio(root.querySelector('#pizza-story'),c.body,undefined,reading);
     function mark(value) {
       results[index]=value;
       root.querySelector('#pizza-steps').innerHTML=stepsMarkup(results,index,'Capítulo');
