@@ -1,3 +1,4 @@
+import {characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
@@ -6,18 +7,19 @@ const shapes = { round: 'redonda', heart: 'con forma de corazón' };
 const toppings = { olive: ['aceitunas','🫒'], mushroom: ['champiñones','🍄'] };
 
 const steps = [
-  ['El reto de la merienda', 'En el pueblo hay una fiesta. Sol abre su puesto. Hoy va a hacer una pizza para sus amigos.', '¿Para quién es la pizza?', ['Para sus vecinos mayores', 'Para sus amigos', 'Para su gato'], 1, 'Lee las últimas tres palabras.', '🧺', 'La cesta está lista.'],
-  ['Una masa especial', p => 'Sol pone harina en la mesa. Estira la masa con un rodillo hasta que queda '+shapes[p.shape]+'.', '¿Qué usa Sol para estirar la masa?', ['Una cuchara', 'Un plato', 'Un rodillo'], 2, 'Busca lo que aparece después de «con un».', '🥣', 'La masa toma forma.'],
-  ['Salsa roja', 'Sol pone tomate sobre la masa. Mueve la cuchara despacio. Deja un borde sin tomate para poder coger un trozo.', '¿Qué queda sin tomate?', ['El borde', 'El centro', 'Toda la masa'], 0, 'Vuelve a leer la última frase.', '🍅', 'La masa ya tiene tomate.'],
-  ['Tu ingrediente secreto', p => 'Primero, Sol cubre la salsa con queso. Después añade '+toppings[p.topping][0]+'. Guarda un trozo para su amigo Leo.', '¿Qué pone Sol justo antes del ingrediente secreto?', ['Harina', 'Queso', 'Pan'], 1, 'Busca lo que pone primero en este capítulo.', '🧀', '¡Ya se ve tu ingrediente!'],
-  ['El horno', 'Una persona mayor mete la pizza en el horno. Sol espera fuera. Cuando huele a pan, suena la campana.', '¿Qué suena al final?', ['Un teléfono', 'Un reloj', 'La campana'], 2, 'Lee lo que pasa justo después de «huele a pan».', '✨', '¡La pizza sale dorada!'],
-  ['Una sorpresa en la mesa', 'Sol lleva la pizza a la mesa. Leo no ha llegado, así que le deja su trozo en un plato. Luego llama a sus amigos.', '¿Por qué deja un trozo en un plato?', ['Para Leo, que aún no ha llegado', 'Para tirarlo después', 'Porque se ha caído al suelo'], 0, 'Piensa en quién falta en la mesa.', '🍽️', '¡La merienda está servida!']
+  ['El reto de la merienda', 'En el pueblo hay una fiesta. {{A:Sol}} abre su puesto. Cuenta a {{C:Ariel}} que quiere hacer una pizza para sus amigos.', '¿Para quién es la pizza?', ['Para sus vecinos mayores', 'Para sus amigos', 'Para su gato'], 1, 'Lee las últimas tres palabras.', '🧺', 'La cesta está lista.'],
+  ['Una masa especial', p => '{{A:Sol}} pone harina en la mesa. Estira la masa con un rodillo hasta que queda '+shapes[p.shape]+'.', '¿Qué usa {{A:Sol}} para estirar la masa?', ['Una cuchara', 'Un plato', 'Un rodillo'], 2, 'Busca lo que aparece después de «con un».', '🥣', 'La masa toma forma.'],
+  ['Salsa roja', '{{A:Sol}} pone tomate sobre la masa. Mueve la cuchara despacio. Deja un borde sin tomate para poder coger un trozo.', '¿Qué queda sin tomate?', ['El borde', 'El centro', 'Toda la masa'], 0, 'Vuelve a leer la última frase.', '🍅', 'La masa ya tiene tomate.'],
+  ['Tu ingrediente secreto', p => 'Primero, {{A:Sol}} cubre la salsa con queso. Después añade '+toppings[p.topping][0]+'. Guarda un trozo para {{B:Leo}}.', '¿Qué pone {{A:Sol}} justo antes del ingrediente secreto?', ['Harina', 'Queso', 'Pan'], 1, 'Busca lo que pone primero en este capítulo.', '🧀', '¡Ya se ve tu ingrediente!'],
+  ['El horno', 'Una persona mayor mete la pizza en el horno. {{A:Sol}} espera fuera. Cuando huele a pan, suena la campana.', '¿Qué suena al final?', ['Un teléfono', 'Un reloj', 'La campana'], 2, 'Lee lo que pasa justo después de «huele a pan».', '✨', '¡La pizza sale dorada!'],
+  ['Una sorpresa en la mesa', '{{A:Sol}} lleva la pizza a la mesa. {{B:Leo}} no ha llegado, así que le deja su trozo en un plato. Luego llama a sus amigos.', '¿Por qué deja un trozo en un plato?', ['Para {{B:Leo}}, que aún no ha llegado', 'Para tirarlo después', 'Porque se ha caído al suelo'], 0, 'Piensa en quién falta en la mesa.', '🍽️', '¡La merienda está servida!']
 ];
 
 export const total = steps.length;
-export function chapter(index, pick) {
+const pizzaNames=cast=>characterResolver(cast,{A:'Sol',B:'Leo',C:'Ariel'});
+export function chapter(index, pick, cast) {
   const [title, body, question, answers, correct, hint, icon, reveal] = steps[index];
-  return {title, body: typeof body === 'function' ? body(pick) : body, question, answers, correct, hint, icon, reveal};
+  return localizeCharacters({title, body: typeof body === 'function' ? body(pick) : body, question, answers, correct, hint, icon, reveal},pizzaNames(cast));
 }
 
 export function progress(index, pick) {
@@ -30,11 +32,11 @@ export function progress(index, pick) {
   };
 }
 
-export function allowed(settings) {
+export function allowed(settings,cast) {
   const avoid = String(settings.avoid || '').trim().toLocaleLowerCase('es');
   return ['round','heart'].every(shape => ['olive','mushroom'].every(topping =>
     steps.every((_, index) => {
-      const body = chapter(index, {shape,topping}).body;
+      const body = chapter(index, {shape,topping},cast).body;
       return body.trim().split(/\s+/).length <= settings.maxWords &&
         (!avoid || !body.toLocaleLowerCase('es').includes(avoid));
     })
@@ -50,8 +52,9 @@ function visual(index, pick, message) {
   return '<figure class="pizza-visual" aria-label="'+title+'">'+svg+'<figcaption>'+(message||title)+'</figcaption></figure>';
 }
 
-export function playPizza(root, shell, home, settings, log=()=>{}, reading) {
-  const playable=allowed(settings);
+export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast) {
+  const playable=allowed(settings,cast);
+  const privateWords=privateCharacterWords(cast);
   let index = 0;
   let pick = {};
   let results = Array(total).fill('pending');
@@ -63,7 +66,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading) {
 
   function render() {
     if (index === total) {
-      frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>Has llegado al final. Leo llega, sonríe y prueba su trozo.</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-again">Hacer otra pizza</button></div>');
+      frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>'+pizzaNames(cast)('Has llegado al final. {{B:Leo}} llega, sonríe y prueba su trozo.')+'</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-again">Hacer otra pizza</button></div>');
       button('pizza-back',home);
       button('pizza-again', () => { index=0; pick={}; results=Array(total).fill('pending'); render(); });
       return;
@@ -77,10 +80,10 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading) {
       for (const [id] of options) button('pizza-'+id, () => { pick[key]=id; render(); });
       return;
     }
-    const c=chapter(index,pick);
+    const c=chapter(index,pick,cast);
     let closed=false;
     frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+'<h3 class="reader-question">'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
-    enableWordAudio(root.querySelector('#pizza-story'),c.body,undefined,reading);
+    enableWordAudio(root.querySelector('#pizza-story'),c.body,undefined,reading,privateWords);
     function mark(value) {
       results[index]=value;
       root.querySelector('#pizza-steps').innerHTML=stepsMarkup(results,index,'Capítulo');

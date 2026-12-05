@@ -3,9 +3,9 @@ export function pieces(text) {
   return String(text??'').split(/([\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*)/u);
 }
 
-export function spanishVoice(voices) {
+export function spanishVoice(voices,localOnly=false) {
   const language=voice=>voice.lang.toLowerCase().replaceAll('_','-');
-  const es=voices.filter(voice=>/^es(?:-|$)/.test(language(voice)));
+  const es=voices.filter(voice=>/^es(?:-|$)/.test(language(voice))&&(!localOnly||voice.localService===true));
   return es.find(voice=>voice.localService&&language(voice)==='es-es')
     ??es.find(voice=>voice.localService)
     ??es.find(voice=>language(voice)==='es-es')
@@ -22,7 +22,7 @@ export function createSpeaker(synth,Utterance) {
     previous.finish();
     synth.cancel();
   }
-  function speak(word,{start=()=>{},finish=()=>{},error=()=>{}}={}) {
+  function speak(word,{start=()=>{},finish=()=>{},error=()=>{},localOnly=false}={}) {
     if(!supported)return;
     stop();
     const record={finish};
@@ -36,7 +36,8 @@ export function createSpeaker(synth,Utterance) {
     try {
       const phrase=new Utterance(word);
       record.phrase=phrase;
-      const voice=spanishVoice(synth.getVoices?.()??[]);
+      const voice=spanishVoice(synth.getVoices?.()??[],localOnly);
+      if(localOnly&&!voice){done(true);return;}
       phrase.lang=voice?.lang??'es-ES';
       phrase.rate=.86;
       if(voice)phrase.voice=voice;
@@ -53,7 +54,7 @@ export function createSpeaker(synth,Utterance) {
 const reader=createSpeaker(globalThis.speechSynthesis,globalThis.SpeechSynthesisUtterance);
 export const stopReading=reader.stop;
 
-export function enableWordAudio(article,text,onHeard,format) {
+export function enableWordAudio(article,text,onHeard,format,privateWords=new Set()) {
   if(!reader.supported){renderReading(article,text,format);return;}
   const note=document.createElement('p');
   note.className='word-note';
@@ -90,10 +91,11 @@ export function enableWordAudio(article,text,onHeard,format) {
       status.textContent='';
       reader.stop();
       button.dataset.speaking='true';
+      const localOnly=privateWords.has(part.normalize('NFC').toLocaleLowerCase('es'));
       reader.speak(part,{
-        start:onHeard,
+        localOnly,start:onHeard,
         finish:()=>{delete button.dataset.speaking;},
-        error:()=>{ status.textContent='No se ha podido reproducir. Revisa si el dispositivo tiene una voz en español.'; }
+        error:()=>{ status.textContent=localOnly?'Para oír este nombre hace falta una voz local en español.':'No se ha podido reproducir. Revisa si el dispositivo tiene una voz en español.'; }
       });
     });
     buttons.push(button);

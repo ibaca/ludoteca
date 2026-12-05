@@ -96,3 +96,4 @@ header:has(#game-home){position:sticky;top:0;z-index:2;background:color-mix(in s
 .reader-page .answer-votes{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))}
 .cue-preview{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 .reader-answer-sample{background:#fff;border:2px solid var(--line);border-radius:12px;margin:6px 0;padding:8px 12px}
+#custom-cast[hidden]{display:none}#custom-cast input{width:100%;margin-top:3px}#cast-preview{overflow-wrap:anywhere}select[name=cast-mode]{display:block;margin-top:3px;max-width:100%}

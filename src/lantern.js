@@ -1,3 +1,4 @@
+import {characterDefaults,characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {answerDialog,stepsMarkup} from './answer-ui.js';
 import {countWords} from './metrics.js';
@@ -7,15 +8,15 @@ const pathChoices=[['river','🌊','Seguir el río'],['garden','🌻','Entrar en
 const endChoices=[['tower','🏮','Subir al molino'],['plaza','🎉','Ir a la plaza']];
 export const lanternNodes={
   start:{step:0,title:'La noche sin farol',icon:'🌙',
-    text:'Hoy es la fiesta del pueblo. Mía sale de casa y ve que falta el farol grande de la plaza. Sin él, la plaza está a oscuras.',
+    text:'Hoy es la fiesta del pueblo. {{A:Mía}} sale de casa y ve que falta el farol grande de la plaza. Sin él, la plaza está a oscuras.',
     question:'¿Qué falta en la plaza?',answers:['Un tambor','El farol grande','Una silla'],correct:1,
-    hint:'Busca lo que falta cuando Mía sale.',choices:pathChoices},
+    hint:'Busca lo que falta cuando {{A:Mía}} sale.',choices:pathChoices},
   river:{step:1,title:'La cinta del río',icon:'🌊',
-    text:'En el río, Mía ve una cinta roja cerca de la orilla. Un pato la lleva en el pico. Mía lo sigue hasta el puente.',
-    question:'¿Quién lleva la cinta?',answers:['Una rana','Un pato','Mía'],correct:1,
+    text:'En el río, {{A:Mía}} ve una cinta roja cerca de la orilla. Un pato la lleva en el pico. {{A:Mía}} lo sigue hasta el puente.',
+    question:'¿Quién lleva la cinta?',answers:['Una rana','Un pato','{{A:Mía}}'],correct:1,
     hint:'Lee la frase que habla de un pico.',next:'bridge'},
   bridge:{step:2,title:'Debajo del puente',icon:'🦆',
-    text:'El pato suelta la cinta. Mía mira debajo del puente y encuentra el farol. Lo saca del agua, pero la mecha está mojada.',
+    text:'El pato suelta la cinta. {{A:Mía}} mira debajo del puente y encuentra el farol. Lo saca del agua, pero la mecha está mojada.',
     question:'¿Por qué no puede encenderlo todavía?',answers:['Porque la mecha está mojada','Porque no hay puente','Porque el pato lo rompió'],correct:0,
     hint:'Fíjate en lo que pasa al sacar el farol del agua.',next:'workshop'},
   garden:{step:1,title:'Huellas en el huerto',icon:'🌻',
@@ -23,19 +24,19 @@ export const lanternNodes={
     question:'¿Adónde llevan las huellas?',answers:['Al río','A la plaza','A una caseta'],correct:2,
     hint:'Lee el final de la segunda frase.',next:'shed'},
   shed:{step:2,title:'La caseta de madera',icon:'🐈',
-    text:'En la caseta duerme un gato. El farol está a su lado. Mía lo recoge y ve que el cristal está cubierto de barro.',
+    text:'En la caseta duerme un gato. El farol está a su lado. {{A:Mía}} lo recoge y ve que el cristal está cubierto de barro.',
     question:'¿Qué tiene el farol en el cristal?',answers:['Barro','Nieve','Hojas'],correct:0,
     hint:'Busca de qué está cubierto el cristal.',next:'workshop'},
   workshop:{step:3,title:'Luz en el taller',icon:'🧰',
-    text:'Mía lleva el farol a un taller. Luz limpia el cristal y pone una mecha seca. Encienden el farol. ¡Ya brilla otra vez!',
-    question:'¿Qué pone Luz después de limpiar el cristal?',answers:['Una vela roja','Una mecha seca','Una cinta'],correct:1,
-    hint:'Lee lo que hace Luz después de limpiar.',choices:endChoices},
+    text:'{{A:Mía}} lleva el farol a un taller. {{C:Dani}} abre la puerta. {{B:Luz}} limpia el cristal y pone una mecha seca. Encienden el farol. ¡Ya brilla otra vez!',
+    question:'¿Qué pone {{B:Luz}} después de limpiar el cristal?',answers:['Una vela roja','Una mecha seca','Una cinta'],correct:1,
+    hint:'Lee lo que hace {{B:Luz}} después de limpiar.',choices:endChoices},
   tower:{step:4,title:'El brillo del molino',icon:'🏮',
-    text:'Mía deja el farol en lo alto del molino. Desde allí, su luz se ve en todo el pueblo. Los vecinos levantan la vista y aplauden.',
+    text:'{{A:Mía}} deja el farol en lo alto del molino. Desde allí, su luz se ve en todo el pueblo. Los vecinos levantan la vista y aplauden.',
     question:'¿Por qué lo ven los vecinos de todo el pueblo?',answers:['Porque está muy alto','Porque todos están dentro','Porque hace sol'],correct:0,
     hint:'Busca en qué parte del molino deja el farol.',ending:'El pueblo entero vio la luz del molino.'},
   plaza:{step:4,title:'La fiesta de las sombras',icon:'🎉',
-    text:'Mía deja el farol en el centro de la plaza. Los amigos ponen las manos delante de la luz y hacen un conejo de sombra en la pared.',
+    text:'{{A:Mía}} deja el farol en el centro de la plaza. Los amigos ponen las manos delante de la luz y hacen un conejo de sombra en la pared.',
     question:'¿Con qué hacen el conejo de sombra?',answers:['Con papel','Con las manos','Con una cuerda'],correct:1,
     hint:'Busca qué ponen delante de la luz.',ending:'La fiesta acabó con un teatro de sombras.'}
 };
@@ -53,9 +54,13 @@ export function usableLantern(state,story=lanternStory) {
     state.marks.every(mark=>['pending','correct','skip'].includes(mark))&&
     (state.phase!=='choice'||!!story.nodes[state.node].choices);
 }
+export function personalizeStory(story,cast) {
+  const resolve=characterResolver(cast,characterDefaults(Object.values(story.nodes)));
+  return {...story,nodes:Object.fromEntries(Object.entries(story.nodes).map(([id,node])=>[id,localizeCharacters(node,resolve)]))};
+}
 export function lanternAllowed(settings={},story=lanternStory) {
   const avoid=String(settings.avoid??'').trim().toLocaleLowerCase('es');
-  return Object.values(story.nodes).every(node=>countWords(node.text)<=(settings.maxWords??100)&&
+  return Object.values(personalizeStory(story).nodes).every(node=>countWords(node.text)<=(settings.maxWords??100)&&
     (!avoid||!node.text.toLocaleLowerCase('es').includes(avoid)));
 }
 export function nextLantern(state,choice,story=lanternStory) {
@@ -71,6 +76,8 @@ export function nextLantern(state,choice,story=lanternStory) {
   return {...state,phase:'finished'};
 }
 export function playLantern(root,shell,home,profile,save,log,story=lanternStory) {
+  story=personalizeStory(story,profile.cast);
+  const privateWords=privateCharacterWords(profile.cast);
   const {id,total}=story;
   if(!lanternAllowed(profile.settings,story)) {
     shell('<section class="panel"><h2>Este cuento no encaja con los filtros de Familia</h2><p>Puedes ajustar el límite de palabras o elegir otra lectura.</p><button id="branch-home">← Inicio</button></section>');
@@ -119,7 +126,7 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory)
     }
     frame(intro+'<div class="branch-heading">'+icon+'<h2 tabindex="-1">'+node.title+'</h2></div><article class="story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+'<h3 class="reader-question">'+node.question+'</h3><div class="answers">'+node.answers.map((answer,i)=>'<button data-branch-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="branch-show-hint">💡 Pista</button>');
     const article=root.querySelector('#branch-story');
-    enableWordAudio(article,node.text,undefined,profile.reading);
+    enableWordAudio(article,node.text,undefined,profile.reading,privateWords);
     function hint() {
       log(id+'.hint',{chapter:current.node});
       showReadingHint(root.querySelector('#branch-hint'),node.hint);

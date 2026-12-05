@@ -1,3 +1,4 @@
+import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {elfStory} from './elves.js';
 import {playLantern,usableLantern} from './lantern.js';
@@ -8,8 +9,8 @@ import {countWords, gameClock, summarize, duration} from './metrics.js';
 import {playPizza} from './pizza.js';
 import {key, avatars, cleanName, readProfiles, createProfile} from './profiles.js';
 import {update,select,engagement,readingLevel} from './engine.js?v=3';
-import {items as forestItems} from './content.js';
-import {getWorld, worlds, worldItems, readingsFor} from './worlds.js';
+import {items as forestItems,readBaseItems} from './content.js';
+import {getWorld, worlds, worldItems, readWorldItems, readingsFor} from './worlds.js';
 const items=[...forestItems,...worldItems];
 const root=document.querySelector('#app');
 const household=readProfiles(localStorage);
@@ -88,9 +89,21 @@ function readFormat(form) {
   const data=new FormData(form);
   return readingOptions(Object.fromEntries(['font','size','spacing','punctuation'].map(key=>[key,data.get('read-'+key)])));
 }
+function castFields(value) {
+  const cast=normalizeCast(value);
+  return '<fieldset class="reading-settings"><legend>Nombres de los personajes</legend><label>Lista de nombres<select name="cast-mode">'+
+    Object.entries(castPresets).map(([id,preset])=>'<option value="'+id+'"'+(id===cast.mode?' selected':'')+'>'+preset.label+'</option>').join('')+
+    '</select></label><div class="reading-fields" id="custom-cast"'+(cast.mode==='custom'?'':' hidden')+'>'+
+    slots.map((slot,i)=>'<label for="cast-'+slot+'">Nombre '+slot+' <input id="cast-'+slot+'" name="cast-'+slot+'" maxlength="24" autocomplete="off" value="'+esc(cast.names[i])+'"></label>').join('')+
+    '</div><p class="muted" id="cast-preview"></p><p class="muted">Puedes usar apodos o dejar huecos. Los nombres personalizados no salen de este navegador ni se incluyen al exportar.</p></fieldset>';
+}
+function readCast(form) {
+  const data=new FormData(form);
+  return {mode:data.get('cast-mode'),names:slots.map(slot=>normalizeName(data.get('cast-'+slot)))};
+}
 function editProfile(profile,focusReading=false) {
   const avatar=profile?.avatar??avatars[household.profiles.length%avatars.length];
-  shell('<h2>'+(profile?'Editar perfil':'Crear perfil')+'</h2><form id="profile-form" class="panel"><label for="profile-name">Apodo</label><input id="profile-name" name="name" required maxlength="24" autocomplete="off" value="'+esc(profile?.name??'')+'"><label for="profile-avatar">Dibujo</label><select id="profile-avatar" name="avatar">'+avatars.map((emoji,i)=>'<option value="'+emoji+'"'+(avatar===emoji?' selected':'')+'>'+emoji+' '+['Zorro','Gato','Unicornio','Rana','Búho','Panda'][i]+'</option>').join('')+'</select>'+worldPicks(getWorld(profile?.world).id)+readingFields(profile?.reading)+'<p id="profile-error" role="alert"></p><div class="row"><button id="cancel-profile" type="button">Volver</button><button class="primary">Guardar perfil</button></div></form>');
+  shell('<h2>'+(profile?'Editar perfil':'Crear perfil')+'</h2><form id="profile-form" class="panel"><label for="profile-name">Apodo</label><input id="profile-name" name="name" required maxlength="24" autocomplete="off" value="'+esc(profile?.name??'')+'"><label for="profile-avatar">Dibujo</label><select id="profile-avatar" name="avatar">'+avatars.map((emoji,i)=>'<option value="'+emoji+'"'+(avatar===emoji?' selected':'')+'>'+emoji+' '+['Zorro','Gato','Unicornio','Rana','Búho','Panda'][i]+'</option>').join('')+'</select>'+worldPicks(getWorld(profile?.world).id)+readingFields(profile?.reading)+castFields(profile?.cast)+'<p id="profile-error" role="alert"></p><div class="row"><button id="cancel-profile" type="button">Volver</button><button class="primary">Guardar perfil</button></div></form>');
   bind('cancel-profile',profile?panel:choose);
   const form=root.querySelector('#profile-form');
   const preview=root.querySelector('#reading-preview');
@@ -98,8 +111,15 @@ function editProfile(profile,focusReading=false) {
     const prefs=applyReadingStyle(preview,readFormat(form));
     renderReading(preview.querySelector('article'),'Mía lleva un farol. La luz brilla. ¿Qué verá al cruzar el puente?',prefs);
   }
-  form.addEventListener('change',showPreview);
-  showPreview();
+  function showCast() {
+    const cast=normalizeCast(readCast(form));
+    form.querySelector('#custom-cast').hidden=cast.mode!=='custom';
+    const fill=characterResolver(cast,{A:'Vera',B:'Teo',C:'Ariel'});
+    form.querySelector('#cast-preview').textContent='Ejemplo: '+fill('{{A:Vera}} encuentra un mapa y llama a {{B:Teo}} y a {{C:Ariel}}.');
+  }
+  form.addEventListener('change',()=>{showPreview();showCast();});
+  form.querySelector('#custom-cast').addEventListener('input',showCast);
+  showPreview();showCast();
   if(focusReading)form.querySelector('[name=read-font]').focus();
   form.addEventListener('submit',e=>{
     e.preventDefault();
@@ -109,11 +129,17 @@ function editProfile(profile,focusReading=false) {
     if(household.profiles.some(p=>p!==profile&&p.name.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'))) {
       error.textContent='Ese apodo ya existe. Elige otro.';return;
     }
+    const cast=readCast(form);
+    const customNames=cast.names.filter(Boolean);
+    if(cast.mode==='custom'&&(!customNames.every(validName)||new Set(customNames.map(n=>n.toLocaleLowerCase('es'))).size!==customNames.length)) {
+      error.textContent='Usa letras, espacios, guiones o apóstrofos y pon nombres distintos.';
+      form.querySelector('#custom-cast input').focus();return;
+    }
     const selected=root.querySelector('#profile-avatar').value;
     if(profile){profile.name=name;profile.avatar=selected;db=profile;}
     else {db=createProfile(crypto.randomUUID(),name,selected);household.profiles.push(db);}
     db.world=getWorld(new FormData(e.target).get('world')).id;
-    db.reading=readFormat(form);home();save();
+    db.reading=readFormat(form);db.cast=normalizeCast(cast);home();save();
   });
 }
 function home() {
@@ -128,7 +154,7 @@ function home() {
   bind('change-world',changeWorld);
   bind('elves',()=>playLantern(root,shell,home,db,save,log,elfStory));
   bind('lantern',()=>playLantern(root,shell,home,db,save,log));
-  bind('pizza', () => playPizza(root, shell, home, db.settings, log, db.reading));
+  bind('pizza', () => playPizza(root, shell, home, db.settings, log, db.reading, db.cast));
   bind('start', startPractice);
 }
 function startPractice() {
@@ -136,13 +162,15 @@ function startPractice() {
 }
 function next() {
   const w=getWorld(db.world);
-  item=select(readingsFor(db.world,items),db.model,db.events,{...db.settings,world:w.id});
+  const personalized=[...readBaseItems(db.cast),...readWorldItems(db.cast)];
+  item=select(readingsFor(db.world,personalized),db.model,db.events,{...db.settings,world:w.id});
   if(!item){shell('<p>No hay actividades compatibles con los filtros.</p><button id="back">Volver</button>');bind('back',home);return}
   attempt=0;help=false;done=false;lastInteraction=performance.now();log('started');
-  const answers=[...item.answers];
+  const rightIndex=item.answers.indexOf(item.correct);
+  const answers=item.answers.map((text,index)=>({text,index}));
   for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
-  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">Reto '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div>','practice');
-  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;},db.reading);
+  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">Reto '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div>','practice');
+  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;},db.reading,privateCharacterWords(db.cast));
   function mark(state) {
     sessionSteps[session]=state;
     root.querySelector('#reading-steps').innerHTML=stepsMarkup(sessionSteps,session);
@@ -160,7 +188,7 @@ function next() {
     if(done||root.querySelector('.answer-dialog'))return;
     stopReading();
     attempt++;
-    const correct=answers[Number(button.dataset.answer)]===item.correct;
+    const correct=answers[Number(button.dataset.answer)].index===rightIndex;
     log('answer',{correct,attempt,help,gapMs:performance.now()-lastInteraction});
     db.model=update(db.model,item,{first:attempt===1,correct,help});
     save();lastInteraction=performance.now();
@@ -218,7 +246,7 @@ function panel() {
   bind('edit-profile',()=>editProfile(db));
   bind('adjust-reading',()=>editProfile(db,true));
   bind('settings',()=>{db.settings.maxWords=Math.max(1,Math.min(100,Number(document.getElementById('words').value)||100));db.settings.avoid=document.getElementById('avoid').value.trim();save();panel();});
-  bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='ludoteca-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+  bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(publicBackup(db),null,2)],{type:'application/json'}));a.download='ludoteca-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
   bind('back',home);
 }
 choose();
