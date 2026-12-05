@@ -1,3 +1,4 @@
+import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords} from './metrics.js';
 const shapes = { round: 'redonda', heart: 'con forma de corazón' };
 const toppings = { olive: ['aceitunas','🫒'], mushroom: ['champiñones','🍄'] };
@@ -51,22 +52,23 @@ export function playPizza(root, shell, home, settings, log=()=>{}) {
   const playable=allowed(settings);
   let index = 0;
   let pick = {};
+  let results = Array(total).fill('pending');
   const button = (id, action) => root.querySelector('#'+id).addEventListener('click',action);
   const frame = html => {
-    shell('<div class="pizza-game"><button id="pizza-home">← Inicio</button>'+html+'</div>',playable&&index<total?'pizza':null);
-    button('pizza-home',home);
-    root.querySelector('h2')?.focus();
+    shell('<div class="pizza-game">'+html+'</div>',playable&&index<total?'pizza':null);
+    root.querySelector('h2')?.focus({preventScroll:true});
   };
 
   function render() {
     if (index === total) {
-      frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>Has terminado los '+total+' capítulos. Leo llega, sonríe y prueba su trozo.</p>'+visual(index,pick)+'<button class="primary" id="pizza-again">Hacer otra pizza</button>');
-      button('pizza-again', () => { index=0; pick={}; render(); });
+      frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>Has llegado al final. Leo llega, sonríe y prueba su trozo.</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-again">Hacer otra pizza</button></div>');
+      button('pizza-back',home);
+      button('pizza-again', () => { index=0; pick={}; results=Array(total).fill('pending'); render(); });
       return;
     }
     const choice = index === 1 && !pick.shape ? ['shape','¿Qué forma le das a la masa?', [['round','Redonda'],['heart','Corazón']]] : index === 3 && !pick.topping ? ['topping','¿Cuál será tu ingrediente secreto?', [['olive','Aceitunas'],['mushroom','Champiñones']]] : null;
     const label='Capítulo '+(index+1)+' de '+total;
-    const bar='<p class="muted">'+label+'</p><progress aria-label="Capítulos superados" max="'+total+'" value="'+index+'"></progress>';
+    const bar='<p class="muted">'+label+'</p><div id="pizza-steps">'+stepsMarkup(results,index,'Capítulo')+'</div>';
     if (choice) {
       const [key,title,options]=choice;
       frame(bar+'<h2 tabindex="-1">'+title+'</h2>'+visual(index,pick)+'<div class="answers">'+options.map(([id,text])=>'<button id="pizza-'+id+'">'+text+'</button>').join('')+'</div>');
@@ -74,32 +76,46 @@ export function playPizza(root, shell, home, settings, log=()=>{}) {
       return;
     }
     const c=chapter(index,pick);
-    let solved=false;
-    frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story">'+c.body+'</article><h3>'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button><p id="pizza-feedback" role="status"></p><button id="pizza-next" class="primary" hidden>'+(index===total-1?'Servir la pizza':'Siguiente capítulo')+'</button>');
-    const status=root.querySelector('#pizza-feedback');
+    let closed=false;
+    frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article><p id="pizza-feedback" role="status"></p><h3>'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
+    function mark(value) {
+      results[index]=value;
+      root.querySelector('#pizza-steps').innerHTML=stepsMarkup(results,index,'Capítulo');
+    }
+    function advance() {
+      index++;
+      if(index===total&&results.includes('correct'))log('pizza.completed');
+      render();
+    }
+    function showHint() {
+      if(closed)return;
+      log('pizza.hint',{chapter:index+1});
+      root.querySelector('#pizza-feedback').textContent='💡 '+c.hint;
+      root.querySelector('#pizza-story').focus();
+    }
     const answers=[...root.querySelectorAll('[data-pizza-answer]')];
     for (const answer of answers) answer.addEventListener('click', () => {
-      if (solved) return;
-      if (Number(answer.dataset.pizzaAnswer) !== c.correct) {
-        status.textContent='Todavía no. Vuelve al texto o toca «Pista».';
+      if(closed||root.querySelector('.answer-dialog'))return;
+      if(Number(answer.dataset.pizzaAnswer)!==c.correct) {
+        mark('retry');
+        answerDialog(root,{message:'Vuelve a leer o sigue con la aventura.',onRetry:()=>answer.focus(),onHint:showHint,
+          onNext:()=>{closed=true;mark('skip');log('pizza.skipped',{chapter:index+1});advance();}});
         return;
       }
-      solved=true;
+      closed=true;
+      mark('correct');
       log('pizza.chapter',{chapter:index+1,words:countWords(c.body)});
-      status.textContent='¡Eso es! '+c.reveal;
-      root.querySelector('progress').value=index+1;
       root.querySelector('#pizza-image').innerHTML=visual(index+1,pick,c.icon+' '+c.reveal);
-      for (const b of answers) b.disabled=true;
+      for(const b of answers)b.disabled=true;
       root.querySelector('#pizza-hint').disabled=true;
-      const next=root.querySelector('#pizza-next');
-      next.hidden=false;
-      next.focus();
+      answerDialog(root,{correct:true,message:c.reveal,next:index===total-1?'Servir la pizza':'Siguiente capítulo',
+        onNext:advance,onVote:vote=>{if(vote!==null)log('pizza.feedback',{chapter:index+1,value:vote});}});
     });
-    button('pizza-hint',()=>{ log('pizza.hint',{chapter:index+1});status.textContent=c.hint; });
-    button('pizza-next',()=>{ if (solved) { index++; if(index===total)log('pizza.completed');render(); } });
+    button('pizza-hint',showHint);
   }
   if (!playable) {
-    frame('<h2 tabindex="-1">La aventura no encaja con los filtros de Familia</h2><p>Puedes cambiar los filtros en Familia o elegir la práctica corta desde el inicio.</p>');
+    frame('<h2 tabindex="-1">La aventura no encaja con los filtros de Familia</h2><p>Puedes cambiar los filtros en Familia o elegir la práctica corta desde el inicio.</p><button id="pizza-back">← Inicio</button>');
+    button('pizza-back',home);
     return;
   }
   render();

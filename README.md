@@ -33,3 +33,7 @@ Cada perfil muestra partidas terminadas, textos superados (incluidos capítulos)
 ## Mundos
 
 Cada perfil puede elegir el Bosque encantado, Unicornios y brilli brilli, el Valle de los dinosaurios o la Isla pirata. El mundo cambia la portada, los colores y las historias que aparecen primero en la práctica, sin modificar el nivel ni las métricas. La pizza sigue disponible desde cualquier mundo.
+
+## Controles de los juegos
+
+Al responder aparece un aviso modal. Una respuesta incorrecta permite reintentar, pedir una pista o saltar; saltar no suma una lectura completada. Una respuesta correcta muestra «Siguiente» y permite valorar la historia sin obligar a hacerlo. Las casillas muestran el resultado de cada reto y «← Inicio» o el nombre Ludoteca vuelven a la portada del perfil.

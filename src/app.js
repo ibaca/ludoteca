@@ -1,3 +1,4 @@
+import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
 import {playPizza} from './pizza.js';
 import {key, avatars, cleanName, readProfiles, createProfile} from './profiles.js';
@@ -7,7 +8,7 @@ import {getWorld, worlds, worldItems, readingsFor} from './worlds.js';
 const items=[...forestItems,...worldItems];
 const root=document.querySelector('#app');
 const household=readProfiles(localStorage);
-let db, item, attempt, help, done, vote, session, sessionCorrect, lastInteraction, period='all';
+let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all';
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(household));return true}catch{
   root.querySelector('#storage-warning')?.removeAttribute('hidden');return false;
 }};
@@ -28,7 +29,10 @@ function leave(next) {
 function shell(html,mode=null) {
   clock.change(db,mode);
   document.body.dataset.world=getWorld(db?.world).id;
-  root.innerHTML='<header><h1 class="brand"><span aria-hidden="true">✦</span> Ludoteca</h1>'+(db?'<nav class="row" aria-label="Perfil y familia"><button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header><p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
+  root.innerHTML='<header><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio"><span aria-hidden="true">✦</span> Ludoteca</button></h1>'+(db?'<nav class="row" aria-label="Navegación">'+(mode?'<button id="game-home">← Inicio</button>':'')+'<button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header><p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
+  if(mode)window.scrollTo(0,0);
+  bind('brand-home',()=>leave(db?home:choose));
+  bind('game-home',()=>leave(home));
   bind('parents',()=>leave(panel));
   bind('profiles',()=>leave(choose));
 }
@@ -87,16 +91,67 @@ function home() {
     '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section></div>');
   bind('change-world',changeWorld);
   bind('pizza', () => playPizza(root, shell, home, db.settings, log));
-  bind('start', () => { session = 0; sessionCorrect = 0; next(); });
+  bind('start', startPractice);
 }
-function next(){item=select(readingsFor(db.world,items),db.model,db.events,{...db.settings,world:getWorld(db.world).id});if(!item){shell('<p>No hay actividades compatibles con los filtros.</p><button id="back">Volver</button>');bind('back',home);return}
-attempt=0;help=false;done=false;vote=null;lastInteraction=performance.now();log('started');
-const answers=[...item.answers];for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
-shell('<p class="world-trail"><span aria-hidden="true">'+getWorld(db.world).icon+'</span> '+getWorld(db.world).name+'</p><p class="muted">Reto · '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><progress max="5" value="'+session+'"></progress><article class="story">'+esc(item.text)+'</article><h2>'+esc(item.question)+'</h2><div class="answers">'+answers.map((a,i)=>'<button data-answer="'+i+'">'+esc(a)+'</button>').join('')+'</div><p id="message" aria-live="polite"></p><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div><div id="after"></div>','practice');
-root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if(done)return;attempt++;const correct=answers[Number(b.dataset.answer)]===item.correct;log('answer',{correct,attempt,help,gapMs:performance.now()-lastInteraction});db.model=update(db.model,item,{first:attempt===1,correct,help});save();lastInteraction=performance.now();document.getElementById('message').textContent=correct?'¡Has encontrado la respuesta!':'Vuelve a leer la historia. Puedes pedir una pista.';if(correct)complete()});
-bind('hint',()=>{if(done)return;help=true;log('hint');document.getElementById('message').textContent=item.hint});bind('skip',()=>{if(!done){log('skipped');advance()}})}
-function complete(){done=true;sessionCorrect++;log('completed',{words:countWords(item.text),timeSource:'clock',attempt,help});root.querySelectorAll('[data-answer],#hint,#skip').forEach(b=>b.disabled=true);document.getElementById('after').innerHTML='<section class="panel feedback"><p>¿Te ha gustado?</p><div class="row"><button id="like" aria-label="Me gusta" aria-pressed="false">👍</button><button id="dislike" aria-label="No me gusta" aria-pressed="false">👎</button><button class="primary" id="continue">Continuar</button></div></section>';for(const [id,value] of [['like',1],['dislike',-1]])bind(id,()=>{vote=value;document.getElementById('like').setAttribute('aria-pressed',String(value===1));document.getElementById('dislike').setAttribute('aria-pressed',String(value===-1));document.getElementById('like').style.background=value===1?'#c5e8ce':'';document.getElementById('dislike').style.background=value===-1?'#f5d9c9':''});bind('continue',()=>{if(vote!==null)log('feedback',{value:vote});else log('feedback.omitted');advance()})}
-function advance(){session++;if(session<5)next();else{if(sessionCorrect)log('session.completed');item=null;shell('<section class="panel"><h2>🌟 ¡Aventura terminada!</h2><p>Lecturas completadas: '+sessionCorrect+' de 5.</p><button id="back">Descansar</button><button class="primary" id="again">Otra aventura</button></section>');bind('back',home);bind('again',()=>{session=0;sessionCorrect=0;next()})}}
+function startPractice() {
+  session=0;sessionCorrect=0;sessionSteps=Array(5).fill('pending');next();
+}
+function next() {
+  const w=getWorld(db.world);
+  item=select(readingsFor(db.world,items),db.model,db.events,{...db.settings,world:w.id});
+  if(!item){shell('<p>No hay actividades compatibles con los filtros.</p><button id="back">Volver</button>');bind('back',home);return}
+  attempt=0;help=false;done=false;lastInteraction=performance.now();log('started');
+  const answers=[...item.answers];
+  for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
+  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">Reto '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article><p id="message" aria-live="polite"></p><h2 tabindex="-1" id="reading-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div>','practice');
+  function mark(state) {
+    sessionSteps[session]=state;
+    root.querySelector('#reading-steps').innerHTML=stepsMarkup(sessionSteps,session);
+  }
+  function showHint() {
+    if(done)return;
+    help=true;log('hint');
+    root.querySelector('#message').textContent='💡 '+item.hint;
+    root.querySelector('#reading-story').focus();
+  }
+  function skip() {
+    if(done)return;
+    done=true;mark('skip');log('skipped');advance();
+  }
+  root.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
+    if(done||root.querySelector('.answer-dialog'))return;
+    attempt++;
+    const correct=answers[Number(button.dataset.answer)]===item.correct;
+    log('answer',{correct,attempt,help,gapMs:performance.now()-lastInteraction});
+    db.model=update(db.model,item,{first:attempt===1,correct,help});
+    save();lastInteraction=performance.now();
+    mark(correct?'correct':'retry');
+    if(correct) {
+      done=true;sessionCorrect++;
+      log('completed',{words:countWords(item.text),timeSource:'clock',attempt,help});
+      root.querySelectorAll('[data-answer],#hint,#skip').forEach(b=>b.disabled=true);
+      answerDialog(root,{
+        correct:true,message:'Encontraste la respuesta.',next:session===4?'Terminar':'Siguiente reto',onNext:advance,
+        onVote:vote=>vote===null?log('feedback.omitted'):log('feedback',{value:vote})
+      });
+    } else {
+      answerDialog(root,{message:'Vuelve a mirar el texto o pasa al siguiente reto.',onRetry:()=>button.focus(),
+        onHint:showHint,onNext:skip});
+    }
+  });
+  bind('hint',showHint);
+  bind('skip',skip);
+  root.querySelector('#reading-story').focus({preventScroll:true});
+}
+function advance() {
+  session++;
+  if(session<5){next();return}
+  if(sessionCorrect)log('session.completed');
+  item=null;
+  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 ¡Práctica terminada!</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de 5.</p><div class="row"><button id="back">← Inicio</button><button class="primary" id="again">Otra partida</button></div></section>');
+  bind('back',home);bind('again',startPractice);
+  root.querySelector('#reading-end').focus();
+}
 function panel() {
   const e=engagement(db.events);
   const n=summarize(db,items,period);

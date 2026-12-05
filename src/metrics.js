@@ -60,7 +60,7 @@ export function summarize(profile,items,period='all',now=new Date()) {
       }
     }
     if(e.type==='hint'||e.type==='pizza.hint')totals.hints++;
-    if(e.type==='skipped')totals.skips++;
+    if(e.type==='skipped'||e.type==='pizza.skipped')totals.skips++;
   }
   totals.games=totals.practice+totals.pizza;
   return totals;
