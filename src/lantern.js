@@ -38,23 +38,28 @@ export const lanternNodes={
     question:'¿Con qué hacen el conejo de sombra?',answers:['Con papel','Con las manos','Con una cuerda'],correct:1,
     hint:'Busca qué ponen delante de la luz.',ending:'La fiesta acabó con un teatro de sombras.'}
 };
-const total=5;
-export function beginLantern(){return {node:'start',phase:'reading',marks:Array(total).fill('pending')};}
-export function usableLantern(state) {
-  return state&&Object.hasOwn(lanternNodes,state.node)&&
-    ['reading','result','choice','finished'].includes(state.phase)&&
-    Array.isArray(state.marks)&&state.marks.length===total&&
-    state.marks.every(mark=>['pending','correct','skip'].includes(mark))&&
-    (state.phase!=='choice'||!!lanternNodes[state.node].choices);
+export const lanternStory={
+  id:'lantern', title:'El farol perdido', icon:'🏮', total:5,
+  end:'¡Encontraste el farol!',nodes:lanternNodes
+};
+export function beginLantern(story=lanternStory) {
+  return {node:'start',phase:'reading',marks:Array(story.total).fill('pending')};
 }
-export function lanternAllowed(settings={}) {
+export function usableLantern(state,story=lanternStory) {
+  return state&&Object.hasOwn(story.nodes,state.node)&&
+    ['reading','result','choice','finished'].includes(state.phase)&&
+    Array.isArray(state.marks)&&state.marks.length===story.total&&
+    state.marks.every(mark=>['pending','correct','skip'].includes(mark))&&
+    (state.phase!=='choice'||!!story.nodes[state.node].choices);
+}
+export function lanternAllowed(settings={},story=lanternStory) {
   const avoid=String(settings.avoid??'').trim().toLocaleLowerCase('es');
-  return Object.values(lanternNodes).every(node=>countWords(node.text)<=(settings.maxWords??100)&&
+  return Object.values(story.nodes).every(node=>countWords(node.text)<=(settings.maxWords??100)&&
     (!avoid||!node.text.toLocaleLowerCase('es').includes(avoid)));
 }
-export function nextLantern(state,choice) {
-  if(!usableLantern(state))return null;
-  const node=lanternNodes[state.node];
+export function nextLantern(state,choice,story=lanternStory) {
+  if(!usableLantern(state,story))return null;
+  const node=story.nodes[state.node];
   if(state.phase==='choice') {
     if(!node.choices.some(([key])=>key===choice))return null;
     return {...state,node:choice,phase:'reading'};
@@ -64,42 +69,43 @@ export function nextLantern(state,choice) {
   if(node.next)return {...state,node:node.next,phase:'reading'};
   return {...state,phase:'finished'};
 }
-export function playLantern(root,shell,home,profile,save,log) {
-  if(!lanternAllowed(profile.settings)) {
+export function playLantern(root,shell,home,profile,save,log,story=lanternStory) {
+  const {id,total}=story;
+  if(!lanternAllowed(profile.settings,story)) {
     shell('<section class="panel"><h2>Este cuento no encaja con los filtros de Familia</h2><p>Puedes ajustar el límite de palabras o elegir otra lectura.</p><button id="branch-home">← Inicio</button></section>');
     root.querySelector('#branch-home').onclick=home;return;
   }
-  if(!usableLantern(profile.lantern)||profile.lantern.phase==='finished') {
-    profile.lantern=beginLantern();save();
+  if(!usableLantern(profile[id],story)||profile[id].phase==='finished') {
+    profile[id]=beginLantern(story);save();
   }
-  const state=()=>profile.lantern;
+  const state=()=>profile[id];
   function change(newState,kind,details={}) {
-    profile.lantern=newState;
+    profile[id]=newState;
     if(kind)log(kind,details);else save();
   }
   function frame(html,playing=true) {
-    shell('<div class="branch-game">'+html+'</div>',playing?'lantern':null);
+    shell('<div class="branch-game">'+html+'</div>',playing?id:null);
     root.querySelector('h2')?.focus({preventScroll:true});
   }
   function advance(choice) {
-    const next=nextLantern(state(),choice);
+    const next=nextLantern(state(),choice,story);
     if(!next)return;
     const finished=next.phase==='finished'&&next.marks.includes('correct');
-    change(next,finished?'lantern.completed':undefined);
+    change(next,finished?id+'.completed':undefined);
     render();
   }
   function render() {
     const current=state();
-    const node=lanternNodes[current.node];
+    const node=story.nodes[current.node];
     const track='<div id="branch-steps">'+stepsMarkup(current.marks,current.phase==='finished'?-1:node.step,'Capítulo')+'</div>';
     const icon='<span aria-hidden="true" class="branch-icon">'+node.icon+'</span>';
     if(current.phase==='finished') {
-      frame('<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">¡Encontraste el farol!</h2><p>'+node.ending+'</p>'+track+'<div class="row"><button id="branch-home">← Inicio</button><button id="branch-replay" class="primary">Probar otro camino</button></div></section>',false);
+      frame('<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+story.end+'</h2><p>'+node.ending+'</p>'+track+'<div class="row"><button id="branch-home">← Inicio</button><button id="branch-replay" class="primary">Probar otro camino</button></div></section>',false);
       root.querySelector('#branch-home').onclick=home;
-      root.querySelector('#branch-replay').onclick=()=>{change(beginLantern());render();};
+      root.querySelector('#branch-replay').onclick=()=>{change(beginLantern(story));render();};
       return;
     }
-    const intro='<p class="world-trail">🏮 El farol perdido · Capítulo '+(node.step+1)+' de '+total+'</p>'+track;
+    const intro='<p class="world-trail">'+story.icon+' '+story.title+' · Capítulo '+(node.step+1)+' de '+total+'</p>'+track;
     if(current.phase==='choice') {
       frame(intro+'<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">¿Por dónde sigues?</h2><div class="answers">'+node.choices.map(([id,emoji,label])=>'<button data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
       root.querySelectorAll('[data-branch-choice]').forEach(button=>button.onclick=()=>advance(button.dataset.branchChoice));
@@ -114,14 +120,14 @@ export function playLantern(root,shell,home,profile,save,log) {
     const article=root.querySelector('#branch-story');
     enableWordAudio(article,node.text,undefined,profile.reading);
     function hint() {
-      log('lantern.hint',{chapter:current.node});
+      log(id+'.hint',{chapter:current.node});
       root.querySelector('#branch-hint').textContent='💡 '+node.hint;article.focus();
     }
     function finish(mark) {
       const marks=[...current.marks];
       marks[node.step]=mark;
       const correct=mark==='correct';
-      change({...current,marks,phase:'result'},correct?'lantern.chapter':'lantern.skipped',
+      change({...current,marks,phase:'result'},correct?id+'.chapter':id+'.skipped',
         correct?{chapter:current.node,words:countWords(node.text)}:{chapter:current.node});
     }
     root.querySelector('#branch-show-hint').onclick=hint;
@@ -133,7 +139,7 @@ export function playLantern(root,shell,home,profile,save,log) {
         finish('correct');
         root.querySelector('#branch-steps').innerHTML=stepsMarkup(state().marks,node.step,'Capítulo');
         answerDialog(root,{correct:true,message:'Encontraste la respuesta.',next:node.ending?'Ver el final':node.choices?'Elegir un camino':'Siguiente capítulo',
-          onNext:()=>advance(),onVote:vote=>{if(vote!==null)log('lantern.feedback',{chapter:current.node,value:vote});}});
+          onNext:()=>advance(),onVote:vote=>{if(vote!==null)log(id+'.feedback',{chapter:current.node,value:vote});}});
         return;
       }
       const marks=[...current.marks];marks[node.step]='retry';

@@ -1,3 +1,4 @@
+import {elfStory} from './elves.js';
 import {playLantern,usableLantern} from './lantern.js';
 import {applyReadingStyle, readingOptions, renderReading} from './reading-format.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
@@ -117,11 +118,13 @@ function home() {
   item = null;
   const w=getWorld(db.world);
   const resumeLantern=usableLantern(db.lantern)&&db.lantern.phase!=='finished';
+  const resumeElves=usableLantern(db.elves,elfStory)&&db.elves.phase!=='finished';
   shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button id="change-world">Cambiar mundo</button></div></div>'+
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
-    '<div class="game-cards"><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">Jugar a las historias</button></section>'+
+    '<div class="game-cards"><section class="panel game-card christmas-card"><span class="game-icon" aria-hidden="true">🎄</span><h3>El escondite de los elfos</h3><p>Sigue las pistas y descubre qué travesura han preparado.</p><button class="primary" id="elves">'+(resumeElves?'Retomar la búsqueda':'Buscar a los elfos')+'</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">Jugar a las historias</button></section>'+
     '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button></section></div>');
   bind('change-world',changeWorld);
+  bind('elves',()=>playLantern(root,shell,home,db,save,log,elfStory));
   bind('lantern',()=>playLantern(root,shell,home,db,save,log));
   bind('pizza', () => playPizza(root, shell, home, db.settings, log, db.reading));
   bind('start', startPractice);
@@ -196,7 +199,7 @@ function panel() {
     '<section class="panel"><h3>Actividad de lectura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
     [['all','Desde el inicio'],['week','Últimos 7 días'],['today','Hoy']].map(([value,label])=>'<option value="'+value+'"'+(period===value?' selected':'')+'>'+label+'</option>').join('')+
     '</select><dl class="metrics-grid">'+
-    card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+(n.pizza+n.lantern)+' de aventuras')+
+    card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+(n.pizza+n.lantern+n.elves)+' de aventuras')+
     card('Lecturas completadas',fmt.format(n.readings))+
     card('Palabras de esas lecturas',fmt.format(n.words))+
     card('Tiempo con el juego visible',duration(n.visibleMs))+

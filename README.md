@@ -49,3 +49,7 @@ En Familia → Editar perfil, el lector puede elegir la fuente del dispositivo, 
 ## El farol perdido
 
 Cuento de cinco capítulos con dos rutas de búsqueda y dos finales. Las decisiones y los capítulos superados se guardan en el perfil; desde la portada se puede retomar el cuento. Usa los ajustes de lectura, la ayuda por palabra y las métricas de los demás modos.
+
+## El escondite de los elfos
+
+Aventura de Navidad en cinco capítulos. Se puede buscar primero en el salón o la cocina, con pistas distintas en cada recorrido. Usa los ajustes por perfil, recuerda el último capítulo y suma a las métricas de Familia.

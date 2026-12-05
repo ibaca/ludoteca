@@ -41,7 +41,7 @@ export function summarize(profile,items,period='all',now=new Date()) {
   const dayCutoff=dayKey(cutoff);
   const recent=event=>period==='all'||event.at>=cutoff.getTime();
   const lengths=new Map(items.map(item=>[item.id,countWords(item.text)]));
-  const totals={games:0,practice:0,pizza:0,lantern:0,readings:0,words:0,visibleMs:0,totalMs:0,hints:0,skips:0};
+  const totals={games:0,practice:0,pizza:0,lantern:0,elves:0,readings:0,words:0,visibleMs:0,totalMs:0,hints:0,skips:0};
   for(const [date,day] of Object.entries(profile.playTime??{})) {
     if(period!=='all'&&date<dayCutoff)continue;
     totals.visibleMs+=day.visibleMs;
@@ -52,7 +52,8 @@ export function summarize(profile,items,period='all',now=new Date()) {
     if(e.type==='session.completed')totals.practice++;
     if(e.type==='pizza.completed')totals.pizza++;
     if(e.type==='lantern.completed')totals.lantern++;
-    if(e.type==='completed'||e.type==='pizza.chapter'||e.type==='lantern.chapter') {
+    if(e.type==='elves.completed')totals.elves++;
+    if(e.type==='completed'||e.type==='pizza.chapter'||e.type==='lantern.chapter'||e.type==='elves.chapter') {
       totals.readings++;
       totals.words+=e.words??lengths.get(e.item)??0;
       if(e.type==='completed'&&e.timeSource!=='clock') {
@@ -60,10 +61,10 @@ export function summarize(profile,items,period='all',now=new Date()) {
         totals.totalMs+=e.elapsedMs??0;
       }
     }
-    if(e.type==='hint'||e.type==='pizza.hint'||e.type==='lantern.hint')totals.hints++;
-    if(e.type==='skipped'||e.type==='pizza.skipped'||e.type==='lantern.skipped')totals.skips++;
+    if(e.type==='hint'||e.type==='pizza.hint'||e.type==='lantern.hint'||e.type==='elves.hint')totals.hints++;
+    if(e.type==='skipped'||e.type==='pizza.skipped'||e.type==='lantern.skipped'||e.type==='elves.skipped')totals.skips++;
   }
-  totals.games=totals.practice+totals.pizza+totals.lantern;
+  totals.games=totals.practice+totals.pizza+totals.lantern+totals.elves;
   return totals;
 }
 export function duration(ms){
