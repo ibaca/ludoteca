@@ -18,3 +18,10 @@ Para validar cambios: `npm test`.
 ## Perfiles de lectura
 
 Cada perfil tiene apodo, dibujo, ajustes, historial y un nivel recomendado para la práctica corta. El nivel orienta la dificultad del juego, no evalúa el curso escolar. El perfil anterior, si existe, aparece como «Mi perfil» y se puede renombrar en Familia. Todo se guarda en el navegador; no se sincroniza entre dispositivos.
+
+## Instalar la aplicación web
+
+- **Android (Chrome):** Menú ⋮ → Añadir a la pantalla de inicio → Instalar.
+- **iPhone (Safari):** Compartir → Añadir a pantalla de inicio → Abrir como app web, si aparece → Añadir.
+
+Con conexión, abre el juego una vez antes de usarlo sin conexión. La app instalada puede tener su propio almacenamiento, especialmente en iPhone: el progreso no se sincroniza. `npm run build` genera el sitio publicable en `dist/`.

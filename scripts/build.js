@@ -1,0 +1,24 @@
+import {createHash} from 'node:crypto';
+import {cp, mkdir, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+
+const js=(await readdir('src')).filter(name=>name.endsWith('.js')).sort().map(name=>'src/'+name);
+const icons=(await readdir('icons')).filter(name=>name.endsWith('.png')).sort().map(name=>'icons/'+name);
+const files=['index.html','manifest.webmanifest','style.css','sw.js',...js,...icons];
+const assets=new Map(await Promise.all(files.map(async file=>[file,await readFile(file)])));
+const hash=createHash('sha256');
+for(const [file,body] of assets)hash.update(file+'\0').update(body);
+const tag=hash.digest('hex').slice(0,12);
+const version='?v='+tag;
+const precache=['./','./manifest.webmanifest',...icons.map(file=>'./'+file),...['style.css',...js].map(file=>'./'+file+version)];
+await rm('dist',{recursive:true,force:true});
+await mkdir('dist/src',{recursive:true});
+await cp('icons','dist/icons',{recursive:true});
+for(const [file,body] of assets) {
+  if(file.startsWith('icons/'))continue;
+  let content=body.toString();
+  if(file==='index.html')content=content.replace('style.css"','style.css'+version+'"').replace('src/app.js"','src/app.js'+version+'"');
+  if(js.includes(file))content=content.replace(/(from ['"]\.\/[^'"?]+\.js)(?:\?[^'"]*)?(['"])/g,'$1'+version+'$2');
+  if(file==='sw.js')content=content.replace('__BUILD_ID__',tag).replace('/* @precache */ []',JSON.stringify(precache));
+  await writeFile('dist/'+file,content);
+}
+console.log('Ludoteca: release '+tag);

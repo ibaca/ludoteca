@@ -34,10 +34,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - run: |
-          mkdir -p dist
-          cp index.html style.css dist/
-          cp -r src dist/
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
