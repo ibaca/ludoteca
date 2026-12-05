@@ -21,6 +21,6 @@
 
 - La barra corresponde solo a la partida: cinco retos adaptativos o los capítulos de la aventura. La dificultad de un texto no es el número de capítulo ni un desbloqueo.
 - Inicio y Familia dan acceso al mapa por perfil. Muestra lecturas por dificultad y mundo, capítulos alternativos y rutas reproducibles. La portada conserva los accesos rápidos para jugar sin tener que elegir detalles.
-- «Saltar lectura» consume el reto actual y pide el siguiente al selector adaptativo. Elegir un texto en el mapa no recalcula el nivel y no cuenta como partida adaptativa; si se supera, suma a las lecturas.
+- «Cambiar lectura» ofrece un texto distinto para el mismo reto, sin gastar un paso ni marcar un error. No se ofrece si no hay otra lectura apta. Desde una lectura elegida se vuelve al mapa. Elegir un texto no recalcula el nivel ni cuenta como partida adaptativa; si se supera, suma a las lecturas.
 - Un final alcanzado no significa que se hayan acertado todos sus capítulos. Los capítulos se marcan por acierto individual; las rutas se cuentan desde que el juego registra su recorrido completo. Si ya hay guardado de un cuento, probar una ruta concreta desde el mapa no lo sobrescribe.
 - En el mapa, el estado va en una píldora con símbolo y texto, no solo color. En móvil se ajusta el título, no se parte la etiqueta del botón.

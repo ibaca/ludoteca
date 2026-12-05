@@ -10,7 +10,7 @@ export function readingLevel(model) {
 }
 export function select(items,model,events,settings={}) {
   const seen=new Set(events.filter(e=>e.type==='started').map(e=>e.item));
-  const eligible=items.filter(i=>practiceEligible(i,settings));
+  const eligible=items.filter(i=>i.id!==settings.excludeItem&&practiceEligible(i,settings));
   const level=readingLevel(model);
   const delta=Math.min(...eligible.map(i=>Math.abs(i.level-level)));
   const band=eligible.filter(i=>Math.abs(i.level-level)===delta);

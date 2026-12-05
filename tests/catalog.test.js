@@ -72,3 +72,12 @@ test('a pinned route starts from chapter one without overwriting a saved checkpo
     lanternStory,{route:branchRoutes(lanternStory)[3]}),err=>err===captured);
   assert.equal(profile.lantern,saved);
 });
+
+test('changing a reading cannot draw the same text or bypass the family filters',async()=>{
+  const {initial,select}=await import('../src/engine.js');
+  const current={id:'a',text:'Hola.',level:1,skill:'literal'};
+  const other={id:'b',text:'Llueve.',level:2,skill:'literal'};
+  assert.equal(select([current,other],initial(),[],{excludeItem:'a'}).id,'b');
+  assert.equal(select([current,other],initial(),[],{excludeItem:'a',avoid:'llueve'}),undefined);
+  assert.equal(select([current],initial(),[],{excludeItem:'a'}),undefined);
+});

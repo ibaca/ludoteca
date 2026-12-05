@@ -176,13 +176,16 @@ function startPractice(chosen) {
 }
 function next(chosen) {
   const w=getWorld(db.world);
-  item=chosen??select(readingsFor(db.world,personalizedReadings()),db.model,db.events,{...db.settings,world:w.id});
+  const pool=readingsFor(db.world,personalizedReadings());
+  const settings={...db.settings,world:w.id};
+  item=chosen??select(pool,db.model,db.events,settings);
   if(!item){shell('<p>No hay actividades compatibles con los filtros.</p><button id="back">Volver</button>');bind('back',home);return}
+  const canReplace=!manualReading&&pool.some(other=>other.id!==item.id&&practiceEligible(other,settings));
   attempt=0;help=false;done=false;lastInteraction=performance.now();log('started');
   const rightIndex=item.answers.indexOf(item.correct);
   const answers=item.answers.map((text,index)=>({text,index}));
   for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
-  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+' · Texto de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Saltar lectura</button></div>','practice');
+  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+' · Texto de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button>'+(manualReading?'<button id="change-reading">Volver al mapa</button>':canReplace?'<button id="change-reading">Cambiar lectura</button>':'')+'</div>','practice');
   enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;},db.reading,privateCharacterWords(db.cast));
   function mark(state) {
     sessionSteps[session]=state;
@@ -193,9 +196,17 @@ function next(chosen) {
     help=true;log('hint');
     showReadingHint(root.querySelector('#message'),item.hint);
   }
-  function skip() {
+  function changeReading() {
     if(done)return;
-    done=true;mark('skip');log('skipped');advance();
+    if(manualReading) {
+      const level=item.level;
+      leave(()=>storyMap('level-'+level));
+      return;
+    }
+    const replacement=select(pool,db.model,db.events,{...settings,excludeItem:item.id});
+    if(!replacement)return;
+    mark('pending');
+    next(replacement);
   }
   root.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
     if(done||root.querySelector('.answer-dialog'))return;
@@ -209,18 +220,19 @@ function next(chosen) {
     if(correct) {
       done=true;sessionCorrect++;
       log('completed',{words:countWords(item.text),timeSource:'clock',attempt,help});
-      root.querySelectorAll('[data-answer],#hint,#skip').forEach(b=>b.disabled=true);
+      root.querySelectorAll('[data-answer],#hint,#change-reading').forEach(b=>b.disabled=true);
       answerDialog(root,{
         correct:true,message:'Encontraste la respuesta.',next:session===sessionSteps.length-1?'Terminar':'Siguiente reto',onNext:advance,
         onVote:vote=>vote===null?log('feedback.omitted'):log('feedback',{value:vote})
       });
     } else {
-      answerDialog(root,{message:'Vuelve a mirar el texto o pasa al siguiente reto.',onRetry:()=>button.focus(),
-        onHint:showHint,onNext:skip});
+      answerDialog(root,{message:'Vuelve a mirar el texto o pide una pista.',onRetry:()=>button.focus(),
+        onHint:showHint,onNext:manualReading||canReplace?changeReading:undefined,
+        alternativeLabel:manualReading?'Volver al mapa':'Cambiar lectura'});
     }
   });
   bind('hint',showHint);
-  bind('skip',skip);
+  bind('change-reading',changeReading);
   root.querySelector('#reading-story').focus({preventScroll:true});
 }
 function advance() {
@@ -229,7 +241,7 @@ function advance() {
   if(sessionCorrect&&!manualReading)log('session.completed');
   const currentLevel=item.level;
   item=null;
-  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 '+(manualReading?(sessionCorrect?'¡Lectura completada!':'Lectura saltada'):'¡Práctica terminada!')+'</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de '+sessionSteps.length+'.</p><div class="row"><button id="back">← Inicio</button><button id="end-map">Mapa de historias</button>'+(!manualReading?'<button class="primary" id="again">Otra partida</button>':'')+'</div></section>',null,true);
+  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 '+(manualReading?'¡Lectura completada!':'¡Práctica terminada!')+'</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de '+sessionSteps.length+'.</p><div class="row"><button id="back">← Inicio</button><button id="end-map">Mapa de historias</button>'+(!manualReading?'<button class="primary" id="again">Otra partida</button>':'')+'</div></section>',null,true);
   bind('back',home);bind('end-map',()=>storyMap(manualReading?'level-'+currentLevel:'readings'));bind('again',()=>startPractice());
   root.querySelector('#reading-end').focus();
 }

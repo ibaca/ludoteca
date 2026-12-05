@@ -9,7 +9,7 @@ export function stepsMarkup(states,current,noun='Reto') {
 }
 
 // A native modal makes the background inert, including touch and keyboard input.
-export function answerDialog(root,{correct=false,message,next='Siguiente',onNext,onRetry,onHint,onVote}) {
+export function answerDialog(root,{correct=false,message,next='Siguiente',onNext,onRetry,onHint,onVote,alternativeLabel}) {
   if(root.querySelector('.answer-dialog'))return;
   const dialog=document.createElement('dialog');
   dialog.className='answer-dialog '+(correct?'answer-good':'answer-try');
@@ -26,16 +26,22 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
       : '<div class="answer-choices">'+
         '<button class="primary dialog-action" data-act="retry" autofocus><span aria-hidden="true">🔁</span> Reintentar</button>'+
         '<button class="dialog-action" data-act="hint"><span aria-hidden="true">💡</span> Ver pista</button>'+
-        '<button class="dialog-action" data-act="next" aria-label="Siguiente sin acertar"><span aria-hidden="true">➡️</span> Siguiente</button></div>');
+        (onNext?'<button class="dialog-action" data-act="next" aria-label="Siguiente sin acertar"><span aria-hidden="true">➡️</span> <span data-alternative>Siguiente</span></button>':'')+'</div>');
   dialog.querySelector('#answer-detail').textContent=message;
   if(correct)dialog.querySelector('[data-next-label]').textContent=next;
+  if(!correct&&alternativeLabel&&onNext){
+    const alternative=dialog.querySelector('[data-act=next]');
+    alternative.setAttribute('aria-label',alternativeLabel);
+    alternative.querySelector('[data-alternative]').textContent=alternativeLabel;
+  }
   let vote=null;
   function close(action) {
     dialog.close();
     dialog.remove();
     action?.();
   }
-  dialog.querySelector('[data-act=next]').onclick=()=>close(()=>{
+  const nextButton=dialog.querySelector('[data-act=next]');
+  if(nextButton)nextButton.onclick=()=>close(()=>{
     if(correct)onVote?.(vote);
     onNext();
   });
