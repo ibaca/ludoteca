@@ -1,6 +1,9 @@
+export const readingFonts=[
+  ['system','Del dispositivo'],['andika','Andika (iniciación a la lectura)'],['opendyslexic','OpenDyslexic']
+];
 const defaults={font:'system',size:'normal',spacing:'normal',punctuation:'natural'};
 const values={
-  font:['system','andika','opendyslexic'],
+  font:readingFonts.map(([id])=>id),
   size:['normal','large','larger'],
   spacing:['normal','roomy'],
   punctuation:['natural','marked','lines']

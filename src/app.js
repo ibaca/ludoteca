@@ -4,7 +4,7 @@ import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolve
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {elfStory} from './elves.js';
 import {lanternStory,lanternAllowed,personalizeStory,playLantern,usableLantern} from './lantern.js';
-import {applyReadingStyle, readingOptions, renderReading} from './reading-format.js';
+import {applyReadingStyle, readingFonts, readingOptions, renderReading} from './reading-format.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
@@ -81,7 +81,7 @@ function changeWorld() {
 function readingFields(value) {
   const prefs=readingOptions(value);
   const fields=[
-    ['font','Tipo de letra',[['system','Del dispositivo'],['andika','Andika (iniciación a la lectura)'],['opendyslexic','OpenDyslexic']]],
+    ['font','Tipo de letra',readingFonts],
     ['size','Tamaño de letra',[['normal','Normal'],['large','Grande'],['larger','Muy grande']]],
     ['spacing','Espacio entre letras',[['normal','Normal'],['roomy','Un poco más']]],
     ['punctuation','Inicio y final de frase',[['natural','Como en un libro'],['marked','Marcar mayúscula y punto'],['lines','Marcar y separar frases']]]
@@ -159,7 +159,7 @@ function home() {
     '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button></section>'+
     '<section class="panel game-card trace-card"><span class="game-icon" aria-hidden="true">✏️</span><h3>El camino de las letras</h3><p>Practica cómo se dibuja una letra o un número.</p><button id="trace-launch">Practicar trazos</button></section></div>');
   bind('change-world',changeWorld);
-  bind('trace-launch',()=>playTracing(root,shell,home));
+  bind('trace-launch',()=>playTracing(root,shell,home,db,save));
   bind('home-map',()=>storyMap());
   bind('elves',()=>launchAdventure('elves'));
   bind('lantern',()=>launchAdventure('lantern'));

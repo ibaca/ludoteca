@@ -142,3 +142,13 @@ header:has(#game-home){position:sticky;top:0;z-index:2;background:color-mix(in s
 .trace-pad.trace-is-ready{border-color:#63935d}
 /* Keep the hidden model measurable for detecting a finished attempt. */
 .trace-pad .trace-model[hidden]{display:inline;visibility:hidden}
+.trace-font-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px;font-weight:700}
+.trace-font-label select{min-width:0;max-width:100%}.trace-game .trace-tile,.trace-font-sample{font-family:var(--read-font,system-ui),sans-serif;font-weight:400}
+.trace-tile{display:grid;place-items:center;gap:2px;min-height:68px;line-height:1.04}.trace-tile .trace-stars{font:700 clamp(10px,3.8vw,15px)/1.15 system-ui,sans-serif}
+.trace-title{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.trace-font-sample{display:grid;place-items:center;min-width:46px;min-height:46px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:30px;line-height:1.1}
+.trace-total{border-radius:999px;background:#fff1cb;color:#653d0a;padding:5px 10px;font-size:15px;font-weight:750}
+.trace-stars{display:inline-block;color:#825000;font-size:1.4em;font-weight:750;white-space:nowrap;letter-spacing:.025em}
+.trace-star-empty{color:#626665}.trace-score{padding:10px 12px;border-radius:16px;border:1px solid #e8c773;background:#fff6dd;color:#4f3514;margin:8px 0}
+.trace-score>strong{margin-inline-start:.5em}.trace-score p{margin:2px 0;font-size:16px}.trace-score small{display:block;font-size:13px;font-weight:650}
+.trace-star-help{font-size:15px;margin-top:12px}.trace-star-help summary{font-weight:700}.trace-star-help p{margin:6px 0}

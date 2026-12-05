@@ -1,4 +1,5 @@
-import {readyToCompare} from './trace-coverage.js';
+import {readyToCompare,scoreTrace} from './trace-coverage.js';
+import {readingFonts,readingOptions} from './reading-format.js';
 
 const stroke=(d,arrow,x,y)=>({d,arrow,x,y});
 export const glyphs={
@@ -23,6 +24,29 @@ export const glyphs={
     stroke('M105 99 H152','M105 99 H133',105,99)]}
 };
 export const glyphOrder=['S','s','b','d','2','3','5','7'];
+const lowercaseS={
+  andika:stroke('M150 91 C133 80 101 80 94 99 C84 125 141 118 150 142 C159 172 110 175 86 158','M150 91 Q129 80 111 86',150,91),
+  opendyslexic:stroke('M146 91 C127 77 103 83 98 99 C91 122 131 122 145 135 C163 160 133 176 108 166 Q92 162 82 155','M146 91 Q127 78 110 85',146,91)
+};
+export function tracingFont(choice,reading) {
+  return readingFonts.some(([id])=>id===choice)?choice:readingOptions(reading).font;
+}
+export function traceGlyph(key,font) {
+  const shape=key==='s'&&Object.hasOwn(lowercaseS,font)?lowercaseS[font]:null;
+  return shape?{...glyphs[key],strokes:[shape]}:glyphs[key];
+}
+export function traceBests(value) {
+  return Object.fromEntries(glyphOrder.map(key=>[key,[0,1,2,3].includes(value?.[key])?value[key]:0]));
+}
+export function withTraceBest(saved,key,stars) {
+  const bests=traceBests(saved);
+  if(glyphOrder.includes(key)&&[0,1,2,3].includes(stars))bests[key]=Math.max(bests[key],stars);
+  return bests;
+}
+const countStars=bests=>Object.values(bests).reduce((a,b)=>a+b,0);
+const starsMarkup=(n,withLabel=true)=>'<span class="trace-stars"'+(withLabel?' role="img" aria-label="'+n+' de 3 estrellas"':' aria-hidden="true"')+'>'+
+  '<span>'+('★'.repeat(n))+'</span><span class="trace-star-empty">'+('☆'.repeat(3-n))+'</span></span>';
+
 const phases=['Con guía','De memoria','En papel'];
 const titles=['Sigue el camino','Prueba de memoria','¡Ronda terminada!'];
 
@@ -95,36 +119,55 @@ function bindInk(svg,paths,onInk) {
   };
 }
 
-export function playTracing(root,shell,home) {
-  let key='S',phase=0,guide=false,paths=[];
+export function playTracing(root,shell,home,profile,save) {
+  let key='S',phase=0,guide=false,paths=[],result=null;
+  let fontChoice=readingFonts.some(([id])=>id===profile.traceFont)?profile.traceFont:'reading';
+  let bests=traceBests(profile.traceStars);
+  const fonts=[['reading','La misma que en Lectura'],...readingFonts];
+  const font=()=>tracingFont(fontChoice,profile.reading);
   const on=(id,fn)=>root.querySelector('#'+id)?.addEventListener('click',fn);
   const frame=html=>{
-    shell('<section class="trace-game">'+html+'</section>',null,true);
+    shell('<section class="trace-game" data-read-font="'+font()+'">'+html+'</section>',null,true);
     root.querySelector('.trace-game h2').focus();
   };
   function choose() {
-    frame('<div class="row"><button id="trace-home">← Inicio</button></div><h2 tabindex="-1">✏️ El camino de las letras</h2>'+
+    paths=[];result=null;
+    frame('<div class="row"><button id="trace-home">← Inicio</button><span class="trace-total"><span aria-hidden="true">⭐</span> '+countStars(bests)+' de '+(glyphOrder.length*3)+' estrellas</span></div><h2 tabindex="-1">✏️ El camino de las letras</h2>'+
       '<p class="trace-copy">Elige una letra o un número. Síguelo con el dedo o hazlo en papel.</p>'+
+      '<label class="trace-font-label" for="trace-font">Tipo de letra <select id="trace-font">'+fonts.map(([id,label])=>
+        '<option value="'+id+'"'+(id===fontChoice?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
       '<fieldset class="trace-picker"><legend>Letras</legend><div class="trace-tiles">'+glyphOrder.slice(0,4).map(tile).join('')+'</div></fieldset>'+
-      '<fieldset class="trace-picker"><legend>Números</legend><div class="trace-tiles">'+glyphOrder.slice(4).map(tile).join('')+'</div></fieldset>');
+      '<fieldset class="trace-picker"><legend>Números</legend><div class="trace-tiles">'+glyphOrder.slice(4).map(tile).join('')+'</div></fieldset>'+
+      '<details class="trace-star-help"><summary>¿Cómo consigo estrellas?</summary><p>Al comparar: una por intentarlo, dos al completar la forma y tres si además va claramente hacia el lado del modelo. Puedes probar en papel sin estrellas.</p></details>');
     on('trace-home',home);
+    const selectFont=root.querySelector('#trace-font');
+    selectFont.onchange=()=>{
+      fontChoice=selectFont.value;
+      profile.traceFont=fontChoice;save();
+      root.querySelector('.trace-game').dataset.readFont=font();
+    };
     root.querySelectorAll('[data-trace-pick]').forEach(button=>button.onclick=()=>{
-      key=button.dataset.tracePick;phase=0;guide=false;paths=[];render();
+      key=button.dataset.tracePick;phase=0;guide=false;paths=[];result=null;render();
     });
   }
   function tile(value) {
-    return '<button class="trace-tile" data-trace-pick="'+value+'" aria-label="'+glyphs[value].label+'">'+value+'</button>';
+    return '<button class="trace-tile" data-trace-pick="'+value+'" aria-label="'+glyphs[value].label+'" aria-describedby="trace-stars-'+value+'">'+
+      '<span>'+value+'</span>'+starsMarkup(bests[value],false)+'<span id="trace-stars-'+value+'" class="sr-only">'+bests[value]+' de 3 estrellas</span></button>';
   }
   function render() {
-    const glyph=glyphs[key];
+    const glyph=traceGlyph(key,font());
     const intro='<p class="world-trail"><span aria-hidden="true">'+glyph.icon+'</span> '+glyph.label+' · Paso '+(phase+1)+' de 3</p>'+
       '<ol class="trace-phases" aria-label="Pasos">'+phases.map((label,i)=>'<li'+(i===phase?' aria-current="step"':'')+'>'+label+'</li>').join('')+'</ol>'+
-      '<h2 tabindex="-1">'+titles[phase]+'</h2>';
+      '<div class="trace-title"><h2 tabindex="-1">'+titles[phase]+'</h2><span class="trace-font-sample" aria-hidden="true">'+key+'</span></div>';
     const help=phase===0?glyph.hint:phase===1?(guide?glyph.hint:'Dibuja la forma desde el punto verde. También puedes hacerlo en papel.') :glyph.paper;
     const actions=phase===0?'<button id="trace-demo">Ver el trazo</button><button id="trace-clear">Borrar</button><button class="primary" id="trace-next">Probar de memoria</button>':
       phase===1?'<button id="trace-clear">Borrar</button><button id="trace-guide" aria-pressed="'+guide+'">'+(guide?'Ocultar guía':'Ver guía')+'</button><button class="primary" id="trace-next">Comparar</button>':
       '<button id="trace-repeat">Repetir</button><button class="primary" id="trace-done">Elegir otra</button>';
-    frame('<div class="row"><button id="trace-choose">← Cambiar letra o número</button></div>'+intro+
+    const score=result?.stars?'<div class="trace-score">'+starsMarkup(result.stars,false)+'<strong>'+result.stars+' de 3 estrellas</strong><p>'+
+      (result.stars===3?'¡La forma va hacia el lado del modelo!':result.orientation==='mirror'?'La curva parece ir hacia el otro lado. Compara los dos dibujos.':
+        result.stars===2?'¡Forma completa! Mira si las curvas van hacia el mismo lado.':'¡Buen intento! Mira el modelo y prueba otra vez cuando quieras.')+
+      '</p><small>Mejor resultado para '+key+': '+bests[key]+' de 3 · Total: '+countStars(bests)+' estrellas</small></div>':'';
+    frame('<div class="row"><button id="trace-choose">← Cambiar letra o número</button></div>'+intro+score+
       '<p class="trace-copy" id="trace-instruction">'+help+'</p>'+padMarkup(glyph,phase,guide)+
       (phase===2?'<p class="muted">'+(paths.length?'La línea clara es el modelo. Mira en qué dirección va el tuyo.':'Usa el modelo para comparar con tu papel.')+'</p>':
         '<p class="trace-status" id="trace-status" role="status"></p>')+
@@ -168,11 +211,19 @@ export function playTracing(root,shell,home) {
     on('trace-clear',clear);
     on('trace-guide',()=>{guide=!guide;render();root.querySelector('#trace-guide').focus();});
     on('trace-next',()=>{
+      if(phase===1){
+        // Preview the drawing in memory, then keep the best count only; no strokes are saved.
+        result=scoreTrace(paths,model,key);
+        if(result.stars>bests[key]){
+          bests=withTraceBest(bests,key,result.stars);
+          profile.traceStars=bests;save();
+        }
+      }
       phase++;
       if(phase===1)paths=[];
       guide=false;render();
     });
-    on('trace-repeat',()=>{phase=0;guide=false;paths=[];render();});
+    on('trace-repeat',()=>{phase=0;guide=false;paths=[];result=null;render();});
     on('trace-done',choose);
   }
   choose();

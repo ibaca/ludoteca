@@ -58,3 +58,23 @@ test('a b needs a bowl and stem while seven does not require the optional bar',a
   const seven=[[78,32],[110,32],[140,32],[163,32],[148,62],[132,98],[117,131],[101,165]];
   assert.equal(readyToCompare([seven],[seven,[[105,99],[132,99],[152,99]]],'7'),true);
 });
+
+test('font override follows reading by default and changes the lowercase s guide',async()=>{
+  const {tracingFont,traceGlyph}=await import('../src/tracing.js');
+  assert.equal(tracingFont('reading',{font:'andika'}),'andika');
+  assert.equal(tracingFont('opendyslexic',{font:'andika'}),'opendyslexic');
+  assert.equal(tracingFont('unsupported',{}),'system');
+  const variants=['system','andika','opendyslexic'].map(font=>traceGlyph('s',font).strokes[0].d);
+  assert.equal(new Set(variants).size,3);
+  assert.equal(traceGlyph('b','andika'),glyphs.b);
+});
+test('only the best stars count, independently for each symbol',async()=>{
+  const {traceBests,withTraceBest}=await import('../src/tracing.js');
+  const old={s:2,S:1,foo:999};
+  assert.deepEqual(withTraceBest(old,'s',1),traceBests(old));
+  assert.equal(withTraceBest(old,'s',3).s,3);
+  assert.equal(withTraceBest(old,'s',3).S,1);
+  assert.equal(withTraceBest(old,'s',4).s,2);
+  assert.equal(withTraceBest(old,'foo',3).foo,undefined);
+  assert.equal(old.s,2);
+});
