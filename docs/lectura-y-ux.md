@@ -16,3 +16,10 @@
 
 - En Familia distingue lecturas superadas, partidas, palabras de los textos completados y tiempo. Tiempo visible no equivale a atención. El tiempo total puede incluir segundo plano; los menús no cuentan.
 - Los mundos cambian el aspecto y dan prioridad a sus lecturas en la práctica corta. El nivel orienta la dificultad del juego, no diagnostica ni equivale al curso escolar.
+
+### Mapa de historias
+
+- La barra corresponde solo a la partida: cinco retos adaptativos o los capítulos de la aventura. La dificultad de un texto no es el número de capítulo ni un desbloqueo.
+- Inicio y Familia dan acceso al mapa por perfil. Muestra lecturas por dificultad y mundo, capítulos alternativos y rutas reproducibles. La portada conserva los accesos rápidos para jugar sin tener que elegir detalles.
+- «Saltar lectura» consume el reto actual y pide el siguiente al selector adaptativo. Elegir un texto en el mapa no recalcula el nivel y no cuenta como partida adaptativa; si se supera, suma a las lecturas.
+- Un final alcanzado no significa que se hayan acertado todos sus capítulos. Los capítulos se marcan por acierto individual; las rutas se cuentan desde que el juego registra su recorrido completo. Si ya hay guardado de un cuento, probar una ruta concreta desde el mapa no lo sobrescribe.

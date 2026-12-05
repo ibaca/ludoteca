@@ -1,20 +1,25 @@
+import {branchRoutes,catalogProgress,practiceEligible} from './catalog.js';
 import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {elfStory} from './elves.js';
-import {playLantern,usableLantern} from './lantern.js';
+import {lanternStory,lanternAllowed,personalizeStory,playLantern,usableLantern} from './lantern.js';
 import {applyReadingStyle, readingOptions, renderReading} from './reading-format.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
-import {playPizza} from './pizza.js';
+import {playPizza,allowed as pizzaAllowed,pizzaRoutes,pizzaTitles} from './pizza.js';
 import {key, avatars, cleanName, readProfiles, createProfile} from './profiles.js';
 import {update,select,engagement,readingLevel} from './engine.js?v=3';
 import {items as forestItems,readBaseItems} from './content.js';
 import {getWorld, worlds, worldItems, readWorldItems, readingsFor} from './worlds.js';
 const items=[...forestItems,...worldItems];
+const adventureCatalog=[elfStory,lanternStory].map(story=>({...story,story,routes:branchRoutes(story),
+  chapters:Object.entries(story.nodes).map(([id,node])=>({id,title:node.title,step:node.step})).sort((a,b)=>a.step-b.step)}));
+adventureCatalog.push({id:'pizza',title:'La pizza de la fiesta',icon:'🍕',total:pizzaTitles.length,routes:pizzaRoutes,
+  chapters:pizzaTitles.map((title,step)=>({id:step+1,title,step}))});
 const root=document.querySelector('#app');
 const household=readProfiles(localStorage);
-let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all';
+let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all', manualReading=false;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(household));return true}catch{
   root.querySelector('#storage-warning')?.removeAttribute('hidden');return false;
 }};
@@ -149,27 +154,35 @@ function home() {
   const resumeElves=usableLantern(db.elves,elfStory)&&db.elves.phase!=='finished';
   shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button id="change-world">Cambiar mundo</button></div></div>'+
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
-    '<div class="game-cards"><section class="panel game-card christmas-card"><span class="game-icon" aria-hidden="true">🎄</span><h3>El escondite de los elfos</h3><p>Sigue las pistas y descubre qué travesura han preparado.</p><button class="primary" id="elves">'+(resumeElves?'Retomar la búsqueda':'Buscar a los elfos')+'</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">Jugar a las historias</button></section>'+
+    '<div class="row catalog-launch"><button id="home-map">🗺️ Mapa de historias</button></div><div class="game-cards"><section class="panel game-card christmas-card"><span class="game-icon" aria-hidden="true">🎄</span><h3>El escondite de los elfos</h3><p>Sigue las pistas y descubre qué travesura han preparado.</p><button class="primary" id="elves">'+(resumeElves?'Retomar la búsqueda':'Buscar a los elfos')+'</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">Jugar a las historias</button></section>'+
     '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button></section></div>');
   bind('change-world',changeWorld);
-  bind('elves',()=>playLantern(root,shell,home,db,save,log,elfStory));
-  bind('lantern',()=>playLantern(root,shell,home,db,save,log));
-  bind('pizza', () => playPizza(root, shell, home, db.settings, log, db.reading, db.cast));
-  bind('start', startPractice);
+  bind('home-map',()=>storyMap());
+  bind('elves',()=>launchAdventure('elves'));
+  bind('lantern',()=>launchAdventure('lantern'));
+  bind('pizza',()=>launchAdventure('pizza'));
+  bind('start',()=>startPractice());
 }
-function startPractice() {
-  session=0;sessionCorrect=0;sessionSteps=Array(5).fill('pending');next();
+function launchAdventure(id,route) {
+  const map=()=>storyMap(id);
+  const adventure=adventureCatalog.find(a=>a.id===id);
+  if(adventure.story)playLantern(root,shell,home,db,save,log,adventure.story,{route,map});
+  else playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{route,map});
 }
-function next() {
+const personalizedReadings=()=>[...readBaseItems(db.cast),...readWorldItems(db.cast)];
+function startPractice(chosen) {
+  manualReading=Boolean(chosen);
+  session=0;sessionCorrect=0;sessionSteps=Array(chosen?1:5).fill('pending');next(chosen);
+}
+function next(chosen) {
   const w=getWorld(db.world);
-  const personalized=[...readBaseItems(db.cast),...readWorldItems(db.cast)];
-  item=select(readingsFor(db.world,personalized),db.model,db.events,{...db.settings,world:w.id});
+  item=chosen??select(readingsFor(db.world,personalizedReadings()),db.model,db.events,{...db.settings,world:w.id});
   if(!item){shell('<p>No hay actividades compatibles con los filtros.</p><button id="back">Volver</button>');bind('back',home);return}
   attempt=0;help=false;done=false;lastInteraction=performance.now();log('started');
   const rightIndex=item.answers.indexOf(item.correct);
   const answers=item.answers.map((text,index)=>({text,index}));
   for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
-  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">Reto '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div>','practice');
+  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+' · Texto de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Saltar lectura</button></div>','practice');
   enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;},db.reading,privateCharacterWords(db.cast));
   function mark(state) {
     sessionSteps[session]=state;
@@ -190,7 +203,7 @@ function next() {
     attempt++;
     const correct=answers[Number(button.dataset.answer)].index===rightIndex;
     log('answer',{correct,attempt,help,gapMs:performance.now()-lastInteraction});
-    db.model=update(db.model,item,{first:attempt===1,correct,help});
+    if(!manualReading)db.model=update(db.model,item,{first:attempt===1,correct,help});
     save();lastInteraction=performance.now();
     mark(correct?'correct':'retry');
     if(correct) {
@@ -198,7 +211,7 @@ function next() {
       log('completed',{words:countWords(item.text),timeSource:'clock',attempt,help});
       root.querySelectorAll('[data-answer],#hint,#skip').forEach(b=>b.disabled=true);
       answerDialog(root,{
-        correct:true,message:'Encontraste la respuesta.',next:session===4?'Terminar':'Siguiente reto',onNext:advance,
+        correct:true,message:'Encontraste la respuesta.',next:session===sessionSteps.length-1?'Terminar':'Siguiente reto',onNext:advance,
         onVote:vote=>vote===null?log('feedback.omitted'):log('feedback',{value:vote})
       });
     } else {
@@ -212,19 +225,67 @@ function next() {
 }
 function advance() {
   session++;
-  if(session<5){next();return}
-  if(sessionCorrect)log('session.completed');
+  if(session<sessionSteps.length){next();return}
+  if(sessionCorrect&&!manualReading)log('session.completed');
+  const currentLevel=item.level;
   item=null;
-  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 ¡Práctica terminada!</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de 5.</p><div class="row"><button id="back">← Inicio</button><button class="primary" id="again">Otra partida</button></div></section>',null,true);
-  bind('back',home);bind('again',startPractice);
+  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 '+(manualReading?(sessionCorrect?'¡Lectura completada!':'Lectura saltada'):'¡Práctica terminada!')+'</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de '+sessionSteps.length+'.</p><div class="row"><button id="back">← Inicio</button><button id="end-map">Mapa de historias</button>'+(!manualReading?'<button class="primary" id="again">Otra partida</button>':'')+'</div></section>',null,true);
+  bind('back',home);bind('end-map',()=>storyMap(manualReading?'level-'+currentLevel:'readings'));bind('again',()=>startPractice());
   root.querySelector('#reading-end').focus();
+}
+function storyMap(open='') {
+  const readings=personalizedReadings();
+  const recent=catalogProgress(db.events);
+  const stateLabel=n=>['Pendiente','Empezada','Saltada','Superada'][n??0];
+  const adventures=adventureCatalog.map(a=>{
+    const current=a.story&&usableLantern(db[a.id],a.story)&&db[a.id].phase!=='finished'?db[a.id]:null;
+    const available=a.story?lanternAllowed(db.settings,personalizeStory(a.story,db.cast)):pizzaAllowed(db.settings,db.cast);
+    const routeCount=a.routes.filter(r=>recent.routes.has(a.id+'/'+r.id)).length;
+    const finished=recent.finishes.get(a.id)??0;
+    const marker=current?'En curso · capítulo '+(a.story.nodes[current.node].step+1)+' de '+a.total:
+      routeCount||finished?'Con finales alcanzados':a.chapters.some(c=>recent.chapters.has(a.id+'/'+c.id))?'Empezada':'Pendiente';
+    return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong><span>'+marker+' · '+a.total+' capítulos por partida · '+routeCount+'/'+a.routes.length+' rutas registradas</span></summary>'+
+      (!available?'<p class="muted">No disponible con los filtros actuales de Familia.</p>':'')+
+      '<button data-free="'+a.id+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':'Jugar eligiendo sobre la marcha')+'</button>'+
+      '<h3>Rutas y variantes</h3>'+(current?'<p class="muted">Probar una ruta no cambia el punto guardado del cuento.</p>':'')+'<ul class="catalog-list">'+a.routes.map((r,i)=>{
+        const plays=recent.routes.get(a.id+'/'+r.id)??0;
+        return '<li><div><strong>'+esc(r.label)+'</strong><span>'+(plays?'Final alcanzado · '+plays+(plays===1?' vez':' veces'):'Sin final registrado')+'</span></div><button data-game="'+a.id+'" data-route="'+i+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button></li>';
+      }).join('')+'</ul>'+
+      '<details><summary>Ver todos los capítulos y su estado</summary><ul class="catalog-list">'+a.chapters.map(c=>
+        '<li><div><strong>'+(c.step+1)+'. '+esc(c.title)+'</strong><span>'+stateLabel(recent.chapters.get(a.id+'/'+c.id))+'</span></div></li>'
+      ).join('')+'</ul></details></details>';
+  }).join('');
+  const levels=[1,2,3].map(level=>{
+    const group=readings.filter(r=>r.level===level);
+    const count=group.filter(r=>recent.readings.get(r.id)===3).length;
+    return '<details id="map-level-'+level+'"'+(open==='level-'+level?' open':'')+'><summary>Nivel '+level+' · '+labels[level]+' ('+count+'/'+group.length+' superadas)</summary><ul class="catalog-list">'+group.map(r=>{
+      const available=practiceEligible(r,db.settings);
+      const played=recent.readings.get(r.id)===3;
+      const title=r.text.match(/^.*?[.!?](?=\s|$)/u)?.[0]??r.text;
+      return '<li><div><strong>'+esc(title)+'</strong><span>'+esc(r.world?getWorld(r.world).name:'Todos los mundos')+' · '+stateLabel(recent.readings.get(r.id))+(available?'':' · Filtrada')+'</span></div><button data-reading="'+r.id+'" aria-label="'+(played?'Repetir: ':'Leer: ')+esc(title)+'"'+(available?'':' disabled')+'>'+(played?'Repetir':'Leer')+'</button></li>';
+    }).join('')+'</ul></details>';
+  }).join('');
+  shell('<section class="catalog"><h2 tabindex="-1" id="catalog-title">🗺️ Mapa de historias</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><p class="muted">La barra de cada partida solo muestra sus pasos. Aquí puedes elegir una lectura, ver el progreso y probar cualquier ruta sin desbloquear niveles.</p><div class="row catalog-launch"><button id="catalog-home">← Inicio</button><button id="catalog-family">Familia</button></div>'+
+    '<h3>Aventuras con capítulos</h3>'+adventures+
+    '<p class="muted">El mapa distingue llegar a un final y acertar cada capítulo. Las rutas cuentan desde esta actualización; las lecturas y capítulos anteriores conservan su propio historial.</p>'+
+    '<details class="panel catalog-group" id="map-readings"'+(open.startsWith('level-')||open==='readings'?' open':'')+'><summary><strong>📖 Lecturas cortas</strong><span>'+readings.length+' textos · 3 niveles de dificultad</span></summary><p class="muted">En una partida normal el juego elige cinco textos. Desde aquí eliges uno sin recalcular el nivel del perfil.</p>'+levels+'</details></section>');
+  bind('catalog-home',home);bind('catalog-family',panel);
+  root.querySelectorAll('[data-free]').forEach(button=>button.onclick=()=>launchAdventure(button.dataset.free));
+  root.querySelectorAll('[data-route]').forEach(button=>button.onclick=()=>{
+    const a=adventureCatalog.find(a=>a.id===button.dataset.game);
+    launchAdventure(a.id,a.routes[Number(button.dataset.route)]);
+  });
+  root.querySelectorAll('[data-reading]').forEach(button=>button.onclick=()=>startPractice(readings.find(r=>r.id===button.dataset.reading)));
+  const target=open?document.getElementById('map-'+open)?.querySelector('summary'):null;
+  (target??root.querySelector('#catalog-title')).focus();
+  if(target)target.scrollIntoView({block:'start'});
 }
 function panel() {
   const e=engagement(db.events);
   const n=summarize(db,items,period);
   const fmt=new Intl.NumberFormat('es-ES');
   const card=(label,number,detail='')=>'<div class="metric-card"><dt>'+label+'</dt><dd>'+number+'</dd>'+(detail?'<dd class="muted">'+detail+'</dd>':'')+'</div>';
-  shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools"><button id="edit-profile">Editar perfil</button><button id="adjust-reading">🔤 Ajustar lectura</button></div>'+
+  shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools"><button id="family-map">🗺️ Mapa de historias</button><button id="edit-profile">Editar perfil</button><button id="adjust-reading">🔤 Ajustar lectura</button></div>'+
     '<section class="panel"><h3>Actividad de lectura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
     [['all','Desde el inicio'],['week','Últimos 7 días'],['today','Hoy']].map(([value,label])=>'<option value="'+value+'"'+(period===value?' selected':'')+'>'+label+'</option>').join('')+
     '</select><dl class="metrics-grid">'+
@@ -243,6 +304,7 @@ function panel() {
   root.querySelector('#metric-period').addEventListener('change',event=>{
     period=event.target.value;panel();root.querySelector('#metric-period').focus();
   });
+  bind('family-map',()=>storyMap());
   bind('edit-profile',()=>editProfile(db));
   bind('adjust-reading',()=>editProfile(db,true));
   bind('settings',()=>{db.settings.maxWords=Math.max(1,Math.min(100,Number(document.getElementById('words').value)||100));db.settings.avoid=document.getElementById('avoid').value.trim();save();panel();});

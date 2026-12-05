@@ -16,6 +16,12 @@ const steps = [
 ];
 
 export const total = steps.length;
+export const pizzaTitles=steps.map(([title])=>title);
+const shapeOptions=[['round','Redonda'],['heart','Corazón']];
+const toppingOptions=[['olive','Aceitunas'],['mushroom','Champiñones']];
+export const pizzaRoutes=shapeOptions.flatMap(([shape,shapeLabel])=>toppingOptions.map(([topping,toppingLabel])=>({
+  id:shape+'/'+topping, shape, topping, label:shapeLabel+' · '+toppingLabel
+})));
 const pizzaNames=cast=>characterResolver(cast,{A:'Sol',B:'Leo',C:'Ariel'});
 export function chapter(index, pick, cast) {
   const [title, body, question, answers, correct, hint, icon, reveal] = steps[index];
@@ -52,12 +58,12 @@ function visual(index, pick, message) {
   return '<figure class="pizza-visual" aria-label="'+title+'">'+svg+'<figcaption>'+(message||title)+'</figcaption></figure>';
 }
 
-export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast) {
+export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast, {route,map=home}={}) {
   const playable=allowed(settings,cast);
   const privateWords=privateCharacterWords(cast);
   let index = 0;
-  let pick = {};
-  let results = Array(total).fill('pending');
+  const pick = route?{shape:route.shape,topping:route.topping}:{};
+  const results = Array(total).fill('pending');
   const button = (id, action) => root.querySelector('#'+id).addEventListener('click',action);
   const frame = html => {
     shell('<div class="pizza-game">'+html+'</div>',playable&&index<total?'pizza':null,true);
@@ -66,12 +72,12 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
 
   function render() {
     if (index === total) {
-      frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>'+pizzaNames(cast)('Has llegado al final. {{B:Leo}} llega, sonríe y prueba su trozo.')+'</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-again">Hacer otra pizza</button></div>');
+      frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>'+pizzaNames(cast)('Has llegado al final. {{B:Leo}} llega, sonríe y prueba su trozo.')+'</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-map">Ver mapa de historias</button></div>');
       button('pizza-back',home);
-      button('pizza-again', () => { index=0; pick={}; results=Array(total).fill('pending'); render(); });
+      button('pizza-map',map);
       return;
     }
-    const choice = index === 1 && !pick.shape ? ['shape','¿Qué forma le das a la masa?', [['round','Redonda'],['heart','Corazón']]] : index === 3 && !pick.topping ? ['topping','¿Cuál será tu ingrediente secreto?', [['olive','Aceitunas'],['mushroom','Champiñones']]] : null;
+    const choice = index === 1 && !pick.shape ? ['shape','¿Qué forma le das a la masa?', shapeOptions] : index === 3 && !pick.topping ? ['topping','¿Cuál será tu ingrediente secreto?', toppingOptions] : null;
     const label='Capítulo '+(index+1)+' de '+total;
     const bar='<p class="muted">'+label+'</p><div id="pizza-steps">'+stepsMarkup(results,index,'Capítulo')+'</div>';
     if (choice) {
@@ -90,7 +96,10 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     }
     function advance() {
       index++;
-      if(index===total&&results.includes('correct'))log('pizza.completed');
+      if(index===total) {
+        if(results.includes('correct'))log('pizza.completed');
+        log('pizza.routeFinished',{route:pick.shape+'/'+pick.topping});
+      }
       render();
     }
     function showHint() {

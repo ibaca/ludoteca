@@ -45,7 +45,7 @@ export const lanternStory={
   end:'¡Encontraste el farol!',nodes:lanternNodes
 };
 export function beginLantern(story=lanternStory) {
-  return {node:'start',phase:'reading',marks:Array(story.total).fill('pending')};
+  return {node:'start',phase:'reading',marks:Array(story.total).fill('pending'),trail:['start']};
 }
 export function usableLantern(state,story=lanternStory) {
   return state&&Object.hasOwn(story.nodes,state.node)&&
@@ -66,16 +66,17 @@ export function lanternAllowed(settings={},story=lanternStory) {
 export function nextLantern(state,choice,story=lanternStory) {
   if(!usableLantern(state,story))return null;
   const node=story.nodes[state.node];
+  const move=node=>({...state,node,phase:'reading',trail:state.trail?[...state.trail,node]:undefined});
   if(state.phase==='choice') {
     if(!node.choices.some(([key])=>key===choice))return null;
-    return {...state,node:choice,phase:'reading'};
+    return move(choice);
   }
   if(state.phase!=='result')return null;
   if(node.choices)return {...state,phase:'choice'};
-  if(node.next)return {...state,node:node.next,phase:'reading'};
+  if(node.next)return move(node.next);
   return {...state,phase:'finished'};
 }
-export function playLantern(root,shell,home,profile,save,log,story=lanternStory) {
+export function playLantern(root,shell,home,profile,save,log,story=lanternStory,{route,map=home}={}) {
   story=personalizeStory(story,profile.cast);
   const privateWords=privateCharacterWords(profile.cast);
   const {id,total}=story;
@@ -83,12 +84,13 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory)
     shell('<section class="panel"><h2>Este cuento no encaja con los filtros de Familia</h2><p>Puedes ajustar el límite de palabras o elegir otra lectura.</p><button id="branch-home">← Inicio</button></section>');
     root.querySelector('#branch-home').onclick=home;return;
   }
-  if(!usableLantern(profile[id],story)||profile[id].phase==='finished') {
+  let preview=route?beginLantern(story):null;
+  if(!preview&&(!usableLantern(profile[id],story)||profile[id].phase==='finished')) {
     profile[id]=beginLantern(story);save();
   }
-  const state=()=>profile[id];
+  const state=()=>preview??profile[id];
   function change(newState,kind,details={}) {
-    profile[id]=newState;
+    if(preview)preview=newState;else profile[id]=newState;
     if(kind)log(kind,details);else save();
   }
   function frame(html,playing=true) {
@@ -100,6 +102,7 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory)
     if(!next)return;
     const finished=next.phase==='finished'&&next.marks.includes('correct');
     change(next,finished?id+'.completed':undefined);
+    if(next.phase==='finished'&&next.trail)log(id+'.routeFinished',{route:next.trail.join('/')});
     render();
   }
   function render() {
@@ -108,14 +111,16 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory)
     const track='<div id="branch-steps">'+stepsMarkup(current.marks,current.phase==='finished'?-1:node.step,'Capítulo')+'</div>';
     const icon='<span aria-hidden="true" class="branch-icon">'+node.icon+'</span>';
     if(current.phase==='finished') {
-      frame('<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+story.end+'</h2><p>'+node.ending+'</p>'+track+'<div class="row"><button id="branch-home">← Inicio</button><button id="branch-replay" class="primary">Probar otro camino</button></div></section>',false);
+      frame('<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+story.end+'</h2><p>'+node.ending+'</p>'+track+'<div class="row"><button id="branch-home">← Inicio</button><button id="branch-map" class="primary">Ver mapa de historias</button></div></section>',false);
       root.querySelector('#branch-home').onclick=home;
-      root.querySelector('#branch-replay').onclick=()=>{change(beginLantern(story));render();};
+      root.querySelector('#branch-map').onclick=map;
       return;
     }
     const intro='<p class="world-trail">'+story.icon+' '+story.title+' · Capítulo '+(node.step+1)+' de '+total+'</p>'+track;
     if(current.phase==='choice') {
-      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">¿Por dónde sigues?</h2><div class="answers">'+node.choices.map(([id,emoji,label])=>'<button data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
+      const selected=route?.chapters[node.step+1];
+      const choices=selected?node.choices.filter(([key])=>key===selected):node.choices;
+      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+(selected?'Tu camino elegido':'¿Por dónde sigues?')+'</h2><div class="answers">'+choices.map(([id,emoji,label])=>'<button data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
       root.querySelectorAll('[data-branch-choice]').forEach(button=>button.onclick=()=>advance(button.dataset.branchChoice));
       return;
     }

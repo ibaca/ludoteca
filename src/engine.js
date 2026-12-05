@@ -1,3 +1,4 @@
+import {practiceEligible} from './catalog.js';
 export const dimensions=['literal','inference','vocabulary','sequence'];
 export const initial=()=>Object.fromEntries(dimensions.map(k=>[k,{a:2,b:2,n:0}]));
 export function update(model,item,attempt){const m=structuredClone(model);const s=m[item.skill];if(attempt.first&&!attempt.help){s[attempt.correct?'a':'b']++;s.n++;}return m;}
@@ -9,7 +10,7 @@ export function readingLevel(model) {
 }
 export function select(items,model,events,settings={}) {
   const seen=new Set(events.filter(e=>e.type==='started').map(e=>e.item));
-  const eligible=items.filter(i=>i.text.split(/\s+/).length<=(settings.maxWords||100)&&(!settings.avoid||!i.text.toLowerCase().includes(settings.avoid.toLowerCase())));
+  const eligible=items.filter(i=>practiceEligible(i,settings));
   const level=readingLevel(model);
   const delta=Math.min(...eligible.map(i=>Math.abs(i.level-level)));
   const band=eligible.filter(i=>Math.abs(i.level-level)===delta);
