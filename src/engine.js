@@ -1,5 +1,23 @@
 export const dimensions=['literal','inference','vocabulary','sequence'];
 export const initial=()=>Object.fromEntries(dimensions.map(k=>[k,{a:2,b:2,n:0}]));
 export function update(model,item,attempt){const m=structuredClone(model);const s=m[item.skill];if(attempt.first&&!attempt.help){s[attempt.correct?'a':'b']++;s.n++;}return m;}
-export function select(items,model,events,settings={}){const seen=new Set(events.filter(e=>e.type==='started').map(e=>e.item));const eligible=items.filter(i=>i.text.split(/\s+/).length<=(settings.maxWords||100)&&(!settings.avoid||!i.text.toLowerCase().includes(settings.avoid.toLowerCase())));const pool=eligible.filter(i=>!seen.has(i.id));return (pool.length?pool:eligible).map(i=>{const s=model[i.skill];const p=s.a/(s.a+s.b);return {i,score:Math.abs(i.level-(p<.55?1:p<.75?2:3))+.15*s.n+(events.slice(-4).some(e=>e.type==='started'&&e.item===i.id)?4:0)};}).sort((a,b)=>a.score-b.score)[0]?.i;}
+export function readingLevel(model) {
+  const values=dimensions.map(key=>model[key]);
+  const attempts=values.reduce((sum,skill)=>sum+skill.n,0);
+  const hits=values.reduce((sum,skill)=>sum+skill.a-2,0);
+  return attempts>=8&&hits/attempts>=.85?3:attempts>=4&&hits/attempts>=.75?2:1;
+}
+export function select(items,model,events,settings={}) {
+  const seen=new Set(events.filter(e=>e.type==='started').map(e=>e.item));
+  const eligible=items.filter(i=>i.text.split(/\s+/).length<=(settings.maxWords||100)&&(!settings.avoid||!i.text.toLowerCase().includes(settings.avoid.toLowerCase())));
+  const level=readingLevel(model);
+  const delta=Math.min(...eligible.map(i=>Math.abs(i.level-level)));
+  const band=eligible.filter(i=>Math.abs(i.level-level)===delta);
+  const unseen=band.filter(i=>!seen.has(i.id));
+  const recent=events.filter(e=>e.type==='started').slice(-band.length).map(e=>e.item).reverse();
+  return (unseen.length?unseen:band).map(i=>{
+    const s=model[i.skill],p=s.a/(s.a+s.b),rank=recent.indexOf(i.id);
+    return {i,score:Math.abs(i.level-(p<.55?1:p<.75?2:3))+.15*s.n+(rank<0?0:4*(band.length-rank))};
+  }).sort((a,b)=>a.score-b.score)[0]?.i;
+}
 export function engagement(events){const ends=events.filter(e=>e.type==='completed');const votes=events.filter(e=>e.type==='feedback');return {completed:ends.length,likes:votes.filter(e=>e.value===1).length,dislikes:votes.filter(e=>e.value===-1).length,visibleMs:ends.reduce((s,e)=>s+e.visibleMs,0),elapsedMs:ends.reduce((s,e)=>s+e.elapsedMs,0),skipped:events.filter(e=>e.type==='skipped').length};}

@@ -14,3 +14,7 @@ No incluir datos personales, credenciales ni registros reales de menores en el r
 - **El bosque de las historias:** cinco lecturas breves seleccionadas por el motor adaptativo. El panel familiar configura los filtros de texto de ambos modos y muestra las métricas de la práctica corta.
 
 Para validar cambios: `npm test`.
+
+## Perfiles de lectura
+
+Cada perfil tiene apodo, dibujo, ajustes, historial y un nivel recomendado para la práctica corta. El nivel orienta la dificultad del juego, no evalúa el curso escolar. El perfil anterior, si existe, aparece como «Mi perfil» y se puede renombrar en Familia. Todo se guarda en el navegador; no se sincroniza entre dispositivos.
