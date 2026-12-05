@@ -1,3 +1,5 @@
+import {readyToCompare} from './trace-coverage.js';
+
 const stroke=(d,arrow,x,y)=>({d,arrow,x,y});
 export const glyphs={
   S:{label:'S mayúscula',icon:'🐍',hint:'Empieza arriba. Haz una curva hacia un lado y luego hacia el otro.',paper:'Escribe «Sol» en papel. Empieza por la S mayúscula.',strokes:[
@@ -22,7 +24,7 @@ export const glyphs={
 };
 export const glyphOrder=['S','s','b','d','2','3','5','7'];
 const phases=['Con guía','De memoria','En papel'];
-const titles=['Sigue el camino','Prueba de memoria','Compáralo y prueba en papel'];
+const titles=['Sigue el camino','Prueba de memoria','¡Ronda terminada!'];
 
 export function padMarkup(glyph,phase,guide=false) {
   const starts=glyph.strokes.map(({x,y},i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(phase===1?6:9)+'" class="trace-start"/>'+
@@ -50,12 +52,13 @@ export function padPoint(svg,event) {
   return [clamp(x,240),clamp(y,200)];
 }
 
-function bindInk(svg,paths) {
+function bindInk(svg,paths,onInk) {
   const ink=svg.querySelector('.trace-ink');
   let active=null, line=null, size=0;
-  function addPath(d) {
+  const pathData=points=>'M'+points.map(p=>p.join(' ')).join(' L')+' l.01 0';
+  function addPath(points) {
     const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-    path.setAttribute('d',d);ink.append(path);return path;
+    path.setAttribute('d',pathData(points));ink.append(path);return path;
   }
   paths.forEach(addPath);
   if(!svg.classList.contains('trace-compare')) {
@@ -66,24 +69,29 @@ function bindInk(svg,paths) {
       event.preventDefault();
       active=event.pointerId;size=1;
       svg.setPointerCapture(active);
-      paths.push('M'+coords.join(' ')+' l.01 0');
+      paths.push([coords]);
       line=addPath(paths.at(-1));
     });
     svg.addEventListener('pointermove',event=>{
       if(active!==event.pointerId||size>=1500)return;
       const coords=padPoint(svg,event);
       if(!coords)return;
-      paths[paths.length-1]+=' L'+coords.join(' ');
-      line.setAttribute('d',paths.at(-1));size++;
+      paths.at(-1).push(coords);
+      line.setAttribute('d',pathData(paths.at(-1)));size++;
     });
     for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,event=>{
-      if(active===event.pointerId){active=null;line=null;}
+      if(active!==event.pointerId)return;
+      if(type==='pointerup'){
+        const last=padPoint(svg,event);
+        if(last&&size<1500){paths.at(-1).push(last);line.setAttribute('d',pathData(paths.at(-1)));}
+      }
+      active=null;line=null;onInk();
     });
   }
   return ()=>{
     if(active!==null&&svg.hasPointerCapture(active))svg.releasePointerCapture(active);
     active=null;line=null;
-    paths.length=0;ink.replaceChildren();
+    paths.length=0;ink.replaceChildren();onInk();
   };
 }
 
@@ -118,10 +126,30 @@ export function playTracing(root,shell,home) {
       '<button id="trace-repeat">Repetir</button><button class="primary" id="trace-done">Elegir otra</button>';
     frame('<div class="row"><button id="trace-choose">← Cambiar letra o número</button></div>'+intro+
       '<p class="trace-copy" id="trace-instruction">'+help+'</p>'+padMarkup(glyph,phase,guide)+
-      (phase===2?'<p class="muted">'+(paths.length?'La línea clara es el modelo. Mira en qué dirección va el tuyo.':'Usa el modelo para comparar con tu papel.')+'</p>':'')+
+      (phase===2?'<p class="muted">'+(paths.length?'La línea clara es el modelo. Mira en qué dirección va el tuyo.':'Usa el modelo para comparar con tu papel.')+'</p>':
+        '<p class="trace-status" id="trace-status" role="status"></p>')+
       '<div class="row trace-actions">'+actions+'</div>');
     const pad=root.querySelector('#trace-pad');
-    const clear=bindInk(pad,paths);
+    const status=root.querySelector('#trace-status');
+    const model=[...pad.querySelectorAll('.trace-model path')].flatMap(path=>{
+      try {
+        const length=path.getTotalLength(), samples=Math.max(16,Math.ceil(length/5));
+        return [Array.from({length:samples+1},(_,i)=>{
+          const point=path.getPointAtLength(length*i/samples);return [point.x,point.y];
+        })];
+      } catch {return [];} // Manual controls still work if SVG measurements are unavailable.
+    });
+    function updateReady() {
+      if(!status)return;
+      const ready=readyToCompare(paths,model,key);
+      status.classList.toggle('trace-is-ready',ready);
+      pad.classList.toggle('trace-is-ready',ready);
+      const message=ready?(phase===0?'✓ ¡Trazo listo! Prueba de memoria.':'✓ ¡Trazo listo! Ya puedes comparar.'):
+        paths.length?(phase===0?'Sigue dibujando o prueba de memoria.':'Sigue dibujando o toca «Comparar» al terminar.'):'';
+      if(status.textContent!==message)status.textContent=message;
+    }
+    const clear=bindInk(pad,paths,updateReady);
+    updateReady();
     let demo=[];
     on('trace-demo',()=>{
       demo.forEach(animation=>animation.cancel());
