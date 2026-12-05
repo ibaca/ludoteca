@@ -10,7 +10,7 @@ No incluir datos personales, credenciales ni registros reales de menores en el r
 
 ## Modos de juego
 
-- **La pizza de la fiesta:** receta ficticia con seis capítulos, dos decisiones y una ilustración que va cambiando. Cada capítulo abre el siguiente tras una pregunta de comprensión. La partida de la pizza no se registra ni cambia las métricas de práctica.
+- **La pizza de la fiesta:** receta ficticia con seis capítulos, dos decisiones y una ilustración que va cambiando. Cada capítulo abre el siguiente tras una pregunta de comprensión. La pizza suma a los contadores de uso sin alterar el nivel adaptativo de la práctica.
 - **El bosque de las historias:** cinco lecturas breves seleccionadas por el motor adaptativo. El panel familiar configura los filtros de texto de ambos modos y muestra las métricas de la práctica corta.
 
 Para validar cambios: `npm test`.
@@ -25,3 +25,7 @@ Cada perfil tiene apodo, dibujo, ajustes, historial y un nivel recomendado para 
 - **iPhone (Safari):** Compartir → Añadir a pantalla de inicio → Abrir como app web, si aparece → Añadir.
 
 Con conexión, abre el juego una vez antes de usarlo sin conexión. La app instalada puede tener su propio almacenamiento, especialmente en iPhone: el progreso no se sincroniza. `npm run build` genera el sitio publicable en `dist/`.
+
+## Métricas en Familia
+
+Cada perfil muestra partidas terminadas, textos superados (incluidos capítulos), sus palabras, pistas y tiempo de juego, desde el inicio, hoy o en los últimos siete días. El tiempo visible mide pestaña visible, no atención. El total incluye segundo plano mientras la partida sigue abierta; los menús y el panel no cuentan. Del historial anterior se recuperan las lecturas cortas y sus tiempos registrados, pero no las pizzas antiguas. Los datos se guardan y exportan desde el dispositivo.

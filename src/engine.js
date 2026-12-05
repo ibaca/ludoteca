@@ -20,4 +20,4 @@ export function select(items,model,events,settings={}) {
     return {i,score:Math.abs(i.level-(p<.55?1:p<.75?2:3))+.15*s.n+(rank<0?0:4*(band.length-rank))};
   }).sort((a,b)=>a.score-b.score)[0]?.i;
 }
-export function engagement(events){const ends=events.filter(e=>e.type==='completed');const votes=events.filter(e=>e.type==='feedback');return {completed:ends.length,likes:votes.filter(e=>e.value===1).length,dislikes:votes.filter(e=>e.value===-1).length,visibleMs:ends.reduce((s,e)=>s+e.visibleMs,0),elapsedMs:ends.reduce((s,e)=>s+e.elapsedMs,0),skipped:events.filter(e=>e.type==='skipped').length};}
+export function engagement(events){const ends=events.filter(e=>e.type==='completed');const votes=events.filter(e=>e.type==='feedback');return {completed:ends.length,likes:votes.filter(e=>e.value===1).length,dislikes:votes.filter(e=>e.value===-1).length,visibleMs:ends.reduce((s,e)=>s+(e.visibleMs??0),0),elapsedMs:ends.reduce((s,e)=>s+(e.elapsedMs??0),0),skipped:events.filter(e=>e.type==='skipped').length};}

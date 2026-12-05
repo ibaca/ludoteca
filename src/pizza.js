@@ -1,3 +1,4 @@
+import {countWords} from './metrics.js';
 const shapes = { round: 'redonda', heart: 'con forma de corazón' };
 const toppings = { olive: ['aceitunas','🫒'], mushroom: ['champiñones','🍄'] };
 
@@ -46,12 +47,13 @@ function visual(index, pick, message) {
   return '<figure class="pizza-visual" aria-label="'+title+'">'+svg+'<figcaption>'+(message||title)+'</figcaption></figure>';
 }
 
-export function playPizza(root, shell, home, settings) {
+export function playPizza(root, shell, home, settings, log=()=>{}) {
+  const playable=allowed(settings);
   let index = 0;
   let pick = {};
   const button = (id, action) => root.querySelector('#'+id).addEventListener('click',action);
   const frame = html => {
-    shell('<div class="pizza-game"><button id="pizza-home">← Inicio</button>'+html+'</div>');
+    shell('<div class="pizza-game"><button id="pizza-home">← Inicio</button>'+html+'</div>',playable&&index<total?'pizza':null);
     button('pizza-home',home);
     root.querySelector('h2')?.focus();
   };
@@ -83,6 +85,7 @@ export function playPizza(root, shell, home, settings) {
         return;
       }
       solved=true;
+      log('pizza.chapter',{chapter:index+1,words:countWords(c.body)});
       status.textContent='¡Eso es! '+c.reveal;
       root.querySelector('progress').value=index+1;
       root.querySelector('#pizza-image').innerHTML=visual(index+1,pick,c.icon+' '+c.reveal);
@@ -92,10 +95,10 @@ export function playPizza(root, shell, home, settings) {
       next.hidden=false;
       next.focus();
     });
-    button('pizza-hint',()=>{ status.textContent=c.hint; });
-    button('pizza-next',()=>{ if (solved) { index++; render(); } });
+    button('pizza-hint',()=>{ log('pizza.hint',{chapter:index+1});status.textContent=c.hint; });
+    button('pizza-next',()=>{ if (solved) { index++; if(index===total)log('pizza.completed');render(); } });
   }
-  if (!allowed(settings)) {
+  if (!playable) {
     frame('<h2 tabindex="-1">La aventura no encaja con los filtros de Familia</h2><p>Puedes cambiar los filtros en Familia o elegir la práctica corta desde el inicio.</p>');
     return;
   }
