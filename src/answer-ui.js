@@ -1,3 +1,5 @@
+import {effects} from './sounds.js';
+
 const icons={correct:'👍',retry:'👎',skip:'👎',pending:''};
 const labels={correct:'correcto',retry:'para reintentar',skip:'saltado',pending:'pendiente'};
 
@@ -61,4 +63,5 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
   });
   root.append(dialog);
   dialog.showModal();
+  effects.play(correct?'correct':'retry');
 }

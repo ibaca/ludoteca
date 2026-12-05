@@ -1,3 +1,4 @@
+import {effects,traceCue} from './sounds.js';
 import {readyToCompare,scoreTrace} from './trace-coverage.js';
 import {readingFonts,readingOptions} from './reading-format.js';
 
@@ -161,7 +162,7 @@ export function playTracing(root,shell,home,profile,save) {
       '<div class="trace-title"><h2 tabindex="-1">'+titles[phase]+'</h2><span class="trace-font-sample" aria-hidden="true">'+key+'</span></div>';
     const help=phase===0?glyph.hint:phase===1?(guide?glyph.hint:'Dibuja la forma desde el punto verde. También puedes hacerlo en papel.') :glyph.paper;
     const actions=phase===0?'<button id="trace-demo">Ver el trazo</button><button id="trace-clear">Borrar</button><button class="primary" id="trace-next">Probar de memoria</button>':
-      phase===1?'<button id="trace-clear">Borrar</button><button id="trace-guide" aria-pressed="'+guide+'">'+(guide?'Ocultar guía':'Ver guía')+'</button><button class="primary" id="trace-next">Comparar</button>':
+      phase===1?'<button id="trace-clear">Borrar</button><button id="trace-guide" aria-pressed="'+guide+'">'+(guide?'Ocultar guía':'Ver guía')+'</button><button class="primary" id="trace-next" data-result-sound>Comparar</button>':
       '<button id="trace-repeat">Repetir</button><button class="primary" id="trace-done">Elegir otra</button>';
     const score=result?.stars?'<div class="trace-score">'+starsMarkup(result.stars,false)+'<strong>'+result.stars+' de 3 estrellas</strong><p>'+
       (result.stars===3?'¡La forma va hacia el lado del modelo!':result.orientation==='mirror'?'La curva parece ir hacia el otro lado. Compara los dos dibujos.':
@@ -214,6 +215,7 @@ export function playTracing(root,shell,home,profile,save) {
       if(phase===1){
         // Preview the drawing in memory, then keep the best count only; no strokes are saved.
         result=scoreTrace(paths,model,key);
+        effects.play(traceCue(result.stars));
         if(result.stars>bests[key]){
           bests=withTraceBest(bests,key,result.stars);
           profile.traceStars=bests;save();

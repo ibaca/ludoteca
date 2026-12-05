@@ -1,3 +1,4 @@
+import {buttonHasTap,effects} from './sounds.js';
 import {playTracing} from './tracing.js';
 import {branchRoutes,catalogProgress,practiceEligible} from './catalog.js';
 import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
@@ -19,6 +20,10 @@ const adventureCatalog=[elfStory,lanternStory].map(story=>({...story,story,route
 adventureCatalog.push({id:'pizza',title:'La pizza de la fiesta',icon:'🍕',total:pizzaTitles.length,routes:pizzaRoutes,
   chapters:pizzaTitles.map((title,step)=>({id:step+1,title,step}))});
 const root=document.querySelector('#app');
+root.addEventListener('click',event=>{
+  if(buttonHasTap(event.target.closest?.('button')))effects.play('tap');
+},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)effects.stop();});
 const household=readProfiles(localStorage);
 let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all', manualReading=false;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(household));return true}catch{
@@ -38,13 +43,28 @@ function leave(next) {
   item=null;
   next();
 }
+function syncSoundButton() {
+  const button=root.querySelector('#effects-toggle');
+  if(!button)return;
+  const on=effects.enabled();
+  button.setAttribute('aria-pressed',String(on));
+  button.title=on?'Silenciar efectos':'Activar efectos';
+  button.firstElementChild.textContent=on?'🔊':'🔇';
+}
 function shell(html,mode=null,reader=Boolean(mode)) {
   root.classList.toggle('reader-page',reader);
   stopReading();
   clock.change(db,mode);
   document.body.dataset.world=getWorld(db?.world).id;
   applyReadingStyle(document.body,db?.reading);
-  root.innerHTML='<header><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio"><span aria-hidden="true">✦</span> Ludoteca</button></h1>'+(db?'<nav class="row" aria-label="Navegación">'+(mode?'<button id="game-home">← Inicio</button>':'')+'<button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header><p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
+  const sound=effects.supported?'<button id="effects-toggle" type="button" aria-label="Efectos de sonido"><span aria-hidden="true"></span></button>':'';
+  root.innerHTML='<header><div class="brand-row"><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio"><span aria-hidden="true">✦</span> Ludoteca</button></h1>'+sound+'</div>'+(db?'<nav class="row" aria-label="Navegación">'+(mode?'<button id="game-home">← Inicio</button>':'')+'<button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header><p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
+  syncSoundButton();
+  bind('effects-toggle',()=>{
+    const on=effects.toggle();
+    syncSoundButton();
+    if(on)effects.play('tap');
+  });
   if(mode)window.scrollTo(0,0);
   bind('brand-home',()=>leave(db?home:choose));
   bind('game-home',()=>leave(home));
