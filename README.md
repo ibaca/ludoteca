@@ -45,3 +45,7 @@ En el texto de cada lectura, tanto en las historias como en la pizza, se puede t
 ## Ajustes de lectura
 
 En Familia → Editar perfil, el lector puede elegir la fuente del dispositivo, Andika o OpenDyslexic, con tres tamaños, espaciado opcional y tres formas de presentar las frases. Marcar los límites no cambia el texto ni las preguntas; también se mantiene la pronunciación al tocar palabras. Andika y OpenDyslexic se alojan con el juego bajo SIL OFL (licencias en `fonts/`) y se pueden cargar sin conexión tras la primera visita.
+
+## El farol perdido
+
+Cuento de cinco capítulos con dos rutas de búsqueda y dos finales. Las decisiones y los capítulos superados se guardan en el perfil; desde la portada se puede retomar el cuento. Usa los ajustes de lectura, la ayuda por palabra y las métricas de los demás modos.

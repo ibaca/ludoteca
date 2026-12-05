@@ -1,3 +1,4 @@
+import {playLantern,usableLantern} from './lantern.js';
 import {applyReadingStyle, readingOptions, renderReading} from './reading-format.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
@@ -84,7 +85,7 @@ function readFormat(form) {
   const data=new FormData(form);
   return readingOptions(Object.fromEntries(['font','size','spacing','punctuation'].map(key=>[key,data.get('read-'+key)])));
 }
-function editProfile(profile) {
+function editProfile(profile,focusReading=false) {
   const avatar=profile?.avatar??avatars[household.profiles.length%avatars.length];
   shell('<h2>'+(profile?'Editar perfil':'Crear perfil')+'</h2><form id="profile-form" class="panel"><label for="profile-name">Apodo</label><input id="profile-name" name="name" required maxlength="24" autocomplete="off" value="'+esc(profile?.name??'')+'"><label for="profile-avatar">Dibujo</label><select id="profile-avatar" name="avatar">'+avatars.map((emoji,i)=>'<option value="'+emoji+'"'+(avatar===emoji?' selected':'')+'>'+emoji+' '+['Zorro','Gato','Unicornio','Rana','Búho','Panda'][i]+'</option>').join('')+'</select>'+worldPicks(getWorld(profile?.world).id)+readingFields(profile?.reading)+'<p id="profile-error" role="alert"></p><div class="row"><button id="cancel-profile" type="button">Volver</button><button class="primary">Guardar perfil</button></div></form>');
   bind('cancel-profile',profile?panel:choose);
@@ -96,6 +97,7 @@ function editProfile(profile) {
   }
   form.addEventListener('change',showPreview);
   showPreview();
+  if(focusReading)form.querySelector('[name=read-font]').focus();
   form.addEventListener('submit',e=>{
     e.preventDefault();
     const name=cleanName(root.querySelector('#profile-name').value);
@@ -114,11 +116,13 @@ function editProfile(profile) {
 function home() {
   item = null;
   const w=getWorld(db.world);
+  const resumeLantern=usableLantern(db.lantern)&&db.lantern.phase!=='finished';
   shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button id="change-world">Cambiar mundo</button></div></div>'+
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
     '<div class="game-cards"><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">Jugar a las historias</button></section>'+
-    '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section></div>');
+    '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button></section></div>');
   bind('change-world',changeWorld);
+  bind('lantern',()=>playLantern(root,shell,home,db,save,log));
   bind('pizza', () => playPizza(root, shell, home, db.settings, log, db.reading));
   bind('start', startPractice);
 }
@@ -188,11 +192,11 @@ function panel() {
   const n=summarize(db,items,period);
   const fmt=new Intl.NumberFormat('es-ES');
   const card=(label,number,detail='')=>'<div class="metric-card"><dt>'+label+'</dt><dd>'+number+'</dd>'+(detail?'<dd class="muted">'+detail+'</dd>':'')+'</div>';
-  shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><button id="edit-profile">Editar perfil</button>'+
+  shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools"><button id="edit-profile">Editar perfil</button><button id="adjust-reading">🔤 Ajustar lectura</button></div>'+
     '<section class="panel"><h3>Actividad de lectura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
     [['all','Desde el inicio'],['week','Últimos 7 días'],['today','Hoy']].map(([value,label])=>'<option value="'+value+'"'+(period===value?' selected':'')+'>'+label+'</option>').join('')+
     '</select><dl class="metrics-grid">'+
-    card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+n.pizza+' de aventuras')+
+    card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+(n.pizza+n.lantern)+' de aventuras')+
     card('Lecturas completadas',fmt.format(n.readings))+
     card('Palabras de esas lecturas',fmt.format(n.words))+
     card('Tiempo con el juego visible',duration(n.visibleMs))+
@@ -208,6 +212,7 @@ function panel() {
     period=event.target.value;panel();root.querySelector('#metric-period').focus();
   });
   bind('edit-profile',()=>editProfile(db));
+  bind('adjust-reading',()=>editProfile(db,true));
   bind('settings',()=>{db.settings.maxWords=Math.max(1,Math.min(100,Number(document.getElementById('words').value)||100));db.settings.avoid=document.getElementById('avoid').value.trim();save();panel();});
   bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='ludoteca-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
   bind('back',home);

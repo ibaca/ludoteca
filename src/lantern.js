@@ -1,0 +1,146 @@
+import {answerDialog,stepsMarkup} from './answer-ui.js';
+import {countWords} from './metrics.js';
+import {enableWordAudio,stopReading} from './word-audio.js';
+
+const pathChoices=[['river','🌊','Seguir el río'],['garden','🌻','Entrar en el huerto']];
+const endChoices=[['tower','🏮','Subir al molino'],['plaza','🎉','Ir a la plaza']];
+export const lanternNodes={
+  start:{step:0,title:'La noche sin farol',icon:'🌙',
+    text:'Hoy es la fiesta del pueblo. Mía sale de casa y ve que falta el farol grande de la plaza. Sin él, la plaza está a oscuras.',
+    question:'¿Qué falta en la plaza?',answers:['Un tambor','El farol grande','Una silla'],correct:1,
+    hint:'Busca lo que falta cuando Mía sale.',choices:pathChoices},
+  river:{step:1,title:'La cinta del río',icon:'🌊',
+    text:'En el río, Mía ve una cinta roja cerca de la orilla. Un pato la lleva en el pico. Mía lo sigue hasta el puente.',
+    question:'¿Quién lleva la cinta?',answers:['Una rana','Un pato','Mía'],correct:1,
+    hint:'Lee la frase que habla de un pico.',next:'bridge'},
+  bridge:{step:2,title:'Debajo del puente',icon:'🦆',
+    text:'El pato suelta la cinta. Mía mira debajo del puente y encuentra el farol. Lo saca del agua, pero la mecha está mojada.',
+    question:'¿Por qué no puede encenderlo todavía?',answers:['Porque la mecha está mojada','Porque no hay puente','Porque el pato lo rompió'],correct:0,
+    hint:'Fíjate en lo que pasa al sacar el farol del agua.',next:'workshop'},
+  garden:{step:1,title:'Huellas en el huerto',icon:'🌻',
+    text:'En el huerto hay huellas en la tierra. Las huellas pasan entre las calabazas y llegan hasta una caseta de madera.',
+    question:'¿Adónde llevan las huellas?',answers:['Al río','A la plaza','A una caseta'],correct:2,
+    hint:'Lee el final de la segunda frase.',next:'shed'},
+  shed:{step:2,title:'La caseta de madera',icon:'🐈',
+    text:'En la caseta duerme un gato. El farol está a su lado. Mía lo recoge y ve que el cristal está cubierto de barro.',
+    question:'¿Qué tiene el farol en el cristal?',answers:['Barro','Nieve','Hojas'],correct:0,
+    hint:'Busca de qué está cubierto el cristal.',next:'workshop'},
+  workshop:{step:3,title:'Luz en el taller',icon:'🧰',
+    text:'Mía lleva el farol a un taller. Luz limpia el cristal y pone una mecha seca. Encienden el farol. ¡Ya brilla otra vez!',
+    question:'¿Qué pone Luz después de limpiar el cristal?',answers:['Una vela roja','Una mecha seca','Una cinta'],correct:1,
+    hint:'Lee lo que hace Luz después de limpiar.',choices:endChoices},
+  tower:{step:4,title:'El brillo del molino',icon:'🏮',
+    text:'Mía deja el farol en lo alto del molino. Desde allí, su luz se ve en todo el pueblo. Los vecinos levantan la vista y aplauden.',
+    question:'¿Por qué lo ven los vecinos de todo el pueblo?',answers:['Porque está muy alto','Porque todos están dentro','Porque hace sol'],correct:0,
+    hint:'Busca en qué parte del molino deja el farol.',ending:'El pueblo entero vio la luz del molino.'},
+  plaza:{step:4,title:'La fiesta de las sombras',icon:'🎉',
+    text:'Mía deja el farol en el centro de la plaza. Los amigos ponen las manos delante de la luz y hacen un conejo de sombra en la pared.',
+    question:'¿Con qué hacen el conejo de sombra?',answers:['Con papel','Con las manos','Con una cuerda'],correct:1,
+    hint:'Busca qué ponen delante de la luz.',ending:'La fiesta acabó con un teatro de sombras.'}
+};
+const total=5;
+export function beginLantern(){return {node:'start',phase:'reading',marks:Array(total).fill('pending')};}
+export function usableLantern(state) {
+  return state&&Object.hasOwn(lanternNodes,state.node)&&
+    ['reading','result','choice','finished'].includes(state.phase)&&
+    Array.isArray(state.marks)&&state.marks.length===total&&
+    state.marks.every(mark=>['pending','correct','skip'].includes(mark))&&
+    (state.phase!=='choice'||!!lanternNodes[state.node].choices);
+}
+export function lanternAllowed(settings={}) {
+  const avoid=String(settings.avoid??'').trim().toLocaleLowerCase('es');
+  return Object.values(lanternNodes).every(node=>countWords(node.text)<=(settings.maxWords??100)&&
+    (!avoid||!node.text.toLocaleLowerCase('es').includes(avoid)));
+}
+export function nextLantern(state,choice) {
+  if(!usableLantern(state))return null;
+  const node=lanternNodes[state.node];
+  if(state.phase==='choice') {
+    if(!node.choices.some(([key])=>key===choice))return null;
+    return {...state,node:choice,phase:'reading'};
+  }
+  if(state.phase!=='result')return null;
+  if(node.choices)return {...state,phase:'choice'};
+  if(node.next)return {...state,node:node.next,phase:'reading'};
+  return {...state,phase:'finished'};
+}
+export function playLantern(root,shell,home,profile,save,log) {
+  if(!lanternAllowed(profile.settings)) {
+    shell('<section class="panel"><h2>Este cuento no encaja con los filtros de Familia</h2><p>Puedes ajustar el límite de palabras o elegir otra lectura.</p><button id="branch-home">← Inicio</button></section>');
+    root.querySelector('#branch-home').onclick=home;return;
+  }
+  if(!usableLantern(profile.lantern)||profile.lantern.phase==='finished') {
+    profile.lantern=beginLantern();save();
+  }
+  const state=()=>profile.lantern;
+  function change(newState,kind,details={}) {
+    profile.lantern=newState;
+    if(kind)log(kind,details);else save();
+  }
+  function frame(html,playing=true) {
+    shell('<div class="branch-game">'+html+'</div>',playing?'lantern':null);
+    root.querySelector('h2')?.focus({preventScroll:true});
+  }
+  function advance(choice) {
+    const next=nextLantern(state(),choice);
+    if(!next)return;
+    const finished=next.phase==='finished'&&next.marks.includes('correct');
+    change(next,finished?'lantern.completed':undefined);
+    render();
+  }
+  function render() {
+    const current=state();
+    const node=lanternNodes[current.node];
+    const track='<div id="branch-steps">'+stepsMarkup(current.marks,current.phase==='finished'?-1:node.step,'Capítulo')+'</div>';
+    const icon='<span aria-hidden="true" class="branch-icon">'+node.icon+'</span>';
+    if(current.phase==='finished') {
+      frame('<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">¡Encontraste el farol!</h2><p>'+node.ending+'</p>'+track+'<div class="row"><button id="branch-home">← Inicio</button><button id="branch-replay" class="primary">Probar otro camino</button></div></section>',false);
+      root.querySelector('#branch-home').onclick=home;
+      root.querySelector('#branch-replay').onclick=()=>{change(beginLantern());render();};
+      return;
+    }
+    const intro='<p class="world-trail">🏮 El farol perdido · Capítulo '+(node.step+1)+' de '+total+'</p>'+track;
+    if(current.phase==='choice') {
+      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">¿Por dónde sigues?</h2><div class="answers">'+node.choices.map(([id,emoji,label])=>'<button data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
+      root.querySelectorAll('[data-branch-choice]').forEach(button=>button.onclick=()=>advance(button.dataset.branchChoice));
+      return;
+    }
+    if(current.phase==='result') {
+      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+node.title+'</h2><p>Tu capítulo está guardado.</p><button id="branch-continue" class="primary">Continuar cuento →</button></section>');
+      root.querySelector('#branch-continue').onclick=()=>advance();
+      return;
+    }
+    frame(intro+'<div class="branch-heading">'+icon+'<h2 tabindex="-1">'+node.title+'</h2></div><article class="story" id="branch-story" tabindex="-1"></article><p id="branch-hint" role="status"></p><h3>'+node.question+'</h3><div class="answers">'+node.answers.map((answer,i)=>'<button data-branch-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="branch-show-hint">💡 Pista</button>');
+    const article=root.querySelector('#branch-story');
+    enableWordAudio(article,node.text,undefined,profile.reading);
+    function hint() {
+      log('lantern.hint',{chapter:current.node});
+      root.querySelector('#branch-hint').textContent='💡 '+node.hint;article.focus();
+    }
+    function finish(mark) {
+      const marks=[...current.marks];
+      marks[node.step]=mark;
+      const correct=mark==='correct';
+      change({...current,marks,phase:'result'},correct?'lantern.chapter':'lantern.skipped',
+        correct?{chapter:current.node,words:countWords(node.text)}:{chapter:current.node});
+    }
+    root.querySelector('#branch-show-hint').onclick=hint;
+    root.querySelectorAll('[data-branch-answer]').forEach(button=>button.onclick=()=>{
+      if(state().phase!=='reading'||root.querySelector('.answer-dialog'))return;
+      stopReading();
+      const correct=Number(button.dataset.branchAnswer)===node.correct;
+      if(correct) {
+        finish('correct');
+        root.querySelector('#branch-steps').innerHTML=stepsMarkup(state().marks,node.step,'Capítulo');
+        answerDialog(root,{correct:true,message:'Encontraste la respuesta.',next:node.ending?'Ver el final':node.choices?'Elegir un camino':'Siguiente capítulo',
+          onNext:()=>advance(),onVote:vote=>{if(vote!==null)log('lantern.feedback',{chapter:current.node,value:vote});}});
+        return;
+      }
+      const marks=[...current.marks];marks[node.step]='retry';
+      root.querySelector('#branch-steps').innerHTML=stepsMarkup(marks,node.step,'Capítulo');
+      answerDialog(root,{message:'Vuelve a mirar el texto o sigue con el cuento.',onRetry:()=>button.focus(),onHint:hint,
+        onNext:()=>{finish('skip');advance();}});
+    });
+  }
+  render();
+}

@@ -13,7 +13,7 @@ test('counts completed readings in both modes and does not duplicate previously 
   recordTime(profile,at,at+8000,true);recordTime(profile,at+8000,at+12000,false);
   const items=[{id:'x',text:'Hola, ¿cómo estás?'}];
   assert.deepEqual(summarize(profile,items,'today',new Date(at)),{
-    games:2,practice:1,pizza:1,readings:2,words:17,totalMs:12000,visibleMs:8000,hints:1,skips:1
+    games:2,practice:1,pizza:1,lantern:0,readings:2,words:17,totalMs:12000,visibleMs:8000,hints:1,skips:1
   });
   const all=summarize(profile,items,'week',new Date(at));
   assert.equal(all.words,20);assert.equal(all.totalMs,21000);assert.equal(all.visibleMs,13000);
