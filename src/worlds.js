@@ -1,0 +1,35 @@
+export const worlds = [
+  {id:'forest',name:'Bosque encantado',icon:'🌳',stickers:['🍄','🦋','🍃'],invitation:'Sigue las huellas entre los árboles.'},
+  {id:'sparkles',name:'Unicornios y brilli brilli',icon:'🦄',stickers:['✨','🌈','⭐'],invitation:'Cruza el arcoíris y busca estrellas.'},
+  {id:'dinos',name:'Valle de los dinosaurios',icon:'🦕',stickers:['🥚','🌿','🦴'],invitation:'Sigue las huellas de los dinosaurios.'},
+  {id:'pirates',name:'Isla pirata',icon:'🏴‍☠️',stickers:['⚓','🦜','🗺️'],invitation:'Despliega el mapa y busca el tesoro.'}
+];
+export const getWorld = id => worlds.find(world=>world.id===id)??worlds[0];
+
+const rows = [
+ ['sparkles','star','literal',1,'Nina es un unicornio. Tiene una estrella en la cola.','¿Dónde tiene la estrella?','En la cola','En la pata','En la oreja','Lee la última frase.'],
+ ['sparkles','boots','sequence',1,'Lía se pone las botas. Luego salta sobre un charco rosa.','¿Qué hace primero?','Se pone las botas','Salta sobre un charco','Se quita las botas','Busca lo que ocurre antes de «Luego».'],
+ ['sparkles','cloud','inference',2,'Una nube tapa el arcoíris. Lía sopla, pero la nube no se mueve. Se sienta a esperar que salga el sol.','¿Por qué espera a que salga el sol?','Para poder ver el arcoíris','Para ponerse las botas','Para que empiece a nevar','¿Qué está tapando la nube?'],
+ ['sparkles','beads','vocabulary',2,'Sol recoge cuentas brillantes. Las pasa por un hilo y hace una pulsera para su unicornio.','¿Qué son las cuentas en este cuento?','Piezas pequeñas para hacer la pulsera','Los nombres de las estrellas','Los saltos del unicornio','Busca qué cosas pasan por el hilo.'],
+ ['sparkles','night','literal',3,'Al caer la noche, Nina lleva un farol al puente. Allí encuentra tres estrellas dormidas. Las coloca en una cesta y las lleva hasta la cima de una colina.','¿Dónde encuentra las estrellas?','En el puente','En la cima de la colina','Dentro de una casa','Busca dónde está Nina cuando las encuentra.'],
+ ['sparkles','rainbow','sequence',3,'Antes de cruzar el arcoíris, Sara ata un cascabel a su mochila. Al llegar al otro lado, escucha un tintineo y ve que un unicornio la ha seguido.','¿Qué hizo Sara antes de cruzar?','Ató un cascabel a la mochila','Escuchó un tintineo','Vio un unicornio','Fíjate en lo que viene justo después de «Antes».'],
+ ['dinos','fern','literal',1,'Tito es un dinosaurio. Come hojas de un helecho.','¿Qué come Tito?','Hojas','Piedras','Huevos','Lee la segunda frase.'],
+ ['dinos','rain','inference',1,'Llueve mucho. El dinosaurio se mete en una cueva.','¿Para qué entra en la cueva?','Para no mojarse','Para ver el sol','Para volar','¿Qué tiempo hace fuera?'],
+ ['dinos','tracks','vocabulary',2,'Ada encuentra huellas enormes junto al lago. Una de ellas es tan grande que caben sus dos botas dentro.','¿Qué significa «enormes»?','Muy grandes','Muy nuevas','Muy redondas','Imagina dos botas dentro de una huella.'],
+ ['dinos','egg','sequence',2,'La cría rompe el cascarón. Luego asoma la cabeza y, por último, sale del huevo.','¿Qué hace antes de salir del huevo?','Asoma la cabeza','Se va al lago','Busca hojas','Busca qué pasa justo después de «Luego».'],
+ ['dinos','nest','inference',3,'En el valle, un dinosaurio duerme junto a su nido. Vega oye un crujido cerca y se detiene. No quiere que la madre se asuste y se marche.','¿Por qué se detiene Vega?','Para no asustar a la madre','Porque quiere abrir el huevo','Porque está buscando el lago','Vuelve a leer la última frase.'],
+ ['dinos','river','literal',3,'Bruno ve tres dinosaurios al amanecer. Dos caminan hacia el río para beber agua. El más pequeño espera junto a una roca hasta que los otros vuelven.','¿Dónde espera el más pequeño?','Junto a una roca','Dentro del río','Debajo de un árbol','Fíjate en la última frase.'],
+ ['pirates','parrot','literal',1,'La pirata Luz tiene un loro. El loro se llama Coco.','¿Cómo se llama el loro?','Coco','Luz','Tito','Busca el nombre en la última frase.'],
+ ['pirates','sail','sequence',1,'Noa sube al barco. Luego abre el mapa.','¿Qué hace primero Noa?','Sube al barco','Abre el mapa','Llama al loro','Lee la primera frase.'],
+ ['pirates','cove','vocabulary',2,'El barco entra en una cala, un rincón pequeño de la costa donde el agua está tranquila. Allí la tripulación baja a tierra.','¿Qué es una cala?','Un rincón de la costa','Una parte de la vela','Una caja de madera','El texto lo explica después de la coma.'],
+ ['pirates','treasure','inference',2,'En el mapa hay una cruz roja justo al lado de una palmera. Ada prepara una pala y camina hacia ese árbol.','¿Para qué lleva la pala?','Para cavar donde marca el mapa','Para trepar a la palmera','Para remar en el barco','Mira dónde está dibujada la cruz.'],
+ ['pirates','box','literal',3,'La tripulación encuentra un cofre entre dos rocas. Al abrirlo, no ve monedas: encuentra cartas de niños de otras islas. Luz decide leerlas en voz alta.','¿Qué hay dentro del cofre?','Cartas','Monedas','Piedras','Busca lo que encuentran al abrirlo.'],
+ ['pirates','lighthouse','inference',3,'Sale niebla y desde el barco ya no se ve el puerto. De pronto se enciende la luz del faro. La capitana gira el timón hacia la luz.','¿Por qué gira hacia el faro?','La luz le indica dónde está el puerto','Le molesta la niebla y quiere dormir','Quiere encontrar un loro','Piensa en qué le ayuda a ver la luz.']
+];
+export const worldItems=rows.map(([world,id,skill,level,text,question,correct,a,b,hint])=>({
+  id:world+'-'+id,world,skill,level,text,question,correct,answers:[correct,a,b],hint
+}));
+export function readingsFor(world,items) {
+  const id=getWorld(world).id;
+  return items.filter(item=>!item.world||item.world===id);
+}

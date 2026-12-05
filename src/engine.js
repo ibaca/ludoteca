@@ -14,8 +14,9 @@ export function select(items,model,events,settings={}) {
   const delta=Math.min(...eligible.map(i=>Math.abs(i.level-level)));
   const band=eligible.filter(i=>Math.abs(i.level-level)===delta);
   const unseen=band.filter(i=>!seen.has(i.id));
+  const preferred=unseen.filter(i=>i.world&&i.world===settings.world);
   const recent=events.filter(e=>e.type==='started').slice(-band.length).map(e=>e.item).reverse();
-  return (unseen.length?unseen:band).map(i=>{
+  return (preferred.length?preferred:unseen.length?unseen:band).map(i=>{
     const s=model[i.skill],p=s.a/(s.a+s.b),rank=recent.indexOf(i.id);
     return {i,score:Math.abs(i.level-(p<.55?1:p<.75?2:3))+.15*s.n+(rank<0?0:4*(band.length-rank))};
   }).sort((a,b)=>a.score-b.score)[0]?.i;

@@ -29,3 +29,7 @@ Con conexión, abre el juego una vez antes de usarlo sin conexión. La app insta
 ## Métricas en Familia
 
 Cada perfil muestra partidas terminadas, textos superados (incluidos capítulos), sus palabras, pistas y tiempo de juego, desde el inicio, hoy o en los últimos siete días. El tiempo visible mide pestaña visible, no atención. El total incluye segundo plano mientras la partida sigue abierta; los menús y el panel no cuentan. Del historial anterior se recuperan las lecturas cortas y sus tiempos registrados, pero no las pizzas antiguas. Los datos se guardan y exportan desde el dispositivo.
+
+## Mundos
+
+Cada perfil puede elegir el Bosque encantado, Unicornios y brilli brilli, el Valle de los dinosaurios o la Isla pirata. El mundo cambia la portada, los colores y las historias que aparecen primero en la práctica, sin modificar el nivel ni las métricas. La pizza sigue disponible desde cualquier mundo.
