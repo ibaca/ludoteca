@@ -7,3 +7,10 @@ Plataforma web de aprendizaje adaptativo infantil en castellano. Proyecto experi
 Prioridad: lectura de primero de Primaria, adaptación multidimensional, feedback voluntario y validación pedagógica independiente.
 
 No incluir datos personales, credenciales ni registros reales de menores en el repositorio.
+
+## Modos de juego
+
+- **La pizza de la fiesta:** receta ficticia con seis capítulos, dos decisiones y una ilustración que va cambiando. Cada capítulo abre el siguiente tras una pregunta de comprensión. La partida de la pizza no se registra ni cambia las métricas de práctica.
+- **El bosque de las historias:** cinco lecturas breves seleccionadas por el motor adaptativo. El panel familiar configura los filtros de texto de ambos modos y muestra las métricas de la práctica corta.
+
+Para validar cambios: `npm test`.

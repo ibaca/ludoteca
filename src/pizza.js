@@ -1,0 +1,103 @@
+const shapes = { round: 'redonda', heart: 'con forma de corazón' };
+const toppings = { olive: ['aceitunas','🫒'], mushroom: ['champiñones','🍄'] };
+
+const steps = [
+  ['El reto de la merienda', 'En el pueblo hay una fiesta. Sol abre su puesto. Hoy va a hacer una pizza para sus amigos.', '¿Para quién es la pizza?', ['Para sus vecinos mayores', 'Para sus amigos', 'Para su gato'], 1, 'Lee las últimas tres palabras.', '🧺', 'La cesta está lista.'],
+  ['Una masa especial', p => 'Sol pone harina en la mesa. Estira la masa con un rodillo hasta que queda '+shapes[p.shape]+'.', '¿Qué usa Sol para estirar la masa?', ['Una cuchara', 'Un plato', 'Un rodillo'], 2, 'Busca lo que aparece después de «con un».', '🥣', 'La masa toma forma.'],
+  ['Salsa roja', 'Sol pone tomate sobre la masa. Mueve la cuchara despacio. Deja un borde sin tomate para poder coger un trozo.', '¿Qué queda sin tomate?', ['El borde', 'El centro', 'Toda la masa'], 0, 'Vuelve a leer la última frase.', '🍅', 'La masa ya tiene tomate.'],
+  ['Tu ingrediente secreto', p => 'Primero, Sol cubre la salsa con queso. Después añade '+toppings[p.topping][0]+'. Guarda un trozo para su amigo Leo.', '¿Qué pone Sol justo antes del ingrediente secreto?', ['Harina', 'Queso', 'Pan'], 1, 'Busca lo que pone primero en este capítulo.', '🧀', '¡Ya se ve tu ingrediente!'],
+  ['El horno', 'Una persona mayor mete la pizza en el horno. Sol espera fuera. Cuando huele a pan, suena la campana.', '¿Qué suena al final?', ['Un teléfono', 'Un reloj', 'La campana'], 2, 'Lee lo que pasa justo después de «huele a pan».', '✨', '¡La pizza sale dorada!'],
+  ['Una sorpresa en la mesa', 'Sol lleva la pizza a la mesa. Leo no ha llegado, así que le deja su trozo en un plato. Luego llama a sus amigos.', '¿Por qué deja un trozo en un plato?', ['Para Leo, que aún no ha llegado', 'Para tirarlo después', 'Porque se ha caído al suelo'], 0, 'Piensa en quién falta en la mesa.', '🍽️', '¡La merienda está servida!']
+];
+
+export const total = steps.length;
+export function chapter(index, pick) {
+  const [title, body, question, answers, correct, hint, icon, reveal] = steps[index];
+  return {title, body: typeof body === 'function' ? body(pick) : body, question, answers, correct, hint, icon, reveal};
+}
+
+export function progress(index, pick) {
+  return {
+    shape: index >= 2 ? pick.shape : null,
+    sauce: index >= 3,
+    topping: index >= 4 ? toppings[pick.topping][1] : null,
+    baked: index >= 5,
+    served: index >= 6
+  };
+}
+
+export function allowed(settings) {
+  const avoid = String(settings.avoid || '').trim().toLocaleLowerCase('es');
+  return ['round','heart'].every(shape => ['olive','mushroom'].every(topping =>
+    steps.every((_, index) => {
+      const body = chapter(index, {shape,topping}).body;
+      return body.trim().split(/\s+/).length <= settings.maxWords &&
+        (!avoid || !body.toLocaleLowerCase('es').includes(avoid));
+    })
+  ));
+}
+
+const heart = '<path d="M100 178C87 166 20 123 20 68C20 24 72 13 100 48C128 13 180 24 180 68C180 123 113 166 100 178Z"';
+function visual(index, pick, message) {
+  const p = progress(index, pick);
+  const title = p.served ? 'Pizza servida' : p.baked ? 'Pizza dorada' : p.topping ? 'Pizza con queso y el ingrediente elegido' : p.sauce ? 'Masa con tomate' : p.shape ? 'Masa estirada' : 'Cesta de ingredientes';
+  const base = (fill, stroke) => (p.shape === 'heart' ? heart : '<circle cx="100" cy="100" r="77"')+' fill="'+fill+'" stroke="'+stroke+'" stroke-width="8"/>';
+  const svg = p.shape ? '<svg aria-hidden="true" viewBox="0 0 200 200">'+base(p.sauce?'#c73c2b':'#f8dd98',p.baked?'#aa581c':'#d99b4d')+(p.topping?'<text x="100" y="76" text-anchor="middle" font-size="27">🧀 '+p.topping+'</text><text x="100" y="112" text-anchor="middle" font-size="27">'+p.topping+' 🧀</text>':'')+(p.baked?'<text x="100" y="145" text-anchor="middle" font-size="21">✨</text>':'')+'</svg>' : '<span aria-hidden="true" class="pizza-basket">🧺</span>';
+  return '<figure class="pizza-visual" aria-label="'+title+'">'+svg+'<figcaption>'+(message||title)+'</figcaption></figure>';
+}
+
+export function playPizza(root, shell, home, settings) {
+  let index = 0;
+  let pick = {};
+  const button = (id, action) => root.querySelector('#'+id).addEventListener('click',action);
+  const frame = html => {
+    shell('<div class="pizza-game"><button id="pizza-home">← Inicio</button>'+html+'</div>');
+    button('pizza-home',home);
+    root.querySelector('h2')?.focus();
+  };
+
+  function render() {
+    if (index === total) {
+      frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>Has terminado los '+total+' capítulos. Leo llega, sonríe y prueba su trozo.</p>'+visual(index,pick)+'<button class="primary" id="pizza-again">Hacer otra pizza</button>');
+      button('pizza-again', () => { index=0; pick={}; render(); });
+      return;
+    }
+    const choice = index === 1 && !pick.shape ? ['shape','¿Qué forma le das a la masa?', [['round','Redonda'],['heart','Corazón']]] : index === 3 && !pick.topping ? ['topping','¿Cuál será tu ingrediente secreto?', [['olive','Aceitunas'],['mushroom','Champiñones']]] : null;
+    const label='Capítulo '+(index+1)+' de '+total;
+    const bar='<p class="muted">'+label+'</p><progress aria-label="Capítulos superados" max="'+total+'" value="'+index+'"></progress>';
+    if (choice) {
+      const [key,title,options]=choice;
+      frame(bar+'<h2 tabindex="-1">'+title+'</h2>'+visual(index,pick)+'<div class="answers">'+options.map(([id,text])=>'<button id="pizza-'+id+'">'+text+'</button>').join('')+'</div>');
+      for (const [id] of options) button('pizza-'+id, () => { pick[key]=id; render(); });
+      return;
+    }
+    const c=chapter(index,pick);
+    let solved=false;
+    frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story">'+c.body+'</article><h3>'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button><p id="pizza-feedback" role="status"></p><button id="pizza-next" class="primary" hidden>'+(index===total-1?'Servir la pizza':'Siguiente capítulo')+'</button>');
+    const status=root.querySelector('#pizza-feedback');
+    const answers=[...root.querySelectorAll('[data-pizza-answer]')];
+    for (const answer of answers) answer.addEventListener('click', () => {
+      if (solved) return;
+      if (Number(answer.dataset.pizzaAnswer) !== c.correct) {
+        status.textContent='Todavía no. Vuelve al texto o toca «Pista».';
+        return;
+      }
+      solved=true;
+      status.textContent='¡Eso es! '+c.reveal;
+      root.querySelector('progress').value=index+1;
+      root.querySelector('#pizza-image').innerHTML=visual(index+1,pick,c.icon+' '+c.reveal);
+      for (const b of answers) b.disabled=true;
+      root.querySelector('#pizza-hint').disabled=true;
+      const next=root.querySelector('#pizza-next');
+      next.hidden=false;
+      next.focus();
+    });
+    button('pizza-hint',()=>{ status.textContent=c.hint; });
+    button('pizza-next',()=>{ if (solved) { index++; render(); } });
+  }
+  if (!allowed(settings)) {
+    frame('<h2 tabindex="-1">La aventura no encaja con los filtros de Familia</h2><p>Puedes cambiar los filtros en Familia o elegir la práctica corta desde el inicio.</p>');
+    return;
+  }
+  render();
+}

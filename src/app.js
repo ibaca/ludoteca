@@ -1,3 +1,4 @@
+import {playPizza} from './pizza.js';
 import {initial,update,select,engagement} from './engine.js';
 import {items} from './content.js';
 const root=document.querySelector('#app'),key='ludoteca-v1';
@@ -8,7 +9,12 @@ const log=(type,extra={})=>{db.events.push({type,at:Date.now(),item:item?.id,...
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
 function shell(html){root.innerHTML='<header><h1>🌿 Ludoteca</h1><button id="parents">Familia</button></header>'+html;bind('parents',()=>{if(item&&!done)log('paused');item=null;panel()})}
-function home(){item=null;shell('<section class="panel"><h2>El bosque de las historias</h2><p>Descubre pequeñas aventuras leyendo a tu ritmo.</p><button class="primary" id="start">Empezar aventura</button></section>');bind('start',()=>{session=0;next()})}
+function home() {
+  item = null;
+  shell('<h2>¿Qué hacemos hoy?</h2><section class="panel"><h3>🍕 La pizza de la fiesta</h3><p>Lee seis capítulos, elige cómo será tu pizza y prepárala paso a paso.</p><button class="primary" id="pizza">Jugar a la pizza</button></section><section class="panel"><h3>🌿 El bosque de las historias</h3><p>Practica con cinco lecturas cortas que se ajustan a tu ritmo.</p><button id="start">Empezar práctica corta</button></section>');
+  bind('pizza', () => playPizza(root, shell, home, db.settings));
+  bind('start', () => { session = 0; next(); });
+}
 function next(){item=select(items,db.model,db.events,db.settings);if(!item){shell('<p>No hay actividades compatibles con los filtros.</p><button id="back">Volver</button>');bind('back',home);return}
 attempt=0;help=false;done=false;vote=null;started=performance.now();visible=0;visibleStart=document.hidden?0:started;lastInteraction=started;log('started');
 const answers=[...item.answers];for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
