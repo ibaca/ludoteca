@@ -1,3 +1,4 @@
+import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {answerDialog,stepsMarkup} from './answer-ui.js';
 import {countWords} from './metrics.js';
 import {enableWordAudio,stopReading} from './word-audio.js';
@@ -84,7 +85,7 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory)
     if(kind)log(kind,details);else save();
   }
   function frame(html,playing=true) {
-    shell('<div class="branch-game">'+html+'</div>',playing?id:null);
+    shell('<div class="branch-game">'+html+'</div>',playing?id:null,true);
     root.querySelector('h2')?.focus({preventScroll:true});
   }
   function advance(choice) {
@@ -116,12 +117,12 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory)
       root.querySelector('#branch-continue').onclick=()=>advance();
       return;
     }
-    frame(intro+'<div class="branch-heading">'+icon+'<h2 tabindex="-1">'+node.title+'</h2></div><article class="story" id="branch-story" tabindex="-1"></article><p id="branch-hint" role="status"></p><h3>'+node.question+'</h3><div class="answers">'+node.answers.map((answer,i)=>'<button data-branch-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="branch-show-hint">💡 Pista</button>');
+    frame(intro+'<div class="branch-heading">'+icon+'<h2 tabindex="-1">'+node.title+'</h2></div><article class="story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+'<h3 class="reader-question">'+node.question+'</h3><div class="answers">'+node.answers.map((answer,i)=>'<button data-branch-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="branch-show-hint">💡 Pista</button>');
     const article=root.querySelector('#branch-story');
     enableWordAudio(article,node.text,undefined,profile.reading);
     function hint() {
       log(id+'.hint',{chapter:current.node});
-      root.querySelector('#branch-hint').textContent='💡 '+node.hint;article.focus();
+      showReadingHint(root.querySelector('#branch-hint'),node.hint);
     }
     function finish(mark) {
       const marks=[...current.marks];

@@ -1,3 +1,4 @@
+import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords} from './metrics.js';
@@ -56,7 +57,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading) {
   let results = Array(total).fill('pending');
   const button = (id, action) => root.querySelector('#'+id).addEventListener('click',action);
   const frame = html => {
-    shell('<div class="pizza-game">'+html+'</div>',playable&&index<total?'pizza':null);
+    shell('<div class="pizza-game">'+html+'</div>',playable&&index<total?'pizza':null,true);
     root.querySelector('h2')?.focus({preventScroll:true});
   };
 
@@ -78,7 +79,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading) {
     }
     const c=chapter(index,pick);
     let closed=false;
-    frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article><p id="pizza-feedback" role="status"></p><h3>'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
+    frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+'<h3 class="reader-question">'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
     enableWordAudio(root.querySelector('#pizza-story'),c.body,undefined,reading);
     function mark(value) {
       results[index]=value;
@@ -92,8 +93,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading) {
     function showHint() {
       if(closed)return;
       log('pizza.hint',{chapter:index+1});
-      root.querySelector('#pizza-feedback').textContent='💡 '+c.hint;
-      root.querySelector('#pizza-story').focus();
+      showReadingHint(root.querySelector('#pizza-feedback'),c.hint);
     }
     const answers=[...root.querySelectorAll('[data-pizza-answer]')];
     for (const answer of answers) answer.addEventListener('click', () => {

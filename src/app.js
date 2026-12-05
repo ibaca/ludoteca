@@ -1,3 +1,4 @@
+import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {elfStory} from './elves.js';
 import {playLantern,usableLantern} from './lantern.js';
 import {applyReadingStyle, readingOptions, renderReading} from './reading-format.js';
@@ -30,7 +31,8 @@ function leave(next) {
   item=null;
   next();
 }
-function shell(html,mode=null) {
+function shell(html,mode=null,reader=Boolean(mode)) {
+  root.classList.toggle('reader-page',reader);
   stopReading();
   clock.change(db,mode);
   document.body.dataset.world=getWorld(db?.world).id;
@@ -80,7 +82,7 @@ function readingFields(value) {
   return '<fieldset class="reading-settings"><legend>Cómo se ve la lectura</legend><div class="reading-fields">'+fields.map(([id,label,choices])=>
     '<label>'+label+'<select name="read-'+id+'">'+choices.map(([key,text])=>
     '<option value="'+key+'"'+(key===prefs[id]?' selected':'')+'>'+text+'</option>').join('')+'</select></label>'
-  ).join('')+'</div><p class="muted">Prueba la letra y las pausas; no hay una combinación que funcione mejor para todos.</p><div id="reading-preview"><p class="muted">Vista previa</p><article class="story"></article></div></fieldset>';
+  ).join('')+'</div><p class="muted">Prueba la letra y las pausas; no hay una combinación que funcione mejor para todos.</p><div id="reading-preview"><p class="muted">Vista previa</p><article class="story"></article><div class="cue-preview"><p class="reader-hint"><strong>💡 Pista:</strong> Lee la primera frase.</p><p class="reader-question">¿Qué lleva Mía?</p><p class="reader-answer-sample">Un farol</p></div></div></fieldset>';
 }
 function readFormat(form) {
   const data=new FormData(form);
@@ -139,7 +141,7 @@ function next() {
   attempt=0;help=false;done=false;lastInteraction=performance.now();log('started');
   const answers=[...item.answers];
   for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
-  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">Reto '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article><p id="message" aria-live="polite"></p><h2 tabindex="-1" id="reading-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div>','practice');
+  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">Reto '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div>','practice');
   enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;},db.reading);
   function mark(state) {
     sessionSteps[session]=state;
@@ -148,8 +150,7 @@ function next() {
   function showHint() {
     if(done)return;
     help=true;log('hint');
-    root.querySelector('#message').textContent='💡 '+item.hint;
-    root.querySelector('#reading-story').focus();
+    showReadingHint(root.querySelector('#message'),item.hint);
   }
   function skip() {
     if(done)return;
@@ -186,7 +187,7 @@ function advance() {
   if(session<5){next();return}
   if(sessionCorrect)log('session.completed');
   item=null;
-  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 ¡Práctica terminada!</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de 5.</p><div class="row"><button id="back">← Inicio</button><button class="primary" id="again">Otra partida</button></div></section>');
+  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 ¡Práctica terminada!</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de 5.</p><div class="row"><button id="back">← Inicio</button><button class="primary" id="again">Otra partida</button></div></section>',null,true);
   bind('back',home);bind('again',startPractice);
   root.querySelector('#reading-end').focus();
 }

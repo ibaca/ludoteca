@@ -53,3 +53,7 @@ Cuento de cinco capítulos con dos rutas de búsqueda y dos finales. Las decisio
 ## El escondite de los elfos
 
 Aventura de Navidad en cinco capítulos. Se puede buscar primero en el salón o la cocina, con pistas distintas en cada recorrido. Usa los ajustes por perfil, recuerda el último capítulo y suma a las métricas de Familia.
+
+### Jerarquía de lectura
+
+La letra del perfil se aplica al pasaje, la pregunta, las opciones, las pistas y el aviso de respuesta. El pasaje tiene el mayor tamaño; la pregunta y las respuestas son legibles pero secundarias, y la pista se muestra junto al pasaje. La vista previa en Familia enseña los cuatro tamaños de texto en contexto.
