@@ -11,7 +11,7 @@ export function stepsMarkup(states,current,noun='Reto') {
 }
 
 // A native modal makes the background inert, including touch and keyboard input.
-export function answerDialog(root,{correct=false,message,next='Siguiente',onNext,onRetry,onHint,onVote,alternativeLabel}) {
+export function answerDialog(root,{correct=false,message,next='Siguiente',onNext,onRetry,onHint,onVote,alternativeLabel,silent=false,initialVote=null,onVoteChange}) {
   if(root.querySelector('.answer-dialog'))return;
   const dialog=document.createElement('dialog');
   dialog.className='answer-dialog '+(correct?'answer-good':'answer-try');
@@ -36,7 +36,7 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
     alternative.setAttribute('aria-label',alternativeLabel);
     alternative.querySelector('[data-alternative]').textContent=alternativeLabel;
   }
-  let vote=null;
+  let vote=initialVote;
   function close(action) {
     dialog.close();
     dialog.remove();
@@ -52,9 +52,11 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
   const hint=dialog.querySelector('[data-act=hint]');
   if(hint)hint.onclick=()=>close(onHint);
   const votes=[...dialog.querySelectorAll('[data-vote]')];
+  for(const b of votes)b.setAttribute('aria-pressed',String(Number(b.dataset.vote)===vote));
   for(const button of votes)button.onclick=()=>{
     const choice=Number(button.dataset.vote);
     vote=vote===choice?null:choice;
+    onVoteChange?.(vote);
     for(const b of votes)b.setAttribute('aria-pressed',String(Number(b.dataset.vote)===vote));
   };
   dialog.addEventListener('cancel',e=>{
@@ -63,5 +65,5 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
   });
   root.append(dialog);
   dialog.showModal();
-  effects.play(correct?'correct':'retry');
+  if(!silent)effects.play(correct?'correct':'retry');
 }

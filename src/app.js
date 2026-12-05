@@ -1,3 +1,4 @@
+import {screenFromHash,screenOnLoad,gameScreen,practiceCheckpoint} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {playTracing} from './tracing.js';
 import {branchRoutes,catalogProgress,practiceEligible} from './catalog.js';
@@ -25,21 +26,51 @@ root.addEventListener('click',event=>{
 },true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)effects.stop();});
 const household=readProfiles(localStorage);
-let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all', manualReading=false;
+let screen,restoring=false;
+function setScreen(name) {
+  screen=name;
+  if(db){
+    household.activeProfile=db.id;
+    if(gameScreen(name))db.lastGame=name;
+  }
+  household.screen=name;
+  const state={profileId:db?.id};
+  if(location.hash!=='#'+name)history[restoring||!location.hash?'replaceState':'pushState'](state,'','#'+name);
+  else if(history.state?.profileId!==state.profileId)history.replaceState(state,'','#'+name);
+  save();
+}
+function renderScreen(name,id=household.activeProfile) {
+  if(name==='perfiles'){choose();return;}
+  db=household.profiles.find(p=>p.id===id);
+  if(name==='crear-perfil'){db=null;editProfile();return;}
+  if(!db){choose();return;}
+  if(name==='lectura'){resumePractice(true);return;}
+  if(name==='pizza'||name==='elfos'||name==='farol'){
+    const game={pizza:'pizza',elfos:'elves',farol:'lantern'}[name];
+    launchAdventure(game,undefined,true);return;
+  }
+  if(name==='trazos'){launchTracing();return;}
+  if(name==='familia'){panel();return;}
+  if(name==='mapa'){storyMap(db.mapSection);return;}
+  if(name==='mundo'){changeWorld();return;}
+  if(name==='perfil'||name==='ajustar-letra'){editProfile(db,name==='ajustar-letra');return;}
+  home();
+}
+let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all', manualReading=false, hintShown=false, answerOrder=[], pendingFeedback=null, selectedVote=null;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(household));return true}catch{
   root.querySelector('#storage-warning')?.removeAttribute('hidden');return false;
 }};
 const clock=gameClock({now:()=>Date.now(),visible:()=>!document.hidden,persist:save});
 setInterval(()=>clock.flush(),15000);
-document.addEventListener('visibilitychange',()=>clock.visibility());
-window.addEventListener('pagehide',()=>clock.suspend());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)storeReadingScroll();clock.visibility();});
+window.addEventListener('pagehide',()=>{storeReadingScroll();clock.suspend();});
 window.addEventListener('pageshow',e=>{if(e.persisted)clock.resume();});
 const log=(type,extra={})=>{db.events.push({type,at:Date.now(),item:item?.id,...extra});save()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
 function leave(next) {
+  storeReadingScroll();
   clock.change(db,null);
-  if(item&&!done)log('paused');
   item=null;
   next();
 }
@@ -75,6 +106,7 @@ const labels=['','Primeras frases','Lecturas breves','Pequeñas historias'];
 const levelLabel=p=>{const level=readingLevel(p.model);return 'Nivel '+level+' · '+labels[level]};
 function choose() {
   db=null;
+  setScreen('perfiles');
   shell('<section class="world-welcome"><p class="eyebrow">Tu próxima historia</p><h2>¿Quién va a leer?</h2><p>Elige tu personaje para entrar en tu mundo.</p></section>'+
     '<div class="profile-list">'+household.profiles.map((p,i)=>{
       const w=getWorld(p.world);
@@ -92,6 +124,7 @@ function worldPicks(selected) {
   ).join('')+'</div></fieldset>';
 }
 function changeWorld() {
+  setScreen('mundo');
   shell('<section class="panel"><h2>¿A qué mundo viajamos?</h2><p>Tu nivel y tus lecturas se guardan aunque cambies de mundo.</p><form id="world-form">'+worldPicks(getWorld(db.world).id)+'<div class="row"><button id="world-back" type="button">Volver</button><button class="primary">Entrar en mi mundo</button></div></form></section>');
   bind('world-back',home);
   root.querySelector('#world-form').addEventListener('submit',e=>{
@@ -128,6 +161,7 @@ function readCast(form) {
   return {mode:data.get('cast-mode'),names:slots.map(slot=>normalizeName(data.get('cast-'+slot)))};
 }
 function editProfile(profile,focusReading=false) {
+  setScreen(!profile?'crear-perfil':focusReading?'ajustar-letra':'perfil');
   const avatar=profile?.avatar??avatars[household.profiles.length%avatars.length];
   shell('<h2>'+(profile?'Editar perfil':'Crear perfil')+'</h2><form id="profile-form" class="panel"><label for="profile-name">Apodo</label><input id="profile-name" name="name" required maxlength="24" autocomplete="off" value="'+esc(profile?.name??'')+'"><label for="profile-avatar">Dibujo</label><select id="profile-avatar" name="avatar">'+avatars.map((emoji,i)=>'<option value="'+emoji+'"'+(avatar===emoji?' selected':'')+'>'+emoji+' '+['Zorro','Gato','Unicornio','Rana','Búho','Panda'][i]+'</option>').join('')+'</select>'+worldPicks(getWorld(profile?.world).id)+readingFields(profile?.reading)+castFields(profile?.cast)+'<p id="profile-error" role="alert"></p><div class="row"><button id="cancel-profile" type="button">Volver</button><button class="primary">Guardar perfil</button></div></form>');
   bind('cancel-profile',profile?panel:choose);
@@ -165,59 +199,130 @@ function editProfile(profile,focusReading=false) {
     if(profile){profile.name=name;profile.avatar=selected;db=profile;}
     else {db=createProfile(crypto.randomUUID(),name,selected);household.profiles.push(db);}
     db.world=getWorld(new FormData(e.target).get('world')).id;
-    db.reading=readFormat(form);db.cast=normalizeCast(cast);home();save();
+    db.reading=readFormat(form);db.cast=normalizeCast(cast);if(profile)panel();else home();
   });
 }
 function home() {
+  setScreen('inicio');
   item = null;
   const w=getWorld(db.world);
+  const readingSaved=readingToResume();
+  const routeGame={farol:'lantern',elfos:'elves',pizza:'pizza'}[db.lastGame];
+  const openPreview=routeGame&&db.openRoute?.[routeGame];
+  const resumePizza=db.pizzaGame&&db.pizzaGame.index<6;
   const resumeLantern=usableLantern(db.lantern)&&db.lantern.phase!=='finished';
   const resumeElves=usableLantern(db.elves,elfStory)&&db.elves.phase!=='finished';
+  const again=(id,resume)=>resume?'<button id="'+id+'-new">Nueva partida</button>':'';
   shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button id="change-world">Cambiar mundo</button></div></div>'+
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
-    '<div class="row catalog-launch"><button id="home-map">🗺️ Mapa de historias</button></div><div class="game-cards"><section class="panel game-card christmas-card"><span class="game-icon" aria-hidden="true">🎄</span><h3>El escondite de los elfos</h3><p>Sigue las pistas y descubre qué travesura han preparado.</p><button class="primary" id="elves">'+(resumeElves?'Retomar la búsqueda':'Buscar a los elfos')+'</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">Jugar a las historias</button></section>'+
-    '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button></section>'+
+    '<div class="row catalog-launch"><button id="home-map">🗺️ Mapa de historias</button>'+(openPreview?'<button id="home-resume-route">Volver a la ruta elegida</button>':'')+'</div><div class="game-cards"><section class="panel game-card christmas-card"><span class="game-icon" aria-hidden="true">🎄</span><h3>El escondite de los elfos</h3><p>Sigue las pistas y descubre qué travesura han preparado.</p><button class="primary" id="elves">'+(resumeElves?'Retomar la búsqueda':'Buscar a los elfos')+'</button>'+again('elves',resumeElves)+'</section><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">'+(readingSaved?'Continuar lectura':'Jugar a las historias')+'</button>'+
+    (readingSaved?'<button id="restart-reading">Nueva partida</button>':'')+'</section>'+
+    '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">'+(resumePizza?'Retomar la pizza':'Jugar a la pizza')+'</button>'+again('pizza',resumePizza)+'</section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button>'+again('lantern',resumeLantern)+'</section>'+
     '<section class="panel game-card trace-card"><span class="game-icon" aria-hidden="true">✏️</span><h3>El camino de las letras</h3><p>Practica cómo se dibuja una letra o un número.</p><button id="trace-launch">Practicar trazos</button></section></div>');
   bind('change-world',changeWorld);
-  bind('trace-launch',()=>playTracing(root,shell,home,db,save));
+  bind('trace-launch',launchTracing);
   bind('home-map',()=>storyMap());
-  bind('elves',()=>launchAdventure('elves'));
-  bind('lantern',()=>launchAdventure('lantern'));
-  bind('pizza',()=>launchAdventure('pizza'));
-  bind('start',()=>startPractice());
+  bind('home-resume-route',()=>launchAdventure(routeGame,undefined,true));
+  for(const id of ['elves','lantern','pizza']){
+    bind(id,()=>launchAdventure(id));
+    bind(id+'-new',()=>{
+      if(id==='pizza')delete db.pizzaGame;else delete db[id];
+      launchAdventure(id);
+    });
+  }
+  bind('start',()=>resumePractice());
+  bind('restart-reading',()=>startPractice());
 }
-function launchAdventure(id,route) {
+function launchTracing() {
+  setScreen('trazos');
+  playTracing(root,shell,home,db,save);
+}
+function launchAdventure(id,route,reopen=false) {
   const map=()=>storyMap(id);
   const adventure=adventureCatalog.find(a=>a.id===id);
-  if(adventure.story)playLantern(root,shell,home,db,save,log,adventure.story,{route,map});
-  else playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{route,map});
+  if(!adventure)return home();
+  if(reopen)route=adventure.routes.find(r=>r.id===db.openRoute?.[id]);
+  db.openRoute={...db.openRoute,[id]:route?.id};
+  setScreen({lantern:'farol',elves:'elfos',pizza:'pizza'}[id]);
+  if(adventure.story)playLantern(root,shell,home,db,save,log,adventure.story,{route,map,reopen});
+  else playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{route,map,reopen,profile:db,save});
 }
 const personalizedReadings=()=>[...readBaseItems(db.cast),...readWorldItems(db.cast)];
+const readingSlot=()=>manualReading?'single':'practice';
+function readCheckpoint(kind) {
+  return practiceCheckpoint(db.readingGames?.[kind],personalizedReadings(),kind,
+    reading=>practiceEligible(reading,db.settings));
+}
+function readingToResume() {
+  return [db.lastReading,db.lastReading==='single'?'practice':'single'].some(kind=>{
+    const checked=readCheckpoint(kind);
+    return checked&&checked.state.step<checked.state.marks.length;
+  });
+}
+function storeReadingScroll() {
+  if(screen!=='lectura'||!item)return;
+  const saved=db?.readingGames?.[readingSlot()];
+  if(saved?.readingId===item.id){saved.scroll=window.scrollY;save();}
+}
+function checkpoint(scroll=window.scrollY) {
+  db.lastReading=readingSlot();
+  db.readingGames??={};
+  db.readingGames[readingSlot()]={readingId:item.id,step:session,marks:sessionSteps,order:answerOrder,
+    attempt,help,hintShown,pendingFeedback,selectedVote,scroll};
+}
+function resumePractice(reopen=false) {
+  const slots=[db.lastReading,db.lastReading==='single'?'practice':'single'];
+  const candidates=slots.map(kind=>[kind,readCheckpoint(kind)]);
+  const entry=reopen?candidates[0]:candidates.find(([,c])=>c&&c.state.step<c.state.marks.length);
+  if(!entry?.[1]){
+    if(!reopen){startPractice();return;}
+    setScreen('lectura');
+    shell('<section class="panel"><h2>No se puede retomar esta lectura</h2><p>Puede que haya cambiado el catálogo o los filtros de Familia. El progreso anterior sigue guardado.</p><div class="row"><button id="back">← Inicio</button><button class="primary" id="start-new">Nueva partida</button></div></section>');
+    bind('back',home);bind('start-new',()=>startPractice());return;
+  }
+  const [kind,{state,reading}]=entry;
+  manualReading=kind==='single';
+  session=state.step;sessionSteps=[...state.marks];sessionCorrect=sessionSteps.filter(mark=>mark==='correct').length;
+  if(session===sessionSteps.length){setScreen('lectura');renderReadingEnd(reading.level);return;}
+  next(reading,state);
+}
 function startPractice(chosen) {
+  if(chosen){
+    const pending=readCheckpoint('single');
+    if(pending?.reading.id===chosen.id&&pending.state.step===0){db.lastReading='single';setScreen('lectura');resumePractice(true);return;}
+  }
   manualReading=Boolean(chosen);
   session=0;sessionCorrect=0;sessionSteps=Array(chosen?1:5).fill('pending');next(chosen);
 }
-function next(chosen) {
+function next(chosen,restored) {
   const w=getWorld(db.world);
   const pool=readingsFor(db.world,personalizedReadings());
   const settings={...db.settings,world:w.id};
   item=chosen??select(pool,db.model,db.events,settings);
   if(!item){shell('<p>No hay actividades compatibles con los filtros.</p><button id="back">Volver</button>');bind('back',home);return}
   const canReplace=!manualReading&&pool.some(other=>other.id!==item.id&&practiceEligible(other,settings));
-  attempt=0;help=false;done=false;lastInteraction=performance.now();log('started');
+  attempt=restored?.attempt??0;help=restored?.help===true;hintShown=restored?.hintShown===true;
+  pendingFeedback=restored?.pendingFeedback??null;selectedVote=restored?.selectedVote??null;
+  done=sessionSteps[session]==='correct';lastInteraction=performance.now();
   const rightIndex=item.answers.indexOf(item.correct);
-  const answers=item.answers.map((text,index)=>({text,index}));
-  for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
+  answerOrder=restored?.order??item.answers.map((_,index)=>index);
+  if(!restored)for(let i=answerOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answerOrder[i],answerOrder[j]]=[answerOrder[j],answerOrder[i]]}
+  const answers=answerOrder.map(index=>({text:item.answers[index],index}));
+  checkpoint(restored?.scroll??0);setScreen('lectura');
+  if(!restored)log('started');
   shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+' · Texto de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button>'+(manualReading?'<button id="change-reading">Volver al mapa</button>':canReplace?'<button id="change-reading">Cambiar lectura</button>':'')+'</div>','practice');
-  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;},db.reading,privateCharacterWords(db.cast));
+  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;checkpoint();save();},db.reading,privateCharacterWords(db.cast));
   function mark(state) {
     sessionSteps[session]=state;
     root.querySelector('#reading-steps').innerHTML=stepsMarkup(sessionSteps,session);
   }
   function showHint() {
     if(done)return;
-    help=true;log('hint');
+    help=true;hintShown=true;checkpoint();log('hint');
     showReadingHint(root.querySelector('#message'),item.hint);
+  }
+  function dismissFeedback() {
+    pendingFeedback=null;checkpoint();save();
   }
   function changeReading() {
     if(done)return;
@@ -231,44 +336,60 @@ function next(chosen) {
     mark('pending');
     next(replacement);
   }
+  function feedback(silent=false) {
+    if(done) {
+      root.querySelectorAll('[data-answer],#hint,#change-reading').forEach(b=>b.disabled=true);
+      answerDialog(root,{
+        correct:true,silent,message:'Encontraste la respuesta.',next:session===sessionSteps.length-1?'Terminar':'Siguiente reto',onNext:advance,
+        initialVote:selectedVote,onVoteChange:vote=>{selectedVote=vote;checkpoint();save();},
+        onVote:vote=>vote===null?log('feedback.omitted'):log('feedback',{value:vote})
+      });
+    } else {
+      answerDialog(root,{silent,message:'Vuelve a mirar el texto o pide una pista.',
+        onRetry:()=>{const button=root.querySelector('[data-answer="'+pendingFeedback+'"]');dismissFeedback();button?.focus();},
+        onHint:()=>{dismissFeedback();showHint();},
+        onNext:manualReading||canReplace?()=>{dismissFeedback();changeReading();}:undefined,
+        alternativeLabel:manualReading?'Volver al mapa':'Cambiar lectura'});
+    }
+  }
   root.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
     if(done||root.querySelector('.answer-dialog'))return;
     stopReading();
     attempt++;
     const correct=answers[Number(button.dataset.answer)].index===rightIndex;
-    log('answer',{correct,attempt,help,gapMs:performance.now()-lastInteraction});
     if(!manualReading)db.model=update(db.model,item,{first:attempt===1,correct,help});
-    save();lastInteraction=performance.now();
     mark(correct?'correct':'retry');
-    if(correct) {
-      done=true;sessionCorrect++;
-      log('completed',{words:countWords(item.text),timeSource:'clock',attempt,help});
-      root.querySelectorAll('[data-answer],#hint,#change-reading').forEach(b=>b.disabled=true);
-      answerDialog(root,{
-        correct:true,message:'Encontraste la respuesta.',next:session===sessionSteps.length-1?'Terminar':'Siguiente reto',onNext:advance,
-        onVote:vote=>vote===null?log('feedback.omitted'):log('feedback',{value:vote})
-      });
-    } else {
-      answerDialog(root,{message:'Vuelve a mirar el texto o pide una pista.',onRetry:()=>button.focus(),
-        onHint:showHint,onNext:manualReading||canReplace?changeReading:undefined,
-        alternativeLabel:manualReading?'Volver al mapa':'Cambiar lectura'});
-    }
+    done=correct;pendingFeedback=Number(button.dataset.answer);
+    if(correct)sessionCorrect++;
+    checkpoint();
+    log('answer',{correct,attempt,help,gapMs:performance.now()-lastInteraction});
+    if(correct)log('completed',{words:countWords(item.text),timeSource:'clock',attempt,help});
+    lastInteraction=performance.now();
+    feedback();
   });
   bind('hint',showHint);
   bind('change-reading',changeReading);
   root.querySelector('#reading-story').focus({preventScroll:true});
+  if(hintShown)showReadingHint(root.querySelector('#message'),item.hint);
+  if(restored?.scroll)window.scrollTo(0,restored.scroll);
+  if(done||pendingFeedback!==null)feedback(true);
 }
 function advance() {
   session++;
   if(session<sessionSteps.length){next();return}
-  if(sessionCorrect&&!manualReading)log('session.completed');
-  const currentLevel=item.level;
+  checkpoint(0);
+  if(sessionCorrect&&!manualReading)log('session.completed');else save();
+  renderReadingEnd(item.level);
+}
+function renderReadingEnd(currentLevel) {
   item=null;
   shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 '+(manualReading?'¡Lectura completada!':'¡Práctica terminada!')+'</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de '+sessionSteps.length+'.</p><div class="row"><button id="back">← Inicio</button><button id="end-map">Mapa de historias</button>'+(!manualReading?'<button class="primary" id="again">Otra partida</button>':'')+'</div></section>',null,true);
   bind('back',home);bind('end-map',()=>storyMap(manualReading?'level-'+currentLevel:'readings'));bind('again',()=>startPractice());
   root.querySelector('#reading-end').focus();
 }
 function storyMap(open='') {
+  db.mapSection=open??'';
+  setScreen('mapa');
   const readings=personalizedReadings();
   const recent=catalogProgress(db.events);
   const status=(kind,label)=>'<span class="catalog-status status-'+kind+'"><span aria-hidden="true">'+
@@ -319,11 +440,13 @@ function storyMap(open='') {
   if(target)target.scrollIntoView({block:'start'});
 }
 function panel() {
+  setScreen('familia');
+  const resume=gameScreen(db.lastGame)?'<button class="primary" id="family-resume">'+(db.lastGame==='lectura'?'Volver a la lectura':'Volver a la partida')+'</button>':'';
   const e=engagement(db.events);
   const n=summarize(db,items,period);
   const fmt=new Intl.NumberFormat('es-ES');
   const card=(label,number,detail='')=>'<div class="metric-card"><dt>'+label+'</dt><dd>'+number+'</dd>'+(detail?'<dd class="muted">'+detail+'</dd>':'')+'</div>';
-  shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools"><button id="family-map">🗺️ Mapa de historias</button><button id="edit-profile">Editar perfil</button><button id="adjust-reading">🔤 Ajustar lectura</button></div>'+
+  shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools">'+resume+'<button id="family-map">🗺️ Mapa de historias</button><button id="edit-profile">Editar perfil</button><button id="adjust-reading">🔤 Ajustar lectura</button></div>'+
     '<section class="panel"><h3>Actividad de lectura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
     [['all','Desde el inicio'],['week','Últimos 7 días'],['today','Hoy']].map(([value,label])=>'<option value="'+value+'"'+(period===value?' selected':'')+'>'+label+'</option>').join('')+
     '</select><dl class="metrics-grid">'+
@@ -342,6 +465,7 @@ function panel() {
   root.querySelector('#metric-period').addEventListener('change',event=>{
     period=event.target.value;panel();root.querySelector('#metric-period').focus();
   });
+  bind('family-resume',()=>{setScreen(db.lastGame);renderScreen(db.lastGame);});
   bind('family-map',()=>storyMap());
   bind('edit-profile',()=>editProfile(db));
   bind('adjust-reading',()=>editProfile(db,true));
@@ -349,7 +473,16 @@ function panel() {
   bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(publicBackup(db),null,2)],{type:'application/json'}));a.download='ludoteca-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
   bind('back',home);
 }
-choose();
+function restoreNavigation(fromHistory=false) {
+  if(fromHistory){storeReadingScroll();clock.change(db,null);item=null;}
+  const name=screenOnLoad(location.hash,household.screen);
+  restoring=true;
+  try {renderScreen(name,history.state?.profileId??household.activeProfile);}
+  finally {restoring=false;}
+}
+history.scrollRestoration='manual';
+window.addEventListener('popstate',()=>restoreNavigation(true));
+restoreNavigation();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {

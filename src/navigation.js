@@ -1,0 +1,31 @@
+const games=['lectura','pizza','elfos','farol','trazos'];
+const screens=['inicio','perfiles','familia','mapa','mundo','perfil','ajustar-letra','crear-perfil',...games];
+export function screenFromHash(hash) {
+  const name=String(hash).replace(/^#/,'');
+  return screens.includes(name)?name:null;
+}
+export function gameScreen(name) {
+  return games.includes(name);
+}
+export function screenOnLoad(hash,saved) {
+  return screenFromHash(hash)??screenFromHash(saved)??'perfiles';
+}
+export function practiceCheckpoint(value,readings,kind,eligible=()=>true) {
+  const count=kind==='single'?1:kind==='practice'?5:0;
+  if(!count||!value||!Number.isInteger(value.step)||value.step<0||value.step>count||
+    !Array.isArray(value.marks)||value.marks.length!==count||
+    !value.marks.every(mark=>['pending','correct','retry'].includes(mark)))return null;
+  const reading=readings.find(item=>item.id===value.readingId);
+  if(!reading||!eligible(reading))return null;
+  const order=value.order;
+  if(!Array.isArray(order)||order.length!==reading.answers.length||new Set(order).size!==order.length||
+    order.some(i=>!Number.isInteger(i)||i<0||i>=order.length))return null;
+  if(value.step===count&&!value.marks.every(mark=>mark==='correct'))return null;
+  if(value.step<count&&(value.marks.slice(0,value.step).some(mark=>mark!=='correct')||
+    value.marks.slice(value.step+1).some(mark=>mark!=='pending')))return null;
+  return {state:{...value,
+    pendingFeedback:Number.isInteger(value.pendingFeedback)&&value.pendingFeedback>=0&&value.pendingFeedback<order.length?value.pendingFeedback:null,
+    attempt:Number.isSafeInteger(value.attempt)&&value.attempt>=0?value.attempt:0,
+    selectedVote:[-1,1].includes(value.selectedVote)?value.selectedVote:null,
+    scroll:Number.isFinite(value.scroll)&&value.scroll>=0?value.scroll:0},reading};
+}

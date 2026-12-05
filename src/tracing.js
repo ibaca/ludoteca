@@ -121,7 +121,9 @@ function bindInk(svg,paths,onInk) {
 }
 
 export function playTracing(root,shell,home,profile,save) {
-  let key='S',phase=0,guide=false,paths=[],result=null;
+  const saved=profile.tracePlace;
+  let key=glyphOrder.includes(saved?.key)?saved.key:'S';
+  let phase=[0,1,2].includes(saved?.phase)?saved.phase:0,guide=saved?.guide===true,paths=[],result=null;
   let fontChoice=readingFonts.some(([id])=>id===profile.traceFont)?profile.traceFont:'reading';
   let bests=traceBests(profile.traceStars);
   const fonts=[['reading','La misma que en Lectura'],...readingFonts];
@@ -132,7 +134,7 @@ export function playTracing(root,shell,home,profile,save) {
     root.querySelector('.trace-game h2').focus();
   };
   function choose() {
-    paths=[];result=null;
+    paths=[];result=null;profile.tracePlace=null;save();
     frame('<div class="row"><button id="trace-home">← Inicio</button><span class="trace-total"><span aria-hidden="true">⭐</span> '+countStars(bests)+' de '+(glyphOrder.length*3)+' estrellas</span></div><h2 tabindex="-1">✏️ El camino de las letras</h2>'+
       '<p class="trace-copy">Elige una letra o un número. Síguelo con el dedo o hazlo en papel.</p>'+
       '<label class="trace-font-label" for="trace-font">Tipo de letra <select id="trace-font">'+fonts.map(([id,label])=>
@@ -156,6 +158,7 @@ export function playTracing(root,shell,home,profile,save) {
       '<span>'+value+'</span>'+starsMarkup(bests[value],false)+'<span id="trace-stars-'+value+'" class="sr-only">'+bests[value]+' de 3 estrellas</span></button>';
   }
   function render() {
+    profile.tracePlace={key,phase,guide};save();
     const glyph=traceGlyph(key,font());
     const intro='<p class="world-trail"><span aria-hidden="true">'+glyph.icon+'</span> '+glyph.label+' · Paso '+(phase+1)+' de 3</p>'+
       '<ol class="trace-phases" aria-label="Pasos">'+phases.map((label,i)=>'<li'+(i===phase?' aria-current="step"':'')+'>'+label+'</li>').join('')+'</ol>'+
@@ -228,5 +231,5 @@ export function playTracing(root,shell,home,profile,save) {
     on('trace-repeat',()=>{phase=0;guide=false;paths=[];result=null;render();});
     on('trace-done',choose);
   }
-  choose();
+  if(saved&&glyphOrder.includes(saved.key))render();else choose();
 }

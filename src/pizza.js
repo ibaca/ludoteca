@@ -58,12 +58,31 @@ function visual(index, pick, message) {
   return '<figure class="pizza-visual" aria-label="'+title+'">'+svg+'<figcaption>'+(message||title)+'</figcaption></figure>';
 }
 
-export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast, {route,map=home}={}) {
+export function validPizzaSave(value) {
+  if(!value||!Number.isInteger(value.index)||value.index<0||value.index>total||
+    !Array.isArray(value.results)||value.results.length!==total||
+    !value.results.every(mark=>['pending','correct','retry','skip'].includes(mark))||
+    !value.pick||typeof value.pick!=='object')return false;
+  const {shape,topping}=value.pick;
+  return (shape===undefined||Object.hasOwn(shapes,shape))&&(topping===undefined||Object.hasOwn(toppings,topping))&&
+    (value.index<=1||Boolean(shape))&&(value.index<=3||Boolean(topping));
+}
+
+export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast, {route,map=home,reopen=false,profile,save=()=>{}}={}) {
   const playable=allowed(settings,cast);
   const privateWords=privateCharacterWords(cast);
-  let index = 0;
-  const pick = route?{shape:route.shape,topping:route.topping}:{};
-  const results = Array(total).fill('pending');
+  const previous=route?(profile?.pizzaPreview?.route===route.id?profile.pizzaPreview.state:null):profile?.pizzaGame;
+  const saved=validPizzaSave(previous)&&(reopen||previous.index<total)?previous:null;
+  let index=saved?.index??0, hintShown=saved?.hintShown===true;
+  let retryIndex=saved?.retryIndex??null, vote=saved?.vote??null;
+  const pick=saved?{...saved.pick}:route?{shape:route.shape,topping:route.topping}:{};
+  const results=saved?[...saved.results]:Array(total).fill('pending');
+  function persist(){
+    if(!profile)return;
+    const state={index,pick,results,hintShown,retryIndex,vote};
+    if(route)profile.pizzaPreview={route:route.id,state};else profile.pizzaGame=state;
+    save();
+  }
   const button = (id, action) => root.querySelector('#'+id).addEventListener('click',action);
   const frame = html => {
     shell('<div class="pizza-game">'+html+'</div>',playable&&index<total?'pizza':null,true);
@@ -71,6 +90,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
   };
 
   function render() {
+    persist();
     if (index === total) {
       frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>'+pizzaNames(cast)('Has llegado al final. {{B:Leo}} llega, sonríe y prueba su trozo.')+'</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-map">Ver mapa de historias</button></div>');
       button('pizza-back',home);
@@ -87,15 +107,15 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
       return;
     }
     const c=chapter(index,pick,cast);
-    let closed=false;
+    let closed=results[index]==='correct';
     frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+'<h3 class="reader-question">'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
     enableWordAudio(root.querySelector('#pizza-story'),c.body,undefined,reading,privateWords);
     function mark(value) {
-      results[index]=value;
+      results[index]=value;persist();
       root.querySelector('#pizza-steps').innerHTML=stepsMarkup(results,index,'Capítulo');
     }
     function advance() {
-      index++;
+      index++;hintShown=false;retryIndex=null;vote=null;persist();
       if(index===total) {
         if(results.includes('correct'))log('pizza.completed');
         log('pizza.routeFinished',{route:pick.shape+'/'+pick.topping});
@@ -104,6 +124,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     }
     function showHint() {
       if(closed)return;
+      hintShown=true;persist();
       log('pizza.hint',{chapter:index+1});
       showReadingHint(root.querySelector('#pizza-feedback'),c.hint);
     }
@@ -112,21 +133,31 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
       if(closed||root.querySelector('.answer-dialog'))return;
       stopReading();
       if(Number(answer.dataset.pizzaAnswer)!==c.correct) {
-        mark('retry');
-        answerDialog(root,{message:'Vuelve a leer o sigue con la aventura.',onRetry:()=>answer.focus(),onHint:showHint,
-          onNext:()=>{closed=true;mark('skip');log('pizza.skipped',{chapter:index+1});advance();}});
+        retryIndex=Number(answer.dataset.pizzaAnswer);mark('retry');showRetry();
         return;
       }
       closed=true;
       mark('correct');
       log('pizza.chapter',{chapter:index+1,words:countWords(c.body)});
+      showResult();
+    });
+    function showRetry(silent=false) {
+      const retry=answers[retryIndex];
+      const dismiss=()=>{retryIndex=null;persist();};
+      answerDialog(root,{silent,message:'Vuelve a leer o sigue con la aventura.',
+        onRetry:()=>{dismiss();retry?.focus();},onHint:()=>{dismiss();showHint();},
+        onNext:()=>{closed=true;mark('skip');log('pizza.skipped',{chapter:index+1});advance();}});
+    }
+    function showResult(silent=false) {
       root.querySelector('#pizza-image').innerHTML=visual(index+1,pick,c.icon+' '+c.reveal);
       for(const b of answers)b.disabled=true;
       root.querySelector('#pizza-hint').disabled=true;
-      answerDialog(root,{correct:true,message:c.reveal,next:index===total-1?'Servir la pizza':'Siguiente capítulo',
-        onNext:advance,onVote:vote=>{if(vote!==null)log('pizza.feedback',{chapter:index+1,value:vote});}});
-    });
+      answerDialog(root,{correct:true,silent,message:c.reveal,next:index===total-1?'Servir la pizza':'Siguiente capítulo',
+        initialVote:vote,onVoteChange:value=>{vote=value;persist();},onNext:advance,onVote:vote=>{if(vote!==null)log('pizza.feedback',{chapter:index+1,value:vote});}});
+    }
     button('pizza-hint',showHint);
+    if(hintShown)showReadingHint(root.querySelector('#pizza-feedback'),c.hint);
+    if(closed)showResult(true);else if(Number.isInteger(retryIndex)&&answers[retryIndex])showRetry(true);
   }
   if (!playable) {
     frame('<h2 tabindex="-1">La aventura no encaja con los filtros de Familia</h2><p>Puedes cambiar los filtros en Familia o elegir la práctica corta desde el inicio.</p><button id="pizza-back">← Inicio</button>');

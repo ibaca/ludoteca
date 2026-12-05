@@ -68,9 +68,10 @@ test('a pinned route starts from chapter one without overwriting a saved checkpo
   const profile={settings:{maxWords:100},lantern:saved};
   const captured=new Error('captured rendered page');
   const shell=html=>{assert.match(html,/Capítulo 1 de 5/);assert.match(html,/La noche sin farol/);throw captured;};
-  assert.throws(()=>playLantern({},shell,()=>{},profile,()=>assert.fail('save not required'),()=>{},
+  assert.throws(()=>playLantern({},shell,()=>{},profile,()=>{},()=>{},
     lanternStory,{route:branchRoutes(lanternStory)[3]}),err=>err===captured);
   assert.equal(profile.lantern,saved);
+  assert.equal(profile.branchPreviews.lantern.state.node,'start');
 });
 
 test('changing a reading cannot draw the same text or bypass the family filters',async()=>{
