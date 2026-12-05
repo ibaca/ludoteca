@@ -1,3 +1,4 @@
+import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
 import {playPizza} from './pizza.js';
@@ -27,6 +28,7 @@ function leave(next) {
   next();
 }
 function shell(html,mode=null) {
+  stopReading();
   clock.change(db,mode);
   document.body.dataset.world=getWorld(db?.world).id;
   root.innerHTML='<header><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio"><span aria-hidden="true">✦</span> Ludoteca</button></h1>'+(db?'<nav class="row" aria-label="Navegación">'+(mode?'<button id="game-home">← Inicio</button>':'')+'<button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header><p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
@@ -104,6 +106,7 @@ function next() {
   const answers=[...item.answers];
   for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
   shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">Reto '+(session+1)+' de 5 · Lectura de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article><p id="message" aria-live="polite"></p><h2 tabindex="-1" id="reading-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button><button id="skip">Otra historia</button></div>','practice');
+  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;});
   function mark(state) {
     sessionSteps[session]=state;
     root.querySelector('#reading-steps').innerHTML=stepsMarkup(sessionSteps,session);
@@ -120,6 +123,7 @@ function next() {
   }
   root.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
     if(done||root.querySelector('.answer-dialog'))return;
+    stopReading();
     attempt++;
     const correct=answers[Number(button.dataset.answer)]===item.correct;
     log('answer',{correct,attempt,help,gapMs:performance.now()-lastInteraction});

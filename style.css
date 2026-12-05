@@ -36,3 +36,5 @@ main{max-width:900px;margin-inline:auto;padding:clamp(12px,4vw,36px)}
 .answer-dialog .answer-vote-label{font-size:15px;margin:12px auto 4px}.answer-votes{margin-top:0}
 body:has(.answer-dialog[open]){overflow:hidden}
 header:has(#game-home){position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--mist),white 47%);border-radius:0 0 16px 16px;padding:4px 8px;box-shadow:0 3px 8px #172a2118}
+.word-note,.word-status:not(:empty){font-size:clamp(14px,4vw,16px);color:var(--accent-deep);margin:10px 0}.word-note+.story{margin-top:5px}.word-status:empty{display:none}.word-status:not(:empty){border-radius:11px;background:#fff3c9;padding:8px 10px}.story .word-button{display:inline-block;font:inherit;letter-spacing:inherit;line-height:inherit;color:inherit;background:transparent;border:0;border-radius:.18em;padding:0;min-height:0;touch-action:manipulation;vertical-align:baseline}.story .word-button:focus-visible,.story .word-button[data-speaking="true"]{outline:2px solid var(--accent);outline-offset:1px;background:var(--mist)}
+@media(hover:hover){.story .word-button:hover{background:var(--mist);text-decoration:underline;text-underline-offset:.15em}}

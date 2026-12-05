@@ -37,3 +37,7 @@ Cada perfil puede elegir el Bosque encantado, Unicornios y brilli brilli, el Val
 ## Controles de los juegos
 
 Al responder aparece un aviso modal. Una respuesta incorrecta permite reintentar, pedir una pista o saltar; saltar no suma una lectura completada. Una respuesta correcta muestra «Siguiente» y permite valorar la historia sin obligar a hacerlo. Las casillas muestran el resultado de cada reto y «← Inicio» o el nombre Ludoteca vuelven a la portada del perfil.
+
+## Escuchar una palabra
+
+En el texto de cada lectura, tanto en las historias como en la pizza, se puede tocar una palabra para oírla. Se usa la síntesis de voz del navegador, con una voz local en español si se encuentra. Si no está disponible, depende de las voces y servicios del dispositivo; no se usa el micrófono ni un servidor de Ludoteca. En la práctica, escuchar una palabra se considera ayuda para la estimación del nivel.

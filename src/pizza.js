@@ -1,3 +1,4 @@
+import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords} from './metrics.js';
 const shapes = { round: 'redonda', heart: 'con forma de corazón' };
@@ -78,6 +79,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}) {
     const c=chapter(index,pick);
     let closed=false;
     frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article><p id="pizza-feedback" role="status"></p><h3>'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
+    enableWordAudio(root.querySelector('#pizza-story'),c.body);
     function mark(value) {
       results[index]=value;
       root.querySelector('#pizza-steps').innerHTML=stepsMarkup(results,index,'Capítulo');
@@ -96,6 +98,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}) {
     const answers=[...root.querySelectorAll('[data-pizza-answer]')];
     for (const answer of answers) answer.addEventListener('click', () => {
       if(closed||root.querySelector('.answer-dialog'))return;
+      stopReading();
       if(Number(answer.dataset.pizzaAnswer)!==c.correct) {
         mark('retry');
         answerDialog(root,{message:'Vuelve a leer o sigue con la aventura.',onRetry:()=>answer.focus(),onHint:showHint,
