@@ -34,3 +34,5 @@ main{max-width:900px;margin-inline:auto;padding:clamp(12px,4vw,36px)}
 #reading-question:focus,#reading-end:focus,.story:focus{outline:none}#message:not(:empty),#pizza-feedback:not(:empty){border-radius:14px;background:#fff3c9;color:#3b3215;padding:12px;font-weight:650}
 
 .answer-dialog .answer-vote-label{font-size:15px;margin:12px auto 4px}.answer-votes{margin-top:0}
+body:has(.answer-dialog[open]){overflow:hidden}
+header:has(#game-home){position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--mist),white 47%);border-radius:0 0 16px 16px;padding:4px 8px;box-shadow:0 3px 8px #172a2118}
