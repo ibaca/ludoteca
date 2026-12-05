@@ -1,0 +1,9 @@
+# Decisiones de Ludoteca
+
+Empieza aquí para retomar el proyecto. El [README principal](../README.md) explica cómo usar e instalar el juego.
+
+- [Lectura y experiencia infantil](lectura-y-ux.md): jerarquía, ayudas y accesibilidad.
+- [Contenido y privacidad](contenido-y-privacidad.md): cómo escribir historias y personalizar personajes.
+- [Desarrollo y publicación](desarrollo.md): qué probar y cómo cerrar una iteración.
+
+**Reglas rápidas:** facilitar que el niño pueda leer y jugar por su cuenta, mantener preferencias y progreso separados por perfil, no publicar datos reales y anotar qué decisión cambia y por qué. No se copian conversaciones al repositorio.

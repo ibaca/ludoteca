@@ -1,0 +1,18 @@
+# Lectura y experiencia infantil
+
+## Presentación
+
+- Usa la letra del perfil en el cuento, la pregunta, las opciones, la pista y el aviso. El cuento es lo más grande. La pista es para el niño: ponla junto al pasaje, algo más pequeña pero legible. La interfaz de Familia no necesita esa letra.
+- Deja ajustar tamaño, separación de letras y límites de frase por separado, con vista previa. Resalta la mayúscula y el punto sin cambiar el texto; separar frases en renglones es opcional.
+- OpenDyslexic es una preferencia, no un tratamiento ni una mejora demostrada para todos ([estudio de lectura con OpenDyslexic](https://pubmed.ncbi.nlm.nih.gov/26993270/)). Evita reducir el tamaño solo para meter más contenido en la pantalla ([estudio de tamaño y comprensión en Primaria](https://pubmed.ncbi.nlm.nih.gov/24069266/)).
+
+## Interacción
+
+- Una pregunta por reto, botones claros y aviso centrado que bloquea el fondo. Si no acierta: reintentar, ver pista o seguir sin sumar lectura. Tras acertar, valorar es opcional. Omitir la valoración no equivale a un voto positivo.
+- Las casillas muestran el progreso con símbolos y texto, no solo color. «Inicio» vuelve a la portada del perfil. Las aventuras con guardado recuerdan el capítulo y las decisiones.
+- Tocar una palabra pide la síntesis del navegador, sin micrófono. Si no se oye, el texto sigue siendo usable; en la práctica se registra como ayuda para el nivel solo si empieza la voz. Los nombres personalizados tienen [una protección adicional](contenido-y-privacidad.md#público-frente-a-local).
+
+## Progreso
+
+- En Familia distingue lecturas superadas, partidas, palabras de los textos completados y tiempo. Tiempo visible no equivale a atención. El tiempo total puede incluir segundo plano; los menús no cuentan.
+- Los mundos cambian el aspecto y dan prioridad a sus lecturas en la práctica corta. El nivel orienta la dificultad del juego, no diagnostica ni equivale al curso escolar.

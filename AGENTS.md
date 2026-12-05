@@ -1,7 +1,8 @@
-# Development rules
+# Reglas para cambios
 
-- Use small conventional commits and keep main deployable.
-- Run tests before deployment; review educational content independently.
-- Never commit personal data, credentials or real child learning records.
-- Treat engagement and mastery estimates as experimental, not diagnoses.
-- Keep feedback optional and distinguish missing votes from positive votes.
+Empieza por [el índice de decisiones](docs/README.md). Lee solo las páginas que afecte tu cambio. Si cambia una decisión duradera, actualiza la página y sus pruebas con el código. Nunca traslades datos privados de conversaciones al repositorio.
+
+- Mantén `main` publicable y usa commits pequeños.
+- Ejecuta pruebas antes de publicar y revisa el contenido educativo en una pasada independiente.
+- Trata el nivel y el tiempo como estimaciones orientativas, no diagnósticas.
+- Mantén la valoración opcional y no confundas omitir con votar a favor.
