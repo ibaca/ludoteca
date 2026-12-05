@@ -24,3 +24,9 @@
 - «Cambiar lectura» ofrece un texto distinto para el mismo reto, sin gastar un paso ni marcar un error. No se ofrece si no hay otra lectura apta. Desde una lectura elegida se vuelve al mapa. Elegir un texto no recalcula el nivel ni cuenta como partida adaptativa; si se supera, suma a las lecturas.
 - Un final alcanzado no significa que se hayan acertado todos sus capítulos. Los capítulos se marcan por acierto individual; las rutas se cuentan desde que el juego registra su recorrido completo. Si ya hay guardado de un cuento, probar una ruta concreta desde el mapa no lo sobrescribe.
 - En el mapa, el estado va en una píldora con símbolo y texto, no solo color. En móvil se ajusta el título, no se parte la etiqueta del botón.
+
+### El camino de las letras
+
+- Práctica de **formar** una letra o un número, no un juego de encontrar el reflejo. Una forma por ronda: modelo con punto de partida y flecha, intento de memoria con ayuda opcional y comparación con una propuesta corta en papel.
+- Usar las mismas formas y secuencias que el colegio cuando sea posible. El modo dibuja modelos sencillos de imprenta, independientes de la fuente de lectura. El niño puede hacer todos los pasos en papel si el trazo táctil no le resulta cómodo.
+- Sin puntuación, cronómetro ni interpretación diagnóstica. No guardar ni transmitir el trazo ni mezclarlo con el progreso lector. Referencias: [formación de letras e inversiones](https://www.berkshirehealthcare.nhs.uk/advice/fine-motor-skills/reversing-letters-and-numbers-in-writing), [estudio sobre inversiones y lectura](https://pubmed.ncbi.nlm.nih.gov/25642131/).

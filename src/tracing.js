@@ -1,0 +1,151 @@
+const stroke=(d,arrow,x,y)=>({d,arrow,x,y});
+export const glyphs={
+  S:{label:'S mayúscula',icon:'🐍',hint:'Empieza arriba. Haz una curva hacia un lado y luego hacia el otro.',paper:'Escribe «Sol» en papel. Empieza por la S mayúscula.',strokes:[
+    stroke('M161 44 C143 21 93 23 81 53 C63 95 150 86 158 123 C172 170 100 176 73 148','M161 44 Q144 25 116 30',161,44)]},
+  s:{label:'s minúscula',icon:'🐍',hint:'Empieza arriba. Haz dos curvas, una hacia cada lado.',paper:'Escribe «sopa» en papel. Mira cómo te quedó la primera letra.',strokes:[
+    stroke('M151 94 C132 75 97 81 92 103 C87 128 147 120 148 144 C151 175 100 171 86 153','M151 94 Q133 79 116 83',151,94)]},
+  b:{label:'b minúscula',icon:'🚲',hint:'Primero baja el palo. Luego dibuja la barriga a su lado.',paper:'Escribe «bota» en papel. ¿Dónde quedó la barriga de la b?',strokes:[
+    stroke('M88 30 L88 164','M88 30 V64',88,30),
+    stroke('M88 106 C100 80 152 77 161 120 C169 155 139 180 109 160 Q96 154 88 146','M88 106 Q101 87 125 86',88,106)]},
+  d:{label:'d minúscula',icon:'🎲',hint:'Primero haz la bolita. Luego baja el palo que está a su lado.',paper:'Escribe «dado» en papel. Compara tus dos letras d.',strokes:[
+    stroke('M153 99 C130 70 82 84 78 122 C72 160 119 182 145 153 Q151 147 153 141','M153 99 Q136 82 108 88',153,99),
+    stroke('M153 30 L153 164','M153 30 V64',153,30)]},
+  2:{label:'Número 2',icon:'🌟',hint:'Haz una curva arriba, baja en diagonal y termina con una raya.',paper:'Dibuja dos estrellas en papel y escribe el número 2 al lado.',strokes:[
+    stroke('M83 56 C86 23 146 20 154 53 C162 81 126 116 79 164 H161','M83 56 Q89 34 114 32',83,56)]},
+  3:{label:'Número 3',icon:'🌟',hint:'Empieza arriba y haz dos curvas hacia el mismo lado.',paper:'Dibuja tres estrellas en papel y escribe el número 3 al lado.',strokes:[
+    stroke('M79 48 C101 17 158 23 155 62 C153 83 132 94 114 94 C175 87 176 167 119 166 Q94 166 75 148','M79 48 Q97 27 121 32',79,48)]},
+  5:{label:'Número 5',icon:'🌟',hint:'Empieza arriba, haz la raya, baja y dibuja la curva.',paper:'Dibuja cinco estrellas en papel y escribe el número 5 al lado.',strokes:[
+    stroke('M155 31 H91 L83 94 C125 76 161 93 161 125 C161 172 111 176 78 150','M155 31 H115',155,31)]},
+  7:{label:'Número 7',icon:'🌟',hint:'Haz la raya de arriba y baja en diagonal. Después añade la rayita del medio.',paper:'Dibuja siete estrellas en papel y escribe el número 7 al lado.',strokes:[
+    stroke('M78 32 H163 L101 165','M78 32 H116',78,32),
+    stroke('M105 99 H152','M105 99 H133',105,99)]}
+};
+export const glyphOrder=['S','s','b','d','2','3','5','7'];
+const phases=['Con guía','De memoria','En papel'];
+const titles=['Sigue el camino','Prueba de memoria','Compáralo y prueba en papel'];
+
+export function padMarkup(glyph,phase,guide=false) {
+  const starts=glyph.strokes.map(({x,y},i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(phase===1?6:9)+'" class="trace-start"/>'+
+    (phase===0&&glyph.strokes.length>1?'<text x="'+(x-19)+'" y="'+(y+5)+'" class="trace-order">'+(i+1)+'</text>':'')).join('');
+  const outlines=glyph.strokes.map(({d})=>'<path d="'+d+'"/>').join('');
+  const arrows=glyph.strokes.map(({arrow})=>'<path d="'+arrow+'" marker-end="url(#trace-arrow)"/>').join('');
+  const compare=phase===2;
+  return '<svg class="trace-pad'+(compare?' trace-compare':'')+'" id="trace-pad" viewBox="0 0 240 200" role="img" aria-label="'+
+    (phase===0?'Modelo de '+glyph.label:compare?'Compara tu trazo con el modelo de '+glyph.label:'Zona de dibujo de memoria, con punto de inicio')+'">'+
+    '<defs><marker id="trace-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#176745"/></marker></defs>'+
+    '<path class="trace-lines" d="M22 31H218 M22 87H218 M22 165H218"/>'+
+    '<g class="trace-model"'+(phase===1&&!guide?' hidden':'')+'>'+outlines+'</g>'+
+    '<g class="trace-demo">'+(phase===0?outlines:'')+'</g><g class="trace-ink"></g>'+
+    (compare?'':'<g class="trace-arrows"'+(phase===1&&!guide?' hidden':'')+'>'+arrows+'</g><g class="trace-starts">'+(phase===1&&!guide?'<circle cx="'+glyph.strokes[0].x+'" cy="'+glyph.strokes[0].y+'" r="6" class="trace-start"/>':starts)+'</g>')+
+    '</svg>';
+}
+
+export function padPoint(svg,event) {
+  const matrix=svg.getScreenCTM();
+  if(!matrix)return null;
+  const point=svg.createSVGPoint();
+  point.x=event.clientX;point.y=event.clientY;
+  const {x,y}=point.matrixTransform(matrix.inverse());
+  const clamp=(n,max)=>Math.round(Math.min(max,Math.max(0,n))*10)/10;
+  return [clamp(x,240),clamp(y,200)];
+}
+
+function bindInk(svg,paths) {
+  const ink=svg.querySelector('.trace-ink');
+  let active=null, line=null, size=0;
+  function addPath(d) {
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',d);ink.append(path);return path;
+  }
+  paths.forEach(addPath);
+  if(!svg.classList.contains('trace-compare')) {
+    svg.addEventListener('pointerdown',event=>{
+      if(active!==null||event.button!==0||paths.length>=30)return;
+      const coords=padPoint(svg,event);
+      if(!coords)return;
+      event.preventDefault();
+      active=event.pointerId;size=1;
+      svg.setPointerCapture(active);
+      paths.push('M'+coords.join(' ')+' l.01 0');
+      line=addPath(paths.at(-1));
+    });
+    svg.addEventListener('pointermove',event=>{
+      if(active!==event.pointerId||size>=1500)return;
+      const coords=padPoint(svg,event);
+      if(!coords)return;
+      paths[paths.length-1]+=' L'+coords.join(' ');
+      line.setAttribute('d',paths.at(-1));size++;
+    });
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,event=>{
+      if(active===event.pointerId){active=null;line=null;}
+    });
+  }
+  return ()=>{
+    if(active!==null&&svg.hasPointerCapture(active))svg.releasePointerCapture(active);
+    active=null;line=null;
+    paths.length=0;ink.replaceChildren();
+  };
+}
+
+export function playTracing(root,shell,home) {
+  let key='S',phase=0,guide=false,paths=[];
+  const on=(id,fn)=>root.querySelector('#'+id)?.addEventListener('click',fn);
+  const frame=html=>{
+    shell('<section class="trace-game">'+html+'</section>',null,true);
+    root.querySelector('.trace-game h2').focus();
+  };
+  function choose() {
+    frame('<div class="row"><button id="trace-home">← Inicio</button></div><h2 tabindex="-1">✏️ El camino de las letras</h2>'+
+      '<p class="trace-copy">Elige una letra o un número. Síguelo con el dedo o hazlo en papel.</p>'+
+      '<fieldset class="trace-picker"><legend>Letras</legend><div class="trace-tiles">'+glyphOrder.slice(0,4).map(tile).join('')+'</div></fieldset>'+
+      '<fieldset class="trace-picker"><legend>Números</legend><div class="trace-tiles">'+glyphOrder.slice(4).map(tile).join('')+'</div></fieldset>');
+    on('trace-home',home);
+    root.querySelectorAll('[data-trace-pick]').forEach(button=>button.onclick=()=>{
+      key=button.dataset.tracePick;phase=0;guide=false;paths=[];render();
+    });
+  }
+  function tile(value) {
+    return '<button class="trace-tile" data-trace-pick="'+value+'" aria-label="'+glyphs[value].label+'">'+value+'</button>';
+  }
+  function render() {
+    const glyph=glyphs[key];
+    const intro='<p class="world-trail"><span aria-hidden="true">'+glyph.icon+'</span> '+glyph.label+' · Paso '+(phase+1)+' de 3</p>'+
+      '<ol class="trace-phases" aria-label="Pasos">'+phases.map((label,i)=>'<li'+(i===phase?' aria-current="step"':'')+'>'+label+'</li>').join('')+'</ol>'+
+      '<h2 tabindex="-1">'+titles[phase]+'</h2>';
+    const help=phase===0?glyph.hint:phase===1?(guide?glyph.hint:'Dibuja la forma desde el punto verde. También puedes hacerlo en papel.') :glyph.paper;
+    const actions=phase===0?'<button id="trace-demo">Ver el trazo</button><button id="trace-clear">Borrar</button><button class="primary" id="trace-next">Probar de memoria</button>':
+      phase===1?'<button id="trace-clear">Borrar</button><button id="trace-guide" aria-pressed="'+guide+'">'+(guide?'Ocultar guía':'Ver guía')+'</button><button class="primary" id="trace-next">Comparar</button>':
+      '<button id="trace-repeat">Repetir</button><button class="primary" id="trace-done">Elegir otra</button>';
+    frame('<div class="row"><button id="trace-choose">← Cambiar letra o número</button></div>'+intro+
+      '<p class="trace-copy" id="trace-instruction">'+help+'</p>'+padMarkup(glyph,phase,guide)+
+      (phase===2?'<p class="muted">'+(paths.length?'La línea clara es el modelo. Mira en qué dirección va el tuyo.':'Usa el modelo para comparar con tu papel.')+'</p>':'')+
+      '<div class="row trace-actions">'+actions+'</div>');
+    const pad=root.querySelector('#trace-pad');
+    const clear=bindInk(pad,paths);
+    let demo=[];
+    on('trace-demo',()=>{
+      demo.forEach(animation=>animation.cancel());
+      if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        pad.classList.toggle('trace-static-demo');
+        return;
+      }
+      demo=[...pad.querySelectorAll('.trace-demo path')].flatMap((path,i)=>{
+        if(!path.animate||!path.getTotalLength)return [];
+        const length=path.getTotalLength();
+        return [path.animate([{strokeDasharray:length,strokeDashoffset:length},{strokeDasharray:length,strokeDashoffset:0}],
+          {duration:700,delay:i*770,fill:'both'})];
+      });
+    });
+    on('trace-choose',choose);
+    on('trace-clear',clear);
+    on('trace-guide',()=>{guide=!guide;render();root.querySelector('#trace-guide').focus();});
+    on('trace-next',()=>{
+      phase++;
+      if(phase===1)paths=[];
+      guide=false;render();
+    });
+    on('trace-repeat',()=>{phase=0;guide=false;paths=[];render();});
+    on('trace-done',choose);
+  }
+  choose();
+}

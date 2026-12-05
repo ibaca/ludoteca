@@ -1,3 +1,4 @@
+import {playTracing} from './tracing.js';
 import {branchRoutes,catalogProgress,practiceEligible} from './catalog.js';
 import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
@@ -155,8 +156,10 @@ function home() {
   shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button id="change-world">Cambiar mundo</button></div></div>'+
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
     '<div class="row catalog-launch"><button id="home-map">🗺️ Mapa de historias</button></div><div class="game-cards"><section class="panel game-card christmas-card"><span class="game-icon" aria-hidden="true">🎄</span><h3>El escondite de los elfos</h3><p>Sigue las pistas y descubre qué travesura han preparado.</p><button class="primary" id="elves">'+(resumeElves?'Retomar la búsqueda':'Buscar a los elfos')+'</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">Jugar a las historias</button></section>'+
-    '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button></section></div>');
+    '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">Jugar a la pizza</button></section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button></section>'+
+    '<section class="panel game-card trace-card"><span class="game-icon" aria-hidden="true">✏️</span><h3>El camino de las letras</h3><p>Practica cómo se dibuja una letra o un número.</p><button id="trace-launch">Practicar trazos</button></section></div>');
   bind('change-world',changeWorld);
+  bind('trace-launch',()=>playTracing(root,shell,home));
   bind('home-map',()=>storyMap());
   bind('elves',()=>launchAdventure('elves'));
   bind('lantern',()=>launchAdventure('lantern'));
