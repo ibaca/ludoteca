@@ -310,3 +310,35 @@ button:not(.word-button):enabled:active{box-shadow:inset 0 0 0 3px #223a3624}
 .game-card .game-level-note{flex:none}
 .game-level-picker select{display:block;width:100%;margin-top:4px;min-height:44px;padding:4px;font-size:14px;color:var(--accent-deep);border-color:var(--line)}
 .game-actions button[hidden]{display:none}
+
+/* A one-shot, decorative burst anchored to the result, not the viewport. */
+.celebration-anchor{position:relative;isolation:isolate}
+.celebration{
+  position:absolute;z-index:-1;pointer-events:none;user-select:none;container-type:inline-size;
+  inset-block-start:50%;inset-inline-start:50%;transform:translate(-50%,-50%);
+  inline-size:clamp(7.5rem,80%,15rem);block-size:3.75rem;
+}
+.celebration-ring{
+  position:absolute;inset:50% auto auto 50%;width:45%;height:100%;
+  border:2px solid var(--burst-ring);border-radius:50%;
+  box-shadow:0 0 12px var(--burst-light),inset 0 0 8px var(--burst-light);
+  animation:celebration-wave 760ms ease-out both;
+}
+.celebration-particle{
+  position:absolute;inset:50% auto auto 50%;font:400 18px/1 system-ui,sans-serif;
+  animation:celebration-particle 740ms cubic-bezier(.16,.76,.32,1) var(--burst-delay) both;
+}
+.celebration-dot{width:7px;height:7px;border-radius:50%;background:var(--burst-dot)}
+.trace-stars>.celebration{inline-size:7.5rem;block-size:2rem}
+.trace-stars .celebration-particle{font-size:13px}
+@keyframes celebration-wave{
+  from{transform:translate(-50%,-50%) scale(.26);opacity:.64}
+  to{transform:translate(-50%,-50%) scale(1.75,1.08);opacity:0}
+}
+@keyframes celebration-particle{
+  0%{transform:translate(-50%,-50%) scale(.25);opacity:0}
+  24%{opacity:1}
+  72%{opacity:.82}
+  100%{transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) rotate(var(--burst-spin)) scale(.9);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.celebration{display:none}}

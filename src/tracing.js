@@ -1,3 +1,4 @@
+import {playCelebration} from './celebration.js';
 import {effects,traceCue} from './sounds.js';
 import {readyToCompare,scoreTrace} from './trace-coverage.js';
 import {readingFonts,readingOptions} from './reading-format.js';
@@ -227,6 +228,7 @@ export function playTracing(root,shell,home,profile,save) {
       phase++;
       if(phase===1)paths=[];
       guide=false;render();
+      if(phase===2&&result?.stars===3)playCelebration(root.querySelector('.trace-score .trace-stars'));
     });
     on('trace-repeat',()=>{phase=0;guide=false;paths=[];result=null;render();});
     on('trace-done',choose);

@@ -1,3 +1,4 @@
+import {playCelebration} from './celebration.js';
 import {effects} from './sounds.js';
 
 const icons={correct:'✓',retry:'↻',skip:'↪',pending:''};
@@ -63,5 +64,8 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
   });
   root.append(dialog);
   dialog.showModal();
-  if(!silent)effects.play(correct?'correct':'retry');
+  if(!silent){
+    effects.play(correct?'correct':'retry');
+    if(correct)playCelebration(dialog.querySelector('.answer-emblem'));
+  }
 }

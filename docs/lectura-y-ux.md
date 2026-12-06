@@ -20,6 +20,8 @@
 
 - Los efectos son breves: un toque en los botones, un sonido alegre al acertar y otro suave para invitar a reintentar. No hay sonido al abrir la página ni al tocar una palabra para escucharla. El altavoz de la cabecera silencia los efectos en ese navegador sin quitar la voz de lectura. El sonido nunca sustituye al aviso visual.
 
+- El acierto tiene una celebración visual breve con los colores y emojis del mundo. Solo se dispara al acertar en ese momento (o al comparar un trazo de tres estrellas), no al recuperar un aviso guardado. No bloquea los botones, no cambia el progreso ni el sonido y respeta «Reducir movimiento». Reutiliza `playCelebration` sobre el elemento que ancla el efecto.
+
 ## Niveles de lectura
 
 - La etiqueta «Nivel N» describe el texto que se está leyendo, no el capítulo ni el nivel estimado del perfil. Se usa el mismo formato en la práctica, el mapa y las aventuras. La elección del nivel de los elfos está en su tarjeta de Inicio y el mapa muestra las dos versiones por separado.
