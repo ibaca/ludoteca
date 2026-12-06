@@ -10,6 +10,7 @@
 
 - Una pregunta por reto, botones claros y aviso centrado que bloquea el fondo. Si no acierta: reintentar, ver pista o seguir sin sumar lectura. Tras acertar, valorar es opcional. Omitir la valoración no equivale a un voto positivo.
 - Las casillas muestran el progreso con símbolos y texto, no solo color. «Inicio» vuelve a la portada del perfil. Las aventuras con guardado recuerdan el capítulo y las decisiones.
+- Evita seleccionar texto y abrir el menú de copiar por pulsación larga durante el juego. El toque para oír una palabra, el desplazamiento y la edición en los formularios siguen disponibles.
 - Tocar una palabra pide la síntesis del navegador, sin micrófono. Si no se oye, el texto sigue siendo usable; en la práctica se registra como ayuda para el nivel solo si empieza la voz. Los nombres personalizados tienen [una protección adicional](contenido-y-privacidad.md#público-frente-a-local).
 
 - Los efectos son breves: un toque en los botones, un sonido alegre al acertar y otro suave para invitar a reintentar. No hay sonido al abrir la página ni al tocar una palabra para escucharla. El altavoz de la cabecera silencia los efectos en ese navegador sin quitar la voz de lectura. El sonido nunca sustituye al aviso visual.
