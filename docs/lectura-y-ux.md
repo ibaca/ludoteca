@@ -6,10 +6,12 @@
 - Deja ajustar tamaño, separación de letras y límites de frase por separado, con vista previa. Resalta la mayúscula y el punto sin cambiar el texto; separar frases en renglones es opcional.
 - OpenDyslexic es una preferencia, no un tratamiento ni una mejora demostrada para todos ([estudio de lectura con OpenDyslexic](https://pubmed.ncbi.nlm.nih.gov/26993270/)). Evita reducir el tamaño solo para meter más contenido en la pantalla ([estudio de tamaño y comprensión en Primaria](https://pubmed.ncbi.nlm.nih.gov/24069266/)).
 
+- En partida, la cabecera es una sola franja integrada con Inicio, Familia y sonido; la portada conserva su cabecera. La lectura tiene aspecto de página, con regla lateral y sin sombra. Las respuestas y decisiones tienen relleno del tema y relieve; las ayudas son acciones secundarias.
+
 ## Interacción
 
 - Una pregunta por reto, botones claros y aviso centrado que bloquea el fondo. Si no acierta: reintentar, ver pista o seguir sin sumar lectura. Tras acertar, valorar es opcional. Omitir la valoración no equivale a un voto positivo.
-- Las casillas muestran el progreso con símbolos y texto, no solo color. «Inicio» vuelve a la portada del perfil. Las aventuras con guardado recuerdan el capítulo y las decisiones.
+- El progreso es una barra segmentada, no una fila de botones. El tramo actual y los estados (acierto, reintento y salto) llevan símbolos y etiquetas accesibles, no solo color. «Inicio» vuelve a la portada del perfil. Las aventuras con guardado recuerdan el capítulo y las decisiones.
 - Evita seleccionar texto y abrir el menú de copiar por pulsación larga durante el juego. El toque para oír una palabra, el desplazamiento y la edición en los formularios siguen disponibles.
 - Tocar una palabra pide la síntesis del navegador, sin micrófono. Si no se oye, el texto sigue siendo usable; en la práctica se registra como ayuda para el nivel solo si empieza la voz. Los nombres personalizados tienen [una protección adicional](contenido-y-privacidad.md#público-frente-a-local).
 

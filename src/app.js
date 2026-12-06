@@ -89,7 +89,10 @@ function shell(html,mode=null,reader=Boolean(mode)) {
   document.body.dataset.world=getWorld(db?.world).id;
   applyReadingStyle(document.body,db?.reading);
   const sound=effects.supported?'<button id="effects-toggle" type="button" aria-label="Efectos de sonido"><span aria-hidden="true"></span></button>':'';
-  root.innerHTML='<header><div class="brand-row"><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio"><span aria-hidden="true">✦</span> Ludoteca</button></h1>'+sound+'</div>'+(db?'<nav class="row" aria-label="Navegación">'+(mode?'<button id="game-home">← Inicio</button>':'')+'<button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header><p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
+  const header=reader&&db
+    ? '<header class="game-toolbar"><button id="game-home" type="button"><span aria-hidden="true">‹</span> Inicio</button><h1 class="game-brand"><span aria-hidden="true">✦</span> Ludoteca</h1><nav aria-label="Navegación"><button id="parents" type="button">Familia</button>'+sound+'</nav></header>'
+    : '<header><div class="brand-row"><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio"><span aria-hidden="true">✦</span> Ludoteca</button></h1>'+sound+'</div>'+(db?'<nav class="row" aria-label="Navegación"><button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header>';
+  root.innerHTML=header+'<p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
   syncSoundButton();
   bind('effects-toggle',()=>{
     const on=effects.toggle();

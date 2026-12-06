@@ -9,7 +9,9 @@ test('segmented progress distinguishes correct, retry, skipped and pending witho
   assert.match(html,/Capítulo 3: saltado/);
   assert.match(html,/Capítulo 4: pendiente/);
   assert.equal((html.match(/aria-current="step"/g)||[]).length,1);
-  assert.match(html,/👍/);
-  assert.match(html,/👎/);
+  assert.match(html,/✓/);
+  assert.match(html,/↻/);
+  assert.match(html,/↪/);
+  assert.match(html,/step-pending[^>]*><span[^>]*>Capítulo 4: pendiente<\/span><span aria-hidden="true"><\/span>/);
   assert.ok(!stepsMarkup(['correct','skip'],-1).includes('aria-current'));
 });

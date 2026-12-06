@@ -1,12 +1,12 @@
 import {effects} from './sounds.js';
 
-const icons={correct:'👍',retry:'👎',skip:'👎',pending:''};
+const icons={correct:'✓',retry:'↻',skip:'↪',pending:''};
 const labels={correct:'correcto',retry:'para reintentar',skip:'saltado',pending:'pendiente'};
 
 export function stepsMarkup(states,current,noun='Reto') {
-  return '<ol class="step-track" aria-label="Progreso">'+states.map((value,i)=>{
+  return '<ol class="step-track" role="list" aria-label="Progreso">'+states.map((value,i)=>{
     const state=Object.hasOwn(icons,value)?value:'pending';
-    return '<li class="step-cell step-'+state+'"'+(i===current?' aria-current="step"':'')+'><span class="sr-only">'+noun+' '+(i+1)+': '+labels[state]+'</span><span aria-hidden="true">'+(icons[state]||i+1)+'</span></li>';
+    return '<li class="step-cell step-'+state+'"'+(i===current?' aria-current="step"':'')+'><span class="sr-only">'+noun+' '+(i+1)+': '+labels[state]+'</span><span aria-hidden="true">'+(icons[state]||(i===current?i+1:''))+'</span></li>';
   }).join('')+'</ol>';
 }
 
