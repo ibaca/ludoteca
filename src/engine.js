@@ -1,3 +1,4 @@
+import {readingLevels} from './reading-level.js';
 import {practiceEligible} from './catalog.js';
 export const dimensions=['literal','inference','vocabulary','sequence'];
 export const initial=()=>Object.fromEntries(dimensions.map(k=>[k,{a:2,b:2,n:0}]));
@@ -6,7 +7,8 @@ export function readingLevel(model) {
   const values=dimensions.map(key=>model[key]);
   const attempts=values.reduce((sum,skill)=>sum+skill.n,0);
   const hits=values.reduce((sum,skill)=>sum+skill.a-2,0);
-  return attempts>=8&&hits/attempts>=.85?3:attempts>=4&&hits/attempts>=.75?2:1;
+  return [...readingLevels].reverse().find(level=>attempts>=level.minAttempts&&
+    (attempts?hits/attempts:0)>=level.minAccuracy)?.id??readingLevels[0].id;
 }
 export function select(items,model,events,settings={}) {
   const seen=new Set(events.filter(e=>e.type==='started').map(e=>e.item));

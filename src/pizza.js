@@ -9,12 +9,12 @@ const shapes = { round: 'redonda', heart: 'con forma de corazón' };
 const toppings = { olive: ['aceitunas','🫒'], mushroom: ['champiñones','🍄'] };
 
 const steps = [
-  ['El reto de la merienda', 'En el pueblo hay una fiesta. {{A:Sol}} abre su puesto. Cuenta a {{C:Ariel}} que quiere hacer una pizza para sus amigos.', '¿Para quién es la pizza?', ['Para sus vecinos mayores', 'Para sus amigos', 'Para su gato'], 1, 'Lee las últimas tres palabras.', '🧺', 'La cesta está lista.'],
-  ['Una masa especial', p => '{{A:Sol}} pone harina en la mesa. Estira la masa con un rodillo hasta que queda '+shapes[p.shape]+'.', '¿Qué usa {{A:Sol}} para estirar la masa?', ['Una cuchara', 'Un plato', 'Un rodillo'], 2, 'Busca lo que aparece después de «con un».', '🥣', 'La masa toma forma.'],
-  ['Salsa roja', '{{A:Sol}} pone tomate sobre la masa. Mueve la cuchara despacio. Deja un borde sin tomate para poder coger un trozo.', '¿Qué queda sin tomate?', ['El borde', 'El centro', 'Toda la masa'], 0, 'Vuelve a leer la última frase.', '🍅', 'La masa ya tiene tomate.'],
-  ['Tu ingrediente secreto', p => 'Primero, {{A:Sol}} cubre la salsa con queso. Después añade '+toppings[p.topping][0]+'. Guarda un trozo para {{B:Leo}}.', '¿Qué pone {{A:Sol}} justo antes del ingrediente secreto?', ['Harina', 'Queso', 'Pan'], 1, 'Busca lo que pone primero en este capítulo.', '🧀', '¡Ya se ve tu ingrediente!'],
-  ['El horno', 'Una persona mayor mete la pizza en el horno. {{A:Sol}} espera fuera. Cuando huele a pan, suena la campana.', '¿Qué suena al final?', ['Un teléfono', 'Un reloj', 'La campana'], 2, 'Lee lo que pasa justo después de «huele a pan».', '✨', '¡La pizza sale dorada!'],
-  ['Una sorpresa en la mesa', '{{A:Sol}} lleva la pizza a la mesa. {{B:Leo}} no ha llegado, así que le deja su trozo en un plato. Luego llama a sus amigos.', '¿Por qué deja un trozo en un plato?', ['Para {{B:Leo}}, que aún no ha llegado', 'Para tirarlo después', 'Porque se ha caído al suelo'], 0, 'Piensa en quién falta en la mesa.', '🍽️', '¡La merienda está servida!']
+  ['El reto de la merienda', 'En el pueblo hay una fiesta. {{A:Sol}} abre su puesto. Cuenta a {{C:Ariel}} que quiere hacer una pizza para sus amigos.', '¿Para quién es la pizza?', ['Para sus vecinos mayores', 'Para sus amigos', 'Para su gato'], 1, 'Lee las últimas tres palabras.', '🧺', 'La cesta está lista.', 2],
+  ['Una masa especial', p => '{{A:Sol}} pone harina en la mesa. Estira la masa con un rodillo hasta que queda '+shapes[p.shape]+'.', '¿Qué usa {{A:Sol}} para estirar la masa?', ['Una cuchara', 'Un plato', 'Un rodillo'], 2, 'Busca lo que aparece después de «con un».', '🥣', 'La masa toma forma.', 1],
+  ['Salsa roja', '{{A:Sol}} pone tomate sobre la masa. Mueve la cuchara despacio. Deja un borde sin tomate para poder coger un trozo.', '¿Qué queda sin tomate?', ['El borde', 'El centro', 'Toda la masa'], 0, 'Vuelve a leer la última frase.', '🍅', 'La masa ya tiene tomate.', 2],
+  ['Tu ingrediente secreto', p => 'Primero, {{A:Sol}} cubre la salsa con queso. Después añade '+toppings[p.topping][0]+'. Guarda un trozo para {{B:Leo}}.', '¿Qué pone {{A:Sol}} justo antes del ingrediente secreto?', ['Harina', 'Queso', 'Pan'], 1, 'Busca lo que pone primero en este capítulo.', '🧀', '¡Ya se ve tu ingrediente!', 0],
+  ['El horno', 'Una persona mayor mete la pizza en el horno. {{A:Sol}} espera fuera. Cuando huele a pan, suena la campana.', '¿Qué suena al final?', ['Un teléfono', 'Un reloj', 'La campana'], 2, 'Lee lo que pasa justo después de «huele a pan».', '✨', '¡La pizza sale dorada!', 2],
+  ['Una sorpresa en la mesa', '{{A:Sol}} lleva la pizza a la mesa. {{B:Leo}} no ha llegado, así que le deja su trozo en un plato. Luego llama a sus amigos.', '¿Por qué deja un trozo en un plato?', ['Para {{B:Leo}}, que aún no ha llegado', 'Para tirarlo después', 'Porque se ha caído al suelo'], 0, 'Piensa en quién falta en la mesa.', '🍽️', '¡La merienda está servida!', 1]
 ];
 
 export const total = steps.length;
@@ -27,8 +27,8 @@ export const pizzaRoutes=shapeOptions.flatMap(([shape,shapeLabel])=>toppingOptio
 })));
 const pizzaNames=cast=>characterResolver(cast,{A:'Sol',B:'Leo',C:'Ariel'});
 export function chapter(index, pick, cast) {
-  const [title, body, question, answers, correct, hint, icon, reveal] = steps[index];
-  return localizeCharacters({title, body: typeof body === 'function' ? body(pick) : body, question, answers, correct, hint, icon, reveal},pizzaNames(cast));
+  const [title, body, question, answers, correct, hint, icon, reveal,evidence] = steps[index];
+  return localizeCharacters({title, body: typeof body === 'function' ? body(pick) : body, question, answers, correct, hint, icon, reveal,evidence},pizzaNames(cast));
 }
 
 export function progress(index, pick) {
@@ -118,7 +118,8 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz);
     const gate=bindQuestionGate(root,{revealed:questionOpen||closed||Number.isInteger(retryIndex),
       onChange:open=>{questionOpen=open;persist();}});
-    enableWordAudio(root.querySelector('#pizza-story'),c.body,undefined,reading,privateWords);
+    const article=root.querySelector('#pizza-story');
+    enableWordAudio(article,c.body,undefined,reading,privateWords);
     function mark(value) {
       results[index]=value;persist();
       root.querySelector('#pizza-steps').innerHTML=stepsMarkup(results,index,'Capítulo');
@@ -135,7 +136,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
       if(closed)return;
       hintShown=true;persist();
       log('pizza.hint',{chapter:index+1});
-      showReadingHint(root.querySelector('#pizza-feedback'),c.hint);
+      showReadingHint(root.querySelector('#pizza-feedback'),c.hint,{article,evidence:c.evidence});
     }
     const answers=[...root.querySelectorAll('[data-pizza-answer]')];
     for (const answer of answers) answer.addEventListener('click', () => {
@@ -169,7 +170,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
         }});
     }
     button('pizza-hint',showHint);
-    if(hintShown)showReadingHint(root.querySelector('#pizza-feedback'),c.hint);
+    if(hintShown)showReadingHint(root.querySelector('#pizza-feedback'),c.hint,{article,evidence:c.evidence,focus:false});
     if(closed)showResult(true);else if(Number.isInteger(retryIndex)&&answers[retryIndex])showRetry(true);
   }
   if (!playable) {

@@ -258,7 +258,7 @@ button:not(.word-button):enabled:active{box-shadow:inset 0 0 0 3px #223a3624}
   text-decoration:underline;text-underline-offset:.2em;
 }
 @media(min-width:430px){
-  .game-cards:has(.game-restart) .game-actions{min-block-size:108px}
+  .game-cards:has(.game-restart:not([hidden])) .game-actions{min-block-size:108px}
 }
 @media(min-width:740px){.game-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:429px){
@@ -377,3 +377,46 @@ button:not(.word-button):enabled:active{box-shadow:inset 0 0 0 3px #223a3624}
   100%{transform:translate(calc(-50% + var(--burst-x)),calc(-50% + var(--burst-y))) rotate(var(--burst-spin)) scale(.92);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.celebration{display:none}}
+
+/* Author-selected evidence remains part of the readable, tappable passage. */
+.story .reading-evidence{
+  background:#fff0c8;
+  box-shadow:inset 0 -2px #c28f24;
+  border-radius:.14em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+[data-punctuation="lines"] .reading-evidence{padding-inline:3px}
+@media(forced-colors:active){.story .reading-evidence{outline:2px solid Highlight}}
+
+/* Word building uses the same reading preferences and large native controls. */
+.word-build{max-width:38rem;margin:14px auto 0}
+.word-build h2{margin:.5em 0;line-height:1.13}
+.word-build :is(.word-build-clue,.word-build-slots,.word-build-tiles,.word-build-status,.word-build-phrase,button:not(.word-button)){
+  font-family:var(--read-font,system-ui);letter-spacing:var(--read-letter);font-size:var(--reader-answer);
+}
+.word-build-icon{display:inline-block;font-size:clamp(34px,10vw,59px);line-height:1.1;vertical-align:middle}
+.word-build :is(.word-build-slots,.word-build-tiles,.word-build-actions){
+  display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:10px;margin:12px 0;
+}
+.word-build button:not(.word-button){min-height:48px}
+.word-build-tiles button{min-width:58px;background:var(--mist);border-color:var(--accent);box-shadow:0 3px 0 var(--line);font-weight:750}
+.word-build-tiles button[aria-disabled="true"]{opacity:.42;box-shadow:none}
+.word-build-slots>*{min-inline-size:50px;text-align:center;padding:5px;border-bottom:2px solid var(--accent)}
+.word-build-status{min-height:1.3em;color:var(--accent-deep)}
+.word-build-actions .primary{padding-block:7px}
+.word-build-progress{font-size:14px;font-weight:650}
+
+.word-build-clue{display:flex;gap:12px;align-items:center;margin:10px 0}
+.word-build-clue .row{justify-content:flex-start;gap:8px}
+.word-build .word-build-utility{
+  border:0;background:none;color:var(--accent-deep);padding:4px;
+  min-height:44px;text-decoration:underline;text-underline-offset:.2em;
+}
+.word-build-progress{display:flex;gap:4px;list-style:none;padding:0}
+.word-build-progress li{flex:1;padding:3px 4px;border-bottom:4px solid var(--line);text-align:center}
+.word-build-progress li[aria-current="step"]{border-color:var(--accent);font-weight:800}
+.word-build-target{font:750 var(--read-size)/1.2 var(--read-font,system-ui);letter-spacing:var(--read-letter);margin:.5em 0}
+.word-build .word-build-phrase-word{
+  display:inline-block;min-height:44px;background:var(--mist);padding:2px 5px;
+  border:1px solid var(--line);border-radius:8px;margin:2px 0;
+}

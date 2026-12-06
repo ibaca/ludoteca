@@ -33,9 +33,9 @@ export function sentences(text) {
 }
 
 // Preserve the original characters even when styling a start or end.
-export function readingTokens(text,marked) {
+export function readingTokens(text,marked,split=marked) {
   const word=/[\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*/gu;
-  return (marked?sentences(text):[String(text??'')]).map(line=>{
+  return (split?sentences(text):[String(text??'')]).map(line=>{
     const tokens=[];
     const last=marked?line.match(/[.!?…]+(?=[»”"')\]\s]*$)/u):null;
     let offset=0,first=true;
@@ -61,9 +61,10 @@ export function renderReading(article,text,format,makeWord) {
   article.dataset.punctuation=mode;
   const doc=article.ownerDocument;
   const fragment=doc.createDocumentFragment();
-  for(const tokens of readingTokens(text,mode!=='natural')) {
+  for(const [index,tokens] of readingTokens(text,mode!=='natural',true).entries()) {
     const sentence=doc.createElement('span');
     sentence.className='reading-sentence';
+    sentence.dataset.sentenceIndex=String(index);
     for(const token of tokens) {
       const button=token.word&&makeWord?.(token.text);
       if(button||token.start||token.end) {

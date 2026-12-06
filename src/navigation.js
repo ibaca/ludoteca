@@ -1,4 +1,5 @@
-const games=['lectura','pizza','elfos','elfos-breve','farol','trazos'];
+import {learningGames} from './learning-catalog.js';
+const games=['lectura',...learningGames.map(entry=>entry.screen)];
 const screens=['inicio','perfiles','familia','mapa','mundo','perfil','ajustar-letra','crear-perfil',...games];
 export function screenFromHash(hash) {
   const name=String(hash).replace(/^#/,'');

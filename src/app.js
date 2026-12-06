@@ -1,28 +1,38 @@
-import {readingLevelBadge,readingRunMeta,levelLabels} from './reading-level.js';
+import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {screenFromHash,screenOnLoad,gameScreen,practiceCheckpoint} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {playTracing} from './tracing.js';
-import {branchRoutes,catalogProgress,practiceEligible} from './catalog.js';
+import {playWordBuilding} from './word-building.js';
+import {adventureCatalog,activities,adventureCards,gameByScreen,adventureById,readingCatalog,readingItems,readingSkills} from './learning-catalog.js';
+import {catalogProgress,practiceEligible} from './catalog.js';
 import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
-import {elfStory,elfShortStory} from './elves.js';
-import {lanternStory,lanternAllowed,personalizeStory,playLantern,usableLantern} from './lantern.js';
+import {lanternAllowed,personalizeStory,playLantern,usableLantern} from './lantern.js';
 import {applyReadingStyle, readingFonts, readingOptions, renderReading} from './reading-format.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
-import {playPizza,allowed as pizzaAllowed,pizzaRoutes,pizzaTitles,pizzaLevel} from './pizza.js';
+import {playPizza,allowed as pizzaAllowed} from './pizza.js';
 import {key, avatars, cleanName, readProfiles, createProfile} from './profiles.js';
 import {update,select,engagement,readingLevel} from './engine.js?v=3';
-import {items as forestItems,readBaseItems} from './content.js';
-import {getWorld, worlds, worldItems, readWorldItems, readingsFor} from './worlds.js';
-const items=[...forestItems,...worldItems];
-const adventureScreens={lantern:'farol',elves:'elfos','elves-short':'elfos-breve',pizza:'pizza'};
-const adventureCatalog=[elfShortStory,elfStory,lanternStory].map(story=>({...story,story,routes:branchRoutes(story),
-  chapters:Object.entries(story.nodes).map(([id,node])=>({id,title:node.title,step:node.step})).sort((a,b)=>a.step-b.step)}));
-adventureCatalog.push({id:'pizza',level:pizzaLevel,title:'La pizza de la fiesta',icon:'🍕',total:pizzaTitles.length,routes:pizzaRoutes,
-  chapters:pizzaTitles.map((title,step)=>({id:step+1,title,step}))});
+import {getWorld, worlds, readingsFor} from './worlds.js';
+
+const formats={
+  branch:{
+    active:(entry,profile)=>usableLantern(profile[entry.saveKey],entry.story)&&profile[entry.saveKey].phase!=='finished',
+    allowed:(entry,profile)=>lanternAllowed(profile.settings,personalizeStory(entry.story,profile.cast)),
+    render:(entry,options)=>playLantern(root,shell,home,db,save,log,entry.story,options)
+  },
+  recipe:{
+    active:(entry,profile)=>Boolean(profile[entry.saveKey]&&profile[entry.saveKey].index<entry.total),
+    allowed:(_entry,profile)=>pizzaAllowed(profile.settings,profile.cast),
+    render:(_entry,options)=>playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{...options,profile:db,save})
+  },
+  'word-build':{render:()=>playWordBuilding(root,shell,home,db,save)},
+  trace:{render:()=>playTracing(root,shell,home,db,save)}
+};
+const activeAdventure=entry=>formats[entry.kind].active?.(entry,db);
 const root=document.querySelector('#app');
 root.addEventListener('click',event=>{
   if(buttonHasTap(event.target.closest?.('button')))effects.play('tap');
@@ -48,9 +58,8 @@ function renderScreen(name,id=household.activeProfile) {
   if(name==='crear-perfil'){db=null;editProfile();return;}
   if(!db){choose();return;}
   if(name==='lectura'){resumePractice(true);return;}
-  const game=Object.keys(adventureScreens).find(id=>adventureScreens[id]===name);
-  if(game){launchAdventure(game,undefined,true);return;}
-  if(name==='trazos'){launchTracing();return;}
+  const game=gameByScreen(name);
+  if(game){launchEntry(game,undefined,true);return;}
   if(name==='familia'){panel();return;}
   if(name==='mapa'){storyMap(db.mapSection);return;}
   if(name==='mundo'){changeWorld();return;}
@@ -217,73 +226,68 @@ function home() {
   item = null;
   const w=getWorld(db.world);
   const readingSaved=readingToResume();
-  const routeGame=Object.keys(adventureScreens).find(id=>adventureScreens[id]===db.lastGame);
-  const openPreview=routeGame&&db.openRoute?.[routeGame];
-  const resumePizza=db.pizzaGame&&db.pizzaGame.index<6;
-  const resumeLantern=usableLantern(db.lantern)&&db.lantern.phase!=='finished';
-  const elfActive=story=>usableLantern(db[story.id],story)&&db[story.id].phase!=='finished';
-  const elfPreference=[1,2].includes(db.elfLevel)?db.elfLevel:elfActive(elfStory)?2:1;
-  const elvesByLevel={1:elfShortStory,2:elfStory};
-  const getElfLabel=story=>elfActive(story)?'Retomar la búsqueda':'Buscar a los elfos';
-  const firstElf=elvesByLevel[elfPreference];
-  const elfPicker='<label class="game-level-picker" for="elf-level">Nivel del cuento <select id="elf-level">'+
-    [[1,'Nivel 1 · 1 o 2 frases'],[2,'Nivel 2 · Versión original']].map(([n,label])=>
-      '<option value="'+n+'"'+(n===elfPreference?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+  const routeGame=gameByScreen(db.lastGame);
+  const openPreview=routeGame?.routes&&db.openRoute?.[routeGame.id];
+  const cards=adventureCards();
+  const optionsFor=group=>{
+    const {entries}=group;
+    return entries.find(entry=>entry.level===db[entry.preference])
+      ??entries.find(activeAdventure)??entries[0];
+  };
+  const buttonId=group=>group.entries[0].buttonId??group.id;
+  const actionFor=entry=>activeAdventure(entry)?entry.resume:entry.action;
   const card=(id,icon,title,text,label,restart='',extra='',between='',hideRestart=false)=>
-    '<section class="panel game-card '+extra+'"><div class="game-card-title"><span class="game-icon" aria-hidden="true">'+icon+'</span><h3>'+title+'</h3></div><p>'+text+'</p>'+
-    between+'<div class="game-actions"><button class="primary game-start" id="'+id+'">'+label+'</button>'+
-    (restart?'<button class="game-restart" id="'+restart+'" aria-label="Nueva partida: '+title+'"'+(hideRestart?' hidden':'')+'>Nueva partida</button>':'')+'</div></section>';
+    '<section class="panel game-card '+extra+'"><div class="game-card-title"><span class="game-icon" aria-hidden="true">'+icon+'</span><h3>'+esc(title)+'</h3></div><p>'+esc(text)+'</p>'+
+    between+'<div class="game-actions"><button class="primary game-start" id="'+id+'">'+esc(label)+'</button>'+
+    (restart?'<button class="game-restart" id="'+restart+'" aria-label="Nueva partida: '+esc(title)+'"'+(hideRestart?' hidden':'')+'>Nueva partida</button>':'')+'</div></section>';
+  const adventureCard=group=>{
+    const entry=optionsFor(group),id=buttonId(group);
+    const levelPicker=group.entries.length>1?'<label class="game-level-picker" for="level-for-'+id+'">Nivel del cuento <select id="level-for-'+id+'">'+
+      group.entries.map(option=>'<option value="'+option.id+'"'+(option.id===entry.id?' selected':'')+'>Nivel '+option.level+
+        (option.option?' · '+esc(option.option):'')+'</option>').join('')+'</select></label>':readingLevelBadge(entry.level);
+    return card(id,entry.icon,entry.title,entry.description,actionFor(entry),id+'-new',entry.theme,levelPicker,!activeAdventure(entry));
+  };
   shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button id="change-world">Cambiar mundo</button></div></div>'+
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
     '<section class="game-library" aria-labelledby="home-games"><div class="row home-games-heading"><h2 id="home-games">Elige un juego</h2><div class="row home-shortcuts"><button id="home-map">🗺️ Mapa de historias</button>'+
     (openPreview?'<button id="home-resume-route">Volver a la ruta elegida</button>':'')+'</div></div><div class="game-cards">'+
-    card('elves','🎄','El escondite de los elfos','Sigue las pistas y descubre qué travesura han preparado.',getElfLabel(firstElf),'elves-new','christmas-card',elfPicker,!elfActive(firstElf))+
-    card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar lectura':'Jugar a las historias',readingSaved?'restart-reading':'','','<p class="game-level-note">Niveles 1 a 3</p>')+
-    card('pizza','🍕','La pizza de la fiesta','Elige cómo será tu pizza y prepárala en seis capítulos.',resumePizza?'Retomar la pizza':'Jugar a la pizza',resumePizza?'pizza-new':'','',readingLevelBadge(pizzaLevel))+
-    card('lantern','🏮','El farol perdido','Busca el farol por dos caminos y elige qué hacer al encontrarlo.',resumeLantern?'Retomar el cuento':'Jugar al cuento',resumeLantern?'lantern-new':'','',readingLevelBadge(lanternStory.level))+
-    card('trace-launch','✏️','El camino de las letras','Practica cómo se dibuja una letra o un número.','Practicar trazos')+'</div></section>');
+    cards.filter(group=>group.entries[0].featured).map(adventureCard).join('')+
+    card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar lectura':'Jugar a las historias',readingSaved?'restart-reading':'','','<p class="game-level-note">'+readingLevels.length+' niveles de lectura</p>')+
+    activities.map(entry=>card(entry.id,entry.icon,entry.title,entry.description,entry.action,'','',readingLevelBadge(entry.level))).join('')+
+    cards.filter(group=>!group.entries[0].featured).map(adventureCard).join('')+'</div></section>');
   bind('change-world',changeWorld);
-  bind('trace-launch',launchTracing);
   bind('home-map',()=>storyMap());
-  bind('home-resume-route',()=>launchAdventure(routeGame,undefined,true));
-  const picker=root.querySelector('#elf-level');
-  const pickedElf=()=>elvesByLevel[picker.value]??elfShortStory;
-  picker.onchange=()=>{
-    const story=pickedElf();
-    db.elfLevel=story.level;save();
-    root.querySelector('#elves').textContent=getElfLabel(story);
-    root.querySelector('#elves-new').hidden=!elfActive(story);
-  };
-  bind('elves',()=>launchAdventure(pickedElf().id));
-  bind('elves-new',()=>{
-    const {id}=pickedElf();delete db[id];launchAdventure(id);
-  });
-  for(const id of ['lantern','pizza']){
-    bind(id,()=>launchAdventure(id));
+  bind('home-resume-route',()=>launchEntry(routeGame,undefined,true));
+  for(const entry of activities)bind(entry.id,()=>launchEntry(entry));
+  for(const group of cards){
+    const id=buttonId(group),picker=root.querySelector('#level-for-'+id);
+    const picked=()=>group.entries.find(entry=>entry.id===picker?.value)??optionsFor(group);
+    if(picker)picker.onchange=()=>{
+      const entry=picked();
+      db[entry.preference]=entry.level;save();
+      root.querySelector('#'+id).textContent=actionFor(entry);
+      root.querySelector('#'+id+'-new').hidden=!activeAdventure(entry);
+    };
+    bind(id,()=>launchEntry(picked()));
     bind(id+'-new',()=>{
-      if(id==='pizza')delete db.pizzaGame;else delete db[id];
-      launchAdventure(id);
+      const entry=picked();
+      delete db[entry.saveKey];launchEntry(entry);
     });
   }
   bind('start',()=>resumePractice());
   bind('restart-reading',()=>startPractice());
 }
-function launchTracing() {
-  setScreen('trazos');
-  playTracing(root,shell,home,db,save);
+function launchEntry(entry,route,reopen=false) {
+  if(!entry)return home();
+  if(entry.routes){
+    if(reopen)route=entry.routes.find(r=>r.id===db.openRoute?.[entry.id]);
+    db.openRoute={...db.openRoute,[entry.id]:route?.id};
+  }
+  if(entry.preference)db[entry.preference]=entry.level;
+  setScreen(entry.screen);
+  formats[entry.kind].render(entry,{route,map:()=>storyMap(entry.id),reopen});
 }
-function launchAdventure(id,route,reopen=false) {
-  const map=()=>storyMap(id);
-  const adventure=adventureCatalog.find(a=>a.id===id);
-  if(!adventure)return home();
-  if(reopen)route=adventure.routes.find(r=>r.id===db.openRoute?.[id]);
-  db.openRoute={...db.openRoute,[id]:route?.id};
-  if(id==='elves'||id==='elves-short')db.elfLevel=adventure.level;
-  setScreen(adventureScreens[id]);
-  if(adventure.story)playLantern(root,shell,home,db,save,log,adventure.story,{route,map,reopen});
-  else playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{route,map,reopen,profile:db,save});
-}
-const personalizedReadings=()=>[...readBaseItems(db.cast),...readWorldItems(db.cast)];
+const personalizedReadings=()=>readingCatalog(db.cast);
 const readingSlot=()=>manualReading?'single':'practice';
 function readCheckpoint(kind) {
   return practiceCheckpoint(db.readingGames?.[kind],personalizedReadings(),kind,
@@ -362,10 +366,14 @@ function next(chosen,restored) {
     sessionSteps[session]=state;
     root.querySelector('#reading-steps').innerHTML=stepsMarkup(sessionSteps,session);
   }
+  function displayHint(focus=true) {
+    showReadingHint(root.querySelector('#message'),item.hint,{
+      article:root.querySelector('#reading-story'),evidence:item.evidence,focus});
+  }
   function showHint() {
     if(done)return;
     help=true;hintShown=true;checkpoint();log('hint');
-    showReadingHint(root.querySelector('#message'),item.hint);
+    displayHint();
   }
   function dismissFeedback() {
     pendingFeedback=null;checkpoint();save();
@@ -430,7 +438,7 @@ function next(chosen,restored) {
   bind('change-reading',changeReading);
   if(credited)root.querySelector('#change-reading')?.setAttribute('hidden','');
   root.querySelector('#reading-story').focus({preventScroll:true});
-  if(hintShown)showReadingHint(root.querySelector('#message'),item.hint);
+  if(hintShown)displayHint(false);
   if(restored?.scroll)window.scrollTo(0,restored.scroll);
   if(done||pendingFeedback!==null)feedback(true);
 }
@@ -451,16 +459,16 @@ function storyMap(open='') {
   db.mapSection=open??'';
   setScreen('mapa');
   const readings=personalizedReadings();
-  const recent=catalogProgress(db.events);
+  const recent=catalogProgress(db.events,adventureCatalog.map(entry=>entry.id));
   const status=(kind,label)=>'<span class="catalog-status status-'+kind+'"><span aria-hidden="true">'+
     ({pending:'○',active:'◐',skipped:'↪',complete:'✓'}[kind])+'</span> '+label+'</span>';
   const readingStatus=n=>status(['pending','active','skipped','complete'][n??0],['Pendiente','Empezada','Saltada','Superada'][n??0]);
   const adventures=adventureCatalog.map(a=>{
-    const current=a.story&&usableLantern(db[a.id],a.story)&&db[a.id].phase!=='finished'?db[a.id]:null;
-    const available=a.story?lanternAllowed(db.settings,personalizeStory(a.story,db.cast)):pizzaAllowed(db.settings,db.cast);
+    const current=activeAdventure(a)?db[a.saveKey]:null;
+    const available=formats[a.kind].allowed(a,db);
     const routeCount=a.routes.filter(r=>recent.routes.has(a.id+'/'+r.id)).length;
     const finished=recent.finishes.get(a.id)??0;
-    const marker=current?status('active','En curso · capítulo '+(a.story.nodes[current.node].step+1)+' de '+a.total):
+    const marker=current?status('active','En curso · capítulo '+(a.story?a.story.nodes[current.node].step+1:current.index+1)+' de '+a.total):
       routeCount||finished?status('complete','Con finales alcanzados'):a.chapters.some(c=>recent.chapters.has(a.id+'/'+c.id))?status('active','Empezada'):status('pending','Pendiente');
     return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong>'+readingLevelBadge(a.level)+'<span>'+marker+' '+a.total+' capítulos por partida · '+routeCount+'/'+a.routes.length+' rutas registradas</span></summary>'+
       (!available?'<p class="muted">No disponible con los filtros actuales de Familia.</p>':'')+
@@ -473,26 +481,26 @@ function storyMap(open='') {
         '<li><div><strong>'+(c.step+1)+'. '+esc(c.title)+'</strong><div class="catalog-meta">'+readingStatus(recent.chapters.get(a.id+'/'+c.id))+'</div></div></li>'
       ).join('')+'</ul></details></details>';
   }).join('');
-  const levels=[1,2,3].map(level=>{
+  const levels=readingLevels.map(({id:level})=>{
     const group=readings.filter(r=>r.level===level);
     const count=group.filter(r=>recent.readings.get(r.id)===3).length;
     return '<details id="map-level-'+level+'"'+(open==='level-'+level?' open':'')+'><summary>Nivel '+level+' · '+labels[level]+' ('+count+'/'+group.length+' superadas)</summary><ul class="catalog-list">'+group.map(r=>{
       const available=practiceEligible(r,db.settings);
       const played=recent.readings.get(r.id)===3;
       const title=r.text.match(/^.*?[.!?](?=\s|$)/u)?.[0]??r.text;
-      return '<li><div><strong>'+esc(title)+'</strong><div class="catalog-meta">'+readingStatus(recent.readings.get(r.id))+'<span>'+esc(r.world?getWorld(r.world).name:'Todos los mundos')+(available?'':' · Filtrada')+'</span></div></div><button data-reading="'+r.id+'" aria-label="'+(played?'Repetir: ':'Leer: ')+esc(title)+'"'+(available?'':' disabled')+'>'+(played?'Repetir':'Leer')+'</button></li>';
+      return '<li><div><strong>'+esc(title)+'</strong><div class="catalog-meta">'+readingStatus(recent.readings.get(r.id))+'<span>'+esc(r.world?getWorld(r.world).name:'Todos los mundos')+(available?'':' · Filtrada')+'</span><span>'+esc(readingSkills[r.skill])+'</span></div></div><button data-reading="'+r.id+'" aria-label="'+(played?'Repetir: ':'Leer: ')+esc(title)+'"'+(available?'':' disabled')+'>'+(played?'Repetir':'Leer')+'</button></li>';
     }).join('')+'</ul></details>';
   }).join('');
   shell('<section class="catalog"><h2 tabindex="-1" id="catalog-title">🗺️ Mapa de historias</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><p class="muted">La barra de cada partida solo muestra sus pasos. Aquí puedes elegir una lectura, ver el progreso y probar cualquier ruta sin desbloquear niveles.</p><div class="row catalog-launch"><button id="catalog-home">← Inicio</button><button id="catalog-family">Familia</button></div>'+
     '<h3>Aventuras con capítulos</h3>'+adventures+
     '<p class="muted">El mapa distingue llegar a un final y acertar cada capítulo. Las rutas cuentan desde esta actualización; las lecturas y capítulos anteriores conservan su propio historial.</p>'+
-    '<details class="panel catalog-group" id="map-readings"'+(open.startsWith('level-')||open==='readings'?' open':'')+'><summary><strong>📖 Lecturas cortas</strong><span>'+readings.length+' textos · 3 niveles de dificultad</span></summary><p class="muted">En una partida normal el juego elige cinco textos. Desde aquí eliges uno sin recalcular el nivel del perfil.</p>'+levels+'</details></section>');
+    '<details class="panel catalog-group" id="map-readings"'+(open.startsWith('level-')||open==='readings'?' open':'')+'><summary><strong>📖 Lecturas cortas</strong><span>'+readings.length+' textos · '+readingLevels.length+' niveles de dificultad</span></summary><p class="muted">En una partida normal el juego elige cinco textos. Desde aquí eliges uno sin recalcular el nivel del perfil.</p>'+levels+'</details></section>');
   bind('catalog-home',home);bind('catalog-family',panel);
-  root.querySelectorAll('[data-free]').forEach(button=>button.onclick=()=>launchAdventure(button.dataset.free));
+  root.querySelectorAll('[data-free]').forEach(button=>button.onclick=()=>launchEntry(adventureById(button.dataset.free)));
   root.querySelectorAll('[data-map-route]').forEach(button=>button.onclick=()=>{
     const a=adventureCatalog.find(a=>a.id===button.dataset.game);
     const route=a.routes.find(r=>r.id===button.dataset.mapRoute);
-    if(route)launchAdventure(a.id,route);
+    if(route)launchEntry(a,route);
   });
   root.querySelectorAll('[data-reading]').forEach(button=>button.onclick=()=>startPractice(readings.find(r=>r.id===button.dataset.reading)));
   const target=open?document.getElementById('map-'+open)?.querySelector('summary'):null;
@@ -503,14 +511,14 @@ function panel() {
   setScreen('familia');
   const resume=gameScreen(db.lastGame)?'<button class="primary" id="family-resume">'+(db.lastGame==='lectura'?'Volver a la lectura':'Volver a la partida')+'</button>':'';
   const e=engagement(db.events);
-  const n=summarize(db,items,period);
+  const n=summarize(db,readingItems,period,new Date(),adventureCatalog);
   const fmt=new Intl.NumberFormat('es-ES');
   const card=(label,number,detail='')=>'<div class="metric-card"><dt>'+label+'</dt><dd>'+number+'</dd>'+(detail?'<dd class="muted">'+detail+'</dd>':'')+'</div>';
   shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools">'+resume+'<button id="family-map">🗺️ Mapa de historias</button><button id="edit-profile">Editar perfil</button><button id="adjust-reading">🔤 Ajustar lectura</button></div>'+
     '<section class="panel"><h3>Actividad de lectura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
     [['all','Desde el inicio'],['week','Últimos 7 días'],['today','Hoy']].map(([value,label])=>'<option value="'+value+'"'+(period===value?' selected':'')+'>'+label+'</option>').join('')+
     '</select><dl class="metrics-grid">'+
-    card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+(n.pizza+n.lantern+n.elves)+' de aventuras')+
+    card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+(n.games-n.practice)+' de aventuras')+
     card('Lecturas completadas',fmt.format(n.readings))+
     card('Palabras de esas lecturas',fmt.format(n.words))+
     card('Tiempo con el juego visible',duration(n.visibleMs))+

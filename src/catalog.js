@@ -12,7 +12,8 @@ export function branchRoutes(story) {
   return routes;
 }
 
-export function catalogProgress(events) {
+export function catalogProgress(events,adventureIds=['lantern','elves','elves-short','pizza']) {
+  const known=new Set(adventureIds);
   const readings=new Map(), chapters=new Map(), routes=new Map(), finishes=new Map();
   const statuses={started:1,skipped:2,completed:3};
   const mark=(map,key,status)=>map.set(key,Math.max(map.get(key)??0,status));
@@ -20,7 +21,7 @@ export function catalogProgress(events) {
   for(const event of events) {
     if(event.item&&Object.hasOwn(statuses,event.type))mark(readings,event.item,statuses[event.type]);
     const [game,kind]=String(event.type??'').split('.');
-    if(!['lantern','elves','elves-short','pizza'].includes(game))continue;
+    if(!known.has(game))continue;
     if((kind==='chapter'||kind==='skipped')&&event.chapter!=null)mark(chapters,game+'/'+event.chapter,kind==='chapter'?3:2);
     if(kind==='completed')inc(finishes,game);
     if(kind==='routeFinished'&&event.route)inc(routes,game+'/'+event.route);

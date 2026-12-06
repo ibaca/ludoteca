@@ -36,12 +36,17 @@ export function gameClock({now,visible,persist}) {
     flush
   };
 }
-export function summarize(profile,items,period='all',now=new Date()) {
+const historicalAdventures=[
+  {id:'pizza'},{id:'lantern'},{id:'elves'},{id:'elves-short',metricGroup:'elves'}
+];
+export function summarize(profile,items,period='all',now=new Date(),adventures=historicalAdventures) {
   const cutoff=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(period==='week'?6:0));
   const dayCutoff=dayKey(cutoff);
   const recent=event=>period==='all'||event.at>=cutoff.getTime();
   const lengths=new Map(items.map(item=>[item.id,countWords(item.text)]));
-  const totals={games:0,practice:0,pizza:0,lantern:0,elves:0,readings:0,words:0,visibleMs:0,totalMs:0,hints:0,skips:0};
+  const groups=new Map(adventures.map(entry=>[entry.id,entry.metricGroup??entry.id]));
+  const adventureTotals=new Map([...groups.values()].map(group=>[group,0]));
+  const totals={games:0,practice:0,readings:0,words:0,visibleMs:0,totalMs:0,hints:0,skips:0};
   for(const [date,day] of Object.entries(profile.playTime??{})) {
     if(period!=='all'&&date<dayCutoff)continue;
     totals.visibleMs+=day.visibleMs;
@@ -49,23 +54,23 @@ export function summarize(profile,items,period='all',now=new Date()) {
   }
   for(const e of profile.events) {
     if(!recent(e))continue;
-    const type=String(e.type).replace(/^elves-short\./,'elves.');
-    if(type==='session.completed')totals.practice++;
-    if(type==='pizza.completed')totals.pizza++;
-    if(type==='lantern.completed')totals.lantern++;
-    if(type==='elves.completed')totals.elves++;
-    if(type==='completed'||type==='pizza.chapter'||type==='lantern.chapter'||type==='elves.chapter') {
+    const [game,stage]=String(e.type).split('.');
+    const group=groups.get(game);
+    if(e.type==='session.completed')totals.practice++;
+    if(group&&stage==='completed')adventureTotals.set(group,adventureTotals.get(group)+1);
+    if(e.type==='completed'||(group&&stage==='chapter')) {
       totals.readings++;
       totals.words+=e.words??lengths.get(e.item)??0;
-      if(type==='completed'&&e.timeSource!=='clock') {
+      if(e.type==='completed'&&e.timeSource!=='clock') {
         totals.visibleMs+=e.visibleMs??0;
         totals.totalMs+=e.elapsedMs??0;
       }
     }
-    if(type==='hint'||type==='pizza.hint'||type==='lantern.hint'||type==='elves.hint')totals.hints++;
-    if(type==='skipped'||type==='pizza.skipped'||type==='lantern.skipped'||type==='elves.skipped')totals.skips++;
+    if(e.type==='hint'||(group&&stage==='hint'))totals.hints++;
+    if(e.type==='skipped'||(group&&stage==='skipped'))totals.skips++;
   }
-  totals.games=totals.practice+totals.pizza+totals.lantern+totals.elves;
+  totals.games=totals.practice+[...adventureTotals.values()].reduce((a,b)=>a+b,0);
+  Object.assign(totals,Object.fromEntries(adventureTotals));
   return totals;
 }
 export function duration(ms){
