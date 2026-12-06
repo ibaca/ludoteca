@@ -2,6 +2,7 @@
 
 Empieza por [el índice de decisiones](docs/README.md). Lee solo las páginas que afecte tu cambio. Si cambia una decisión duradera, actualiza la página y sus pruebas con el código. Nunca traslades datos privados de conversaciones al repositorio.
 
+- Para la interfaz, reutiliza [los componentes](docs/componentes.md); añade las variantes nuevas a la biblioteca, no a una vista.
 - Mantén `main` publicable y usa commits pequeños.
 - Ejecuta pruebas antes de publicar y revisa el contenido educativo en una pasada independiente.
 - Trata el nivel y el tiempo como estimaciones orientativas, no diagnósticas.

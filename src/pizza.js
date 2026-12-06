@@ -1,3 +1,4 @@
+import {buttonClass} from './ui.js';
 import {readingLevelBadge,readingRunMeta} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
@@ -96,7 +97,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
   function render() {
     persist();
     if (index === total) {
-      frame('<h2 tabindex="-1">¡La pizza está lista!</h2>'+readingLevelBadge(pizzaLevel)+'<p>'+pizzaNames(cast)('Has llegado al final. {{B:Leo}} llega, sonríe y prueba su trozo.')+'</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-map">Ver mapa de historias</button></div>');
+      frame('<h2 class="ui-focus-target" tabindex="-1">¡La pizza está lista!</h2>'+readingLevelBadge(pizzaLevel)+'<p>'+pizzaNames(cast)('Has llegado al final. {{B:Leo}} llega, sonríe y prueba su trozo.')+'</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button class="'+buttonClass('secondary')+'" id="pizza-back">← Inicio</button><button class="'+buttonClass('primary')+'" id="pizza-map">Ver mapa de historias</button></div>');
       button('pizza-back',home);
       button('pizza-map',map);
       return;
@@ -106,16 +107,16 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     const bar=readingRunMeta('<span>'+label+'</span>',pizzaLevel)+'<div id="pizza-steps">'+stepsMarkup(results,index,'Capítulo')+'</div>';
     if (choice) {
       const [key,title,options]=choice;
-      frame(bar+'<h2 tabindex="-1">'+title+'</h2>'+visual(index,pick)+'<div class="answers">'+options.map(([id,text])=>'<button id="pizza-'+id+'">'+text+'</button>').join('')+'</div>');
+      frame(bar+'<h2 class="ui-focus-target" tabindex="-1">'+title+'</h2>'+visual(index,pick)+'<div class="answers">'+options.map(([id,text])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" id="pizza-'+id+'">'+text+'</button>').join('')+'</div>');
       for (const [id] of options) button('pizza-'+id, () => { pick[key]=id; render(); });
       return;
     }
     const c=chapter(index,pick,cast);
     const credited=results[index]==='correct';
     let closed=pendingCorrect||(credited&&!replay);
-    const quiz=questionGateMarkup('<h3 tabindex="-1" class="reader-question">'+c.question+'</h3><div class="answers">'+
-      c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
-    frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz);
+    const quiz=questionGateMarkup('<h3 tabindex="-1" class="ui-focus-target reader-question">'+c.question+'</h3><div class="answers">'+
+      c.answers.map((answer,i)=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button class="'+buttonClass('quiet','compact')+'" id="pizza-hint">💡 Pista</button>');
+    frame(bar+'<h2 class="ui-focus-target" tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="ui-focus-target story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz);
     const gate=bindQuestionGate(root,{revealed:questionOpen||closed||Number.isInteger(retryIndex),
       onChange:open=>{questionOpen=open;persist();}});
     const article=root.querySelector('#pizza-story');
@@ -174,7 +175,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     if(closed)showResult(true);else if(Number.isInteger(retryIndex)&&answers[retryIndex])showRetry(true);
   }
   if (!playable) {
-    frame('<h2 tabindex="-1">La aventura no encaja con los filtros de Familia</h2><p>Puedes cambiar los filtros en Familia o elegir la práctica corta desde el inicio.</p><button id="pizza-back">← Inicio</button>');
+    frame('<h2 class="ui-focus-target" tabindex="-1">La aventura no encaja con los filtros de Familia</h2><p>Puedes cambiar los filtros en Familia o elegir la práctica corta desde el inicio.</p><button class="'+buttonClass('secondary')+'" id="pizza-back">← Inicio</button>');
     button('pizza-back',home);
     return;
   }

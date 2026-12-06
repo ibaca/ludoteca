@@ -1,3 +1,4 @@
+import {buttonClass} from './ui.js';
 import {renderReading} from './reading-format.js';
 export function pieces(text) {
   return String(text??'').split(/([\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*)/u);
@@ -72,7 +73,7 @@ export function enableWordAudio(article,text,onHeard,format,privateWords=new Set
   renderReading(article,text,format,part=>{
     const button=document.createElement('button');
     button.type='button';
-    button.className='word-button';
+    button.className=buttonClass('word')+' word-button';
     button.textContent=part;
     button.setAttribute('aria-label','Escuchar '+part);
     const position=buttons.length;

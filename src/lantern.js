@@ -1,3 +1,4 @@
+import {buttonClass} from './ui.js';
 import {readingLevelBadge,readingRunMeta} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {characterDefaults,characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
@@ -83,7 +84,7 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
   const privateWords=privateCharacterWords(profile.cast);
   const {id,total}=story;
   if(!lanternAllowed(profile.settings,story)) {
-    shell('<section class="panel"><h2>Este cuento no encaja con los filtros de Familia</h2><p>Puedes ajustar el límite de palabras o elegir otra lectura.</p><button id="branch-home">← Inicio</button></section>');
+    shell('<section class="panel"><h2>Este cuento no encaja con los filtros de Familia</h2><p>Puedes ajustar el límite de palabras o elegir otra lectura.</p><button class="'+buttonClass('secondary')+'" id="branch-home">← Inicio</button></section>');
     root.querySelector('#branch-home').onclick=home;return;
   }
   const savedPreview=route&&profile.branchPreviews?.[id];
@@ -119,7 +120,7 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
     const track='<div id="branch-steps">'+stepsMarkup(current.marks,current.phase==='finished'?-1:node.step,'Capítulo')+'</div>';
     const icon='<span aria-hidden="true" class="branch-icon">'+node.icon+'</span>';
     if(current.phase==='finished') {
-      frame('<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+story.end+'</h2>'+readingLevelBadge(story.level)+'<p>'+node.ending+'</p>'+track+'<div class="row"><button id="branch-home">← Inicio</button><button id="branch-map" class="primary">Ver mapa de historias</button></div></section>',false);
+      frame('<section class="panel branch-scene">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+story.end+'</h2>'+readingLevelBadge(story.level)+'<p>'+node.ending+'</p>'+track+'<div class="row"><button class="'+buttonClass('secondary')+'" id="branch-home">← Inicio</button><button id="branch-map" class="'+buttonClass('primary')+'">Ver mapa de historias</button></div></section>',false);
       root.querySelector('#branch-home').onclick=home;
       root.querySelector('#branch-map').onclick=map;
       return;
@@ -128,19 +129,19 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
     if(current.phase==='choice') {
       const selected=route?.chapters[node.step+1];
       const choices=selected?node.choices.filter(([key])=>key===selected):node.choices;
-      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+(selected?'Tu camino elegido':'¿Por dónde sigues?')+'</h2><div class="answers">'+choices.map(([id,emoji,label])=>'<button data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
+      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+(selected?'Tu camino elegido':'¿Por dónde sigues?')+'</h2><div class="answers">'+choices.map(([id,emoji,label])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
       root.querySelectorAll('[data-branch-choice]').forEach(button=>button.onclick=()=>advance(button.dataset.branchChoice));
       return;
     }
     if(current.phase==='result') {
-      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+node.title+'</h2><p>Tu capítulo está guardado.</p><button id="branch-continue" class="primary">Continuar cuento →</button></section>');
+      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+node.title+'</h2><p>Tu capítulo está guardado.</p><button id="branch-continue" class="'+buttonClass('primary')+'">Continuar cuento →</button></section>');
       root.querySelector('#branch-continue').onclick=()=>advance();
       if(current.marks[node.step]==='correct')showCorrect(true);
       return;
     }
-    const quiz=questionGateMarkup('<h3 tabindex="-1" class="reader-question">'+node.question+'</h3><div class="answers">'+
-      node.answers.map((answer,i)=>'<button data-branch-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="branch-show-hint">💡 Pista</button>');
-    frame(intro+'<div class="branch-heading">'+icon+'<h2 tabindex="-1">'+node.title+'</h2></div><article class="story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+quiz);
+    const quiz=questionGateMarkup('<h3 tabindex="-1" class="ui-focus-target reader-question">'+node.question+'</h3><div class="answers">'+
+      node.answers.map((answer,i)=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-branch-answer="'+i+'">'+answer+'</button>').join('')+'</div><button class="'+buttonClass('quiet','compact')+'" id="branch-show-hint">💡 Pista</button>');
+    frame(intro+'<div class="branch-heading">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+node.title+'</h2></div><article class="ui-focus-target story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+quiz);
     const gate=bindQuestionGate(root,{revealed:current.questionOpen===true||current.pendingCorrect===true||Number.isInteger(current.retry),
       onChange:open=>change({...state(),questionOpen:open})});
     const article=root.querySelector('#branch-story');

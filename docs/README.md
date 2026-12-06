@@ -2,6 +2,7 @@
 
 Empieza aquí para retomar el proyecto. El [README principal](../README.md) explica cómo usar e instalar el juego.
 
+- [Biblioteca de componentes](componentes.md): variantes, estados y reglas antes de crear una vista nueva.
 - [Lectura y experiencia infantil](lectura-y-ux.md): jerarquía, ayudas y accesibilidad.
 - [Diseño de ejercicios de lectura](diseno-lectura.md): pilotos, evidencia, catálogo y plan por fases.
 - [Contenido y privacidad](contenido-y-privacidad.md): cómo escribir historias y personalizar personajes.

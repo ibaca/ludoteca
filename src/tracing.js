@@ -1,3 +1,4 @@
+import {buttonClass,phaseTrack} from './ui.js';
 import {playCelebration} from './celebration.js';
 import {effects,traceCue} from './sounds.js';
 import {readyToCompare,scoreTrace} from './trace-coverage.js';
@@ -136,7 +137,7 @@ export function playTracing(root,shell,home,profile,save) {
   };
   function choose() {
     paths=[];result=null;profile.tracePlace=null;save();
-    frame('<div class="row"><button id="trace-home">← Inicio</button><span class="trace-total"><span aria-hidden="true">⭐</span> '+countStars(bests)+' de '+(glyphOrder.length*3)+' estrellas</span></div><h2 tabindex="-1">✏️ El camino de las letras</h2>'+
+    frame('<div class="row"><button class="'+buttonClass('secondary')+'" id="trace-home">← Inicio</button><span class="trace-total"><span aria-hidden="true">⭐</span> '+countStars(bests)+' de '+(glyphOrder.length*3)+' estrellas</span></div><h2 class="ui-focus-target" tabindex="-1">✏️ El camino de las letras</h2>'+
       '<p class="trace-copy">Elige una letra o un número. Síguelo con el dedo o hazlo en papel.</p>'+
       '<label class="trace-font-label" for="trace-font">Tipo de letra <select id="trace-font">'+fonts.map(([id,label])=>
         '<option value="'+id+'"'+(id===fontChoice?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
@@ -155,24 +156,24 @@ export function playTracing(root,shell,home,profile,save) {
     });
   }
   function tile(value) {
-    return '<button class="trace-tile" data-trace-pick="'+value+'" aria-label="'+glyphs[value].label+'" aria-describedby="trace-stars-'+value+'">'+
+    return '<button class="'+buttonClass('tile','reading')+' trace-tile" data-trace-pick="'+value+'" aria-label="'+glyphs[value].label+'" aria-describedby="trace-stars-'+value+'">'+
       '<span>'+value+'</span>'+starsMarkup(bests[value],false)+'<span id="trace-stars-'+value+'" class="sr-only">'+bests[value]+' de 3 estrellas</span></button>';
   }
   function render() {
     profile.tracePlace={key,phase,guide};save();
     const glyph=traceGlyph(key,font());
     const intro='<p class="world-trail"><span aria-hidden="true">'+glyph.icon+'</span> '+glyph.label+' · Paso '+(phase+1)+' de 3</p>'+
-      '<ol class="trace-phases" aria-label="Pasos">'+phases.map((label,i)=>'<li'+(i===phase?' aria-current="step"':'')+'>'+label+'</li>').join('')+'</ol>'+
-      '<div class="trace-title"><h2 tabindex="-1">'+titles[phase]+'</h2><span class="trace-font-sample" aria-hidden="true">'+key+'</span></div>';
+      phaseTrack(phases,phase)+
+      '<div class="trace-title"><h2 class="ui-focus-target" tabindex="-1">'+titles[phase]+'</h2><span class="trace-font-sample" aria-hidden="true">'+key+'</span></div>';
     const help=phase===0?glyph.hint:phase===1?(guide?glyph.hint:'Dibuja la forma desde el punto verde. También puedes hacerlo en papel.') :glyph.paper;
-    const actions=phase===0?'<button id="trace-demo">Ver el trazo</button><button id="trace-clear">Borrar</button><button class="primary" id="trace-next">Probar de memoria</button>':
-      phase===1?'<button id="trace-clear">Borrar</button><button id="trace-guide" aria-pressed="'+guide+'">'+(guide?'Ocultar guía':'Ver guía')+'</button><button class="primary" id="trace-next" data-result-sound>Comparar</button>':
-      '<button id="trace-repeat">Repetir</button><button class="primary" id="trace-done">Elegir otra</button>';
+    const actions=phase===0?'<button class="'+buttonClass('secondary')+'" id="trace-demo">Ver el trazo</button><button class="'+buttonClass('secondary')+'" id="trace-clear">Borrar</button><button class="'+buttonClass('primary')+'" id="trace-next">Probar de memoria</button>':
+      phase===1?'<button class="'+buttonClass('secondary')+'" id="trace-clear">Borrar</button><button class="'+buttonClass('secondary')+'" id="trace-guide" aria-pressed="'+guide+'">'+(guide?'Ocultar guía':'Ver guía')+'</button><button class="'+buttonClass('primary')+'" id="trace-next" data-result-sound>Comparar</button>':
+      '<button class="'+buttonClass('secondary')+'" id="trace-repeat">Repetir</button><button class="'+buttonClass('primary')+'" id="trace-done">Elegir otra</button>';
     const score=result?.stars?'<div class="trace-score">'+starsMarkup(result.stars,false)+'<strong>'+result.stars+' de 3 estrellas</strong><p>'+
       (result.stars===3?'¡La forma va hacia el lado del modelo!':result.orientation==='mirror'?'La curva parece ir hacia el otro lado. Compara los dos dibujos.':
         result.stars===2?'¡Forma completa! Mira si las curvas van hacia el mismo lado.':'¡Buen intento! Mira el modelo y prueba otra vez cuando quieras.')+
       '</p><small>Mejor resultado para '+key+': '+bests[key]+' de 3 · Total: '+countStars(bests)+' estrellas</small></div>':'';
-    frame('<div class="row"><button id="trace-choose">← Cambiar letra o número</button></div>'+intro+score+
+    frame('<div class="row"><button class="'+buttonClass('secondary')+'" id="trace-choose">← Cambiar letra o número</button></div>'+intro+score+
       '<p class="trace-copy" id="trace-instruction">'+help+'</p>'+padMarkup(glyph,phase,guide)+
       (phase===2?'<p class="muted">'+(paths.length?'La línea clara es el modelo. Mira en qué dirección va el tuyo.':'Usa el modelo para comparar con tu papel.')+'</p>':
         '<p class="trace-status" id="trace-status" role="status"></p>')+
