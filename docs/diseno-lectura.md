@@ -24,3 +24,7 @@ Estas fuentes respaldan principios de enseñanza, no la eficacia de esta interfa
 | 3. Combinación | Crear conjuntos que intercalen habilidades y se puedan retomar; incorporar variantes solo cuando aporten práctica distinta. | Añadir un conjunto sin tocar el motor; volver a abrirlo en el punto correcto. Diferenciar intento sin ayuda, ayuda y omisión sin sumar dos veces. Probar perfiles independientes y teclado/pantalla estrecha. |
 
 Las fases 2 y 3 son trabajo posterior. Incorporar los pilotos no supone que el catálogo histórico ya esté migrado ni que sus pistas tengan índices de evidencia.
+
+### Lectura a turnos
+
+«El bosque que perdió su canción» es un cuento original de nivel 1: cuatro capítulos de cuatro frases infantiles (una por turno). **Siguiente · Escuchar** narra dos frases que hacen avanzar la escena; siempre hay transcripción, y se puede repetir, parar o continuar sin audio. No hay prueba que dependa de oír la narración. Las escenas cambian de color y los emojis se mueven brevemente fuera de la zona de lectura; respetan la preferencia del dispositivo de reducir el movimiento. Las frases de la parte infantil respetan los filtros del perfil y la práctica no modifica su nivel.

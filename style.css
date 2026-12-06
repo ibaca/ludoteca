@@ -312,3 +312,32 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 @media(max-width:350px){.word-build-clue{gap:7px}}
 .word-build-target{font:750 var(--read-size)/1.2 var(--read-font,system-ui);letter-spacing:var(--read-letter);margin:.5em 0}
 .word-build-phrase-word{margin:2px 0}
+
+/* Read-along scenes animate the scenery, not the words. */
+.read-along{max-inline-size:43rem;margin-inline:auto}
+.read-along-book{font-weight:780;margin-block:8px;color:var(--accent-deep)}
+.read-along-scene{
+  display:flex;align-items:center;justify-content:center;gap:clamp(18px,7vw,68px);
+  border-radius:1.2rem;min-block-size:clamp(85px,20vw,135px);padding:10px;
+  overflow:hidden;background:var(--scene-bg);font-size:clamp(24px,8vw,54px);
+}
+.scene-moon{--scene-bg:#222751}
+.scene-river{--scene-bg:#cff4f2}
+.scene-cave{--scene-bg:#4a3f66}
+.scene-chorus{--scene-bg:#fae3b2}
+.read-along-scene span:nth-child(2){font-size:1.20em}
+.scene-motion span{animation:read-along-float 1.35s ease-in-out 2}
+.scene-motion span:nth-child(2){animation-delay:.11s}
+.scene-motion span:nth-child(3){animation-delay:.25s}
+.scene-river.scene-motion span{animation-name:read-along-wave}
+.scene-cave.scene-motion span:nth-child(2){animation-name:read-along-shimmer}
+.read-along .eyebrow{margin-bottom:.25rem}
+.read-along h2{margin-top:0}
+.read-along .story{margin-block:8px 14px}
+.read-along-actions{align-items:flex-start;margin-top:8px}
+.read-along #read-along-status{margin:0 0 8px}
+.read-along #read-along-status:empty{display:none}
+@keyframes read-along-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px) rotate(6deg)}}
+@keyframes read-along-wave{0%,100%{transform:translateX(0) rotate(-5deg)}50%{transform:translateX(8px) rotate(8deg)}}
+@keyframes read-along-shimmer{0%,100%{transform:scale(1)}50%{transform:scale(1.13) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.read-along-scene span{animation:none}}

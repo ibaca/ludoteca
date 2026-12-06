@@ -3,6 +3,7 @@ import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './read
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {screenFromHash,screenOnLoad,gameScreen,practiceCheckpoint} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
+import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
 import {playTracing} from './tracing.js';
 import {playWordBuilding} from './word-building.js';
 import {adventureCatalog,activities,adventureCards,gameByScreen,adventureById,readingCatalog,readingItems,readingSkills} from './learning-catalog.js';
@@ -31,6 +32,8 @@ const formats={
     allowed:(_entry,profile)=>pizzaAllowed(profile.settings,profile.cast),
     render:(_entry,options)=>playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{...options,profile:db,save})
   },
+  'read-along':{active:hasReadAlongToResume,allowed:readAlongAvailable,
+    render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen})},
   trace:{render:()=>playTracing(root,shell,home,db,save)}
 };
@@ -39,7 +42,7 @@ const root=document.querySelector('#app');
 root.addEventListener('click',event=>{
   if(buttonHasTap(event.target.closest?.('button')))effects.play('tap');
 },true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)effects.stop();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){effects.stop();stopReading();}});
 let storage;
 try {storage=window.localStorage;} catch {}
 const profileStore=openProfileStore(storage);
@@ -81,7 +84,7 @@ const save=()=>{
 const clock=gameClock({now:()=>Date.now(),visible:()=>!document.hidden,persist:save});
 setInterval(()=>clock.flush(),15000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)storeReadingScroll();clock.visibility();});
-window.addEventListener('pagehide',()=>{storeReadingScroll();clock.suspend();});
+window.addEventListener('pagehide',()=>{stopReading();storeReadingScroll();clock.suspend();});
 window.addEventListener('pageshow',e=>{if(e.persisted)clock.resume();});
 const log=(type,extra={})=>{db.events.push({type,at:Date.now(),item:item?.id,...extra});save()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -481,17 +484,17 @@ function storyMap(open='') {
   const adventures=adventureCatalog.map(a=>{
     const current=activeAdventure(a)?db[a.saveKey]:null;
     const available=formats[a.kind].allowed(a,db);
-    const routeCount=a.routes.filter(r=>recent.routes.has(a.id+'/'+r.id)).length;
+    const routeCount=a.routes?.filter(r=>recent.routes.has(a.id+'/'+r.id)).length??0;
     const finished=recent.finishes.get(a.id)??0;
     const marker=current?status('active','En curso · capítulo '+(a.story?a.story.nodes[current.node].step+1:current.index+1)+' de '+a.total):
       routeCount||finished?status('complete','Con finales alcanzados'):a.chapters.some(c=>recent.chapters.has(a.id+'/'+c.id))?status('active','Empezada'):status('pending','Pendiente');
-    return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong>'+readingLevelBadge(a.level)+'<span>'+marker+' '+a.total+' capítulos por partida · '+routeCount+'/'+a.routes.length+' rutas registradas</span></summary>'+
+    return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong>'+readingLevelBadge(a.level)+'<span>'+marker+' '+a.total+' capítulos por partida'+(a.routes?' · '+routeCount+'/'+a.routes.length+' rutas registradas':'')+'</span></summary>'+
       (!available?'<p class="muted">No disponible con los filtros actuales de Familia.</p>':'')+
-      '<button class="'+buttonClass('secondary','compact')+'" data-free="'+a.id+'" aria-label="'+(current?'Retomar':'Jugar')+' '+esc(a.title)+' · Nivel '+a.level+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':'Jugar eligiendo sobre la marcha')+'</button>'+
-      '<h3>Rutas y variantes</h3>'+(current?'<p class="muted">Probar una ruta no cambia el punto guardado del cuento.</p>':'')+'<ul class="catalog-list">'+a.routes.map(r=>{
+      '<button class="'+buttonClass('secondary','compact')+'" data-free="'+a.id+'" aria-label="'+(current?'Retomar':'Jugar')+' '+esc(a.title)+' · Nivel '+a.level+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':a.kind==='read-along'?'Leer a turnos':'Jugar eligiendo sobre la marcha')+'</button>'+
+      (a.routes?'<h3>Rutas y variantes</h3>'+(current?'<p class="muted">Probar una ruta no cambia el punto guardado del cuento.</p>':'')+'<ul class="catalog-list">'+a.routes.map(r=>{
         const plays=recent.routes.get(a.id+'/'+r.id)??0;
         return '<li><div><strong>'+esc(r.label)+'</strong><div class="catalog-meta">'+(plays?status('complete','Final alcanzado · '+plays+(plays===1?' vez':' veces')):status('pending','Sin final registrado'))+'</div></div><button class="'+buttonClass('secondary','compact','nowrap')+'" data-game="'+a.id+'" data-map-route="'+esc(r.id)+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button></li>';
-      }).join('')+'</ul>'+
+      }).join('')+'</ul>':'')+
       '<details><summary>Ver todos los capítulos y su estado</summary><ul class="catalog-list">'+a.chapters.map(c=>
         '<li><div><strong>'+(c.step+1)+'. '+esc(c.title)+'</strong><div class="catalog-meta">'+readingStatus(recent.chapters.get(a.id+'/'+c.id))+'</div></div></li>'
       ).join('')+'</ul></details></details>';

@@ -54,6 +54,7 @@ export function createSpeaker(synth,Utterance) {
 
 const reader=createSpeaker(globalThis.speechSynthesis,globalThis.SpeechSynthesisUtterance);
 export const stopReading=reader.stop;
+export const storyVoice=reader;
 
 export function enableWordAudio(article,text,onHeard,format,privateWords=new Set()) {
   if(!reader.supported){renderReading(article,text,format);return;}

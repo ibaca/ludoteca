@@ -35,3 +35,7 @@ En **Familia → Copias en Google Drive (prueba)** se puede descargar una copia 
 4. En la pantalla del piloto pega **solo el ID de cliente** que termina en `.apps.googleusercontent.com`, no el secreto. Pulsa **Preparar Google**, luego **Conectar Google**. Usa el mismo ID público y la misma cuenta en todos los dispositivos que quieras probar.
 
 Referencias: [modelo de token web de Google](https://developers.google.com/identity/oauth2/web/guides/use-token-model), [carpeta de datos de Drive](https://developers.google.com/workspace/drive/api/guides/appdata) y [audiencia y usuarios de prueba](https://support.google.com/cloud/answer/15549945). El token de acceso solo vive en memoria; cerrar la pantalla o dejarlo caducar exige conectar otra vez. Sin backend, sin clave privada en el repositorio y sin envío de datos hasta pulsar **Guardar en mi Drive**.
+
+### Cuentos a turnos
+
+El cuento guarda solo el capítulo, el turno y quién lee (niño, narrador o final). Se puede retomar desde otra pantalla o después de recargar; si se vuelve en un turno del narrador, aparece su texto sin reproducir audio automáticamente. La grabación de la voz del niño no es necesaria ni se solicita. Solo se cuenta el texto que le toca leer al niño; el turno de narración no afecta al nivel adaptativo.
