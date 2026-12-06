@@ -20,7 +20,7 @@ export function catalogProgress(events) {
   for(const event of events) {
     if(event.item&&Object.hasOwn(statuses,event.type))mark(readings,event.item,statuses[event.type]);
     const [game,kind]=String(event.type??'').split('.');
-    if(!['lantern','elves','pizza'].includes(game))continue;
+    if(!['lantern','elves','elves-short','pizza'].includes(game))continue;
     if((kind==='chapter'||kind==='skipped')&&event.chapter!=null)mark(chapters,game+'/'+event.chapter,kind==='chapter'?3:2);
     if(kind==='completed')inc(finishes,game);
     if(kind==='routeFinished'&&event.route)inc(routes,game+'/'+event.route);

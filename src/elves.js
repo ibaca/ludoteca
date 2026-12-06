@@ -1,5 +1,5 @@
 export const elfStory={
-  id:'elves', title:'El escondite de los elfos', icon:'🎄', total:5, end:'¡Encontraste a los elfos!',
+  id:'elves', level:2, title:'El escondite de los elfos', icon:'🎄', total:5, end:'¡Encontraste a los elfos!',
   nodes:{
     start:{step:0,title:'Dos elfos han desaparecido',icon:'🧦',
       text:'{{A:Noa}} se despierta en Navidad. Los elfos ya no están en su estante. En la mesa han dejado un calcetín rojo y dos flechas de papel.',
@@ -31,5 +31,41 @@ export const elfStory={
       question:'¿Qué llevan los elfos en la cabeza?',answers:['Gorros de papel','Calcetines rojos','Estrellas de algodón'],correct:0,
       hint:'Busca lo que llevan puesto, antes de mencionar el cartel.',
       ending:'Los dos elfos se ríen. {{A:Noa}} les deja un gorro de papel junto a la cama para la próxima travesura.'}
+  }
+};
+
+export const elfShortStory={
+  id:'elves-short', level:1, title:'El escondite de los elfos', icon:'🎄', total:5, end:'¡Encontraste a los elfos!',
+  nodes:{
+    start:{step:0,title:'Una mañana de Navidad',icon:'🎄',
+      text:'Es Navidad. {{A:Noa}} busca a los elfos.',
+      question:'¿A quién busca {{A:Noa}}?',answers:['A los elfos','A un gato','A un oso'],correct:0,
+      hint:'Lee la frase que empieza con {{A:Noa}}.',
+      choices:[['lounge','🛋️','Mirar en el salón'],['kitchen','🍊','Mirar en la cocina']]},
+    lounge:{step:1,title:'La pata del oso',icon:'🧸',
+      text:'El oso lleva un calcetín. Dentro hay una nota: «Mira el sofá».',
+      question:'¿Qué lleva el oso?',answers:['Un gorro','Un calcetín','Un lazo'],correct:1,
+      hint:'Lee la primera frase.',next:'sofa'},
+    sofa:{step:2,title:'Junto al sofá',icon:'🛋️',
+      text:'Hay una caja tras un cojín. Dentro hay un dibujo del árbol.',
+      question:'¿Qué hay en la caja?',answers:['Una taza','Una bufanda','Un dibujo'],correct:2,
+      hint:'Lee la frase que empieza con «Dentro».',next:'tree'},
+    kitchen:{step:1,title:'Una fila rara',icon:'🍊',
+      text:'Las mandarinas llevan ojos de papel. Al lado hay una taza azul.',
+      question:'¿De qué color es la taza?',answers:['Roja','Azul','Verde'],correct:1,
+      hint:'Busca el color en la última frase.',next:'cup'},
+    cup:{step:2,title:'Una taza con sorpresa',icon:'☕',
+      text:'{{A:Noa}} mira la taza. Dentro hay un dibujo del árbol.',
+      question:'¿Qué sale en el dibujo?',answers:['Un árbol','Un sol','Un pato'],correct:0,
+      hint:'Lee la frase que empieza con «Dentro».',next:'tree'},
+    tree:{step:3,title:'Sigue la pista',icon:'🔍',
+      text:'{{B:Teo}} ve huellas bajo el árbol. Las huellas van a una cesta.',
+      question:'¿Adónde van las huellas?',answers:['A la puerta','Al sofá','A una cesta'],correct:2,
+      hint:'Lee la última frase.',next:'basket'},
+    basket:{step:4,title:'El último escondite',icon:'🧝',
+      text:'La cesta se mueve. ¡Dentro están los elfos!',
+      question:'¿Qué se mueve?',answers:['La cesta','La mesa','El árbol'],correct:0,
+      hint:'Lee la primera frase.',
+      ending:'¡Pillados! Los elfos se ríen y prometen otra travesura.'}
   }
 };

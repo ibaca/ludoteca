@@ -292,3 +292,21 @@ button:not(.word-button):enabled:active{box-shadow:inset 0 0 0 3px #223a3624}
   color:var(--accent-deep);font-size:clamp(15px,4vw,18px);font-weight:650;
   text-decoration:underline;text-underline-offset:.2em;
 }
+
+.reading-level-badge{
+  display:inline-flex;align-items:center;width:max-content;padding:3px 8px;
+  margin:4px 0;color:var(--accent-deep);background:var(--mist);
+  border:1px solid var(--line);border-radius:8px;
+  font:750 13px/1.2 system-ui,sans-serif;letter-spacing:normal;word-spacing:normal;white-space:nowrap;
+}
+.reader-page .reading-level-badge{margin:4px 0 2px}
+.reading-run-meta{
+  display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;
+  margin-block-start:10px;font:650 14px/1.35 system-ui,sans-serif;
+}
+.catalog summary .reading-level-badge{display:inline-flex;font:750 13px/1.2 system-ui,sans-serif}
+.game-card .reading-level-badge,.game-card .game-level-note,.game-level-picker{margin:0 0 10px}
+.game-card .game-level-note,.game-level-picker{font-size:14px;font-weight:650;line-height:1.3}
+.game-card .game-level-note{flex:none}
+.game-level-picker select{display:block;width:100%;margin-top:4px;min-height:44px;padding:4px;font-size:14px;color:var(--accent-deep);border-color:var(--line)}
+.game-actions button[hidden]{display:none}

@@ -1,4 +1,4 @@
-const games=['lectura','pizza','elfos','farol','trazos'];
+const games=['lectura','pizza','elfos','elfos-breve','farol','trazos'];
 const screens=['inicio','perfiles','familia','mapa','mundo','perfil','ajustar-letra','crear-perfil',...games];
 export function screenFromHash(hash) {
   const name=String(hash).replace(/^#/,'');

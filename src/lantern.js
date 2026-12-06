@@ -1,3 +1,4 @@
+import {readingLevelBadge,readingRunMeta} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {characterDefaults,characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
@@ -42,7 +43,7 @@ export const lanternNodes={
     hint:'Busca qué ponen delante de la luz.',ending:'La fiesta acabó con un teatro de sombras.'}
 };
 export const lanternStory={
-  id:'lantern', title:'El farol perdido', icon:'🏮', total:5,
+  id:'lantern', title:'El farol perdido', icon:'🏮', level:2, total:5,
   end:'¡Encontraste el farol!',nodes:lanternNodes
 };
 export function beginLantern(story=lanternStory) {
@@ -118,12 +119,12 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
     const track='<div id="branch-steps">'+stepsMarkup(current.marks,current.phase==='finished'?-1:node.step,'Capítulo')+'</div>';
     const icon='<span aria-hidden="true" class="branch-icon">'+node.icon+'</span>';
     if(current.phase==='finished') {
-      frame('<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+story.end+'</h2><p>'+node.ending+'</p>'+track+'<div class="row"><button id="branch-home">← Inicio</button><button id="branch-map" class="primary">Ver mapa de historias</button></div></section>',false);
+      frame('<section class="panel branch-scene">'+icon+'<h2 tabindex="-1">'+story.end+'</h2>'+readingLevelBadge(story.level)+'<p>'+node.ending+'</p>'+track+'<div class="row"><button id="branch-home">← Inicio</button><button id="branch-map" class="primary">Ver mapa de historias</button></div></section>',false);
       root.querySelector('#branch-home').onclick=home;
       root.querySelector('#branch-map').onclick=map;
       return;
     }
-    const intro='<p class="world-trail">'+story.icon+' '+story.title+' · Capítulo '+(node.step+1)+' de '+total+'</p>'+track;
+    const intro=readingRunMeta('<span>'+story.icon+' '+story.title+' · Capítulo '+(node.step+1)+' de '+total+'</span>',story.level)+track;
     if(current.phase==='choice') {
       const selected=route?.chapters[node.step+1];
       const choices=selected?node.choices.filter(([key])=>key===selected):node.choices;

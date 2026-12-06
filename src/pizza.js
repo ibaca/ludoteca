@@ -1,3 +1,4 @@
+import {readingLevelBadge,readingRunMeta} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
@@ -17,6 +18,7 @@ const steps = [
 ];
 
 export const total = steps.length;
+export const pizzaLevel=2;
 export const pizzaTitles=steps.map(([title])=>title);
 const shapeOptions=[['round','Redonda'],['heart','Corazón']];
 const toppingOptions=[['olive','Aceitunas'],['mushroom','Champiñones']];
@@ -94,14 +96,14 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
   function render() {
     persist();
     if (index === total) {
-      frame('<h2 tabindex="-1">¡La pizza está lista!</h2><p>'+pizzaNames(cast)('Has llegado al final. {{B:Leo}} llega, sonríe y prueba su trozo.')+'</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-map">Ver mapa de historias</button></div>');
+      frame('<h2 tabindex="-1">¡La pizza está lista!</h2>'+readingLevelBadge(pizzaLevel)+'<p>'+pizzaNames(cast)('Has llegado al final. {{B:Leo}} llega, sonríe y prueba su trozo.')+'</p>'+stepsMarkup(results,-1,'Capítulo')+''+visual(index,pick)+'<div class="row"><button id="pizza-back">← Inicio</button><button class="primary" id="pizza-map">Ver mapa de historias</button></div>');
       button('pizza-back',home);
       button('pizza-map',map);
       return;
     }
     const choice = index === 1 && !pick.shape ? ['shape','¿Qué forma le das a la masa?', shapeOptions] : index === 3 && !pick.topping ? ['topping','¿Cuál será tu ingrediente secreto?', toppingOptions] : null;
     const label='Capítulo '+(index+1)+' de '+total;
-    const bar='<p class="muted">'+label+'</p><div id="pizza-steps">'+stepsMarkup(results,index,'Capítulo')+'</div>';
+    const bar=readingRunMeta('<span>'+label+'</span>',pizzaLevel)+'<div id="pizza-steps">'+stepsMarkup(results,index,'Capítulo')+'</div>';
     if (choice) {
       const [key,title,options]=choice;
       frame(bar+'<h2 tabindex="-1">'+title+'</h2>'+visual(index,pick)+'<div class="answers">'+options.map(([id,text])=>'<button id="pizza-'+id+'">'+text+'</button>').join('')+'</div>');

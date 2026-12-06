@@ -4,6 +4,8 @@
 
 Escribe en castellano, con frases breves, una pregunta con respuesta inequívoca y una pista que indique dónde releer. En una aventura, las decisiones deben cambiar algo comprobable: escena, tarea o final. Los filtros se aplican al texto que se va a mostrar.
 
+Para el nivel 1, usa una o dos frases cortas por texto o capítulo y respuestas que un lector inicial pueda distinguir. Los niveles 2 y 3 pueden añadir frases y vocabulario, sin equiparar el nivel a un curso escolar. Una adaptación de un cuento debe conservar decisiones con consecuencias y tener un ID distinto si se guarda por separado.
+
 Usa posiciones estables de personaje: por ejemplo, `{{A:Vera}}` significa «nombre A; si no se elige otro, Vera». Usa esa posición siempre que aparezca la misma persona, también en preguntas, opciones, pistas y finales. Los modos **Nombres de cada cuento**, **Clásicos**, **Modernos** y **Mi lista** seleccionan el reparto, no los IDs de ejercicios o partidas. No deduzcas género del nombre. Para opciones de respuesta, usa el índice de la opción original; si una sustitución produce dos opciones iguales, conserva una presentación sin ambigüedad.
 
 Prueba nombres con tildes y espacios, huecos vacíos y coincidencias con los nombres originales. No escribas la solución en la elección que abre un capítulo. Los capítulos de una misma aventura deben usar el mismo reparto.

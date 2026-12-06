@@ -49,20 +49,21 @@ export function summarize(profile,items,period='all',now=new Date()) {
   }
   for(const e of profile.events) {
     if(!recent(e))continue;
-    if(e.type==='session.completed')totals.practice++;
-    if(e.type==='pizza.completed')totals.pizza++;
-    if(e.type==='lantern.completed')totals.lantern++;
-    if(e.type==='elves.completed')totals.elves++;
-    if(e.type==='completed'||e.type==='pizza.chapter'||e.type==='lantern.chapter'||e.type==='elves.chapter') {
+    const type=String(e.type).replace(/^elves-short\./,'elves.');
+    if(type==='session.completed')totals.practice++;
+    if(type==='pizza.completed')totals.pizza++;
+    if(type==='lantern.completed')totals.lantern++;
+    if(type==='elves.completed')totals.elves++;
+    if(type==='completed'||type==='pizza.chapter'||type==='lantern.chapter'||type==='elves.chapter') {
       totals.readings++;
       totals.words+=e.words??lengths.get(e.item)??0;
-      if(e.type==='completed'&&e.timeSource!=='clock') {
+      if(type==='completed'&&e.timeSource!=='clock') {
         totals.visibleMs+=e.visibleMs??0;
         totals.totalMs+=e.elapsedMs??0;
       }
     }
-    if(e.type==='hint'||e.type==='pizza.hint'||e.type==='lantern.hint'||e.type==='elves.hint')totals.hints++;
-    if(e.type==='skipped'||e.type==='pizza.skipped'||e.type==='lantern.skipped'||e.type==='elves.skipped')totals.skips++;
+    if(type==='hint'||type==='pizza.hint'||type==='lantern.hint'||type==='elves.hint')totals.hints++;
+    if(type==='skipped'||type==='pizza.skipped'||type==='lantern.skipped'||type==='elves.skipped')totals.skips++;
   }
   totals.games=totals.practice+totals.pizza+totals.lantern+totals.elves;
   return totals;

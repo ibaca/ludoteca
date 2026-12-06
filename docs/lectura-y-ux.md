@@ -20,6 +20,11 @@
 
 - Los efectos son breves: un toque en los botones, un sonido alegre al acertar y otro suave para invitar a reintentar. No hay sonido al abrir la página ni al tocar una palabra para escucharla. El altavoz de la cabecera silencia los efectos en ese navegador sin quitar la voz de lectura. El sonido nunca sustituye al aviso visual.
 
+## Niveles de lectura
+
+- La etiqueta «Nivel N» describe el texto que se está leyendo, no el capítulo ni el nivel estimado del perfil. Se usa el mismo formato en la práctica, el mapa y las aventuras. La elección del nivel de los elfos está en su tarjeta de Inicio y el mapa muestra las dos versiones por separado.
+- Las versiones del cuento de los elfos guardan capítulos, rutas y puntos de reanudación por separado. La versión original es de nivel 2 y conserva las partidas anteriores. La corta es de nivel 1; cambiar de versión no borra el avance de la otra ni recalcula el nivel del perfil.
+
 ## Progreso
 
 - En Familia distingue lecturas superadas, partidas, palabras de los textos completados y tiempo. Tiempo visible no equivale a atención. El tiempo total puede incluir segundo plano; los menús no cuentan.

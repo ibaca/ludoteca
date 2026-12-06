@@ -1,3 +1,4 @@
+import {readingLevelBadge,readingRunMeta,levelLabels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {screenFromHash,screenOnLoad,gameScreen,practiceCheckpoint} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
@@ -5,21 +6,22 @@ import {playTracing} from './tracing.js';
 import {branchRoutes,catalogProgress,practiceEligible} from './catalog.js';
 import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
-import {elfStory} from './elves.js';
+import {elfStory,elfShortStory} from './elves.js';
 import {lanternStory,lanternAllowed,personalizeStory,playLantern,usableLantern} from './lantern.js';
 import {applyReadingStyle, readingFonts, readingOptions, renderReading} from './reading-format.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
-import {playPizza,allowed as pizzaAllowed,pizzaRoutes,pizzaTitles} from './pizza.js';
+import {playPizza,allowed as pizzaAllowed,pizzaRoutes,pizzaTitles,pizzaLevel} from './pizza.js';
 import {key, avatars, cleanName, readProfiles, createProfile} from './profiles.js';
 import {update,select,engagement,readingLevel} from './engine.js?v=3';
 import {items as forestItems,readBaseItems} from './content.js';
 import {getWorld, worlds, worldItems, readWorldItems, readingsFor} from './worlds.js';
 const items=[...forestItems,...worldItems];
-const adventureCatalog=[elfStory,lanternStory].map(story=>({...story,story,routes:branchRoutes(story),
+const adventureScreens={lantern:'farol',elves:'elfos','elves-short':'elfos-breve',pizza:'pizza'};
+const adventureCatalog=[elfShortStory,elfStory,lanternStory].map(story=>({...story,story,routes:branchRoutes(story),
   chapters:Object.entries(story.nodes).map(([id,node])=>({id,title:node.title,step:node.step})).sort((a,b)=>a.step-b.step)}));
-adventureCatalog.push({id:'pizza',title:'La pizza de la fiesta',icon:'🍕',total:pizzaTitles.length,routes:pizzaRoutes,
+adventureCatalog.push({id:'pizza',level:pizzaLevel,title:'La pizza de la fiesta',icon:'🍕',total:pizzaTitles.length,routes:pizzaRoutes,
   chapters:pizzaTitles.map((title,step)=>({id:step+1,title,step}))});
 const root=document.querySelector('#app');
 root.addEventListener('click',event=>{
@@ -46,10 +48,8 @@ function renderScreen(name,id=household.activeProfile) {
   if(name==='crear-perfil'){db=null;editProfile();return;}
   if(!db){choose();return;}
   if(name==='lectura'){resumePractice(true);return;}
-  if(name==='pizza'||name==='elfos'||name==='farol'){
-    const game={pizza:'pizza',elfos:'elves',farol:'lantern'}[name];
-    launchAdventure(game,undefined,true);return;
-  }
+  const game=Object.keys(adventureScreens).find(id=>adventureScreens[id]===name);
+  if(game){launchAdventure(game,undefined,true);return;}
   if(name==='trazos'){launchTracing();return;}
   if(name==='familia'){panel();return;}
   if(name==='mapa'){storyMap(db.mapSection);return;}
@@ -112,7 +112,7 @@ function shell(html,mode=null,reader=Boolean(mode)) {
   bind('parents',()=>leave(panel));
   bind('profiles',()=>leave(choose));
 }
-const labels=['','Primeras frases','Lecturas breves','Pequeñas historias'];
+const labels=levelLabels;
 const levelLabel=p=>{const level=readingLevel(p.model);return 'Nivel '+level+' · '+labels[level]};
 function choose() {
   db=null;
@@ -217,29 +217,48 @@ function home() {
   item = null;
   const w=getWorld(db.world);
   const readingSaved=readingToResume();
-  const routeGame={farol:'lantern',elfos:'elves',pizza:'pizza'}[db.lastGame];
+  const routeGame=Object.keys(adventureScreens).find(id=>adventureScreens[id]===db.lastGame);
   const openPreview=routeGame&&db.openRoute?.[routeGame];
   const resumePizza=db.pizzaGame&&db.pizzaGame.index<6;
   const resumeLantern=usableLantern(db.lantern)&&db.lantern.phase!=='finished';
-  const resumeElves=usableLantern(db.elves,elfStory)&&db.elves.phase!=='finished';
-  const card=(id,icon,title,text,label,restart='',extra='')=>
+  const elfActive=story=>usableLantern(db[story.id],story)&&db[story.id].phase!=='finished';
+  const elfPreference=[1,2].includes(db.elfLevel)?db.elfLevel:elfActive(elfStory)?2:1;
+  const elvesByLevel={1:elfShortStory,2:elfStory};
+  const getElfLabel=story=>elfActive(story)?'Retomar la búsqueda':'Buscar a los elfos';
+  const firstElf=elvesByLevel[elfPreference];
+  const elfPicker='<label class="game-level-picker" for="elf-level">Nivel del cuento <select id="elf-level">'+
+    [[1,'Nivel 1 · 1 o 2 frases'],[2,'Nivel 2 · Versión original']].map(([n,label])=>
+      '<option value="'+n+'"'+(n===elfPreference?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+  const card=(id,icon,title,text,label,restart='',extra='',between='',hideRestart=false)=>
     '<section class="panel game-card '+extra+'"><div class="game-card-title"><span class="game-icon" aria-hidden="true">'+icon+'</span><h3>'+title+'</h3></div><p>'+text+'</p>'+
-    '<div class="game-actions"><button class="primary game-start" id="'+id+'">'+label+'</button>'+
-    (restart?'<button class="game-restart" id="'+restart+'" aria-label="Nueva partida: '+title+'">Nueva partida</button>':'')+'</div></section>';
+    between+'<div class="game-actions"><button class="primary game-start" id="'+id+'">'+label+'</button>'+
+    (restart?'<button class="game-restart" id="'+restart+'" aria-label="Nueva partida: '+title+'"'+(hideRestart?' hidden':'')+'>Nueva partida</button>':'')+'</div></section>';
   shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button id="change-world">Cambiar mundo</button></div></div>'+
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
     '<section class="game-library" aria-labelledby="home-games"><div class="row home-games-heading"><h2 id="home-games">Elige un juego</h2><div class="row home-shortcuts"><button id="home-map">🗺️ Mapa de historias</button>'+
     (openPreview?'<button id="home-resume-route">Volver a la ruta elegida</button>':'')+'</div></div><div class="game-cards">'+
-    card('elves','🎄','El escondite de los elfos','Sigue las pistas y descubre qué travesura han preparado.',resumeElves?'Retomar la búsqueda':'Buscar a los elfos',resumeElves?'elves-new':'','christmas-card')+
-    card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar lectura':'Jugar a las historias',readingSaved?'restart-reading':'')+
-    card('pizza','🍕','La pizza de la fiesta','Elige cómo será tu pizza y prepárala en seis capítulos.',resumePizza?'Retomar la pizza':'Jugar a la pizza',resumePizza?'pizza-new':'')+
-    card('lantern','🏮','El farol perdido','Busca el farol por dos caminos y elige qué hacer al encontrarlo.',resumeLantern?'Retomar el cuento':'Jugar al cuento',resumeLantern?'lantern-new':'')+
+    card('elves','🎄','El escondite de los elfos','Sigue las pistas y descubre qué travesura han preparado.',getElfLabel(firstElf),'elves-new','christmas-card',elfPicker,!elfActive(firstElf))+
+    card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar lectura':'Jugar a las historias',readingSaved?'restart-reading':'','','<p class="game-level-note">Niveles 1 a 3</p>')+
+    card('pizza','🍕','La pizza de la fiesta','Elige cómo será tu pizza y prepárala en seis capítulos.',resumePizza?'Retomar la pizza':'Jugar a la pizza',resumePizza?'pizza-new':'','',readingLevelBadge(pizzaLevel))+
+    card('lantern','🏮','El farol perdido','Busca el farol por dos caminos y elige qué hacer al encontrarlo.',resumeLantern?'Retomar el cuento':'Jugar al cuento',resumeLantern?'lantern-new':'','',readingLevelBadge(lanternStory.level))+
     card('trace-launch','✏️','El camino de las letras','Practica cómo se dibuja una letra o un número.','Practicar trazos')+'</div></section>');
   bind('change-world',changeWorld);
   bind('trace-launch',launchTracing);
   bind('home-map',()=>storyMap());
   bind('home-resume-route',()=>launchAdventure(routeGame,undefined,true));
-  for(const id of ['elves','lantern','pizza']){
+  const picker=root.querySelector('#elf-level');
+  const pickedElf=()=>elvesByLevel[picker.value]??elfShortStory;
+  picker.onchange=()=>{
+    const story=pickedElf();
+    db.elfLevel=story.level;save();
+    root.querySelector('#elves').textContent=getElfLabel(story);
+    root.querySelector('#elves-new').hidden=!elfActive(story);
+  };
+  bind('elves',()=>launchAdventure(pickedElf().id));
+  bind('elves-new',()=>{
+    const {id}=pickedElf();delete db[id];launchAdventure(id);
+  });
+  for(const id of ['lantern','pizza']){
     bind(id,()=>launchAdventure(id));
     bind(id+'-new',()=>{
       if(id==='pizza')delete db.pizzaGame;else delete db[id];
@@ -259,7 +278,8 @@ function launchAdventure(id,route,reopen=false) {
   if(!adventure)return home();
   if(reopen)route=adventure.routes.find(r=>r.id===db.openRoute?.[id]);
   db.openRoute={...db.openRoute,[id]:route?.id};
-  setScreen({lantern:'farol',elves:'elfos',pizza:'pizza'}[id]);
+  if(id==='elves'||id==='elves-short')db.elfLevel=adventure.level;
+  setScreen(adventureScreens[id]);
   if(adventure.story)playLantern(root,shell,home,db,save,log,adventure.story,{route,map,reopen});
   else playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{route,map,reopen,profile:db,save});
 }
@@ -334,7 +354,7 @@ function next(chosen,restored) {
   const quiz=questionGateMarkup('<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+
     answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><button id="hint">💡 Pista</button>');
   const alternative=manualReading?'<button id="change-reading">Volver al mapa</button>':canReplace?'<button id="change-reading">Cambiar lectura</button>':'';
-  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+' · Texto de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+
+  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p>'+readingRunMeta('<span>'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+'</span>',item.level)+'<div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+
     quiz+(alternative?'<div class="row">'+alternative+'</div>':''),'practice');
   const gate=bindQuestionGate(root,{revealed:questionOpen,onChange:open=>{questionOpen=open;checkpoint();save();}});
   enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;checkpoint();save();},db.reading,privateCharacterWords(db.cast));
@@ -423,7 +443,7 @@ function advance() {
 }
 function renderReadingEnd(currentLevel) {
   item=null;
-  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 '+(manualReading?'¡Lectura completada!':'¡Práctica terminada!')+'</h2>'+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de '+sessionSteps.length+'.</p><div class="row"><button id="back">← Inicio</button><button id="end-map">Mapa de historias</button>'+(!manualReading?'<button class="primary" id="again">Otra partida</button>':'')+'</div></section>',null,true);
+  shell('<section class="panel"><h2 tabindex="-1" id="reading-end">🌟 '+(manualReading?'¡Lectura completada!':'¡Práctica terminada!')+'</h2>'+(manualReading?readingLevelBadge(currentLevel):'')+stepsMarkup(sessionSteps,-1)+'<p>Lecturas completadas: '+sessionCorrect+' de '+sessionSteps.length+'.</p><div class="row"><button id="back">← Inicio</button><button id="end-map">Mapa de historias</button>'+(!manualReading?'<button class="primary" id="again">Otra partida</button>':'')+'</div></section>',null,true);
   bind('back',home);bind('end-map',()=>storyMap(manualReading?'level-'+currentLevel:'readings'));bind('again',()=>startPractice());
   root.querySelector('#reading-end').focus();
 }
@@ -442,9 +462,9 @@ function storyMap(open='') {
     const finished=recent.finishes.get(a.id)??0;
     const marker=current?status('active','En curso · capítulo '+(a.story.nodes[current.node].step+1)+' de '+a.total):
       routeCount||finished?status('complete','Con finales alcanzados'):a.chapters.some(c=>recent.chapters.has(a.id+'/'+c.id))?status('active','Empezada'):status('pending','Pendiente');
-    return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong><span>'+marker+' '+a.total+' capítulos por partida · '+routeCount+'/'+a.routes.length+' rutas registradas</span></summary>'+
+    return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong>'+readingLevelBadge(a.level)+'<span>'+marker+' '+a.total+' capítulos por partida · '+routeCount+'/'+a.routes.length+' rutas registradas</span></summary>'+
       (!available?'<p class="muted">No disponible con los filtros actuales de Familia.</p>':'')+
-      '<button data-free="'+a.id+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':'Jugar eligiendo sobre la marcha')+'</button>'+
+      '<button data-free="'+a.id+'" aria-label="'+(current?'Retomar':'Jugar')+' '+esc(a.title)+' · Nivel '+a.level+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':'Jugar eligiendo sobre la marcha')+'</button>'+
       '<h3>Rutas y variantes</h3>'+(current?'<p class="muted">Probar una ruta no cambia el punto guardado del cuento.</p>':'')+'<ul class="catalog-list">'+a.routes.map(r=>{
         const plays=recent.routes.get(a.id+'/'+r.id)??0;
         return '<li><div><strong>'+esc(r.label)+'</strong><div class="catalog-meta">'+(plays?status('complete','Final alcanzado · '+plays+(plays===1?' vez':' veces')):status('pending','Sin final registrado'))+'</div></div><button data-game="'+a.id+'" data-map-route="'+esc(r.id)+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button></li>';
