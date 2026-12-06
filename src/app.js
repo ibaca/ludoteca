@@ -544,7 +544,7 @@ function panel() {
     Object.entries(db.model).map(([k,s])=>'<p>'+({literal:'Comprensión literal',inference:'Inferencias',vocabulary:'Vocabulario',sequence:'Secuencias'})[k]+': '+
       (s.n?Math.round(s.a/(s.a+s.b)*100)+'% estimado · '+s.n+' observaciones':'Sin evidencia')+'</p>').join('')+'</details>'+
     '<section class="panel"><label>Máximo de palabras del texto <input id="words" type="number" min="1" max="100" value="'+db.settings.maxWords+'"></label><label>Evitar temporalmente texto que contenga <input id="avoid" value="'+esc(db.settings.avoid)+'"></label><button class="'+buttonClass('secondary')+'" id="settings">Guardar ajustes</button></section>'+
-    '<div class="row"><button class="'+buttonClass('secondary')+'" id="export">Exportar datos</button><button class="'+buttonClass('secondary')+'" id="back">Volver al inicio</button></div>');
+    '<div class="row"><button class="'+buttonClass('secondary')+'" id="export">Exportar datos</button><button class="'+buttonClass('secondary')+'" id="drive-backup">Copias en Google Drive (prueba)</button><button class="'+buttonClass('secondary')+'" id="back">Volver al inicio</button></div>');
   root.querySelector('#metric-period').addEventListener('change',event=>{
     period=event.target.value;panel();root.querySelector('#metric-period').focus();
   });
@@ -554,6 +554,7 @@ function panel() {
   bind('adjust-reading',()=>editProfile(db,true));
   bind('settings',()=>{db.settings.maxWords=Math.max(1,Math.min(100,Number(document.getElementById('words').value)||100));db.settings.avoid=document.getElementById('avoid').value.trim();save();panel();});
   bind('export',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(publicBackup(db),null,2)],{type:'application/json'}));a.download='ludoteca-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+  bind('drive-backup',()=>location.assign('./copia-drive/'));
   bind('back',home);
 }
 function restoreNavigation(fromHistory=false) {

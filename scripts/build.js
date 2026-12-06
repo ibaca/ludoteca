@@ -5,7 +5,8 @@ const js=(await readdir('src')).filter(name=>name.endsWith('.js')).sort().map(na
 const icons=(await readdir('icons')).filter(name=>name.endsWith('.png')).sort().map(name=>'icons/'+name);
 const fonts=(await readdir('fonts')).sort().map(name=>'fonts/'+name);
 const styles=['ui.css','style.css'];
-const files=['index.html','manifest.webmanifest',...styles,'sw.js',...js,...icons,...fonts];
+const pilotFiles=['index.html','drive.css','drive.js'].map(file=>'copia-drive/'+file);
+const files=['index.html','manifest.webmanifest',...styles,'sw.js',...js,...icons,...fonts,...pilotFiles];
 const assets=new Map(await Promise.all(files.map(async file=>[file,await readFile(file)])));
 const hash=createHash('sha256');
 for(const [file,body] of assets)hash.update(file+'\0').update(body);
@@ -18,12 +19,21 @@ await cp('icons','dist/icons',{recursive:true});
 await cp('fonts','dist/fonts',{recursive:true});
 // The isolated WebRTC lab is intentionally not precached with the game.
 await cp('laboratorio-red','dist/laboratorio-red',{recursive:true});
+await cp('copia-drive','dist/copia-drive',{recursive:true});
 for(const [file,body] of assets) {
-  if(file.startsWith('icons/')||file.startsWith('fonts/'))continue;
+  if(file.startsWith('icons/')||file.startsWith('fonts/')||pilotFiles.includes(file))continue;
   let content=body.toString();
   if(file==='index.html')for(const asset of [...styles,'src/app.js'])content=content.replace(asset+'"',asset+version+'"');
   if(js.includes(file))content=content.replace(/(from ['"]\.\/[^'"?]+\.js)(?:\?[^'"]*)?(['"])/g,'$1'+version+'$2');
   if(file==='sw.js')content=content.replace('__BUILD_ID__',tag).replace('/* @precache */ []',JSON.stringify(precache));
   await writeFile('dist/'+file,content);
+}
+for(const file of ['index.html','drive.css','drive.js']){
+  const path='dist/copia-drive/'+file;
+  let content=await readFile(path,'utf8');
+  if(file==='index.html')content=content.replace('./drive.js"', './drive.js'+version+'"')
+    .replace('./drive.css"', './drive.css'+version+'"').replace('../ui.css"', '../ui.css'+version+'"');
+  if(file==='drive.js')content=content.replace('../src/drive-backup.js','../src/drive-backup.js'+version);
+  await writeFile(path,content);
 }
 console.log('Ludoteca: release '+tag);

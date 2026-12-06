@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ludoteca · Copias en Google Drive</title>
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="./drive.css">
+<main>
+<p><a href="../#familia">← Volver a Familia</a></p>
+<h1>Copias en Google Drive</h1>
+<p>Prototipo para familias. Hace copias manuales en la cuenta de Google que elijas. No modifica los perfiles de este dispositivo ni sincroniza automáticamente.</p>
+<details id="config">
+<summary>Configurar cliente de prueba</summary>
+<label for="client-id">ID público del cliente OAuth web</label>
+<input id="client-id" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="160" placeholder="…apps.googleusercontent.com">
+<p>No pegues el secreto del cliente. El ID solo se recuerda en este navegador.</p>
+<button type="button" class="ui-button ui-button--secondary" id="prepare">Preparar Google</button>
+</details>
+<div class="actions">
+<button type="button" class="ui-button ui-button--primary" id="connect" disabled>Conectar Google</button>
+<button type="button" class="ui-button ui-button--quiet" id="disconnect" hidden>Volver a modo local</button>
+</div>
+<p id="status" role="status">Conecta Google para usar Drive. Puedes descargar una copia local sin conectar.</p>
+<section class="panel">
+<h2>Guardar una copia</h2>
+<p id="profiles-status"></p>
+<p>La copia incluye los nombres de perfil (usa apodos si lo prefieres), los ajustes, las puntuaciones y las partidas guardadas. No incluye los nombres personalizados de los cuentos.</p>
+<div class="actions">
+<button type="button" class="ui-button ui-button--primary" id="save" disabled>Guardar en mi Drive</button>
+<button type="button" class="ui-button ui-button--secondary" id="local" disabled>Descargar copia local</button>
+</div>
+</section>
+<section class="panel">
+<h2>Recuperar el archivo de una copia</h2>
+<p>En otro dispositivo, conecta la misma cuenta con el mismo ID de cliente. Puedes revisar y descargar la copia; en este prototipo no sustituye tus partidas locales.</p>
+<div class="actions"><button type="button" class="ui-button ui-button--secondary" id="refresh" disabled>Ver copias en Drive</button></div>
+<label for="backup">Copias recientes</label>
+<select id="backup" disabled><option value="">Conecta Google primero</option></select>
+<div class="actions">
+<button type="button" class="ui-button ui-button--secondary" id="review" disabled>Revisar copia</button>
+<button type="button" class="ui-button ui-button--secondary" id="download" disabled>Descargar copia revisada</button>
+</div>
+<p id="review-status" role="status"></p>
+</section>
+</main>
+<script type="module" src="./drive.js"></script>
+</html>

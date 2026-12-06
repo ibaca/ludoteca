@@ -22,3 +22,16 @@ El [laboratorio de red](../laboratorio-red/) es una página independiente. Solo 
 El mDNS de los candidatos ICE puede enmascarar una dirección local, pero no ofrece a una PWA descubrimiento Zeroconf de otras instalaciones. Un ID persistente permitiría reconocer al otro dispositivo, no encontrarlo ni intercambiar nuevos candidatos tras cerrar. En redes de invitados o aisladas puede no haber conexión aunque se use el mismo SSID. Para conservar el emparejamiento y reconectar al abrir ambas apps sin repetir códigos, estudiar un intermediario efímero y autenticado solo para ofertas/respuestas, sin perfiles ni progreso, o un servicio LAN instalado aparte.
 
 Antes de habilitar datos reales: comprobar Chrome Android y Safari iOS en dispositivos distintos, incluido el modo instalado, con las páginas en primer plano; comprobar cierre, Wi‑Fi de invitados y cambio de red. Definir un formato de intercambio versionado, validar el contenido antes de importarlo, exigir confirmación familiar, no exportar nombres personalizados y detectar conflictos entre dos ediciones antes de guardar. No resolverlos sobrescribiendo el perfil entero.
+
+## Piloto de copia en Google Drive (sin servidor)
+
+En **Familia → Copias en Google Drive (prueba)** se puede descargar una copia del dispositivo sin cuenta o, una vez configurado Google, guardar una copia privada y consultar las últimas 20. Cada copia remota es un archivo nuevo en el Drive de la cuenta autorizada; ni la revisión ni la descarga escriben en el guardado del dispositivo. Todavía no hay importación a la partida ni sincronización automática. El JSON tiene versión propia, mantiene los perfiles y el estado de juego, y omite el reparto de nombres personalizados de los cuentos. Los nombres de perfil sí se incluyen; se pueden usar apodos.
+
+### Habilitar la prueba
+
+1. Crea un proyecto en [Google Cloud Console](https://console.cloud.google.com/) y [habilita Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com).
+2. En **Google Auth Platform**, configura nombre, contacto y audiencia. Para cuentas personales se puede usar **External / Testing** y añadir la cuenta del adulto en **Test users**. En **Data Access** solicita solo `https://www.googleapis.com/auth/drive.appdata`.
+3. En **Clients**, crea un cliente OAuth **Web application**. En **Authorized JavaScript origins** añade `https://ignacio.bacamt.com` (sin `/ludoteca`). El flujo por ventana emergente no usa un URI de redirección de la aplicación.
+4. En la pantalla del piloto pega **solo el ID de cliente** que termina en `.apps.googleusercontent.com`, no el secreto. Pulsa **Preparar Google**, luego **Conectar Google**. Usa el mismo ID público y la misma cuenta en todos los dispositivos que quieras probar.
+
+Referencias: [modelo de token web de Google](https://developers.google.com/identity/oauth2/web/guides/use-token-model), [carpeta de datos de Drive](https://developers.google.com/workspace/drive/api/guides/appdata) y [audiencia y usuarios de prueba](https://support.google.com/cloud/answer/15549945). El token de acceso solo vive en memoria; cerrar la pantalla o dejarlo caducar exige conectar otra vez. Sin backend, sin clave privada en el repositorio y sin envío de datos hasta pulsar **Guardar en mi Drive**.
