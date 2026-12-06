@@ -11,7 +11,7 @@ export function stepsMarkup(states,current,noun='Reto') {
 }
 
 // A native modal makes the background inert, including touch and keyboard input.
-export function answerDialog(root,{correct=false,message,next='Siguiente',onNext,onRetry,onHint,onVote,alternativeLabel,silent=false,initialVote=null,onVoteChange}) {
+export function answerDialog(root,{correct=false,message,next='Siguiente',onNext,onRetry,onHint,alternativeLabel,silent=false,initialVote=null,onVoteChange}) {
   if(root.querySelector('.answer-dialog'))return;
   const dialog=document.createElement('dialog');
   dialog.className='answer-dialog '+(correct?'answer-good':'answer-try');
@@ -22,6 +22,7 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
     '<p id="answer-detail"></p>'+
     (correct
       ? '<button class="primary dialog-action" data-act="next" autofocus><span aria-hidden="true">➡️</span><span data-next-label></span></button>'+
+        (onRetry?'<button type="button" class="answer-redo" data-act="retry"><span aria-hidden="true">↻</span> Reintentar</button>':'')+
         '<p class="answer-vote-label" id="answer-vote-label">¿Te gustó la historia?</p><div class="answer-votes" role="group" aria-labelledby="answer-vote-label">'+
         '<button class="dialog-action" data-vote="1" aria-pressed="false"><span aria-hidden="true">👍</span> Me gustó</button>'+
         '<button class="dialog-action" data-vote="-1" aria-pressed="false"><span aria-hidden="true">👎</span> No me gustó</button></div>'
@@ -43,10 +44,7 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
     action?.();
   }
   const nextButton=dialog.querySelector('[data-act=next]');
-  if(nextButton)nextButton.onclick=()=>close(()=>{
-    if(correct)onVote?.(vote);
-    onNext();
-  });
+  if(nextButton)nextButton.onclick=()=>close(()=>onNext?.(vote));
   const retry=dialog.querySelector('[data-act=retry]');
   if(retry)retry.onclick=()=>close(onRetry);
   const hint=dialog.querySelector('[data-act=hint]');
@@ -61,7 +59,7 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
   };
   dialog.addEventListener('cancel',e=>{
     e.preventDefault();
-    if(!correct)close(onRetry);
+    if(onRetry)close(onRetry);
   });
   root.append(dialog);
   dialog.showModal();

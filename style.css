@@ -279,3 +279,16 @@ button:not(.word-button):enabled:active{box-shadow:inset 0 0 0 3px #223a3624}
   -webkit-user-select:text;
   user-select:text;
 }
+
+.reader-page .question-reveal{
+  display:block;width:min(100%,36rem);min-height:54px;margin:14px auto 8px;
+  padding:10px 16px;border-radius:12px;font-family:var(--read-font,system-ui);
+  font-size:var(--reader-answer);letter-spacing:var(--read-letter);line-height:1.28;
+}
+.reader-page :is(.question-reveal,.question-panel)[hidden]{display:none}
+.reader-page .question-panel .reader-question{scroll-margin-top:68px}
+.answer-dialog .answer-redo{
+  min-height:44px;margin:5px auto 0;padding:4px 12px;border:0;border-radius:6px;background:transparent;
+  color:var(--accent-deep);font-size:clamp(15px,4vw,18px);font-weight:650;
+  text-decoration:underline;text-underline-offset:.2em;
+}

@@ -1,3 +1,4 @@
+import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
@@ -75,11 +76,12 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
   const saved=validPizzaSave(previous)&&(reopen||previous.index<total)?previous:null;
   let index=saved?.index??0, hintShown=saved?.hintShown===true;
   let retryIndex=saved?.retryIndex??null, vote=saved?.vote??null;
+  let questionOpen=saved?.questionOpen===true,pendingCorrect=saved?.pendingCorrect===true,replay=saved?.replay===true;
   const pick=saved?{...saved.pick}:route?{shape:route.shape,topping:route.topping}:{};
   const results=saved?[...saved.results]:Array(total).fill('pending');
   function persist(){
     if(!profile)return;
-    const state={index,pick,results,hintShown,retryIndex,vote};
+    const state={index,pick,results,hintShown,retryIndex,vote,questionOpen,pendingCorrect,replay};
     if(route)profile.pizzaPreview={route:route.id,state};else profile.pizzaGame=state;
     save();
   }
@@ -107,15 +109,20 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
       return;
     }
     const c=chapter(index,pick,cast);
-    let closed=results[index]==='correct';
-    frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+'<h3 class="reader-question">'+c.question+'</h3><div class="answers">'+c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
+    const credited=results[index]==='correct';
+    let closed=pendingCorrect||(credited&&!replay);
+    const quiz=questionGateMarkup('<h3 tabindex="-1" class="reader-question">'+c.question+'</h3><div class="answers">'+
+      c.answers.map((answer,i)=>'<button data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button id="pizza-hint">💡 Pista</button>');
+    frame(bar+'<h2 tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz);
+    const gate=bindQuestionGate(root,{revealed:questionOpen||closed||Number.isInteger(retryIndex),
+      onChange:open=>{questionOpen=open;persist();}});
     enableWordAudio(root.querySelector('#pizza-story'),c.body,undefined,reading,privateWords);
     function mark(value) {
       results[index]=value;persist();
       root.querySelector('#pizza-steps').innerHTML=stepsMarkup(results,index,'Capítulo');
     }
     function advance() {
-      index++;hintShown=false;retryIndex=null;vote=null;persist();
+      index++;hintShown=false;retryIndex=null;vote=null;questionOpen=false;pendingCorrect=false;replay=false;persist();
       if(index===total) {
         if(results.includes('correct'))log('pizza.completed');
         log('pizza.routeFinished',{route:pick.shape+'/'+pick.topping});
@@ -130,30 +137,34 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     }
     const answers=[...root.querySelectorAll('[data-pizza-answer]')];
     for (const answer of answers) answer.addEventListener('click', () => {
-      if(closed||root.querySelector('.answer-dialog'))return;
+      if(!gate.isOpen()||closed||root.querySelector('.answer-dialog'))return;
       stopReading();
       if(Number(answer.dataset.pizzaAnswer)!==c.correct) {
-        retryIndex=Number(answer.dataset.pizzaAnswer);mark('retry');showRetry();
+        retryIndex=Number(answer.dataset.pizzaAnswer);if(!credited)mark('retry');else persist();showRetry();
         return;
       }
-      closed=true;
-      mark('correct');
-      log('pizza.chapter',{chapter:index+1,words:countWords(c.body)});
-      showResult();
+      closed=true;pendingCorrect=true;retryIndex=null;persist();showResult();
     });
     function showRetry(silent=false) {
       const retry=answers[retryIndex];
       const dismiss=()=>{retryIndex=null;persist();};
       answerDialog(root,{silent,message:'Vuelve a leer o sigue con la aventura.',
         onRetry:()=>{dismiss();retry?.focus();},onHint:()=>{dismiss();showHint();},
-        onNext:()=>{closed=true;mark('skip');log('pizza.skipped',{chapter:index+1});advance();}});
+        onNext:credited?undefined:()=>{closed=true;mark('skip');log('pizza.skipped',{chapter:index+1});advance();}});
     }
     function showResult(silent=false) {
       root.querySelector('#pizza-image').innerHTML=visual(index+1,pick,c.icon+' '+c.reveal);
-      for(const b of answers)b.disabled=true;
-      root.querySelector('#pizza-hint').disabled=true;
       answerDialog(root,{correct:true,silent,message:c.reveal,next:index===total-1?'Servir la pizza':'Siguiente capítulo',
-        initialVote:vote,onVoteChange:value=>{vote=value;persist();},onNext:advance,onVote:vote=>{if(vote!==null)log('pizza.feedback',{chapter:index+1,value:vote});}});
+        initialVote:vote,onVoteChange:value=>{vote=value;persist();},
+        onRetry:()=>{
+          closed=false;pendingCorrect=false;replay=credited;questionOpen=false;retryIndex=null;vote=null;
+          root.querySelector('#pizza-image').innerHTML=visual(index,pick);gate.reset();persist();
+        },
+        onNext:vote=>{
+          if(!credited){mark('correct');log('pizza.chapter',{chapter:index+1,words:countWords(c.body)});}
+          if(vote!==null)log('pizza.feedback',{chapter:index+1,value:vote});
+          advance();
+        }});
     }
     button('pizza-hint',showHint);
     if(hintShown)showReadingHint(root.querySelector('#pizza-feedback'),c.hint);

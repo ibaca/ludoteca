@@ -1,3 +1,4 @@
+import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {screenFromHash,screenOnLoad,gameScreen,practiceCheckpoint} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {playTracing} from './tracing.js';
@@ -56,7 +57,7 @@ function renderScreen(name,id=household.activeProfile) {
   if(name==='perfil'||name==='ajustar-letra'){editProfile(db,name==='ajustar-letra');return;}
   home();
 }
-let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all', manualReading=false, hintShown=false, answerOrder=[], pendingFeedback=null, selectedVote=null;
+let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all', manualReading=false, hintShown=false, answerOrder=[], pendingFeedback=null, selectedVote=null, questionOpen=false, pendingCorrect=false, replay=false;
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(household));return true}catch{
   root.querySelector('#storage-warning')?.removeAttribute('hidden');return false;
 }};
@@ -283,7 +284,7 @@ function checkpoint(scroll=window.scrollY) {
   db.lastReading=readingSlot();
   db.readingGames??={};
   db.readingGames[readingSlot()]={readingId:item.id,step:session,marks:sessionSteps,order:answerOrder,
-    attempt,help,hintShown,pendingFeedback,selectedVote,scroll};
+    attempt,help,hintShown,pendingFeedback,selectedVote,questionOpen,pendingCorrect,replay,scroll};
 }
 function resumePractice(reopen=false) {
   const slots=[db.lastReading,db.lastReading==='single'?'practice':'single'];
@@ -318,14 +319,24 @@ function next(chosen,restored) {
   const canReplace=!manualReading&&pool.some(other=>other.id!==item.id&&practiceEligible(other,settings));
   attempt=restored?.attempt??0;help=restored?.help===true;hintShown=restored?.hintShown===true;
   pendingFeedback=restored?.pendingFeedback??null;selectedVote=restored?.selectedVote??null;
-  done=sessionSteps[session]==='correct';lastInteraction=performance.now();
+  const credited=sessionSteps[session]==='correct';
+  replay=credited&&restored?.replay===true;
+  pendingCorrect=restored?.pendingCorrect===true;
+  done=pendingCorrect||(credited&&!replay);
+  questionOpen=restored?.questionOpen===true||done||pendingFeedback!==null;
+  lastInteraction=performance.now();
   const rightIndex=item.answers.indexOf(item.correct);
   answerOrder=restored?.order??item.answers.map((_,index)=>index);
   if(!restored)for(let i=answerOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answerOrder[i],answerOrder[j]]=[answerOrder[j],answerOrder[i]]}
   const answers=answerOrder.map(index=>({text:item.answers[index],index}));
   checkpoint(restored?.scroll??0);setScreen('lectura');
   if(!restored)log('started');
-  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+' · Texto de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+'<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><div class="row"><button id="hint">💡 Pista</button>'+(manualReading?'<button id="change-reading">Volver al mapa</button>':canReplace?'<button id="change-reading">Cambiar lectura</button>':'')+'</div>','practice');
+  const quiz=questionGateMarkup('<h2 tabindex="-1" id="reading-question" class="reader-question">'+esc(item.question)+'</h2><div class="answers">'+
+    answers.map((answer,i)=>'<button data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><button id="hint">💡 Pista</button>');
+  const alternative=manualReading?'<button id="change-reading">Volver al mapa</button>':canReplace?'<button id="change-reading">Cambiar lectura</button>':'';
+  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p><p class="muted">'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+' · Texto de nivel '+item.level+'</p><div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+
+    quiz+(alternative?'<div class="row">'+alternative+'</div>':''),'practice');
+  const gate=bindQuestionGate(root,{revealed:questionOpen,onChange:open=>{questionOpen=open;checkpoint();save();}});
   enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;checkpoint();save();},db.reading,privateCharacterWords(db.cast));
   function mark(state) {
     sessionSteps[session]=state;
@@ -340,7 +351,7 @@ function next(chosen,restored) {
     pendingFeedback=null;checkpoint();save();
   }
   function changeReading() {
-    if(done)return;
+    if(done||credited)return;
     if(manualReading) {
       const level=item.level;
       leave(()=>storyMap('level-'+level));
@@ -351,39 +362,53 @@ function next(chosen,restored) {
     mark('pending');
     next(replacement);
   }
-  function feedback(silent=false) {
-    if(done) {
-      root.querySelectorAll('[data-answer],#hint,#change-reading').forEach(b=>b.disabled=true);
-      answerDialog(root,{
-        correct:true,silent,message:'Encontraste la respuesta.',next:session===sessionSteps.length-1?'Terminar':'Siguiente reto',onNext:advance,
-        initialVote:selectedVote,onVoteChange:vote=>{selectedVote=vote;checkpoint();save();},
-        onVote:vote=>vote===null?log('feedback.omitted'):log('feedback',{value:vote})
-      });
-    } else {
-      answerDialog(root,{silent,message:'Vuelve a mirar el texto o pide una pista.',
-        onRetry:()=>{const button=root.querySelector('[data-answer="'+pendingFeedback+'"]');dismissFeedback();button?.focus();},
-        onHint:()=>{dismissFeedback();showHint();},
-        onNext:manualReading||canReplace?()=>{dismissFeedback();changeReading();}:undefined,
-        alternativeLabel:manualReading?'Volver al mapa':'Cambiar lectura'});
-    }
-  }
-  root.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
-    if(done||root.querySelector('.answer-dialog'))return;
-    stopReading();
+  function recordAnswer(correct) {
     attempt++;
-    const correct=answers[Number(button.dataset.answer)].index===rightIndex;
     if(!manualReading)db.model=update(db.model,item,{first:attempt===1,correct,help});
     mark(correct?'correct':'retry');
-    done=correct;pendingFeedback=Number(button.dataset.answer);
     if(correct)sessionCorrect++;
     checkpoint();
     log('answer',{correct,attempt,help,gapMs:performance.now()-lastInteraction});
     if(correct)log('completed',{words:countWords(item.text),timeSource:'clock',attempt,help});
     lastInteraction=performance.now();
+  }
+  function feedback(silent=false) {
+    if(done) {
+      answerDialog(root,{
+        correct:true,silent,message:'Encontraste la respuesta.',next:session===sessionSteps.length-1?'Terminar':'Siguiente reto',
+        onNext:vote=>{
+          pendingCorrect=false;replay=false;
+          if(!credited)recordAnswer(true);
+          if(vote===null)log('feedback.omitted');else log('feedback',{value:vote});
+          advance();
+        },
+        onRetry:()=>{
+          done=false;pendingCorrect=false;pendingFeedback=null;selectedVote=null;
+          replay=credited;questionOpen=false;gate.reset();checkpoint();save();
+        },
+        initialVote:selectedVote,onVoteChange:vote=>{selectedVote=vote;checkpoint();save();}
+      });
+    } else {
+      answerDialog(root,{silent,message:'Vuelve a mirar el texto o pide una pista.',
+        onRetry:()=>{const button=root.querySelector('[data-answer="'+pendingFeedback+'"]');dismissFeedback();button?.focus();},
+        onHint:()=>{dismissFeedback();showHint();},
+        onNext:!credited&&(manualReading||canReplace)?()=>{dismissFeedback();changeReading();}:undefined,
+        alternativeLabel:manualReading?'Volver al mapa':'Cambiar lectura'});
+    }
+  }
+  root.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
+    if(!gate.isOpen()||done||root.querySelector('.answer-dialog'))return;
+    stopReading();
+    pendingFeedback=Number(button.dataset.answer);
+    if(answers[pendingFeedback].index===rightIndex) {
+      done=true;pendingCorrect=true;checkpoint();save();
+    } else if(!credited)recordAnswer(false);
+    else {checkpoint();save();}
     feedback();
   });
   bind('hint',showHint);
   bind('change-reading',changeReading);
+  if(credited)root.querySelector('#change-reading')?.setAttribute('hidden','');
   root.querySelector('#reading-story').focus({preventScroll:true});
   if(hintShown)showReadingHint(root.querySelector('#message'),item.hint);
   if(restored?.scroll)window.scrollTo(0,restored.scroll);

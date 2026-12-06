@@ -12,7 +12,8 @@
 
 ## Interacción
 
-- Una pregunta por reto, botones claros y aviso centrado que bloquea el fondo. Si no acierta: reintentar, ver pista o seguir sin sumar lectura. Tras acertar, valorar es opcional. Omitir la valoración no equivale a un voto positivo.
+- Primero se muestra la lectura. «Ver pregunta» revela la pregunta y las respuestas y mueve el foco al enunciado. El botón no cuenta como intento. Las decisiones narrativas (camino, forma o ingrediente) siguen visibles cuando les toca.
+- El aviso centrado bloquea el fondo. Si no acierta: reintentar, ver pista o seguir sin sumar lectura. Incluso si acierta, «Reintentar» vuelve al mismo texto y oculta la pregunta sin puntuar ese toque. Solo «Siguiente» o «Terminar» confirma el acierto y su posible valoración. La pregunta abierta y un acierto pendiente se retoman al recargar; un acierto ya registrado por una versión anterior no se cuenta otra vez.
 - El progreso es una barra segmentada, no una fila de botones. El tramo actual y los estados (acierto, reintento y salto) llevan símbolos y etiquetas accesibles, no solo color. «Inicio» vuelve a la portada del perfil. Las aventuras con guardado recuerdan el capítulo y las decisiones.
 - Evita seleccionar texto y abrir el menú de copiar por pulsación larga durante el juego. El toque para oír una palabra, el desplazamiento y la edición en los formularios siguen disponibles.
 - Tocar una palabra pide la síntesis del navegador, sin micrófono. Si no se oye, el texto sigue siendo usable; en la práctica se registra como ayuda para el nivel solo si empieza la voz. Los nombres personalizados tienen [una protección adicional](contenido-y-privacidad.md#público-frente-a-local).
