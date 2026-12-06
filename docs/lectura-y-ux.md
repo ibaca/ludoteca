@@ -20,7 +20,7 @@
 
 - Los efectos son breves: un toque en los botones, un sonido alegre al acertar y otro suave para invitar a reintentar. No hay sonido al abrir la página ni al tocar una palabra para escucharla. El altavoz de la cabecera silencia los efectos en ese navegador sin quitar la voz de lectura. El sonido nunca sustituye al aviso visual.
 
-- El acierto tiene una celebración visual breve con los colores y emojis del mundo. Solo se dispara al acertar en ese momento (o al comparar un trazo de tres estrellas), no al recuperar un aviso guardado. No bloquea los botones, no cambia el progreso ni el sonido y respeta «Reducir movimiento». Reutiliza `playCelebration` sobre el elemento que ancla el efecto.
+- El acierto tiene una celebración visual breve con los colores y emojis del mundo. En el aviso «¡Bien hecho!» la onda cubre casi todo el cuadro y las partículas se dispersan hacia sus bordes, detrás del contenido. Solo se dispara al acertar en ese momento (o al comparar un trazo de tres estrellas), no al recuperar un aviso guardado. No bloquea los botones, no cambia el progreso ni el sonido y respeta «Reducir movimiento». Reutiliza `playCelebration` sobre el elemento que ancla el efecto.
 
 ## Niveles de lectura
 

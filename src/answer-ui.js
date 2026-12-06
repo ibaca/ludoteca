@@ -66,6 +66,6 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
   dialog.showModal();
   if(!silent){
     effects.play(correct?'correct':'retry');
-    if(correct)playCelebration(dialog.querySelector('.answer-emblem'));
+    if(correct)playCelebration(dialog,{wide:true});
   }
 }

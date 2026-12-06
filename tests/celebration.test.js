@@ -43,11 +43,20 @@ test('reduced motion creates no particles; an active burst replaces the last and
   assert.equal(anchor.children[0]['aria-hidden'],'true');
   assert.ok(anchor.children[0].children.some(c=>c.textContent==='🌈'));
   assert.ok(anchor.children[0].children.some(c=>c.className.includes('celebration-dot')));
-  playCelebration(anchor,'pirates');
+  playCelebration(anchor,{world:'pirates'});
   assert.equal(anchor.children.length,1);
   assert.ok(anchor.children[0].children.some(c=>c.textContent==='⚓'));
   cancel(); // Removing the old burst never removes the current one.
   assert.equal(anchor.children.length,1);
   advance();
   assert.equal(anchor.children.length,0);
+});
+
+test('the dialog uses wider coverage with a second ring and more particles',()=>{
+  const {anchor}=fixture();
+  playCelebration(anchor,{wide:true});
+  const burst=anchor.children[0];
+  assert.equal(burst.className,'celebration celebration-wide');
+  assert.equal(burst.children.length,18);
+  assert.ok(burst.children.some(c=>c.className.includes('celebration-echo')));
 });
