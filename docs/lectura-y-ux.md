@@ -6,7 +6,9 @@
 - Deja ajustar tamaño, separación de letras y límites de frase por separado, con vista previa. Resalta la mayúscula y el punto sin cambiar el texto; separar frases en renglones es opcional.
 - OpenDyslexic es una preferencia, no un tratamiento ni una mejora demostrada para todos ([estudio de lectura con OpenDyslexic](https://pubmed.ncbi.nlm.nih.gov/26993270/)). Evita reducir el tamaño solo para meter más contenido en la pantalla ([estudio de tamaño y comprensión en Primaria](https://pubmed.ncbi.nlm.nih.gov/24069266/)).
 
-- En partida, la cabecera es una sola franja integrada con Inicio, Familia y sonido; la portada conserva su cabecera. La lectura tiene aspecto de página, con regla lateral y sin sombra. Las respuestas y decisiones tienen relleno del tema y relieve; las ayudas son acciones secundarias.
+- En partida, la cabecera es una sola franja integrada con Inicio, Familia y sonido; la portada comparte la misma franja, con Perfil en vez de Inicio. La lectura tiene aspecto de página, con regla lateral y sin sombra. Las respuestas y decisiones tienen relleno del tema y relieve; las ayudas son acciones secundarias.
+
+- En portada, cada juego ocupa una tarjeta con un botón principal de ancho completo. «Nueva partida» queda debajo, con espacio y menos peso visual; no compite con «Continuar». En pantallas estrechas se muestra una tarjeta por fila.
 
 ## Interacción
 

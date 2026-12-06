@@ -83,15 +83,21 @@ function syncSoundButton() {
   button.firstElementChild.textContent=on?'🔊':'🔇';
 }
 function shell(html,mode=null,reader=Boolean(mode)) {
+  const onHome=screen==='inicio'&&Boolean(db);
   root.classList.toggle('reader-page',reader);
+  root.classList.toggle('home-page',onHome);
   stopReading();
   clock.change(db,mode);
   document.body.dataset.world=getWorld(db?.world).id;
   applyReadingStyle(document.body,db?.reading);
   const sound=effects.supported?'<button id="effects-toggle" type="button" aria-label="Efectos de sonido"><span aria-hidden="true"></span></button>':'';
-  const header=reader&&db
-    ? '<header class="game-toolbar"><button id="game-home" type="button"><span aria-hidden="true">‹</span> Inicio</button><h1 class="game-brand"><span aria-hidden="true">✦</span> Ludoteca</h1><nav aria-label="Navegación"><button id="parents" type="button">Familia</button>'+sound+'</nav></header>'
-    : '<header><div class="brand-row"><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio"><span aria-hidden="true">✦</span> Ludoteca</button></h1>'+sound+'</div>'+(db?'<nav class="row" aria-label="Navegación"><button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header>';
+  const wordmark='<span aria-hidden="true">✦</span> Ludoteca';
+  const header=(reader||onHome)&&db
+    ? '<header class="game-toolbar">'+(onHome
+      ? '<button id="profiles" type="button" aria-label="Cambiar perfil">Perfil</button>'
+      : '<button id="game-home" type="button"><span aria-hidden="true">‹</span> Inicio</button>')+
+      '<h1 class="game-brand">'+(onHome?'<button id="brand-home" aria-label="Ludoteca: ir al inicio">'+wordmark+'</button>':wordmark)+'</h1><nav aria-label="Navegación"><button id="parents" type="button">Familia</button>'+sound+'</nav></header>'
+    : '<header><div class="brand-row"><h1 class="brand"><button id="brand-home" aria-label="Ludoteca: ir al inicio">'+wordmark+'</button></h1>'+sound+'</div>'+(db?'<nav class="row" aria-label="Navegación"><button id="profiles">Cambiar perfil</button><button id="parents">Familia</button></nav>':'')+'</header>';
   root.innerHTML=header+'<p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
   syncSoundButton();
   bind('effects-toggle',()=>{
@@ -215,13 +221,19 @@ function home() {
   const resumePizza=db.pizzaGame&&db.pizzaGame.index<6;
   const resumeLantern=usableLantern(db.lantern)&&db.lantern.phase!=='finished';
   const resumeElves=usableLantern(db.elves,elfStory)&&db.elves.phase!=='finished';
-  const again=(id,resume)=>resume?'<button id="'+id+'-new">Nueva partida</button>':'';
+  const card=(id,icon,title,text,label,restart='',extra='')=>
+    '<section class="panel game-card '+extra+'"><div class="game-card-title"><span class="game-icon" aria-hidden="true">'+icon+'</span><h3>'+title+'</h3></div><p>'+text+'</p>'+
+    '<div class="game-actions"><button class="primary game-start" id="'+id+'">'+label+'</button>'+
+    (restart?'<button class="game-restart" id="'+restart+'" aria-label="Nueva partida: '+title+'">Nueva partida</button>':'')+'</div></section>';
   shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button id="change-world">Cambiar mundo</button></div></div>'+
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
-    '<div class="row catalog-launch"><button id="home-map">🗺️ Mapa de historias</button>'+(openPreview?'<button id="home-resume-route">Volver a la ruta elegida</button>':'')+'</div><div class="game-cards"><section class="panel game-card christmas-card"><span class="game-icon" aria-hidden="true">🎄</span><h3>El escondite de los elfos</h3><p>Sigue las pistas y descubre qué travesura han preparado.</p><button class="primary" id="elves">'+(resumeElves?'Retomar la búsqueda':'Buscar a los elfos')+'</button>'+again('elves',resumeElves)+'</section><section class="panel game-card"><span class="game-icon" aria-hidden="true">📖</span><h3>Historias de mi mundo</h3><p>Cinco retos de lectura a tu ritmo.</p><button class="primary" id="start">'+(readingSaved?'Continuar lectura':'Jugar a las historias')+'</button>'+
-    (readingSaved?'<button id="restart-reading">Nueva partida</button>':'')+'</section>'+
-    '<section class="panel game-card"><span class="game-icon" aria-hidden="true">🍕</span><h3>La pizza de la fiesta</h3><p>Elige cómo será tu pizza y prepárala en seis capítulos.</p><button id="pizza">'+(resumePizza?'Retomar la pizza':'Jugar a la pizza')+'</button>'+again('pizza',resumePizza)+'</section><section class="panel game-card"><span class="game-icon" aria-hidden="true">🏮</span><h3>El farol perdido</h3><p>Busca el farol por dos caminos y elige qué hacer al encontrarlo.</p><button id="lantern">'+(resumeLantern?'Retomar el cuento':'Jugar al cuento')+'</button>'+again('lantern',resumeLantern)+'</section>'+
-    '<section class="panel game-card trace-card"><span class="game-icon" aria-hidden="true">✏️</span><h3>El camino de las letras</h3><p>Practica cómo se dibuja una letra o un número.</p><button id="trace-launch">Practicar trazos</button></section></div>');
+    '<section class="game-library" aria-labelledby="home-games"><div class="row home-games-heading"><h2 id="home-games">Elige un juego</h2><div class="row home-shortcuts"><button id="home-map">🗺️ Mapa de historias</button>'+
+    (openPreview?'<button id="home-resume-route">Volver a la ruta elegida</button>':'')+'</div></div><div class="game-cards">'+
+    card('elves','🎄','El escondite de los elfos','Sigue las pistas y descubre qué travesura han preparado.',resumeElves?'Retomar la búsqueda':'Buscar a los elfos',resumeElves?'elves-new':'','christmas-card')+
+    card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar lectura':'Jugar a las historias',readingSaved?'restart-reading':'')+
+    card('pizza','🍕','La pizza de la fiesta','Elige cómo será tu pizza y prepárala en seis capítulos.',resumePizza?'Retomar la pizza':'Jugar a la pizza',resumePizza?'pizza-new':'')+
+    card('lantern','🏮','El farol perdido','Busca el farol por dos caminos y elige qué hacer al encontrarlo.',resumeLantern?'Retomar el cuento':'Jugar al cuento',resumeLantern?'lantern-new':'')+
+    card('trace-launch','✏️','El camino de las letras','Practica cómo se dibuja una letra o un número.','Practicar trazos')+'</div></section>');
   bind('change-world',changeWorld);
   bind('trace-launch',launchTracing);
   bind('home-map',()=>storyMap());
