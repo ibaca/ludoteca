@@ -29,7 +29,7 @@ const formats={
     allowed:(_entry,profile)=>pizzaAllowed(profile.settings,profile.cast),
     render:(_entry,options)=>playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{...options,profile:db,save})
   },
-  'word-build':{render:()=>playWordBuilding(root,shell,home,db,save)},
+  'word-build':{voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen})},
   trace:{render:()=>playTracing(root,shell,home,db,save)}
 };
 const activeAdventure=entry=>formats[entry.kind].active?.(entry,db);
@@ -258,7 +258,10 @@ function home() {
   bind('change-world',changeWorld);
   bind('home-map',()=>storyMap());
   bind('home-resume-route',()=>launchEntry(routeGame,undefined,true));
-  for(const entry of activities)bind(entry.id,()=>launchEntry(entry));
+  for(const entry of activities){
+    if(formats[entry.kind].voiceOnOpen)root.querySelector('#'+entry.id)?.setAttribute('data-no-tap','');
+    bind(entry.id,()=>launchEntry(entry));
+  }
   for(const group of cards){
     const id=buttonId(group),picker=root.querySelector('#level-for-'+id);
     const picked=()=>group.entries.find(entry=>entry.id===picker?.value)??optionsFor(group);

@@ -65,3 +65,12 @@ test('invalid saved selections fall back to the same descriptor or the first if 
     {id:'sapo',phase:'build',picked:[],clue:false});
   assert.equal(readWordBuilding({id:'unknown',phase:'result',picked:[]}).id,'queso');
 });
+
+test('word audio starts on intentional entry to a build, never on a reload or an unfinished sentence',async()=>{
+  const {shouldSpeakWord}=await import('../src/word-building.js');
+  assert.equal(shouldSpeakWord({phase:'build'},true,true),true);
+  assert.equal(shouldSpeakWord({phase:'build'},false,true),false);
+  assert.equal(shouldSpeakWord({phase:'build'},true,false),false);
+  assert.equal(shouldSpeakWord({phase:'reveal'},true,true),false);
+  assert.equal(shouldSpeakWord({phase:'result'},true,true),false);
+});
