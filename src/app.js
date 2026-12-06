@@ -15,7 +15,8 @@ import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
 import {playPizza,allowed as pizzaAllowed} from './pizza.js';
-import {key, avatars, cleanName, readProfiles, createProfile} from './profiles.js';
+import {avatars, cleanName, createProfile} from './profiles.js';
+import {openProfileStore} from './profile-storage.js';
 import {update,select,engagement,readingLevel} from './engine.js?v=3';
 import {getWorld, worlds, readingsFor} from './worlds.js';
 
@@ -39,8 +40,11 @@ root.addEventListener('click',event=>{
   if(buttonHasTap(event.target.closest?.('button')))effects.play('tap');
 },true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)effects.stop();});
-const household=readProfiles(localStorage);
-let screen,restoring=false;
+let storage;
+try {storage=window.localStorage;} catch {}
+const profileStore=openProfileStore(storage);
+const {household}=profileStore;
+let screen,restoring=false,storageProblem=profileStore.status.readOnly;
 function setScreen(name) {
   screen=name;
   if(db){
@@ -51,7 +55,7 @@ function setScreen(name) {
   const state={profileId:db?.id};
   if(location.hash!=='#'+name)history[restoring||!location.hash?'replaceState':'pushState'](state,'','#'+name);
   else if(history.state?.profileId!==state.profileId)history.replaceState(state,'','#'+name);
-  save();
+  if(!restoring)save();
 }
 function renderScreen(name,id=household.activeProfile) {
   if(name==='perfiles'){choose();return;}
@@ -68,9 +72,12 @@ function renderScreen(name,id=household.activeProfile) {
   home();
 }
 let db, item, attempt, help, done, session, sessionCorrect, sessionSteps, lastInteraction, period='all', manualReading=false, hintShown=false, answerOrder=[], pendingFeedback=null, selectedVote=null, questionOpen=false, pendingCorrect=false, replay=false;
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(household));return true}catch{
-  root.querySelector('#storage-warning')?.removeAttribute('hidden');return false;
-}};
+const save=()=>{
+  const ok=profileStore.save();
+  storageProblem=!ok;
+  root.querySelector('#storage-warning')?.toggleAttribute('hidden',ok);
+  return ok;
+};
 const clock=gameClock({now:()=>Date.now(),visible:()=>!document.hidden,persist:save});
 setInterval(()=>clock.flush(),15000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)storeReadingScroll();clock.visibility();});
@@ -109,7 +116,11 @@ function shell(html,mode=null,reader=Boolean(mode)) {
       : '<button class="'+buttonClass('quiet','compact')+'" id="game-home" type="button"><span aria-hidden="true">‹</span> Inicio</button>')+
       '<h1 class="game-brand">'+(onHome?'<button class="'+buttonClass('brand')+'" id="brand-home" aria-label="Ludoteca: ir al inicio">'+wordmark+'</button>':wordmark)+'</h1><nav aria-label="Navegación"><button class="'+buttonClass('quiet','compact')+'" id="parents" type="button">Familia</button>'+sound+'</nav></header>'
     : '<header><div class="brand-row"><h1 class="brand"><button class="'+buttonClass('brand')+'" id="brand-home" aria-label="Ludoteca: ir al inicio">'+wordmark+'</button></h1>'+sound+'</div>'+(db?'<nav class="row" aria-label="Navegación"><button class="'+buttonClass('quiet','compact')+'" id="profiles">Cambiar perfil</button><button class="'+buttonClass('quiet','compact')+'" id="parents">Familia</button></nav>':'')+'</header>';
-  root.innerHTML=header+'<p id="storage-warning" role="alert" hidden>No se ha podido guardar el progreso. Revisa el almacenamiento del navegador.</p>'+html;
+  const storageNotice='<p id="storage-warning" role="alert"'+(storageProblem?'':' hidden')+
+    '>No se puede guardar en este navegador. No borres sus datos ni desinstales Ludoteca.</p>';
+  const backupNotice=onHome&&profileStore.status.recovered?
+    '<p class="muted" role="status">Ludoteca ha abierto una copia anterior de este navegador. Comprueba el progreso.</p>':'';
+  root.innerHTML=header+storageNotice+backupNotice+html;
   syncSoundButton();
   bind('effects-toggle',()=>{
     const on=effects.toggle();
@@ -547,9 +558,12 @@ function panel() {
 }
 function restoreNavigation(fromHistory=false) {
   if(fromHistory){storeReadingScroll();clock.change(db,null);item=null;}
-  const name=screenOnLoad(location.hash,household.screen);
+  const known=id=>household.profiles.some(p=>p.id===id);
+  const id=[history.state?.profileId,household.activeProfile].find(known)??
+    (household.profiles.length===1?household.profiles[0].id:undefined);
+  const name=screenOnLoad(location.hash,household.screen??(id?'inicio':undefined));
   restoring=true;
-  try {renderScreen(name,history.state?.profileId??household.activeProfile);}
+  try {renderScreen(name,id);}
   finally {restoring=false;}
 }
 history.scrollRestoration='manual';
