@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ludoteca · Prueba entre dispositivos</title>
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="./lab.css">
+<main>
+<p><a href="../">← Ludoteca</a></p>
+<h1>Prueba entre dispositivos</h1>
+<p>Abre esta página en dos dispositivos de la misma red. Solo envía un perfil ficticio, no usa ni modifica tus perfiles de Ludoteca.</p>
+<ol>
+<li>En el primer dispositivo, pulsa <strong>Crear invitación</strong>.</li>
+<li>En el segundo, escanea el QR con la cámara del dispositivo, o copia y pega el código. Pulsa <strong>Generar respuesta</strong>.</li>
+<li>Lleva el código de respuesta al primer dispositivo, a la misma pestaña donde creaste la invitación, y pulsa <strong>Conectar</strong>.</li>
+</ol>
+<div class="actions">
+<button class="ui-button ui-button--primary" id="start" type="button">Crear invitación</button>
+<button class="ui-button ui-button--secondary" id="answer" type="button">Generar respuesta</button>
+<button class="ui-button ui-button--secondary" id="finish" type="button" disabled>Conectar</button>
+<button class="ui-button ui-button--quiet" id="reset" type="button">Cerrar conexión</button>
+</div>
+<label for="input">Pegar un código recibido</label>
+<textarea id="input" rows="3" spellcheck="false" autocapitalize="off" maxlength="16000"></textarea>
+<section id="generated" hidden>
+<label for="output" id="output-label">Código que debes compartir</label>
+<textarea id="output" rows="3" readonly></textarea>
+<button class="ui-button ui-button--secondary" id="copy" type="button">Copiar código</button>
+<div id="qr"></div>
+</section>
+<p id="status" role="status">Sin conexión.</p>
+<section class="sample">
+<h2>Perfil de prueba</h2>
+<p>Nombre: Demo. Puedes cambiar el tema y el contador en cualquiera de los dos.</p>
+<label for="theme">Tema</label><select id="theme"><option value="estrellas">Estrellas</option><option value="dinosaurios">Dinosaurios</option></select>
+<label for="readings">Lecturas completadas</label><input id="readings" type="number" min="0" max="9999" value="0">
+<button class="ui-button ui-button--primary" id="send" type="button" disabled>Enviar perfil</button>
+<p id="received" role="status">Todavía no has recibido un perfil.</p>
+</section>
+</main>
+<script type="module" src="./lab.js"></script>
+</html>

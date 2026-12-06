@@ -16,6 +16,8 @@ await rm('dist',{recursive:true,force:true});
 await mkdir('dist/src',{recursive:true});
 await cp('icons','dist/icons',{recursive:true});
 await cp('fonts','dist/fonts',{recursive:true});
+// The isolated WebRTC lab is intentionally not precached with the game.
+await cp('laboratorio-red','dist/laboratorio-red',{recursive:true});
 for(const [file,body] of assets) {
   if(file.startsWith('icons/')||file.startsWith('fonts/'))continue;
   let content=body.toString();

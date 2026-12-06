@@ -14,3 +14,11 @@ Vuelve a abrir Ludoteca tal como la usabas: desde el mismo icono de la pantalla 
 
 - Migrar copias sintéticas v1/v2 y comprobar que las claves antiguas no cambian, se mantienen los IDs y se conservan los campos adicionales. Probar una copia v3 dañada con una anterior legible, un formato futuro y el almacenamiento bloqueado.
 - Abrir dos pestañas: actualizar perfiles distintos y comprobar que sobreviven ambas ediciones; después cambiar el mismo punto de reanudación y comprobar que un guardado antiguo no lo revierte.
+
+## Prueba de transferencia entre dispositivos
+
+El [laboratorio de red](../laboratorio-red/) es una página independiente. Solo intercambia un perfil de ejemplo en memoria (tema y contador). No abre, importa ni modifica perfiles reales. El QR contiene una oferta WebRTC temporal, no el perfil. El otro navegador devuelve una respuesta, que se pega en la primera pestaña. A partir de ahí el canal es directo y cifrado, sin STUN/TURN ni servidor de señalización. La cámara del sistema puede abrir el QR; el sitio no solicita cámara ni micrófono. Si la oferta no cabe, se puede copiar como texto.
+
+El mDNS de los candidatos ICE puede enmascarar una dirección local, pero no ofrece a una PWA descubrimiento Zeroconf de otras instalaciones. Un ID persistente permitiría reconocer al otro dispositivo, no encontrarlo ni intercambiar nuevos candidatos tras cerrar. En redes de invitados o aisladas puede no haber conexión aunque se use el mismo SSID. Para conservar el emparejamiento y reconectar al abrir ambas apps sin repetir códigos, estudiar un intermediario efímero y autenticado solo para ofertas/respuestas, sin perfiles ni progreso, o un servicio LAN instalado aparte.
+
+Antes de habilitar datos reales: comprobar Chrome Android y Safari iOS en dispositivos distintos, incluido el modo instalado, con las páginas en primer plano; comprobar cierre, Wi‑Fi de invitados y cambio de red. Definir un formato de intercambio versionado, validar el contenido antes de importarlo, exigir confirmación familiar, no exportar nombres personalizados y detectar conflictos entre dos ediciones antes de guardar. No resolverlos sobrescribiendo el perfil entero.
