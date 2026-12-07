@@ -53,11 +53,15 @@ function position([id,text,item,other,base,onTop]){
     art:top?art(symbol,base):art(base,symbol),layout:'stack'
   })))};
 }
-function ordered([id,text,first,second]){
-  const other=['robot','conejo','tortuga','oso'].find(name=>name!==first&&name!==second);
-  return {id,text,correct:0,choices:[[first,second],[second,first],[first,other],[other,second]].map(([a,b])=>({
-    label:'Primero '+name(a)+', luego '+name(b),art:art(a,b),layout:'ordered'
-  }))};
+// A distractor replaces exactly one slot. Any two clues still match two cards.
+function triple([id,text,...pairs],group) {
+  const ordered=group==='orden';
+  return {id,text,correct:0,group,choices:[-1,0,1,2].map(changed=>{
+    const [a,b,c]=pairs.map((pair,index)=>pair[Number(index===changed)]);
+    return {art:art(a,b,c),layout:ordered?'chain':'triple',
+      label:ordered?'Primero '+name(a)+', luego '+name(b)+', al final '+name(c)
+        :figures[a][1]+' con '+name(b)+' y '+name(c)};
+  })};
 }
 const scenes=[
   ['pirata-pizza','El pirata lleva una pizza.','pirata','robot','pizza','libro'],
@@ -79,29 +83,32 @@ const scenes=[
   ['pelota-arriba','La pelota está encima de la caja.','pelota','globo','caja',true]
 ].map(position));
 
-const meaning=[
-  ['orden-rana','Primero va la rana y luego va el gato.','rana','gato'],
-  ['orden-pato','El perro va detrás del pato.','pato','perro'],
-  ['orden-tortuga','La tortuga va antes que el conejo.','tortuga','conejo'],
-  ['orden-oso','El oso espera detrás del mono.','mono','oso'],
-  ['orden-robot','Después del robot va el zorro.','robot','zorro'],
-  ['orden-unicornio','Antes que el unicornio va el gato.','gato','unicornio'],
-  ['orden-perro','Al perro lo sigue la rana.','perro','rana'],
-  ['orden-pirata','Va el pirata y, justo detrás, el robot.','pirata','robot']
-].map(ordered).concat([
-  ['no-pera','El oso lleva una manzana, no una pera.','oso','mono','manzana','pera'],
-  ['no-gato','La rana lleva una llave, pero el gato no.','rana','gato','llave','dado'],
-  ['no-globo','El pato lleva un libro en vez de un globo.','pato','conejo','libro','globo'],
-  ['no-pizza','El pirata deja la pizza y se lleva la llave.','pirata','robot','llave','pizza'],
-  ['no-zorro','Quien lleva la pelota es el perro, no el zorro.','perro','zorro','pelota','regalo'],
-  ['no-regalo','El robot deja el regalo y se lleva el dado.','robot','pirata','dado','regalo'],
-  ['no-fresa','El conejo lleva una pera, aunque quería una fresa.','conejo','pato','pera','fresa'],
-  ['no-subida','La pera no está encima, sino debajo de la caja.','pera','manzana','caja',false]
-].map((row,i)=>i===7?position(row):pair(row)));
+const triples=[
+  ['tres-rana','La rana lleva una pera y una llave.',['rana','gato'],['pera','manzana'],['llave','dado']],
+  ['tres-pirata','El pirata lleva una pizza y un libro.',['pirata','robot'],['pizza','pelota'],['libro','regalo']],
+  ['tres-pato','El pato va con una pelota y una flor.',['pato','conejo'],['pelota','manzana'],['flor','llave']],
+  ['tres-oso','El oso lleva una fresa y un globo.',['oso','mono'],['fresa','pera'],['globo','regalo']],
+  ['tres-unicornio','El unicornio va con un regalo y una flor.',['unicornio','zorro'],['regalo','libro'],['flor','fresa']],
+  ['tres-gato','El gato tiene una manzana y un dado.',['gato','perro'],['manzana','pera'],['dado','llave']],
+  ['tres-robot','El robot tiene un libro y una pelota.',['robot','pirata'],['libro','pizza'],['pelota','globo']],
+  ['tres-zorro','El zorro lleva una llave y un plátano.',['zorro','conejo'],['llave','dado'],['plátano','pera']]
+].map(row=>triple(row,'escena')).concat([
+  ['fila-rana','Primero va la rana, luego el gato y al final el pato.',['rana','tortuga'],['gato','perro'],['pato','conejo']],
+  ['fila-oso','Primero va el oso, luego el mono y cierra el zorro.',['oso','perro'],['mono','pato'],['zorro','gato']],
+  ['fila-perro','Van en fila el perro, la tortuga y el conejo.',['perro','pato'],['tortuga','rana'],['conejo','gato']],
+  ['fila-pirata','Van en fila el pirata, el robot y el unicornio.',['pirata','mono'],['robot','gato'],['unicornio','oso']],
+  ['fila-gato','En la fila van el gato, el conejo y el oso.',['gato','zorro'],['conejo','tortuga'],['oso','mono']],
+  ['fila-mono','Primero va el mono, luego el pato y cierra la rana.',['mono','pirata'],['pato','conejo'],['rana','tortuga']],
+  ['fila-zorro','Van en fila el zorro, el perro y el pato.',['zorro','oso'],['perro','gato'],['pato','rana']],
+  ['fila-tortuga','En la fila van la tortuga, el oso y la rana.',['tortuga','conejo'],['oso','mono'],['rana','pato']]
+].map(row=>triple(row,'orden')));
+// These IDs are recognized only to preserve old results and replace unfinished prompts.
+const retiredThree=['orden-rana','orden-pato','orden-tortuga','orden-oso','orden-robot','orden-unicornio',
+  'orden-perro','orden-pirata','no-pera','no-gato','no-globo','no-pizza','no-zorro','no-regalo','no-fresa','no-subida'];
 export const speedLevels=[
   {id:'1',title:'Formas y colores',blurb:'Fíjate en las dos pistas.',items:shapes},
   {id:'2',title:'Quién, qué y dónde',blurb:'Une las dos partes de la frase.',items:scenes},
-  {id:'3',title:'Orden y pequeños trucos',blurb:'Lee hasta el final: el orden o un «no» lo cambia todo.',items:meaning}
+  {id:'3',title:'Tres pistas',blurb:'Encuentra quién lleva las dos cosas o quién va en cada lugar de la fila.',items:triples,retired:retiredThree,edition:'tres-pistas'}
 ];
 export const speedGame={
   kind:'speed-read',id:'reto-lectura',screen:'reto-lectura',title:'Reto de lectura',icon:'⏱️',

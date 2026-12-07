@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {speedGame as game} from '../src/speed-content.js';
-import {answerSpeed,canRunSpeed,pauseSpeed,penaltyMs,speedLength,speedState,speedSummary,startSpeed} from '../src/speed-engine.js';
+import {answerSpeed,canRunSpeed,pauseSpeed,penaltyMs,speedLength,speedState,speedSummary,startSpeed,upgradeSpeedRound,hasRetiredTurns} from '../src/speed-engine.js';
 import {speedChart,speedRoute} from '../src/speed-game.js';
 import {screenFromHash} from '../src/navigation.js';
 import {countWords} from '../src/metrics.js';
@@ -25,8 +25,8 @@ test('banks provide short, single sentences and four visually distinct, labelled
   assert.deepEqual(questions.find(x=>x.id==='forma-0-rojo').choices.map(ch=>ch.label),
     ['Círculo rojo','Cuadrado rojo','Círculo azul','Cuadrado azul']);
   assert.equal(questions.find(x=>x.id==='dado-abajo').choices[0].art.join(''),'📦🎲');
-  assert.equal(questions.find(x=>x.id==='orden-pato').choices[0].art.join(''),'🦆🐶');
-  assert.equal(questions.find(x=>x.id==='no-pizza').choices[0].art.join(''),'🏴‍☠️🔑');
+  assert.equal(questions.find(x=>x.id==='fila-rana').choices[0].art.join(''),'🐸🐱🦆');
+  assert.equal(questions.find(x=>x.id==='tres-rana').choices[0].art.join(''),'🐸🍐🔑');
 });
 
 test('ten unique phrases, stable shuffled options on reload, and no changing content under filters',()=>{
@@ -109,4 +109,43 @@ test('each basic round mixes all four silhouettes without changing old checkpoin
     misses:[3],carry:510};
   assert.deepEqual(speedState(level,legacy),legacy);
   assert.equal(level.items[0].choices[3].label,'Cuadrado azul');
+});
+
+test('in the new level 3 each answer contains three clues and any two leave two cards',()=>{
+  const level=game.levels[2];
+  for(const item of level.items){
+    const correct=item.choices[item.correct].art;
+    assert.equal(correct.length,3);
+    assert.doesNotMatch(item.text,/\b(?:no|tampoco|excepto|sino)\b/i);
+    assert.equal(item.choices.filter(choice=>correct.every((icon,i)=>choice.art[i]===icon)).length,1);
+    for(const skipped of [0,1,2])
+      assert.equal(item.choices.filter(choice=>correct.every((icon,i)=>i===skipped||choice.art[i]===icon)).length,2,item.id);
+    assert.deepEqual(item.choices.slice(1).map(choice=>choice.art.map((icon,i)=>icon===correct[i]?null:i).filter(i=>i!==null)),
+      [[0],[1],[2]],item.id);
+  }
+  const state=startSpeed(level,{},'fresh',()=>.5);
+  const families=state.round.map(({id})=>level.items.find(x=>x.id===id).group);
+  assert.equal(families.filter(x=>x==='orden').length,5);
+  assert.equal(families.filter(x=>x==='escena').length,5);
+});
+
+test('legacy level 3 preserves resolved times and only replaces pending retired prompts',()=>{
+  const level=game.levels[2];
+  const old={...startSpeed(level,{},'original'),round:level.retired.slice(0,10).map(id=>({id,order:[2,1,0,3]})),
+    results:[{ms:2412,misses:1},{ms:1111,misses:0}],misses:[3],carry:5103};
+  assert.ok(speedState(level,old));
+  assert.equal(canRunSpeed(level,old,{}),true);
+  assert.equal(canRunSpeed(level,old,{maxWords:1}),false);
+  assert.equal(upgradeSpeedRound(level,old,{maxWords:1}),old);
+  const migrated=upgradeSpeedRound(level,old,{},()=>.5);
+  assert.deepEqual(migrated.results,old.results);
+  assert.deepEqual(migrated.round.slice(0,2),old.round.slice(0,2));
+  assert.ok(migrated.round.slice(2).every(turn=>level.items.some(x=>x.id===turn.id)));
+  assert.equal(migrated.carry,0);
+  assert.equal(migrated.misses.length,0);
+  assert.equal(migrated.run,old.run);
+  assert.equal(hasRetiredTurns(level,migrated),true);
+  assert.equal(upgradeSpeedRound(level,migrated,{}),migrated);
+  const finished={...old,results:Array.from({length:10},()=>({ms:2000,misses:0})),misses:[],carry:0};
+  assert.equal(upgradeSpeedRound(level,finished,{}),finished);
 });

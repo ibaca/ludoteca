@@ -4,6 +4,9 @@ const maxMs=60*60*1000;
 const cap=value=>Math.min(maxMs,Math.round(Number.isFinite(value)?Math.max(0,value):0));
 const choice=i=>Number.isInteger(i)&&i>=0&&i<4;
 const unique=list=>Array.isArray(list)&&new Set(list).size===list.length;
+export const speedItem=(level,id)=>level.items.find(item=>item.id===id);
+const retired=(level,id)=>level.retired?.includes(id)===true;
+export const hasRetiredTurns=(level,state)=>Boolean(state?.round.some(({id})=>retired(level,id)));
 export const availableSpeed=(level,settings)=>level.items.filter(item=>practiceEligible(item,settings));
 function shuffled(items,random) {
   const values=[...items];
@@ -14,19 +17,19 @@ function shuffled(items,random) {
   return values;
 }
 // When a bank has declared families, cover each available family before repeating it.
-function pickRound(items,random) {
-  if(!items.every(item=>item.group!==undefined))return shuffled(items,random).slice(0,speedLength);
+function pickRound(items,random,length=speedLength) {
+  if(!items.every(item=>item.group!==undefined))return shuffled(items,random).slice(0,length);
   const groups=new Map();
   for(const item of shuffled(items,random)){
     if(!groups.has(item.group))groups.set(item.group,[]);
     groups.get(item.group).push(item);
   }
   const picked=[];
-  while(picked.length<speedLength){
+  while(picked.length<length){
     const cycle=shuffled([...groups.values()].filter(items=>items.length>0),random);
     for(const pool of cycle){
       picked.push(pool.pop());
-      if(picked.length===speedLength)break;
+      if(picked.length===length)break;
     }
   }
   return picked;
@@ -44,19 +47,40 @@ export function speedState(level,saved) {
      !Array.isArray(saved.results)||saved.results.length>speedLength||!unique(saved.misses)||
      !Number.isInteger(saved.carry)||saved.carry<0||saved.carry>maxMs)return null;
   if(saved.round.some(entry=>!unique(entry.order)||entry.order.length!==4||!entry.order.every(choice)||
-    !level.items.some(item=>item.id===entry.id)))return null;
+    !(speedItem(level,entry.id)||retired(level,entry.id))))return null;
   if(saved.results.some(item=>!Number.isInteger(item?.ms)||item.ms<0||item.ms>maxMs||
     !Number.isInteger(item.misses)||item.misses<0||item.misses>3))return null;
-  const current=level.items.find(item=>item.id===saved.round[saved.results.length]?.id);
-  if(saved.misses.some(i=>!choice(i)||i===current?.correct)||(!current&&(saved.misses.length||saved.carry)))return null;
+  const current=saved.round[saved.results.length];
+  const correct=current?(speedItem(level,current.id)?.correct??0):null; // Old examples all used option 0.
+  if(saved.misses.some(i=>!choice(i)||i===correct)||(!current&&(saved.misses.length||saved.carry)))return null;
   return saved;
 }
-export const canRunSpeed=(level,state,settings)=>Boolean(state&&state.round.slice(state.results.length)
-  .every(entry=>practiceEligible(level.items.find(item=>item.id===entry.id),settings)));
+function pendingUpgrade(level,state,settings) {
+  const used=new Set(state.round.map(entry=>entry.id));
+  const pending=state.round.slice(state.results.length);
+  const omit=pending.filter(entry=>retired(level,entry.id));
+  const pool=omit.length?availableSpeed(level,settings).filter(item=>!used.has(item.id)):[];
+  const compatible=pending.every(({id})=>retired(level,id)||practiceEligible(speedItem(level,id),settings));
+  return {pool,omit,compatible:compatible&&pool.length>=omit.length};
+}
+export const canRunSpeed=(level,state,settings)=>Boolean(state&&pendingUpgrade(level,state,settings).compatible);
+
+export function upgradeSpeedRound(level,state,settings,random=Math.random) {
+  if(!state)return null;
+  const {pool,omit,compatible}=pendingUpgrade(level,state,settings);
+  if(!compatible||!omit.length)return state;
+  const shuffledNew=pickRound(pool,random,omit.length);
+  const replaced=new Set(omit.map(entry=>entry.id));
+  const round=state.round.map((entry,i)=>i>=state.results.length&&replaced.has(entry.id)
+    ?{id:shuffledNew.shift().id,order:shuffled([0,1,2,3],random)}:entry);
+  const currentChanged=round[state.results.length]!==state.round[state.results.length];
+  return {...state,round,...(currentChanged?{misses:[],carry:0}:{})};
+}
 export const penaltyMs=misses=>1000*misses*(misses+1);
 export function answerSpeed(level,state,index,visibleMs) {
   if(!choice(index)||state.results.length===speedLength||state.misses.includes(index))return {state,kind:'ignore'};
-  const item=level.items.find(item=>item.id===state.round[state.results.length].id);
+  const item=speedItem(level,state.round[state.results.length].id);
+  if(!item)return {state,kind:'ignore'};
   const ms=cap(state.carry+visibleMs);
   if(index!==item.correct)return {state:{...state,misses:[...state.misses,index],carry:ms},kind:'retry',
     penalty:penaltyMs(state.misses.length+1)-penaltyMs(state.misses.length)};

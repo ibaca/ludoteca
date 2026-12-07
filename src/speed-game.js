@@ -3,7 +3,7 @@ import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {speedFigure} from './speed-figures.js';
 import {playCelebration} from './celebration.js';
-import {answerSpeed,availableSpeed,canRunSpeed,pauseSpeed,speedLength,startSpeed,speedState,speedSummary} from './speed-engine.js';
+import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedItem,speedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
@@ -56,7 +56,7 @@ export function speedChart(results) {
 function emojiArt({art,layout,shape,color}) {
   if(layout==='figure')return speedFigure(shape,color);
   return '<span class="speed-art speed-art--'+layout+'" aria-hidden="true">'+
-    art.map((icon,index)=>(index&&layout==='ordered'?'<span class="speed-arrow">→</span>':'')+'<span>'+icon+'</span>').join('')+'</span>';
+    art.map((icon,index)=>(index&&layout==='chain'?'<span class="speed-arrow">→</span>':'')+'<span>'+icon+'</span>').join('')+'</span>';
 }
 
 export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,restart}) {
@@ -113,18 +113,20 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       bind('speed-results-'+item.id,()=>openView('resultado',item.id));
     }
   }
+  const bestKey=()=>level.edition&&!hasRetiredTurns(level,state)?key+'-'+level.edition:key;
   function finish() {
     profile.speedResults={...profile.speedResults,[key]:state};
     const summary=speedSummary(state.results);
-    const previous=profile.speedBests?.[key];
-    if(summary.first===speedLength&&(!Number.isFinite(previous?.mean)||summary.mean<previous.mean)){
-      profile.speedBests={...profile.speedBests,[key]:{mean:summary.mean,run:state.run}};
+    const previous=profile.speedBests?.[bestKey()];
+    if(!hasRetiredTurns(level,state)&&summary.first===speedLength&&(!Number.isFinite(previous?.mean)||summary.mean<previous.mean)){
+      profile.speedBests={...profile.speedBests,[bestKey()]:{mean:summary.mean,run:state.run}};
     }
     log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,run:state.run});
   }
   function results() {
     const summary=speedSummary(state.results);
-    const best=profile.speedBests?.[key];
+    const mixed=hasRetiredTurns(level,state);
+    const best=mixed?null:profile.speedBests?.[bestKey()];
     show(badge(level)+heading('¡Ronda completa!')+
       '<p class="speed-stars" aria-label="'+summary.stars+' de 3 estrellas">'+ '⭐'.repeat(summary.stars)+'</p>'+
       '<p><strong>'+summary.first+' de 10</strong> a la primera</p>'+
@@ -133,6 +135,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       (Number.isFinite(best?.mean)?'<p><strong>'+(best.run===state.run?'🏅 Tu mejor marca sin fallos: ':'Tu mejor marca sin fallos: ')+'</strong>'+sec(best.mean)+'</p>':'')+
       '<div class="row">'+button('speed-again',view==='resultado'&&savedFor(entry,profile,key)?.results.length<speedLength?'Continuar partida':'Volver a jugar','primary',canPlay(level,profile.settings)?'':'disabled')+'</div>'+
       speedChart(state.results)+
+      (mixed?'<p class="session-progress">Esta ronda incluye frases de la versión anterior. Sus tiempos se conservan, pero no se comparan con el reto de tres pistas.</p>':'')+
       '<p class="muted">El tiempo incluye leer, mirar los dibujos y tocar. No cuenta cuando el juego está pausado. ↻ indica un reintento.</p>');
     bind('speed-again',()=>{
       const current=savedFor(entry,profile,key);
@@ -147,7 +150,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     }
     if(state.results.length===speedLength){results();if(spark)playCelebration(find('speed-title'));return;}
     const turn=state.round[state.results.length];
-    const item=level.items.find(i=>i.id===turn.id);
+    const item=speedItem(level,turn.id);
     const meta='<div class="reading-run-meta"><span>Frase '+(state.results.length+1)+' de 10</span>'+badge(level)+'</div>';
     if(!playing){
       const initial=state.results.length===0&&state.carry===0&&!state.misses.length;
@@ -205,7 +208,13 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     unlock=since+180;
   }
 
-  if(view==='jugar')draw();
+  if(view==='jugar'){
+    if(level&&state){
+      const updated=upgradeSpeedRound(level,state,profile.settings);
+      if(updated!==state){keep(updated);save();}
+    }
+    draw();
+  }
   else if(view==='resultado'&&state)results();
   else menu();
 }

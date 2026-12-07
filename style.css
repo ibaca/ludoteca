@@ -388,3 +388,5 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .session-progress{font:650 .9rem/1.35 system-ui,sans-serif;color:var(--accent-deep)}
 .game-local-nav{gap:.5rem;flex-wrap:wrap}
 .game-local-nav .ui-button:last-child:not(:first-child){margin-inline-start:auto}
+.speed-art--triple{font-size:clamp(1.05rem,5.9vw,1.9rem)}
+.speed-art--chain{font-size:clamp(1rem,5.2vw,1.7rem);gap:.08em}
