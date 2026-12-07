@@ -24,3 +24,5 @@ Los títulos con `tabindex="-1"` y `.ui-focus-target` se pueden enfocar por cód
 ## Navegación dentro de un juego
 
 **Inicio** en la cabecera siempre vuelve a la Ludoteca. Para una pantalla interna con selector propio, declara sus subvistas en el descriptor de catálogo (`views`), los identificadores válidos (`keys`, si hacen falta) y el destino `back: {view, label}` en la subvista. La cabecera compartida dibuja esa vuelta por debajo de la principal; no inventes un botón por cada motor. Usa `openView` para cambiar de vista: la URL, el historial y «Volver a la partida» se resuelven desde la misma tabla. No escribas acciones de juego en el hash ni empieces una partida como efecto de pulsar Atrás o recargar. Guarda los checkpoints por separado antes de navegar.
+
+Si una pantalla mantiene un reloj o registra listeners fuera de su DOM, pasa `{onLeave}` al cuarto argumento de `shell`. La cabecera compartida limpia la vista anterior antes de cada nuevo render. Haz la limpieza idempotente y separa una pausa de usuario de una navegación: no pierdas tiempo medido ni sigas contando fuera del juego.

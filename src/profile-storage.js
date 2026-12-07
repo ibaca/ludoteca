@@ -95,9 +95,10 @@ function mergeProfile(base,local,remote){
         [...(other??original),...to.slice(original.length)]:(other??original);
     }
     if(key==='model'||key==='playTime')return addCounters(from,to,other);
+    if(key==='speedBests')return patchFields(from??{},to,other??{},(_key,_from,b,c)=>!c||b.mean<c.mean?b:c);
     if(key==='traceStars')return patchFields(from??{},to,other??{},(_key,_from,b,c)=>Math.max(b,c??0));
     if(key==='readingGames')return patchFields(from??{},to,other??{},(_key,a,b,c)=>mergeCheckpoint(a,b,c));
-    if(['reading','settings','openRoute','branchPreviews','dictationRuns','dictationOptions'].includes(key))return patchFields(from??{},to,other??{});
+    if(['reading','settings','openRoute','branchPreviews','dictationRuns','dictationOptions','speedRuns'].includes(key))return patchFields(from??{},to,other??{});
     return to;
   });
 }

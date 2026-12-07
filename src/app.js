@@ -5,6 +5,7 @@ import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,practiceCheckp
 import {buttonHasTap,effects} from './sounds.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
 import {hasDictationToResume,dictationRoute,playDictation} from './dictation.js';
+import {hasSpeedToResume,playSpeed,speedRoute} from './speed-game.js';
 import {playTracing} from './tracing.js';
 import {playWordBuilding} from './word-building.js';
 import {adventureCatalog,activities,adventureCards,adventureById,readingCatalog,readingItems,readingSkills} from './learning-catalog.js';
@@ -38,6 +39,7 @@ const formats={
   'word-build':{voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen})},
   dictation:{active:hasDictationToResume,defaultView:dictationRoute,
     render:(entry,options)=>playDictation(root,shell,db,save,log,entry,options)},
+  'speed-read':{active:hasSpeedToResume,defaultView:speedRoute,render:(entry,options)=>playSpeed(root,shell,db,save,log,entry,options)},
   trace:{render:()=>playTracing(root,shell,home,db,save)}
 };
 const activeAdventure=entry=>formats[entry.kind].active?.(entry,db);
@@ -106,7 +108,10 @@ function syncSoundButton() {
   button.title=on?'Silenciar efectos':'Activar efectos';
   button.firstElementChild.textContent=on?'🔊':'🔇';
 }
-function shell(html,mode=null,reader=Boolean(mode)) {
+let disposeScreen;
+function shell(html,mode=null,reader=Boolean(mode),{onLeave}={}) {
+  disposeScreen?.();
+  disposeScreen=onLeave;
   const onHome=screen==='inicio'&&Boolean(db);
   root.classList.toggle('reader-page',reader);
   root.classList.toggle('home-page',onHome);

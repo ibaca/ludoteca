@@ -1,4 +1,5 @@
 import {branchRoutes} from './catalog.js';
+import {speedGame} from './speed-content.js';
 import {dictation} from './dictation-content.js';
 import {songStory} from './read-along-content.js';
 import {readBaseItems} from './content.js';
@@ -27,6 +28,7 @@ const adventures=[
     total:pizzaTitles.length,routes:pizzaRoutes,chapters:pizzaTitles.map((title,step)=>({id:step+1,title,step}))}
 ];
 export const activities=[
+  speedGame,
   dictation,
   {kind:'word-build',id:'word-build',screen:'palabras',level:1,skill:'phonics',title:'Construye y lee',icon:'🧩',
     description:'Junta las sílabas de una palabra y encuéntrala en una frase.',action:'Construir palabras'},

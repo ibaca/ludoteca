@@ -1,0 +1,16 @@
+# Reto de lectura
+
+**Inicio → Reto de lectura**. Elige entre tres niveles abiertos. Cada ronda toma diez frases distintas y baraja de nuevo los cuatro dibujos. No hay tiempo límite. Acertar muestra la siguiente frase a la vez que salta el brillo temático; no hay diálogo ni botón «Siguiente». La chispa de la mecha es decorativa, no avisa del tiempo que queda, y deja de moverse si se ha pedido reducir movimiento.
+
+## Diseñar una frase y cuatro dibujos
+
+- **Nivel 1:** atributo y objeto, como «El círculo es rojo». Las otras opciones conservan el color, la forma o ninguno de los dos.
+- **Nivel 2:** quien lleva qué, o posición espacial. Invierte uno o ambos elementos para que localizar una sola palabra no baste.
+- **Nivel 3:** interpreta el orden, la negación o un contraste. Conserva una alternativa que invierta la relación y evita vocabulario difícil o historias largas.
+- En `src/speed-content.js`, conserva IDs estables para que se puedan reanudar las rondas. Comprueba en una pasada distinta que los cuatro dibujos se distinguen sin texto y que solo uno encaja con la frase entera, también cuando el orden visual cambia. Cada dibujo tiene un nombre accesible. Evita meter cálculo en el reto cronometrado: comparar resultados mezclaría leer y operar con números.
+
+## Qué mide y qué no
+
+Se mide tiempo visible hasta acertar (incluye reconocer dibujos, decidir y tocar). Al pausar, salir o volver de una recarga, se guarda lo transcurrido y no se muestra la frase hasta continuar. Los fallos añaden 2, 4 y 6 segundos, respectivamente, a una **segunda media**. La gráfica muestra los diez tiempos sin penalización y una línea vertical con su media. Tres estrellas son 10 primeras respuestas correctas, dos son 8 o 9, una por terminar. Solo se conserva como mejor marca por nivel una ronda sin fallos; no hay tabla pública ni comparación entre niveles.
+
+No son palabras por minuto ni una evaluación de fluidez, lectura oral o dislexia. La [guía de lectura inicial del IES/WWC](https://ies.ed.gov/ncee/wwc/PracticeGuide/21) trata fluidez, precisión y comprensión juntas; el [estudio de fluidez oral de NAEP](https://nces.ed.gov/nationsreportcard/subject/studies/orf/2021026_2018_orf_highlights.pdf) mide texto pronunciado, algo distinto de este juego. Estas referencias orientan la prioridad de acierto y significado; no validan los umbrales, el cronómetro ni sus resultados. El perfil guarda solo los identificadores, las respuestas necesarias para la ronda y sus tiempos.
