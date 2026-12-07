@@ -46,7 +46,8 @@ export function summarize(profile,items,period='all',now=new Date(),adventures=h
   const lengths=new Map(items.map(item=>[item.id,countWords(item.text)]));
   const groups=new Map(adventures.map(entry=>[entry.id,entry.metricGroup??entry.id]));
   const adventureTotals=new Map([...groups.values()].map(group=>[group,0]));
-  const totals={games:0,practice:0,readings:0,words:0,visibleMs:0,totalMs:0,hints:0,skips:0};
+  const dictations=new Set();
+  const totals={dictations:0,games:0,practice:0,readings:0,words:0,visibleMs:0,totalMs:0,hints:0,skips:0};
   for(const [date,day] of Object.entries(profile.playTime??{})) {
     if(period!=='all'&&date<dayCutoff)continue;
     totals.visibleMs+=day.visibleMs;
@@ -56,6 +57,7 @@ export function summarize(profile,items,period='all',now=new Date(),adventures=h
     if(!recent(e))continue;
     const [game,stage]=String(e.type).split('.');
     const group=groups.get(game);
+    if(e.type==='dictado.completed'&&e.run)dictations.add(e.run);
     if(e.type==='session.completed')totals.practice++;
     if(group&&stage==='completed')adventureTotals.set(group,adventureTotals.get(group)+1);
     if(e.type==='completed'||(group&&stage==='chapter')) {
@@ -69,6 +71,7 @@ export function summarize(profile,items,period='all',now=new Date(),adventures=h
     if(e.type==='hint'||(group&&stage==='hint'))totals.hints++;
     if(e.type==='skipped'||(group&&stage==='skipped'))totals.skips++;
   }
+  totals.dictations=dictations.size;
   totals.games=totals.practice+[...adventureTotals.values()].reduce((a,b)=>a+b,0);
   Object.assign(totals,Object.fromEntries(adventureTotals));
   return totals;

@@ -4,6 +4,7 @@ import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {screenFromHash,screenOnLoad,gameScreen,practiceCheckpoint} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
+import {hasDictationToResume,playDictation} from './dictation.js';
 import {playTracing} from './tracing.js';
 import {playWordBuilding} from './word-building.js';
 import {adventureCatalog,activities,adventureCards,gameByScreen,adventureById,readingCatalog,readingItems,readingSkills} from './learning-catalog.js';
@@ -35,6 +36,7 @@ const formats={
   'read-along':{active:hasReadAlongToResume,allowed:readAlongAvailable,
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen})},
+  dictation:{active:hasDictationToResume,render:(entry,{reopen})=>playDictation(root,shell,db,save,log,entry,reopen)},
   trace:{render:()=>playTracing(root,shell,home,db,save)}
 };
 const activeAdventure=entry=>formats[entry.kind].active?.(entry,db);
@@ -268,7 +270,7 @@ function home() {
     (openPreview?'<button class="'+buttonClass('quiet','compact')+'" id="home-resume-route">Volver a la ruta elegida</button>':'')+'</div></div><div class="game-cards">'+
     cards.filter(group=>group.entries[0].featured).map(adventureCard).join('')+
     card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar lectura':'Jugar a las historias',readingSaved?'restart-reading':'','','<p class="game-level-note">'+readingLevels.length+' niveles de lectura</p>')+
-    activities.map(entry=>card(entry.id,entry.icon,entry.title,entry.description,entry.action,'','',readingLevelBadge(entry.level))).join('')+
+    activities.map(entry=>card(entry.id,entry.icon,entry.title,entry.description,actionFor(entry),'','',readingLevelBadge(entry.level))).join('')+
     cards.filter(group=>!group.entries[0].featured).map(adventureCard).join('')+'</div></section>');
   bind('change-world',changeWorld);
   bind('home-map',()=>storyMap());
@@ -533,11 +535,12 @@ function panel() {
   const fmt=new Intl.NumberFormat('es-ES');
   const card=(label,number,detail='')=>'<div class="metric-card"><dt>'+label+'</dt><dd>'+number+'</dd>'+(detail?'<dd class="muted">'+detail+'</dd>':'')+'</div>';
   shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools">'+resume+'<button class="'+buttonClass('secondary')+'" id="family-map">🗺️ Mapa de historias</button><button class="'+buttonClass('secondary')+'" id="edit-profile">Editar perfil</button><button class="'+buttonClass('secondary')+'" id="adjust-reading">🔤 Ajustar lectura</button></div>'+
-    '<section class="panel"><h3>Actividad de lectura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
+    '<section class="panel"><h3>Actividad de lectura y escritura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
     [['all','Desde el inicio'],['week','Últimos 7 días'],['today','Hoy']].map(([value,label])=>'<option value="'+value+'"'+(period===value?' selected':'')+'>'+label+'</option>').join('')+
     '</select><dl class="metrics-grid">'+
     card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+(n.games-n.practice)+' de aventuras')+
     card('Lecturas completadas',fmt.format(n.readings))+
+    card('Dictados revisados',fmt.format(n.dictations))+
     card('Palabras de esas lecturas',fmt.format(n.words))+
     card('Tiempo con el juego visible',duration(n.visibleMs))+
     card('Tiempo total de partida',duration(n.totalMs),'Incluye tiempo en segundo plano')+

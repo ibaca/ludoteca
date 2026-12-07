@@ -341,3 +341,10 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 @keyframes read-along-wave{0%,100%{transform:translateX(0) rotate(-5deg)}50%{transform:translateX(8px) rotate(8deg)}}
 @keyframes read-along-shimmer{0%,100%{transform:scale(1)}50%{transform:scale(1.13) rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){.read-along-scene span{animation:none}}
+
+.dictation-panel {max-width:42rem;margin-inline:auto;overflow-wrap:anywhere}
+.dictation-packs {display:grid;gap:.85rem;list-style:none;padding:0}
+.dictation-packs li {display:grid;gap:.25rem}
+.dictation-packs li div {display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.dictation-actions,.dictation-tip {margin-top:1rem}
+.dictation-panel .story {margin-block:.7rem}
