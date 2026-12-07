@@ -1,4 +1,5 @@
-import {buttonClass} from './ui.js';
+import {buttonClass,confirmRestart} from './ui.js';
+import {planRestart} from './session-restart.js';
 import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,practiceCheckpoint} from './navigation.js';
@@ -36,11 +37,13 @@ const formats={
   },
   'read-along':{active:hasReadAlongToResume,allowed:readAlongAvailable,
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
-  'word-build':{voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen})},
-  dictation:{active:hasDictationToResume,defaultView:dictationRoute,
+  'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen})},
+  dictation:{active:hasDictationToResume,defaultView:dictationRoute,picker:{view:'series',label:'Elegir dictado'},
     render:(entry,options)=>playDictation(root,shell,db,save,log,entry,options)},
-  'speed-read':{active:hasSpeedToResume,defaultView:speedRoute,render:(entry,options)=>playSpeed(root,shell,db,save,log,entry,options)},
-  trace:{render:()=>playTracing(root,shell,home,db,save)}
+  'speed-read':{active:hasSpeedToResume,defaultView:speedRoute,picker:{view:'niveles',label:'Elegir nivel'},render:(entry,options)=>playSpeed(root,shell,db,save,log,entry,options)},
+  trace:{active:(_entry,profile)=>Boolean(profile.tracePlace),picker:{view:'elegir',label:'Elegir letra o número'},
+    defaultView:(_entry,profile)=>profile.tracePlace?{view:'dibujar'}:{view:'elegir'},
+    render:(_entry,options)=>playTracing(root,shell,home,db,save,options)}
 };
 const activeAdventure=entry=>formats[entry.kind].active?.(entry,db);
 const root=document.querySelector('#app');
@@ -52,8 +55,9 @@ let storage;
 try {storage=window.localStorage;} catch {}
 const profileStore=openProfileStore(storage);
 const {household}=profileStore;
-let screen,restoring=false,storageProblem=profileStore.status.readOnly;
+let screen,scrollOnRender=false,restoring=false,storageProblem=profileStore.status.readOnly;
 function setScreen(name) {
+  scrollOnRender||=screen!==name;
   screen=name;
   if(db){
     household.activeProfile=db.id;
@@ -108,10 +112,39 @@ function syncSoundButton() {
   button.title=on?'Silenciar efectos':'Activar efectos';
   button.firstElementChild.textContent=on?'🔊':'🔇';
 }
-let disposeScreen;
-function shell(html,mode=null,reader=Boolean(mode),{onLeave}={}) {
+let disposeScreen,suspendScreen;
+function disposeView(){
   disposeScreen?.();
+  disposeScreen=undefined;
+  suspendScreen=undefined;
+}
+function restartRoute(entry,target={}){
+  const route=entry.routes?.find(candidate=>candidate.id===db.openRoute?.[entry.id]);
+  return {route,key:target.key};
+}
+function restartGame(entry,target={},fromHome=false){
+  const options=fromHome?{key:target.key}:restartRoute(entry,target);
+  const planned=planRestart(entry,db,options);
+  if(!planned)return;
+  const resume=suspendScreen?.(),owner=db,from=screen;
+  confirmRestart(root,()=>{
+    if(db!==owner||screen!==from)return;
+    disposeView();
+    planned();
+    save();
+    launchEntry(entry,options.route,false,target);
+  },resume);
+}
+function restartReading(kind=db.lastReading){
+  const saved=readCheckpoint(kind);
+  if(!saved)return;
+  const owner=db,from=screen;
+  confirmRestart(root,()=>{if(db===owner&&screen===from)startPractice(kind==='single'?saved.reading:undefined,true);});
+}
+function shell(html,mode=null,reader=Boolean(mode),{onLeave,onSuspend}={}) {
+  disposeView();
   disposeScreen=onLeave;
+  suspendScreen=onSuspend;
   const onHome=screen==='inicio'&&Boolean(db);
   root.classList.toggle('reader-page',reader);
   root.classList.toggle('home-page',onHome);
@@ -122,8 +155,12 @@ function shell(html,mode=null,reader=Boolean(mode),{onLeave}={}) {
   const sound=effects.supported?'<button class="'+buttonClass('quiet','icon')+'" id="effects-toggle" type="button" aria-label="Efectos de sonido"><span aria-hidden="true"></span></button>':'';
   const wordmark='<span aria-hidden="true">✦</span> Ludoteca';
   const route=gameRoute(screen);
-  const localNav=route?.page?.back?
-    '<nav class="game-local-nav" aria-label="Dentro del juego"><button class="'+buttonClass('quiet','compact')+'" id="game-local-back" type="button"><span aria-hidden="true">‹</span> '+esc(route.page.back.label)+'</button></nav>':'';
+  const back=route?.page?.back;
+  const restartable=reader&&db&&(screen==='lectura'?Boolean(readCheckpoint(db.lastReading)):
+    route?.page?.restart!==false&&Boolean(planRestart(route?.game,db,route?restartRoute(route.game,route):{})));
+  const localNav=back||restartable?'<nav class="game-local-nav" aria-label="Dentro del juego">'+
+    (back?'<button class="'+buttonClass('quiet','compact')+'" id="game-local-back" type="button"><span aria-hidden="true">‹</span> '+esc(back.label)+'</button>':'')+
+    (restartable?'<button class="'+buttonClass('quiet','compact')+'" id="game-restart" type="button">Empezar de nuevo</button>':'')+'</nav>':'';
   const header=(reader||onHome)&&db
     ? '<header class="game-toolbar">'+(onHome
       ? '<button class="'+buttonClass('quiet','compact')+'" id="profiles" type="button" aria-label="Cambiar perfil">Perfil</button>'
@@ -135,14 +172,16 @@ function shell(html,mode=null,reader=Boolean(mode),{onLeave}={}) {
   const backupNotice=onHome&&profileStore.status.recovered?
     '<p class="muted" role="status">Ludoteca ha abierto una copia anterior de este navegador. Comprueba el progreso.</p>':'';
   root.innerHTML=header+storageNotice+backupNotice+localNav+html;
-  if(localNav)bind('game-local-back',()=>launchEntry(route.game,undefined,false,{view:route.page.back.view}));
+  if(back)bind('game-local-back',()=>launchEntry(route.game,undefined,false,{view:back.view}));
+  if(restartable)bind('game-restart',()=>screen==='lectura'?restartReading():restartGame(route.game,route));
   syncSoundButton();
   bind('effects-toggle',()=>{
     const on=effects.toggle();
     syncSoundButton();
     if(on)effects.play('tap');
   });
-  if(mode)window.scrollTo(0,0);
+  if(mode||scrollOnRender)window.scrollTo(0,0);
+  scrollOnRender=false;
   bind('brand-home',()=>leave(db?home:choose));
   bind('game-home',()=>leave(home));
   bind('parents',()=>leave(panel));
@@ -262,11 +301,11 @@ function home() {
       ??entries.find(activeAdventure)??entries[0];
   };
   const buttonId=group=>group.entries[0].buttonId??group.id;
-  const actionFor=entry=>activeAdventure(entry)?entry.resume:entry.action;
-  const card=(id,icon,title,text,label,restart='',extra='',between='',hideRestart=false)=>
+  const actionFor=entry=>activeAdventure(entry)?'Continuar':entry.action;
+  const card=(id,icon,title,text,label,restart='',extra='',between='',hideRestart=false,secondary='Empezar de nuevo')=>
     '<section class="panel game-card '+extra+'"><div class="game-card-title"><span class="game-icon" aria-hidden="true">'+icon+'</span><h3>'+esc(title)+'</h3></div><p>'+esc(text)+'</p>'+
     between+'<div class="game-actions"><button class="'+buttonClass('primary','large','block','raised')+' game-start" id="'+id+'">'+esc(label)+'</button>'+
-    (restart?'<button class="'+buttonClass('quiet','compact','block')+' game-restart" id="'+restart+'" aria-label="Nueva partida: '+esc(title)+'"'+(hideRestart?' hidden':'')+'>Nueva partida</button>':'')+'</div></section>';
+    (restart?'<button class="'+buttonClass('quiet','compact','block')+' game-restart" id="'+restart+'" aria-label="'+esc(secondary)+': '+esc(title)+'"'+(hideRestart?' hidden':'')+'>'+esc(secondary)+'</button>':'')+'</div></section>';
   const adventureCard=group=>{
     const entry=optionsFor(group),id=buttonId(group);
     const levelPicker=group.entries.length>1?'<label class="game-level-picker" for="level-for-'+id+'">Nivel del cuento <select id="level-for-'+id+'">'+
@@ -279,8 +318,11 @@ function home() {
     '<section class="game-library" aria-labelledby="home-games"><div class="row home-games-heading"><h2 id="home-games">Elige un juego</h2><div class="row home-shortcuts"><button class="'+buttonClass('quiet','compact')+'" id="home-map">🗺️ Mapa de historias</button>'+
     (openPreview?'<button class="'+buttonClass('quiet','compact')+'" id="home-resume-route">Volver a la ruta elegida</button>':'')+'</div></div><div class="game-cards">'+
     cards.filter(group=>group.entries[0].featured).map(adventureCard).join('')+
-    card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar lectura':'Jugar a las historias',readingSaved?'restart-reading':'','','<p class="game-level-note">'+readingLevels.length+' niveles de lectura</p>')+
-    activities.map(entry=>card(entry.id,entry.icon,entry.title,entry.description,actionFor(entry),'','',readingLevelBadge(entry.level))).join('')+
+    card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar':'Jugar a las historias',readingSaved?'restart-reading':'','','<p class="game-level-note">'+readingLevels.length+' niveles de lectura</p>')+
+    activities.map(entry=>{
+      const active=activeAdventure(entry),chooser=formats[entry.kind].picker;
+      return card(entry.id,entry.icon,entry.title,entry.description,actionFor(entry),active?entry.id+'-new':'','',readingLevelBadge(entry.level),false,chooser?.label??'Empezar de nuevo');
+    }).join('')+
     cards.filter(group=>!group.entries[0].featured).map(adventureCard).join('')+'</div></section>');
   bind('change-world',changeWorld);
   bind('home-map',()=>storyMap());
@@ -288,6 +330,11 @@ function home() {
   for(const entry of activities){
     if(formats[entry.kind].voiceOnOpen)root.querySelector('#'+entry.id)?.setAttribute('data-no-tap','');
     bind(entry.id,()=>launchEntry(entry));
+    bind(entry.id+'-new',()=>{
+      const chooser=formats[entry.kind].picker;
+      if(chooser)launchEntry(entry,undefined,false,chooser);
+      else restartGame(entry,{},true);
+    });
   }
   for(const group of cards){
     const id=buttonId(group),picker=root.querySelector('#level-for-'+id);
@@ -299,13 +346,10 @@ function home() {
       root.querySelector('#'+id+'-new').hidden=!activeAdventure(entry);
     };
     bind(id,()=>launchEntry(picked()));
-    bind(id+'-new',()=>{
-      const entry=picked();
-      delete db[entry.saveKey];launchEntry(entry);
-    });
+    bind(id+'-new',()=>restartGame(picked(),{},true));
   }
   bind('start',()=>resumePractice());
-  bind('restart-reading',()=>startPractice());
+  bind('restart-reading',()=>restartReading(readingToResume()));
 }
 function launchEntry(entry,route,reopen=false,requested={}) {
   if(!entry)return home();
@@ -318,8 +362,10 @@ function launchEntry(entry,route,reopen=false,requested={}) {
   const target=requested.view?requested:format.defaultView?.(entry,db,reopen)??{};
   const path=gamePath(entry,target.view,target.key);
   setScreen(path);
+  scrollOnRender=true;
   const openView=(view,key)=>{if(gameRoute(gamePath(entry,view,key)))launchEntry(entry,undefined,false,{view,key});};
-  format.render(entry,{route,map:()=>storyMap(entry.id),reopen,view:target.view,key:target.key,openView});
+  format.render(entry,{route,map:()=>storyMap(entry.id),reopen,view:target.view,key:target.key,openView,
+    restart:(view,key)=>restartGame(entry,{view,key})});
 }
 const personalizedReadings=()=>readingCatalog(db.cast);
 const readingSlot=()=>manualReading?'single':'practice';
@@ -328,7 +374,7 @@ function readCheckpoint(kind) {
     reading=>practiceEligible(reading,db.settings));
 }
 function readingToResume() {
-  return [db.lastReading,db.lastReading==='single'?'practice':'single'].some(kind=>{
+  return [db.lastReading,db.lastReading==='single'?'practice':'single'].find(kind=>{
     const checked=readCheckpoint(kind);
     return checked&&checked.state.step<checked.state.marks.length;
   });
@@ -360,8 +406,8 @@ function resumePractice(reopen=false) {
   if(session===sessionSteps.length){setScreen('lectura');renderReadingEnd(reading.level);return;}
   next(reading,state);
 }
-function startPractice(chosen) {
-  if(chosen){
+function startPractice(chosen,force=false) {
+  if(chosen&&!force){
     const pending=readCheckpoint('single');
     if(pending?.reading.id===chosen.id&&pending.state.step===0){db.lastReading='single';setScreen('lectura');resumePractice(true);return;}
   }

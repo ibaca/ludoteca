@@ -62,3 +62,10 @@ test('registered game subpages have stable links and a declarative in-game back 
   for(const path of ['dictado/constructor','dictado/series/extra','dictado/jugar','dictado/jugar/bebida','palabras/series'])
     assert.equal(screenFromHash('#'+path),null,path);
 });
+
+test('tracing picker is a directly addressable view while drawing has a shared back route',()=>{
+  assert.equal(screenFromHash('#trazos/elegir'),'trazos/elegir');
+  assert.equal(gameRoute('trazos/elegir').page.restart,false);
+  assert.equal(gameRoute('trazos/dibujar').page.back.view,'elegir');
+  assert.equal(screenFromHash('#reto-lectura/resultado/1'),'reto-lectura/resultado/1');
+});

@@ -32,7 +32,7 @@ export const activities=[
   dictation,
   {kind:'word-build',id:'word-build',screen:'palabras',level:1,skill:'phonics',title:'Construye y lee',icon:'🧩',
     description:'Junta las sílabas de una palabra y encuéntrala en una frase.',action:'Construir palabras'},
-  {kind:'trace',id:'trace-launch',screen:'trazos',title:'El camino de las letras',icon:'✏️',
+  {kind:'trace',id:'trace-launch',screen:'trazos',views:{elegir:{restart:false},dibujar:{back:{view:'elegir',label:'Elegir letra o número'}}},title:'El camino de las letras',icon:'✏️',
     description:'Practica cómo se dibuja una letra o un número.',action:'Practicar trazos'}
 ];
 

@@ -107,6 +107,6 @@ export const speedGame={
   kind:'speed-read',id:'reto-lectura',screen:'reto-lectura',title:'Reto de lectura',icon:'⏱️',
   description:'Lee una frase y elige su dibujo. Diez retos contra tu propia marca.',
   action:'Jugar al reto',resume:'Retomar el reto',
-  views:{niveles:{},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
+  views:{niveles:{},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}},resultado:{restart:false,keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
   levels:speedLevels
 };

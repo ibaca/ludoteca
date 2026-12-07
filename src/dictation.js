@@ -1,4 +1,4 @@
-import {buttonClass,phaseTrack} from './ui.js';
+import {buttonClass,phaseTrack,sessionActions} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {storyVoice} from './word-audio.js';
 import {practiceEligible} from './catalog.js';
@@ -52,7 +52,18 @@ export function dictationRoute(entry,profile,reopen=false) {
 }
 export const hasDictationToResume=(entry,profile)=>dictationRoute(entry,profile).view==='jugar';
 
-export function playDictation(root,shell,profile,save,log,entry,{view,key,openView}) {
+export function canRestartDictation(entry,profile,id){
+  return canShow(entry,dictationState(entry,stateFor(profile,id)),profile.settings);
+}
+export function resetDictation(entry,profile,id,run=crypto.randomUUID()){
+  const state=dictationState(entry,stateFor(profile,id));
+  if(!canShow(entry,state,profile.settings))return false;
+  profile.dictationRuns={...profile.dictationRuns,[id]:{...state,run,item:state.items[0],phase:'write'}};
+  profile.dictationLastPack=id;
+  return true;
+}
+
+export function playDictation(root,shell,profile,save,log,entry,{view,key,openView,restart}) {
   const settings=profile.settings;
   let state=dictationState(entry,stateFor(profile,key));
   const options=profile.dictationOptions??{};
@@ -83,10 +94,10 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
       const playable=supported&&(paused?canShow(entry,saved,settings):Boolean(size));
       const progress=paused?(saved.items.indexOf(saved.item)+1)+' de '+saved.items.length:
         ((size??0)+' '+dictationLevels[pack.level].unit);
-      const label=esc(pack.icon+' '+(paused?'Retomar: ':'')+pack.title);
-      return '<li>'+button('dictation-pack-'+pack.id,label,'tonal',playable?'':'disabled')+
-        '<small>'+(!supported?'Guardado en una versión más reciente':paused?(playable?'En curso · '+progress:'En pausa por los filtros de Familia'):
-          size?progress+(saved?.phase==='done'?' · Ya revisado':''):'No disponible con estos filtros')+'</small></li>';
+      return '<li><strong>'+esc(pack.icon+' '+pack.title)+'</strong><small class="session-progress">'+(!supported?'Guardado en una versión más reciente':paused?(playable?'En curso · '+progress:'En pausa por los filtros de Familia'):
+          size?progress+(saved?.phase==='done'?' · Ya revisado':''):'No disponible con estos filtros')+'</small>'+
+      sessionActions([{id:'dictation-pack-'+pack.id,label:paused?'Continuar':'Empezar',name:(paused?'Continuar: ':'Empezar: ')+pack.title,variant:'primary',disabled:!playable},
+        ...(paused&&playable?[{id:'dictation-reset-'+pack.id,label:'Empezar de nuevo',name:'Empezar de nuevo: '+pack.title}]:[])])+'</li>';
     };
     show(heading('Elige un dictado')+
       '<p>Prepara papel y lápiz. Puedes empezar por el nivel que quieras.</p>'+
@@ -116,16 +127,19 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
       writeOptions({masteredWords:mastered});
       menu(mastered?{focus:'dictation-title',openLevel:1}:{focus:'dictation-mastered',openLevel:0});
     });
-    for(const pack of entry.packs)bind('dictation-pack-'+pack.id,()=>{
-      const saved=resume(pack);
-      if(saved&&saved.phase!=='done'){profile.dictationLastPack=pack.id;save();}
-      else {
-        const next=startDictation(pack,crypto.randomUUID(),selectedLength,settings);
-        if(!next)return;
-        keep(next);
-      }
-      openView('jugar',pack.id);
-    });
+    for(const pack of entry.packs){
+      bind('dictation-reset-'+pack.id,()=>restart('jugar',pack.id));
+      bind('dictation-pack-'+pack.id,()=>{
+        const saved=resume(pack);
+        if(saved&&saved.phase!=='done'){profile.dictationLastPack=pack.id;save();}
+        else {
+          const next=startDictation(pack,crypto.randomUUID(),selectedLength,settings);
+          if(!next)return;
+          keep(next);
+        }
+        openView('jugar',pack.id);
+      });
+    }
   }
   function advance() {
     keep(advanceDictation(entry,state));
