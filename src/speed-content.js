@@ -1,8 +1,5 @@
 // Templates keep all four distractors parallel: each dimension must be read.
-const colors={
-  rojo:['🔴','🟥'],azul:['🔵','🟦'],verde:['🟢','🟩'],amarillo:['🟡','🟨'],
-  naranja:['🟠','🟧'],morado:['🟣','🟪'],marrón:['🟤','🟫'],negro:['⚫','⬛'],blanco:['⚪','⬜']
-};
+const shapeNames=['Círculo','Cuadrado','Triángulo','Estrella'];
 const shapes=[
   ['rojo','azul',0,'El círculo es rojo.'],['amarillo','verde',1,'El cuadrado es amarillo.'],
   ['azul','morado',1,'El cuadrado es azul.'],['verde','amarillo',0,'El círculo es verde.'],
@@ -11,13 +8,28 @@ const shapes=[
   ['marrón','naranja',1,'El cuadrado es marrón.'],['amarillo','azul',0,'El círculo es amarillo.'],
   ['rojo','verde',1,'El cuadrado es rojo.'],['verde','azul',1,'El cuadrado es verde.'],
   ['azul','rojo',0,'El círculo es azul.'],['morado','verde',1,'El cuadrado es morado.'],
-  ['blanco','azul',0,'El círculo es blanco.'],['naranja','amarillo',0,'El círculo es naranja.']
-].map(([color,other,shape,text])=>({
-  id:'forma-'+shape+'-'+color.normalize('NFD').replace(/\p{M}/gu,''),text,correct:0,
-  choices:[color,other].flatMap(c=>[shape,1-shape].map(s=>({
-    label:(s?'Cuadrado ':'Círculo ')+c,art:[colors[c][s]],layout:'single'
-  })))
-}));
+  ['blanco','azul',0,'El círculo es blanco.'],['naranja','amarillo',0,'El círculo es naranja.'],
+  ['rojo','azul',2,'La figura roja es un triángulo.',0],
+  ['amarillo','morado',2,'El triángulo es amarillo.',3],
+  ['verde','naranja',2,'Busca el triángulo verde.',1],
+  ['azul','amarillo',2,'La figura azul es un triángulo.',1],
+  ['morado','verde',2,'El triángulo es morado.',3],
+  ['blanco','azul',2,'Hay un triángulo blanco.',0],
+  ['rojo','amarillo',3,'Busca la estrella roja.',2],
+  ['amarillo','verde',3,'La figura amarilla es una estrella.',0],
+  ['verde','morado',3,'La estrella es verde.',1],
+  ['azul','rojo',3,'Hay una estrella azul.',2],
+  ['morado','rojo',3,'La estrella es morada.',2],
+  ['blanco','negro',3,'La figura blanca es una estrella.',1]
+].map(([color,other,shape,text,alternate=1-shape])=>{
+  const adjective=(word,subject)=>subject===3?word.replace(/o$/,'a'):word;
+  return {
+    id:'forma-'+shape+'-'+color.normalize('NFD').replace(/\p{M}/gu,''),text,correct:0,group:shape,
+    choices:[color,other].flatMap(c=>[shape,alternate].map(s=>({
+      label:shapeNames[s]+' '+adjective(c,s),art:[s+':'+c],layout:'figure',shape:s,color:c
+    })))
+  };
+});
 
 const figures={
   rana:['🐸','Rana'],gato:['🐱','Gato'],perro:['🐶','Perro'],pirata:['🏴‍☠️','Pirata'],

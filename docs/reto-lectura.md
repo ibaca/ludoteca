@@ -4,7 +4,7 @@
 
 ## Diseñar una frase y cuatro dibujos
 
-- **Nivel 1:** atributo y objeto, como «El círculo es rojo». Las otras opciones conservan el color, la forma o ninguno de los dos.
+- **Nivel 1:** atributo y objeto, como «El círculo es rojo». Las otras opciones conservan el color, la forma o ninguno de los dos. Círculo, cuadrado, triángulo y estrella comparten el mismo estilo vectorial y la misma paleta: no se puede descartar un dibujo por parecer un emoji distinto. Los ítems se agrupan por la forma correcta y cada ronda recorre las familias disponibles antes de repetirlas. Mezcla frases que nombran primero el color con otras que nombran primero la forma.
 - **Nivel 2:** quien lleva qué, o posición espacial. Invierte uno o ambos elementos para que localizar una sola palabra no baste.
 - **Nivel 3:** interpreta el orden, la negación o un contraste. Conserva una alternativa que invierta la relación y evita vocabulario difícil o historias largas.
 - En `src/speed-content.js`, conserva IDs estables para que se puedan reanudar las rondas. Comprueba en una pasada distinta que los cuatro dibujos se distinguen sin texto y que solo uno encaja con la frase entera, también cuando el orden visual cambia. Cada dibujo tiene un nombre accesible. Evita meter cálculo en el reto cronometrado: comparar resultados mezclaría leer y operar con números.

@@ -8,10 +8,10 @@ import {countWords} from '../src/metrics.js';
 
 test('banks provide short, single sentences and four visually distinct, labelled options',()=>{
   const questions=game.levels.flatMap(level=>level.items);
-  assert.equal(questions.length,48);
+  assert.equal(questions.length,60);
   assert.equal(new Set(questions.map(x=>x.id)).size,questions.length);
   for(const level of game.levels){
-    assert.equal(level.items.length,16);
+    assert.equal(level.items.length,level.id==='1'?28:16);
     for(const row of level.items){
       assert.match(row.text,/^[A-ZÁÉÍÓÚ].+\.$/);
       assert.equal(row.text.match(/[.!?]/g).length,1);
@@ -80,4 +80,33 @@ test('one completion after ten, raw mean and adjusted mean remain different',()=
   const profile={speedLastLevel:'3',speedRuns:{'3':state}};
   assert.deepEqual(speedRoute(game,profile),{view:'niveles'});
   assert.deepEqual(speedRoute(game,profile,true),{view:'jugar',key:'3'});
+});
+
+test('each basic puzzle has exactly two matching shapes and two matching colors',()=>{
+  const level=game.levels[0];
+  const words=['círculo','cuadrado','triángulo','estrella'];
+  for(const puzzle of level.items){
+    const {shape,color}=puzzle.choices[puzzle.correct];
+    assert.match(puzzle.text.toLowerCase(),new RegExp(words[shape]));
+    assert.match(puzzle.text.toLowerCase(),new RegExp(color.replace(/o$/,'[oa]')));
+    assert.equal(puzzle.choices.filter(x=>x.shape===shape).length,2,puzzle.id);
+    assert.equal(puzzle.choices.filter(x=>x.color===color).length,2,puzzle.id);
+    assert.equal(puzzle.choices.filter(x=>x.shape===shape&&x.color===color).length,1,puzzle.id);
+  }
+});
+
+test('each basic round mixes all four silhouettes without changing old checkpoints',()=>{
+  const level=game.levels[0];
+  for(const offset of [0,.3,.7,.9999]){
+    const state=startSpeed(level,{},'mix',()=>offset);
+    const groups=state.round.map(turn=>level.items.find(x=>x.id===turn.id).group);
+    assert.deepEqual([...new Set(groups)].sort(),[0,1,2,3]);
+    const [initial,repeat]=[groups.slice(0,4),groups.slice(4,8)];
+    assert.equal(new Set(initial).size,4);
+    assert.equal(new Set(repeat).size,4);
+  }
+  const legacy={...startSpeed(level,{},'old'),round:level.items.slice(0,10).map(item=>({id:item.id,order:[2,0,3,1]})),
+    misses:[3],carry:510};
+  assert.deepEqual(speedState(level,legacy),legacy);
+  assert.equal(level.items[0].choices[3].label,'Cuadrado azul');
 });

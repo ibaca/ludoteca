@@ -1,6 +1,7 @@
 import {buttonClass} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
+import {speedFigure} from './speed-figures.js';
 import {playCelebration} from './celebration.js';
 import {answerSpeed,availableSpeed,canRunSpeed,pauseSpeed,speedLength,startSpeed,speedState,speedSummary} from './speed-engine.js';
 
@@ -33,7 +34,8 @@ export function speedChart(results) {
       (row.misses?'<span class="speed-miss" aria-label=" con reintento" title="Con reintento"> ↻</span>':'')+'</span></li>'
     ).join('')+'</ol></figure>';
 }
-function emojiArt({art,layout}) {
+function emojiArt({art,layout,shape,color}) {
+  if(layout==='figure')return speedFigure(shape,color);
   return '<span class="speed-art speed-art--'+layout+'" aria-hidden="true">'+
     art.map((icon,index)=>(index&&layout==='ordered'?'<span class="speed-arrow">→</span>':'')+'<span>'+icon+'</span>').join('')+'</span>';
 }

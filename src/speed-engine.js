@@ -13,10 +13,28 @@ function shuffled(items,random) {
   }
   return values;
 }
+// When a bank has declared families, cover each available family before repeating it.
+function pickRound(items,random) {
+  if(!items.every(item=>item.group!==undefined))return shuffled(items,random).slice(0,speedLength);
+  const groups=new Map();
+  for(const item of shuffled(items,random)){
+    if(!groups.has(item.group))groups.set(item.group,[]);
+    groups.get(item.group).push(item);
+  }
+  const picked=[];
+  while(picked.length<speedLength){
+    const cycle=shuffled([...groups.values()].filter(items=>items.length>0),random);
+    for(const pool of cycle){
+      picked.push(pool.pop());
+      if(picked.length===speedLength)break;
+    }
+  }
+  return picked;
+}
 export function startSpeed(level,settings,run,random=Math.random) {
   const items=availableSpeed(level,settings);
   if(items.length<speedLength)return null;
-  return {version:1,run,level:level.id,round:shuffled(items,random).slice(0,speedLength).map(item=>({
+  return {version:1,run,level:level.id,round:pickRound(items,random).map(item=>({
     id:item.id,order:shuffled([0,1,2,3],random)
   })),results:[],misses:[],carry:0};
 }

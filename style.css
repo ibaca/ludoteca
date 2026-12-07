@@ -381,3 +381,4 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .speed-bar-track::after {content:"";position:absolute;inset-block:0;inset-inline-start:var(--mean);border-inline-start:2px dashed var(--accent-deep)}
 .speed-miss {color:var(--accent-deep)}
 @media(prefers-reduced-motion:reduce){.speed-fuse>span:first-child {animation:none}}
+.speed-figure-icon {display:block;width:clamp(2.5rem,10vw,3.2rem);height:auto;flex:none}
