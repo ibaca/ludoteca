@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gameScreen,screenFromHash,screenOnLoad,practiceCheckpoint} from '../src/navigation.js';
+import {gameScreen,gameRoute,gamePath,screenFromHash,screenOnLoad,practiceCheckpoint} from '../src/navigation.js';
 import {validPizzaSave} from '../src/pizza.js';
 import {beginLantern,lanternStory,playLantern} from '../src/lantern.js';
 import {branchRoutes} from '../src/catalog.js';
@@ -50,4 +50,15 @@ test('a pinned route reloads its own chapter without touching the free story',()
     ()=>{},profile,()=>{},()=>{},lanternStory,{route,reopen:true}),err=>err===rendered);
   assert.equal(profile.lantern.node,'start');
   assert.equal(profile.branchPreviews.lantern.state,saved);
+});
+
+test('registered game subpages have stable links and a declarative in-game back destination',()=>{
+  const select=gameRoute('dictado/series');
+  const resume=gameRoute('dictado/jugar/frases-punto');
+  assert.equal(gamePath(select.game,select.view,select.key),'dictado/series');
+  assert.equal(gameScreen('dictado/jugar/frases-punto'),true);
+  assert.equal(screenOnLoad('#dictado/series','lectura'),'dictado/series');
+  assert.equal(resume.page.back.view,'series');
+  for(const path of ['dictado/constructor','dictado/series/extra','dictado/jugar','dictado/jugar/bebida','palabras/series'])
+    assert.equal(screenFromHash('#'+path),null,path);
 });

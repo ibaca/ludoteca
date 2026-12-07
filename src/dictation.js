@@ -1,83 +1,153 @@
 import {buttonClass,phaseTrack} from './ui.js';
-import {readingLevelBadge,readingRunMeta} from './reading-level.js';
 import {renderReading} from './reading-format.js';
 import {storyVoice} from './word-audio.js';
 import {practiceEligible} from './catalog.js';
+import {dictationLevels} from './dictation-content.js';
 
-const key='dictationGame';
+const rounds=[4,6,8];
+const levelBadge=level=>'<span class="reading-level-badge">Nivel '+level+'</span>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
-export const availableDictations=(entry,settings)=>entry.packs.filter(pack=>pack.items.every(item=>practiceEligible(item,settings)));
-export const startDictation=(pack,run)=>({version:1,pack:pack.id,item:pack.items[0].id,phase:'write',run});
+const allowedItems=(pack,settings)=>pack.items.filter(item=>practiceEligible(item,settings));
+export const availableDictations=(entry,settings)=>entry.packs.filter(pack=>allowedItems(pack,settings).length>=rounds[0]);
+export function startDictation(pack,run,length=8,settings) {
+  const available=allowedItems(pack,settings);
+  const size=rounds.filter(n=>n<=(rounds.includes(length)?length:8)&&n<=available.length).at(-1);
+  if(!size)return null;
+  const items=available.slice(0,size).map(item=>item.id);
+  return {version:2,pack:pack.id,item:items[0],items,phase:'write',run};
+}
 export function dictationState(entry,saved) {
-  if(saved?.version!==1||typeof saved.run!=='string'||!saved.run||!['write','review','done'].includes(saved.phase))return null;
+  if(![1,2].includes(saved?.version)||typeof saved.run!=='string'||!saved.run||!['write','review','done'].includes(saved.phase))return null;
   const pack=entry.packs.find(pack=>pack.id===saved.pack);
-  if(!pack||!pack.items.some(item=>item.id===saved.item))return null;
-  return {version:1,pack:saved.pack,item:saved.item,phase:saved.phase,run:saved.run};
+  if(!pack)return null;
+  // V1 tandas had exactly four items; a content update must not extend them.
+  const items=saved.version===1?pack.items.slice(0,4).map(item=>item.id):saved.items;
+  if(!Array.isArray(items)||!rounds.includes(items.length)||new Set(items).size!==items.length||
+    items.some(id=>!pack.items.some(item=>item.id===id))||!items.includes(saved.item)||
+    (saved.phase==='done'&&items.at(-1)!==saved.item))return null;
+  return {version:2,pack:saved.pack,item:saved.item,items:[...items],phase:saved.phase,run:saved.run};
 }
 export function advanceDictation(entry,saved) {
   const state=dictationState(entry,saved);
   if(!state||state.phase==='done')return state;
   if(state.phase==='write')return {...state,phase:'review'};
+  const next=state.items[state.items.indexOf(state.item)+1];
+  return next?{...state,phase:'write',item:next}:{...state,phase:'done'};
+}
+const stateFor=(profile,id)=>profile.dictationRuns?.[id]??(profile.dictationGame?.pack===id?profile.dictationGame:null);
+const hasFuture=(profile,id)=>Number(stateFor(profile,id)?.version)>2;
+const canShow=(entry,state,settings)=>{
+  if(!state)return false;
   const pack=entry.packs.find(pack=>pack.id===state.pack);
-  const next=pack.items[pack.items.findIndex(item=>item.id===state.item)+1];
-  return next?{...state,phase:'write',item:next.id}:{...state,phase:'done'};
+  return state.items.every(id=>practiceEligible(pack.items.find(item=>item.id===id),settings));
+};
+export function dictationRoute(entry,profile,reopen=false) {
+  const ids=new Set([profile.dictationLastPack,profile.dictationGame?.pack,...Object.keys(profile.dictationRuns??{})]);
+  for(const key of ids){
+    const state=dictationState(entry,stateFor(profile,key));
+    if(canShow(entry,state,profile.settings)&&(reopen||state.phase!=='done'))return {view:'jugar',key};
+  }
+  return {view:'series'};
 }
-export function hasDictationToResume(entry,profile) {
-  const state=dictationState(entry,profile[key]);
-  return Boolean(state&&state.phase!=='done'&&availableDictations(entry,profile.settings).some(p=>p.id===state.pack));
-}
+export const hasDictationToResume=(entry,profile)=>dictationRoute(entry,profile).view==='jugar';
 
-export function playDictation(root,shell,profile,save,log,entry,reopen=false) {
-  const packs=availableDictations(entry,profile.settings);
-  let state=dictationState(entry,profile[key]);
-  const future=Number(profile[key]?.version)>1;
+export function playDictation(root,shell,profile,save,log,entry,{view,key,openView}) {
+  const settings=profile.settings;
+  let state=dictationState(entry,stateFor(profile,key));
+  const options=profile.dictationOptions??{};
+  let selectedLength=rounds.includes(options.length)?options.length:8;
+  let mastered=options.masteredWords===true;
   const find=id=>root.querySelector('#'+id);
   const bind=(id,fn)=>find(id)?.addEventListener('click',fn);
   const heading=text=>'<h2 id="dictation-title" class="ui-focus-target" tabindex="-1">'+text+'</h2>';
-  function show(content,playing=false) {
+  function show(content,playing=false,focus='dictation-title') {
     shell('<section class="panel dictation-panel"><p class="eyebrow">📝 Dictado con lápiz</p>'+content+'</section>',playing?entry.id:null,true);
-    find('dictation-title').focus({preventScroll:true});
+    find(focus)?.focus({preventScroll:true});
   }
   function keep(next) {
     state=next;
-    profile[key]=next;
-    save();
+    profile.dictationRuns={...profile.dictationRuns,[next.pack]:next};
+    profile.dictationLastPack=next.pack;
+    if(next.phase==='done')log('dictado.completed',{pack:next.pack,run:next.run});
+    else save();
   }
-  function menu() {
-    show(heading('Prepara papel y lápiz')+
-      '<p>Escucha, escribe una palabra o frase y luego compárala con el modelo. Sin prisa y sin nota.</p>'+
-      (future?'<p>Hay un dictado guardado con una versión más reciente. Actualiza Ludoteca para no perder ese progreso.</p>':
-       !packs.length?'<p>No hay dictados disponibles con los filtros de Familia. El progreso anterior sigue guardado.</p>':
-       '<ul class="dictation-packs">'+packs.map(pack=>'<li>'+
-         '<div>'+readingLevelBadge(pack.level)+button('dictation-pack-'+pack.id,esc(pack.icon+' '+pack.title),'tonal')+'</div>'+
-         '<small>'+pack.items.length+(pack.level===1?' palabras':' frases')+'</small></li>').join('')+'</ul>')+
-      '<details><summary>Para quien acompaña</summary><p>Deja que compare primero. Si necesita ayuda, usa la pista y elegid solo un detalle para corregir. Puede volver a escribir esa palabra una vez, sin borrar el primer intento.</p></details>');
-    for(const pack of packs)bind('dictation-pack-'+pack.id,()=>{
-      keep(startDictation(pack,crypto.randomUUID()));
-      render();
+  function menu({focus,openLevel=1}={}) {
+    const resume=pack=>dictationState(entry,stateFor(profile,pack.id));
+    const option=pack=>{
+      const saved=resume(pack);
+      const n=allowedItems(pack,settings).length;
+      const size=rounds.filter(value=>value<=selectedLength&&value<=n).at(-1);
+      const paused=saved&&saved.phase!=='done';
+      const supported=!hasFuture(profile,pack.id);
+      const playable=supported&&(paused?canShow(entry,saved,settings):Boolean(size));
+      const progress=paused?(saved.items.indexOf(saved.item)+1)+' de '+saved.items.length:
+        ((size??0)+' '+dictationLevels[pack.level].unit);
+      const label=esc(pack.icon+' '+(paused?'Retomar: ':'')+pack.title);
+      return '<li>'+button('dictation-pack-'+pack.id,label,'tonal',playable?'':'disabled')+
+        '<small>'+(!supported?'Guardado en una versión más reciente':paused?(playable?'En curso · '+progress:'En pausa por los filtros de Familia'):
+          size?progress+(saved?.phase==='done'?' · Ya revisado':''):'No disponible con estos filtros')+'</small></li>';
+    };
+    show(heading('Elige un dictado')+
+      '<p>Prepara papel y lápiz. Puedes empezar por el nivel que quieras.</p>'+
+      '<label for="dictation-length">Tamaño de las tandas nuevas</label><select id="dictation-length">'+
+      rounds.map(n=>'<option value="'+n+'"'+(n===selectedLength?' selected':'')+'>'+n+' palabras o frases</option>').join('')+
+      '</select><p class="muted">No cambia los dictados empezados. Con filtros, la tanda puede ser más corta.</p>'+
+      '<div class="dictation-levels">'+dictationLevels.map(level=>
+        '<details class="dictation-level"'+(openLevel===level.id?' open':'')+' id="dictation-level-'+level.id+'">'+
+        '<summary>'+levelBadge(level.id)+' <strong>'+esc(level.title)+'</strong>'+
+        (level.id===0&&mastered?' <span class="level-pill">✓ Ya lo domina</span>':'')+'</summary>'+
+        '<p>'+esc(level.description)+'</p>'+
+        (level.id===0?button('dictation-mastered',mastered?'Quitar marca de dominio':'Marcar nivel 0 como dominado','quiet',
+         'aria-pressed="'+mastered+'"')+'<p class="muted">La marca no cuenta como dictado revisado ni bloquea la práctica.</p>':'')+
+        '<ul class="dictation-packs">'+entry.packs.filter(pack=>pack.level===level.id).map(option).join('')+'</ul></details>').join('')+'</div>'+
+      '<details><summary>Para quien acompaña</summary><p>Deja que compare primero. Si necesita ayuda, usa la pista y elegid solo un detalle para corregir. Puede volver a escribir esa palabra una vez, sin borrar el primer intento.</p></details>',false,focus);
+    const writeOptions=update=>{profile.dictationOptions={...profile.dictationOptions,...update};save();};
+    find('dictation-length').addEventListener('change',event=>{
+      const size=Number(event.target.value);
+      if(!rounds.includes(size))return;
+      selectedLength=size;
+      writeOptions({length:size});
+      const opened=root.querySelector('.dictation-level[open]')?.id;
+      menu({focus:'dictation-length',openLevel:opened?Number(opened.at(-1)):1});
+    });
+    bind('dictation-mastered',()=>{
+      mastered=!mastered;
+      writeOptions({masteredWords:mastered});
+      menu(mastered?{focus:'dictation-title',openLevel:1}:{focus:'dictation-mastered',openLevel:0});
+    });
+    for(const pack of entry.packs)bind('dictation-pack-'+pack.id,()=>{
+      const saved=resume(pack);
+      if(saved&&saved.phase!=='done'){profile.dictationLastPack=pack.id;save();}
+      else {
+        const next=startDictation(pack,crypto.randomUUID(),selectedLength,settings);
+        if(!next)return;
+        keep(next);
+      }
+      openView('jugar',pack.id);
     });
   }
   function advance() {
-    const next=advanceDictation(entry,state);
-    if(next.phase==='done'){
-      state=profile[key]=next;
-      log('dictado.completed',{pack:next.pack,run:next.run});
-    }else keep(next);
+    keep(advanceDictation(entry,state));
     render();
   }
   function render() {
-    const pack=packs.find(pack=>pack.id===state?.pack);
-    if(!pack){menu();return;}
-    if(state.phase==='done'){
-      show(heading('¡Dictado terminado!')+
-        '<p>Has escrito y revisado '+pack.items.length+(pack.level===1?' palabras.':' frases.')+'</p>'+
-        '<div class="row">'+button('dictation-new','Elegir otro dictado','primary')+'</div>');
-      bind('dictation-new',menu);
+    const pack=entry.packs.find(pack=>pack.id===state?.pack);
+    if(!pack||!canShow(entry,state,settings)){
+      show(heading('Este dictado no está disponible')+
+        '<p>Vuelve a elegir una tanda. Si hay un dictado en pausa por los filtros de Familia, su progreso se conserva.</p>');
       return;
     }
-    const index=pack.items.findIndex(item=>item.id===state.item);
-    const item=pack.items[index];
+    const unit=dictationLevels[pack.level].unit;
+    if(state.phase==='done'){
+      show(heading('¡Dictado terminado!')+
+        '<p>Has escrito y revisado '+state.items.length+' '+unit+'.</p>'+
+        '<div class="row">'+button('dictation-new','Elegir otro dictado','primary')+'</div>');
+      bind('dictation-new',()=>openView('series'));
+      return;
+    }
+    const index=state.items.indexOf(state.item);
+    const item=pack.items.find(item=>item.id===state.item);
     const review=state.phase==='review';
     const feedback='<p id="dictation-model" class="story"></p>'+
       '<p>Compara lo que escribiste. Si cambiarías algo, elige un detalle y vuelve a escribir esa parte en el papel.</p>'+
@@ -87,10 +157,10 @@ export function playDictation(root,shell,profile,save,log,entry,reopen=false) {
       '<p id="dictation-audio-status" class="word-status" role="status">'+
       (storyVoice.supported?'':'No hay voz en este navegador. Pide a un adulto que te lo lea.')+'</p>'+
       '<details><summary>Para el adulto: leer en voz alta</summary><p>Lee el texto sin enseñar la pantalla. Repite si te lo piden.</p><p id="dictation-adult-model" class="story"></p></details>';
-    show(readingRunMeta('<span>'+esc(pack.title)+' · '+(index+1)+' de '+pack.items.length+'</span>',pack.level)+
+    show('<div class="reading-run-meta"><span class="dictation-run-title">'+esc(pack.title)+' · '+(index+1)+' de '+state.items.length+'</span>'+levelBadge(pack.level)+'</div>'+
       phaseTrack(['Escucha y escribe','Compara'],review?1:0,'Pasos del dictado')+
       heading(review?'Compara con tu papel':'Escucha y escribe')+(review?feedback:writing)+
-      '<div class="row dictation-actions">'+button('dictation-next',review?(index+1===pack.items.length?'Terminar el dictado':'Siguiente'):'Ya lo he escrito','primary')+
+      '<div class="row dictation-actions">'+button('dictation-next',review?(index+1===state.items.length?'Terminar el dictado':'Siguiente'):'Ya lo he escrito','primary')+
       (review?button('dictation-retry','Volver al dictado'):'')+'</div>',true);
     renderReading(find(review?'dictation-model':'dictation-adult-model'),item.text,profile.reading);
     bind('dictation-next',advance);
@@ -107,6 +177,6 @@ export function playDictation(root,shell,profile,save,log,entry,reopen=false) {
       });
     });
   }
-  if(!future&&(hasDictationToResume(entry,profile)||(reopen&&state?.phase==='done')))render();
+  if(view==='jugar')render();
   else menu();
 }

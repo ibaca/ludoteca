@@ -1,13 +1,13 @@
 import {buttonClass} from './ui.js';
 import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
-import {screenFromHash,screenOnLoad,gameScreen,practiceCheckpoint} from './navigation.js';
+import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,practiceCheckpoint} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
-import {hasDictationToResume,playDictation} from './dictation.js';
+import {hasDictationToResume,dictationRoute,playDictation} from './dictation.js';
 import {playTracing} from './tracing.js';
 import {playWordBuilding} from './word-building.js';
-import {adventureCatalog,activities,adventureCards,gameByScreen,adventureById,readingCatalog,readingItems,readingSkills} from './learning-catalog.js';
+import {adventureCatalog,activities,adventureCards,adventureById,readingCatalog,readingItems,readingSkills} from './learning-catalog.js';
 import {catalogProgress,practiceEligible} from './catalog.js';
 import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
@@ -36,7 +36,8 @@ const formats={
   'read-along':{active:hasReadAlongToResume,allowed:readAlongAvailable,
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen})},
-  dictation:{active:hasDictationToResume,render:(entry,{reopen})=>playDictation(root,shell,db,save,log,entry,reopen)},
+  dictation:{active:hasDictationToResume,defaultView:dictationRoute,
+    render:(entry,options)=>playDictation(root,shell,db,save,log,entry,options)},
   trace:{render:()=>playTracing(root,shell,home,db,save)}
 };
 const activeAdventure=entry=>formats[entry.kind].active?.(entry,db);
@@ -68,8 +69,8 @@ function renderScreen(name,id=household.activeProfile) {
   if(name==='crear-perfil'){db=null;editProfile();return;}
   if(!db){choose();return;}
   if(name==='lectura'){resumePractice(true);return;}
-  const game=gameByScreen(name);
-  if(game){launchEntry(game,undefined,true);return;}
+  const page=gameRoute(name);
+  if(page){launchEntry(page.game,undefined,true,page);return;}
   if(name==='familia'){panel();return;}
   if(name==='mapa'){storyMap(db.mapSection);return;}
   if(name==='mundo'){changeWorld();return;}
@@ -115,6 +116,9 @@ function shell(html,mode=null,reader=Boolean(mode)) {
   applyReadingStyle(document.body,db?.reading);
   const sound=effects.supported?'<button class="'+buttonClass('quiet','icon')+'" id="effects-toggle" type="button" aria-label="Efectos de sonido"><span aria-hidden="true"></span></button>':'';
   const wordmark='<span aria-hidden="true">✦</span> Ludoteca';
+  const route=gameRoute(screen);
+  const localNav=route?.page?.back?
+    '<nav class="game-local-nav" aria-label="Dentro del juego"><button class="'+buttonClass('quiet','compact')+'" id="game-local-back" type="button"><span aria-hidden="true">‹</span> '+esc(route.page.back.label)+'</button></nav>':'';
   const header=(reader||onHome)&&db
     ? '<header class="game-toolbar">'+(onHome
       ? '<button class="'+buttonClass('quiet','compact')+'" id="profiles" type="button" aria-label="Cambiar perfil">Perfil</button>'
@@ -125,7 +129,8 @@ function shell(html,mode=null,reader=Boolean(mode)) {
     '>No se puede guardar en este navegador. No borres sus datos ni desinstales Ludoteca.</p>';
   const backupNotice=onHome&&profileStore.status.recovered?
     '<p class="muted" role="status">Ludoteca ha abierto una copia anterior de este navegador. Comprueba el progreso.</p>':'';
-  root.innerHTML=header+storageNotice+backupNotice+html;
+  root.innerHTML=header+storageNotice+backupNotice+localNav+html;
+  if(localNav)bind('game-local-back',()=>launchEntry(route.game,undefined,false,{view:route.page.back.view}));
   syncSoundButton();
   bind('effects-toggle',()=>{
     const on=effects.toggle();
@@ -243,7 +248,7 @@ function home() {
   item = null;
   const w=getWorld(db.world);
   const readingSaved=readingToResume();
-  const routeGame=gameByScreen(db.lastGame);
+  const routeGame=gameRoute(db.lastGame)?.game;
   const openPreview=routeGame?.routes&&db.openRoute?.[routeGame.id];
   const cards=adventureCards();
   const optionsFor=group=>{
@@ -297,15 +302,19 @@ function home() {
   bind('start',()=>resumePractice());
   bind('restart-reading',()=>startPractice());
 }
-function launchEntry(entry,route,reopen=false) {
+function launchEntry(entry,route,reopen=false,requested={}) {
   if(!entry)return home();
   if(entry.routes){
     if(reopen)route=entry.routes.find(r=>r.id===db.openRoute?.[entry.id]);
     db.openRoute={...db.openRoute,[entry.id]:route?.id};
   }
   if(entry.preference)db[entry.preference]=entry.level;
-  setScreen(entry.screen);
-  formats[entry.kind].render(entry,{route,map:()=>storyMap(entry.id),reopen});
+  const format=formats[entry.kind];
+  const target=requested.view?requested:format.defaultView?.(entry,db,reopen)??{};
+  const path=gamePath(entry,target.view,target.key);
+  setScreen(path);
+  const openView=(view,key)=>{if(gameRoute(gamePath(entry,view,key)))launchEntry(entry,undefined,false,{view,key});};
+  format.render(entry,{route,map:()=>storyMap(entry.id),reopen,view:target.view,key:target.key,openView});
 }
 const personalizedReadings=()=>readingCatalog(db.cast);
 const readingSlot=()=>manualReading?'single':'practice';

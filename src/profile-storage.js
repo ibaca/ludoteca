@@ -97,7 +97,7 @@ function mergeProfile(base,local,remote){
     if(key==='model'||key==='playTime')return addCounters(from,to,other);
     if(key==='traceStars')return patchFields(from??{},to,other??{},(_key,_from,b,c)=>Math.max(b,c??0));
     if(key==='readingGames')return patchFields(from??{},to,other??{},(_key,a,b,c)=>mergeCheckpoint(a,b,c));
-    if(['reading','settings','openRoute','branchPreviews'].includes(key))return patchFields(from??{},to,other??{});
+    if(['reading','settings','openRoute','branchPreviews','dictationRuns','dictationOptions'].includes(key))return patchFields(from??{},to,other??{});
     return to;
   });
 }

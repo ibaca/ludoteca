@@ -1,12 +1,24 @@
-import {learningGames} from './learning-catalog.js';
-const games=['lectura',...learningGames.map(entry=>entry.screen)];
-const screens=['inicio','perfiles','familia','mapa','mundo','perfil','ajustar-letra','crear-perfil',...games];
+import {gameByScreen} from './learning-catalog.js';
+
+const screens=['inicio','perfiles','familia','mapa','mundo','perfil','ajustar-letra','crear-perfil','lectura'];
+export function gameRoute(path) {
+  const [base,view,key,...extra]=String(path).split('/');
+  const game=gameByScreen(base);
+  if(!game||extra.length)return null;
+  if(view===undefined)return {game,view:null,key:null};
+  const page=Object.hasOwn(game.views??{},view)?game.views[view]:null;
+  if(!page||(page.keys?!page.keys.includes(key):key!==undefined))return null;
+  return {game,view,key:key??null,page};
+}
+export function gamePath(game,view,key) {
+  return [game.screen,view,key].filter(part=>part!=null).join('/');
+}
 export function screenFromHash(hash) {
   const name=String(hash).replace(/^#/,'');
-  return screens.includes(name)?name:null;
+  return screens.includes(name)||gameRoute(name)?name:null;
 }
 export function gameScreen(name) {
-  return games.includes(name);
+  return name==='lectura'||Boolean(gameRoute(name));
 }
 export function screenOnLoad(hash,saved) {
   return screenFromHash(hash)??screenFromHash(saved)??'perfiles';

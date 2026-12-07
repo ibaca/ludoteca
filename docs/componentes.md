@@ -20,3 +20,7 @@ Ejemplo: en una plantilla de JS, usa `'<button class="' + buttonClass('primary',
 Si falta una pieza, revisa primero las variantes. Si no alcanza, crea o extiende la pieza en la biblioteca, cubre foco, toque, desactivación y pantalla estrecha; luego úsala en la vista. Guarda las ilustraciones únicas, el dibujo de trazos o una composición especial en su vista, no una copia del sistema de botones. Las pruebas detectan botones de plantillas que no pasan por la biblioteca y sobrescrituras directas de su apariencia en `style.css`.
 
 Los títulos con `tabindex="-1"` y `.ui-focus-target` se pueden enfocar por código al navegar para anunciar el cambio sin mostrar un marco de botón. Esto no quita el foco visible de botones ni campos al pasar con Tab.
+
+## Navegación dentro de un juego
+
+**Inicio** en la cabecera siempre vuelve a la Ludoteca. Para una pantalla interna con selector propio, declara sus subvistas en el descriptor de catálogo (`views`), los identificadores válidos (`keys`, si hacen falta) y el destino `back: {view, label}` en la subvista. La cabecera compartida dibuja esa vuelta por debajo de la principal; no inventes un botón por cada motor. Usa `openView` para cambiar de vista: la URL, el historial y «Volver a la partida» se resuelven desde la misma tabla. No escribas acciones de juego en el hash ni empieces una partida como efecto de pulsar Atrás o recargar. Guarda los checkpoints por separado antes de navegar.
