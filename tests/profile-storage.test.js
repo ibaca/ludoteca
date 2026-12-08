@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {initial} from '../src/engine.js';
 import {openProfileStore,storageKey,backupKey,legacyProfileKey} from '../src/profile-storage.js';
 
+import {withoutSpeedRound} from '../src/speed-history-removal.js';
+import {speedLevels} from '../src/speed-content.js';
+import {startSpeed} from '../src/speed-engine.js';
+
 const v1Key='ludoteca-v1';
 const stamp=1796544000000;
 const fixture=()=>({
@@ -179,4 +183,37 @@ test('a late scroll update from another tab does not roll back a newer reading s
   second.household.profiles[0].readingGames.practice.scroll=50;
   assert.equal(second.save(),true);
   assert.deepEqual(openProfileStore(storage).household.profiles[0].readingGames.practice,a);
+});
+
+test('removing a test round updates history and best without touching a newer or other profile',()=>{
+  const level=speedLevels.at(-1), id=level.id;
+  const run=(run,ms)=>({...startSpeed(level,{maxWords:100,avoid:''},run,()=>0.5),
+    results:Array.from({length:10},()=>({ms,misses:0}))});
+  const event=(run,mean)=>({type:'speed.completed',at:stamp,level:id,run,mean,first:10});
+  const clean=fixture(), profile=clean.profiles[0];
+  const testRun=run('test',300);
+  const real=event('real',2000), trial=event('test',300), other=profile.events[0];
+  profile.events.push(real,trial,trial);
+  profile.speedResults={[id]:testRun};
+  profile.speedRuns={[id]:testRun};
+  profile.speedBests={[id]:{run:'test',mean:300}};
+  clean.profiles.push({...profile,id:'other'});
+  const storage=memory({[storageKey]:json({...clean,version:3})});
+  const here=openProfileStore(storage), there=openProfileStore(storage);
+  const thisProfile=here.household.profiles[0], thatProfile=there.household.profiles[0];
+  thatProfile.speedRuns[id]=startSpeed(level,{maxWords:100,avoid:''},'in-progress',()=>0.5);
+  thatProfile.events.push(event('concurrent',1500));
+  assert.equal(there.save(),true);
+  Object.assign(thisProfile,withoutSpeedRound(thisProfile,level,'test'));
+  assert.equal(thisProfile.speedBests[id].run,'real');
+  assert.equal(here.save(),true);
+  thatProfile.events.push({...other,at:stamp+1});
+  assert.equal(there.save(),true);
+  const [saved,unaffected]=openProfileStore(storage).household.profiles;
+  assert.deepEqual(saved.events,[other,real,event('concurrent',1500),{...other,at:stamp+1}]);
+  assert.equal(saved.speedBests[id].run,'concurrent');
+  assert.equal(saved.speedRuns[id].run,'in-progress');
+  assert.equal(saved.speedResults[id],undefined);
+  assert.equal(unaffected.speedBests[id].run,'test');
+  assert.equal(unaffected.events.length,4);
 });

@@ -393,10 +393,28 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 
 .reading-history-group{margin:.65rem 0;border:1px solid var(--line,#d7dce4);border-radius:.7rem;padding:.65rem .85rem}
 .reading-history-group summary{cursor:pointer;font-weight:650}
-.reading-trend{margin:1rem 0}
-.reading-trend .speed-chart li{grid-template-columns:minmax(5.2rem,30%) minmax(0,1fr) max-content;gap:.45rem;align-items:center;margin-block:.15rem}
-.reading-trend time,.reading-entries time{font-size:.875rem}
-.reading-trend .speed-bar-track{height:.8rem;border-radius:.35rem}
+.reading-overview{margin:1rem 0 1.25rem;padding:.8rem clamp(.35rem,2vw,1.1rem);border:1px solid var(--line);border-radius:.9rem}
+.reading-overview figcaption{display:grid;gap:.22rem}
+.reading-overview figcaption span,.reading-overview p,.reading-legend,.reading-entries time{font-size:.875rem}
+.reading-timeline{display:block;width:100%;max-width:38rem;margin:.5rem auto 0}
+.reading-timeline text{font:16px system-ui,sans-serif;fill:currentColor}
+.reading-gridline,.reading-trendline{fill:none;stroke-width:1;vector-effect:non-scaling-stroke}
+.reading-gridline{stroke:var(--line)}
+.reading-trendline{stroke:var(--accent-deep);stroke-opacity:.55;stroke-width:1.75;stroke-linejoin:round}
+.reading-series-0{--series:#008081}
+.reading-series-1{--series:#2f5fc2}
+.reading-series-2{--series:#8045ac}
+.reading-series-3{--series:#a14d16}
+.reading-series-4{--series:#327b35}
+.reading-series-5{--series:#b52861}
+.reading-timeline circle{fill:var(--series);stroke:#fff;stroke-width:1}
+.reading-legend{display:flex;flex-wrap:wrap;gap:.35rem .85rem;list-style:none;padding:0;margin:.15rem 0 .45rem}
+.reading-legend li{display:flex;align-items:center;gap:.36rem}
+.reading-legend span{width:.65rem;height:.65rem;border-radius:50%;background:var(--series)}
+.reading-overview p{margin:.4rem 0 0}
+.reading-entry{display:flex;align-items:center;justify-content:space-between;gap:.25rem .6rem;flex-wrap:wrap}
+.reading-entry>div{flex:1 1 11rem}
+.reading-entry time,.reading-pace{display:block}
+.reading-pace{font-variant-numeric:tabular-nums}
 .reading-entries{padding-inline-start:1.35rem}
 .reading-entries li{padding-block:.35rem;overflow-wrap:anywhere}
-.reading-entries li>time{display:block}

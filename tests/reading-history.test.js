@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nextReadingLevel,roundHistory,roundHistoryMarkup,readingSamples,visibleReadingClock} from '../src/reading-history.js';
+import {nextReadingLevel,roundHistory,roundHistoryMarkup,readingSamples,speedRoundWords,visibleReadingClock} from '../src/reading-history.js';
 import {speedLevels} from '../src/speed-content.js';
+import {countWords} from '../src/metrics.js';
+import {startSpeed} from '../src/speed-engine.js';
 
 const at=new Date(2026,11,8,15,0).getTime();
 const round=(level,run,mean,first,fields={})=>({type:'speed.completed',at,level,run,mean,first,...fields});
@@ -45,4 +47,27 @@ test('reading timer excludes hidden intervals, is one-shot and lets abandoned re
   assert.equal(abandoned.finish(),null);
   assert.equal(readingSamples({events:[{type:'reading.timed',at,mode:'practice',ms:2100,words:5},
     {type:'reading.timed',at,mode:'not-a-game',ms:2100,words:5},round('1','x',5000,10)]}).length,1);
+});
+
+test('one chronological chart divides round time by actual words across levels',()=>{
+  const [shapes,scenes,,,paragraphs,words]=speedLevels;
+  const snapshot=startSpeed(shapes,{maxWords:100,avoid:''},'saved',()=>0.5);
+  snapshot.results=Array.from({length:10},()=>({ms:2000,misses:0}));
+  const sum=snapshot.round.reduce((n,{id})=>n+countWords(shapes.items.find(i=>i.id===id).text),0);
+  assert.equal(speedRoundWords(shapes,snapshot),sum);
+  const profile={speedResults:{1:snapshot},events:[
+    round('5','latest',10000,10,{at:at+86400000,total:100000,words:100,adjusted:25000}),
+    round('palabras','words',1500,9,{at:at-86400000,adjusted:3000}),
+    round('1','saved',2000,10),
+    round('2','older',3000,10,{at:at-100000000})]};
+  assert.equal(roundHistory(profile,words)[0].words,10);
+  assert.equal(roundHistory(profile,shapes)[0].words,sum);
+  assert.equal(roundHistory(profile,scenes)[0].words,null);
+  const markup=roundHistoryMarkup(profile,[shapes,scenes,paragraphs,words],'all',{allowDelete:true});
+  assert.equal((markup.match(/<svg /g)??[]).length,1);
+  assert.equal((markup.match(/<circle /g)??[]).length,3);
+  assert.match(markup,/<circle[^>]*><title>Palabras[^<]*1,5 s\/palabra<\/title>.*<title>Nivel 1[^<]*<\/title>.*<title>Nivel 5[^<]*· 1 s\/palabra<\/title>/);
+  assert.match(markup,/Sin recuento de palabras/);
+  assert.equal((markup.match(/data-delete-reading=/g)??[]).length,4);
+  assert.doesNotMatch(roundHistoryMarkup(profile,[words]),/data-delete-reading=/);
 });

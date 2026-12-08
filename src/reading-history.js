@@ -1,7 +1,12 @@
 import {countWords} from './metrics.js';
-import {hasRetiredTurns,speedLength,speedState} from './speed-engine.js';
+import {hasRetiredTurns,speedItem,speedLength,speedState} from './speed-engine.js';
+
+import {buttonClass} from './ui.js';
 
 export const readingSeconds=ms=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(ms/1000)+' s';
+const chartSeconds=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
+const chartDate=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',year:'2-digit'});
+const chartTime=new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit'});
 const dateLabel=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function inPeriod(at,period,now) {
@@ -9,10 +14,18 @@ function inPeriod(at,period,now) {
     at>=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(period==='week'?6:0)).getTime());
 }
 
+const levelLabel=level=>level.unit?'Palabras':'Nivel '+level.id;
+const validWordTotal=words=>Number.isSafeInteger(words)&&words>=speedLength;
+export function speedRoundWords(level,state) {
+  if(level.unit==='palabra')return speedLength;
+  if(!state||hasRetiredTurns(level,state))return null;
+  const counts=state.round.map(({id})=>countWords(speedItem(level,id)?.text));
+  return counts.length===speedLength&&counts.every(n=>n>0)?counts.reduce((a,b)=>a+b,0):null;
+}
 export function roundHistory(profile,level,period='all',now=new Date()) {
   const snapshots=[profile.speedResults?.[level.id],profile.speedRuns?.[level.id]]
     .map(state=>speedState(level,state)).filter(state=>state?.results.length===speedLength);
-  const snapshotTurns=new Map(snapshots.map(state=>[state.run,state.results]));
+  const byRun=new Map(snapshots.map(state=>[state.run,state]));
   const known=new Map(snapshots.map(state=>[state.run,hasRetiredTurns(level,state)?'anterior':level.edition??'actual']));
   const unique=new Map();
   for(const event of profile.events??[]){
@@ -21,9 +34,11 @@ export function roundHistory(profile,level,period='all',now=new Date()) {
       !Number.isInteger(event.first)||event.first<0||event.first>speedLength||!inPeriod(event.at,period,now))continue;
     const comparable=(event.edition??known.get(event.run)??(level.edition?'anterior':'actual'))===(level.edition??'actual');
     const total=Number.isFinite(event.total)&&event.total>=0?event.total:event.mean*speedLength;
-    const turns=event.turns??snapshotTurns.get(event.run);
+    const snapshot=byRun.get(event.run);
+    const turns=event.turns??snapshot?.results;
+    const words=validWordTotal(event.words)?event.words:speedRoundWords(level,snapshot);
     const validTurns=Array.isArray(turns)&&turns.length===speedLength&&turns.every(turn=>Number.isInteger(turn?.ms)&&turn.ms>=0&&turn.ms<=3600000&&Number.isInteger(turn.misses)&&turn.misses>=0&&turn.misses<=3);
-    if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,first:event.first,comparable,
+    if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,first:event.first,comparable,words,
       ...(validTurns?{turns}:{})});
   }
   return [...unique.values()].sort((a,b)=>a.at-b.at);
@@ -69,27 +84,49 @@ export function readingSamples(profile,period='all',now=new Date()) {
     .sort((a,b)=>b.at-a.at);
 }
 
-function trend(rows) {
-  const recent=rows.filter(row=>row.comparable).slice(-12);
-  if(!recent.length)return '';
-  const max=Math.max(1000,...recent.map(row=>row.mean));
-  return '<figure class="reading-trend"><figcaption>Media por reto · '+recent.length+' últimas rondas comparables</figcaption>'+
-    '<ol class="speed-chart" aria-label="De la ronda más antigua a la más reciente">'+recent.map(row=>
-      '<li><time datetime="'+new Date(row.at).toISOString()+'">'+esc(dateLabel.format(row.at))+'</time>'+
-      '<span class="speed-bar-track" aria-hidden="true"><span class="speed-bar" style="--bar:'+((row.mean/max)*100).toFixed(2)+'%"></span></span>'+
-      '<span>'+readingSeconds(row.mean)+'</span></li>').join('')+'</ol></figure>';
+function trend(groups) {
+  const points=groups.flatMap(([level,rows],group)=>rows.filter(row=>row.words).map(row=>
+    ({row,level,group,pace:row.total/row.words/1000}))).sort((a,b)=>a.row.at-b.row.at);
+  if(!points.length)return '<p>No hay rondas con recuento de palabras para dibujar aún.</p>';
+  const first=points[0].row.at,last=points.at(-1).row.at;
+  const x=at=>last===first?215:52+326*(at-first)/(last-first);
+  const axisDate=timestamp=>chartDate.format(first)===chartDate.format(last)&&first!==last?chartTime.format(timestamp):chartDate.format(timestamp);
+  const max=points.reduce((value,point)=>Math.max(value,point.pace),0.4);
+  const scale=10**Math.floor(Math.log10(max/4));
+  const step=[1,2,2.5,5,10].find(n=>n*scale>=max/4)*scale;
+  const y=pace=>144-124*pace/(4*step);
+  const hasGroup=new Set(points.map(point=>point.group));
+  return '<figure class="reading-overview"><figcaption><strong>Ritmo a lo largo del tiempo</strong><span>Segundos por palabra · Menos es más rápido</span></figcaption>'+
+    '<svg class="reading-timeline" viewBox="0 0 400 178" role="img" aria-label="Segundos por palabra en '+points.length+
+    (points.length===1?' ronda':' rondas')+'. Los valores exactos aparecen en el historial.">'+
+    [0,1,2,3,4].map(tick=>{
+      const pos=y(tick*step);
+      return '<path class="reading-gridline" d="M52 '+pos+'H378"/><text x="45" y="'+(pos+4)+'" text-anchor="end">'+chartSeconds.format(tick*step)+'</text>';
+    }).join('')+
+    (points.length>1?'<polyline class="reading-trendline" points="'+points.map(({row,pace})=>x(row.at)+','+y(pace)).join(' ')+'"/>':'')+
+    points.map(({row,pace,level,group})=>'<circle class="reading-series-'+group+'" cx="'+x(row.at)+'" cy="'+y(pace)+'" r="5"><title>'+
+      esc(levelLabel(level)+' · '+dateLabel.format(row.at)+' · '+chartSeconds.format(pace)+' s/palabra')+'</title></circle>').join('')+
+    (first===last?'<text x="215" y="169" text-anchor="middle">'+chartDate.format(first)+'</text>':
+      '<text x="52" y="169">'+axisDate(first)+'</text><text x="378" y="169" text-anchor="end">'+axisDate(last)+'</text>')+
+    '</svg><ul class="reading-legend" aria-label="Niveles">'+groups.map(([level],i)=>hasGroup.has(i)?
+      '<li><span class="reading-series-'+i+'" aria-hidden="true"></span>'+esc(levelLabel(level))+'</li>':'').join('')+'</ul>'+
+    '<p class="muted">Cada punto es una ronda. Cuenta leer y elegir el dibujo; la dificultad cambia según el nivel.</p></figure>';
 }
-export function roundHistoryMarkup(profile,levels,period='all') {
+export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=false}={}) {
   const groups=levels.map(level=>[level,roundHistory(profile,level,period)]);
   const populated=groups.filter(([,rows])=>rows.length);
   if(!populated.length)return '<p>Aún no hay rondas en este periodo. Termina una en el Reto de lectura para empezar el historial.</p>';
-  return populated.map(([level,rows])=>
-    '<details class="reading-history-group"'+(populated.length===1?' open':'')+'><summary>'+
-      esc(level.unit?level.title:'Nivel '+level.id+' · '+level.title)+' · '+rows.length+(rows.length===1?' ronda':' rondas')+'</summary>'+
-    trend(rows)+'<ol class="reading-entries">'+[...rows].reverse().map(row=>
-      '<li><time datetime="'+new Date(row.at).toISOString()+'">'+esc(dateLabel.format(row.at))+'</time>'+
+  return trend(groups)+populated.map(([level,rows])=>
+    '<details class="reading-history-group" data-reading-level="'+esc(level.id)+'"'+(populated.length===1?' open':'')+'><summary>'+
+      esc(level.unit?level.title:levelLabel(level)+' · '+level.title)+' · '+rows.length+(rows.length===1?' ronda':' rondas')+'</summary>'+
+    '<ol class="reading-entries">'+[...rows].reverse().map(row=>
+      '<li><div class="reading-entry"><div><time datetime="'+new Date(row.at).toISOString()+'">'+esc(dateLabel.format(row.at))+'</time>'+
       '<span>Media: <strong>'+readingSeconds(row.mean)+'</strong> · Total: '+readingSeconds(row.total)+
       ' · '+row.first+' de 10 a la primera'+(row.comparable?'':' · Formato anterior o mixto')+'</span>'+
+      '<small class="reading-pace">'+(row.words?chartSeconds.format(row.total/row.words/1000)+' s/palabra · '+row.words+' palabras':
+        'Sin recuento de palabras')+'</small></div>'+
+      (allowDelete?'<button type="button" class="'+buttonClass('quiet')+'" data-delete-reading="'+esc(row.run)+'" aria-label="'+
+        esc('Borrar ronda de '+levelLabel(level).toLowerCase()+' del '+dateLabel.format(row.at))+'">Borrar</button>':'')+'</div>'+
       (row.turns?'<details><summary>Ver los diez tiempos</summary><ol>'+row.turns.map(turn=>
         '<li>'+readingSeconds(turn.ms)+(turn.misses?' · '+turn.misses+(turn.misses===1?' reintento':' reintentos'):'')+'</li>').join('')+'</ol></details>':'')+
       '</li>').join('')+'</ol></details>').join('');

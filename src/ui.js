@@ -20,24 +20,29 @@ export function sessionActions(actions) {
     (name?' aria-label="'+escapeLabel(name)+'"':'')+(disabled?' disabled':'')+'>'+escapeLabel(label)+'</button>').join('')+'</div>';
 }
 
-export function confirmRestart(root,onRestart,onDismiss=()=>{}) {
-  if(root.querySelector('#restart-dialog'))return;
+export function confirmAction(root,{id,title,note,label,value},onAccept,onDismiss=()=>{}) {
+  if(root.querySelector('#'+id+'-dialog'))return;
   const dialog=root.ownerDocument.createElement('dialog');
   dialog.className='ui-confirm';
-  dialog.id='restart-dialog';
-  dialog.setAttribute('aria-labelledby','restart-title');
-  dialog.setAttribute('aria-describedby','restart-note');
-  dialog.innerHTML='<h2 id="restart-title">¿Empezar de nuevo?</h2>'+
-    '<p id="restart-note">Volverás al primer paso de esta partida. Tus marcas, estrellas y estadísticas se conservan.</p>'+
+  dialog.id=id+'-dialog';
+  dialog.setAttribute('aria-labelledby',id+'-title');
+  dialog.setAttribute('aria-describedby',id+'-note');
+  dialog.innerHTML='<h2 id="'+id+'-title">'+escapeLabel(title)+'</h2>'+
+    '<p id="'+id+'-note">'+escapeLabel(note)+'</p>'+
     '<form method="dialog" class="ui-session-actions">'+
     '<button class="'+buttonClass('secondary','large','block')+'" value="cancel" autofocus>Cancelar</button>'+
-    '<button class="'+buttonClass('primary','large','block')+'" value="restart">Empezar de nuevo</button></form>';
+    '<button class="'+buttonClass('primary','large','block')+'" value="'+escapeLabel(value)+'">'+escapeLabel(label)+'</button></form>';
   dialog.addEventListener('close',()=>{
-    const accepted=dialog.returnValue==='restart';
+    const accepted=dialog.returnValue===value;
     dialog.remove();
-    if(accepted)onRestart();
+    if(accepted)onAccept();
     else onDismiss();
   },{once:true});
   root.append(dialog);
   dialog.showModal();
+}
+export function confirmRestart(root,onRestart,onDismiss=()=>{}) {
+  confirmAction(root,{id:'restart',title:'¿Empezar de nuevo?',
+    note:'Volverás al primer paso de esta partida. Tus marcas, estrellas y estadísticas se conservan.',
+    label:'Empezar de nuevo',value:'restart'},onRestart,onDismiss);
 }

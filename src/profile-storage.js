@@ -1,5 +1,7 @@
 import {createProfile,key as legacyProfileKey} from './profiles.js';
 
+import {applySpeedRemovals} from './speed-history-removal.js';
+
 export {legacyProfileKey};
 export const storageKey='ludoteca-profiles-v3';
 export const backupKey='ludoteca-profiles-v3-backup';
@@ -88,6 +90,14 @@ function mergeCheckpoint(from,to,other){
   return to;
 }
 function mergeProfile(base,local,remote){
+  const removed={...remote.speedRemoved,...local.speedRemoved};
+  if(Object.keys(removed).length){
+    // Compare after exclusions. Removing an old result in this tab must not
+    // overwrite a newer completed or in-progress result from another tab.
+    base=applySpeedRemovals({...base,events:base.events??[],speedRemoved:removed});
+    local=applySpeedRemovals({...local,speedRemoved:removed});
+    remote=applySpeedRemovals({...remote,speedRemoved:removed});
+  }
   return patchFields(base,local,remote,(key,from,to,other)=>{
     if(key==='events'){
       const original=from??[];

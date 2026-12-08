@@ -613,7 +613,7 @@ function panel() {
     card('Tiempo total de partida',duration(n.totalMs),'Incluye tiempo en segundo plano')+
     card('Pistas pedidas',fmt.format(n.hints),n.skips+' lecturas saltadas')+
     '</dl><p class="muted">Las palabras se cuentan en los textos superados, también si se repiten. El tiempo visible no mide la atención.</p></section>'+
-    '<section class="panel"><h3>Ritmo de lectura</h3><p class="muted">Compara rondas del mismo nivel. El reto cuenta leer y elegir el dibujo; no es una prueba de fluidez.</p>'+
+    '<section class="panel"><h3>Ritmo de lectura</h3><p class="muted">El reto cuenta leer y elegir el dibujo; no es una prueba de fluidez.</p>'+
     roundHistoryMarkup(db,speedLevels,period)+'<h4>Tiempos en otros juegos</h4>'+
     '<p class="muted">Desde que aparece el texto hasta que pulsas para seguir. Se muestran aparte y no cuentan para subir de nivel.</p>'+
     readingSamplesMarkup(db,period)+'</section>'+
