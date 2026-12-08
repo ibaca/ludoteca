@@ -2,14 +2,13 @@ import {buttonClass,sessionActions} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {speedFigure} from './speed-figures.js';
+import {nextReadingLevel,readingSeconds as sec,roundHistoryMarkup} from './reading-history.js';
 import {playCelebration} from './celebration.js';
 import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedItem,speedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
-const time=new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
-const sec=ms=>time.format(ms/1000)+' s';
-const badge=level=>'<span class="reading-level-badge">Nivel '+esc(level.id)+'</span>';
+const badge=level=>'<span class="reading-level-badge">'+esc(level.unit?'Palabras':'Nivel '+level.id)+'</span>';
 const savedFor=(entry,profile,id)=>{const level=entry.levels.find(l=>l.id===id);return level?speedState(level,profile.speedRuns?.[id]):null;};
 const canPlay=(level,settings)=>availableSpeed(level,settings).length>=speedLength;
 const completedFor=(entry,profile,id)=>{
@@ -42,13 +41,13 @@ export function speedRoute(entry,profile,reopen=false) {
 }
 export const hasSpeedToResume=(entry,profile)=>speedRoute(entry,profile).view==='jugar';
 
-export function speedChart(results) {
+export function speedChart(results,unit='reto') {
   const {mean}=speedSummary(results);
   const max=Math.max(1000,...results.map(row=>row.ms))*1.07;
   const pos=ms=>(100*ms/max).toFixed(3)+'%';
-  return '<figure class="speed-figure"><figcaption>Tiempos por frase <span>│ Media: '+sec(mean)+'</span></figcaption>'+
+  return '<figure class="speed-figure"><figcaption>Tiempos por '+unit+' <span>│ Media: '+sec(mean)+'</span></figcaption>'+
     '<ol class="speed-chart" style="--mean:'+pos(mean)+'" aria-label="Tiempos sin penalizaciones">'+results.map((row,i)=>
-      '<li><span><span class="sr-only">Frase </span>'+(i+1)+'</span><span class="speed-bar-track" aria-hidden="true">'+
+      '<li><span><span class="sr-only">Reto </span>'+(i+1)+'</span><span class="speed-bar-track" aria-hidden="true">'+
       '<span class="speed-bar" style="--bar:'+pos(row.ms)+'"></span></span><span>'+sec(row.ms)+
       (row.misses?'<span class="speed-miss" aria-label=" con reintento" title="Con reintento"> ↻</span>':'')+'</span></li>'
     ).join('')+'</ol></figure>';
@@ -84,8 +83,9 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     openView('jugar',item.id);
   }
   function menu() {
-    show(heading('Reto de lectura')+'<p>Diez frases, cuatro dibujos. Lee la frase entera y elige. Juegas contra tu propia marca, sin cuenta atrás.</p>'+
-      '<div class="speed-levels">'+entry.levels.map(item=>{
+    show(heading('Reto de lectura')+'<p>Diez retos, cuatro dibujos. Lee el texto entero y elige. No hay cuenta atrás.</p>'+
+      '<div class="row">'+button('speed-history','Ver mi evolución')+'</div>'+
+      '<div class="speed-levels">'+[...entry.levels].sort((a,b)=>Number(Boolean(b.unit))-Number(Boolean(a.unit))).map(item=>{
         const saved=savedFor(entry,profile,item.id);
         const resume=saved&&saved.results.length<speedLength;
         const previous=completedFor(entry,profile,item.id);
@@ -100,9 +100,10 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
         return '<article class="speed-level">'+badge(item)+'<h3>'+esc(item.title)+'</h3><p>'+esc(item.blurb)+'</p>'+
           (resume?'<p class="session-progress">'+saved.results.length+' de 10 resueltas'+(canResume?'':' · En pausa por los filtros de Familia')+'</p>':'')+
           sessionActions(actions)+
-          (!canStart&&!resume?'<p class="session-progress">'+(supported?'No hay diez frases disponibles con los filtros de Familia.':'Actualiza Ludoteca para abrir esta ronda guardada.')+'</p>':'')+'</article>';
+          (!canStart&&!resume?'<p class="session-progress">'+(supported?'No hay diez retos disponibles con los filtros de Familia.':'Actualiza Ludoteca para abrir esta ronda guardada.')+'</p>':'')+'</article>';
       }).join('')+'</div><details><summary>Cómo se cuenta la marca</summary><p>Un fallo añade 2 s, el segundo 4 s más y el tercero 6 s más. Las estrellas premian acertar a la primera.</p>'+
       '<p>La media combina lectura, mirar los dibujos y responder; no mide por separado la velocidad lectora.</p></details>');
+    bind('speed-history',()=>openView('historial'));
     for(const item of entry.levels){
       bind('speed-level-'+item.id,()=>{
         const saved=savedFor(entry,profile,item.id);
@@ -121,22 +122,35 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     if(!hasRetiredTurns(level,state)&&summary.first===speedLength&&(!Number.isFinite(previous?.mean)||summary.mean<previous.mean)){
       profile.speedBests={...profile.speedBests,[bestKey()]:{mean:summary.mean,run:state.run}};
     }
-    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,run:state.run});
+    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,turns:state.results,edition:hasRetiredTurns(level,state)?'anterior':level.edition??'actual',run:state.run});
   }
   function results() {
     const summary=speedSummary(state.results);
     const mixed=hasRetiredTurns(level,state);
     const best=mixed?null:profile.speedBests?.[bestKey()];
+    const unit=level.unit??'reto';
+    const next=entry.levels.find(candidate=>candidate.id===nextReadingLevel(profile,level));
+    const invite=next&&canPlay(next,profile.settings);
     show(badge(level)+heading('¡Ronda completa!')+
       '<p class="speed-stars" aria-label="'+summary.stars+' de 3 estrellas">'+ '⭐'.repeat(summary.stars)+'</p>'+
       '<p><strong>'+summary.first+' de 10</strong> a la primera</p>'+
-      '<dl class="metrics-grid"><div class="metric-card"><dt>Tiempo medio por frase</dt><dd>'+sec(summary.mean)+'</dd></div>'+
+      '<dl class="metrics-grid"><div class="metric-card"><dt>Tiempo medio por '+unit+'</dt><dd>'+sec(summary.mean)+'</dd></div>'+
+      '<div class="metric-card"><dt>Tiempo total de la ronda</dt><dd>'+sec(summary.total)+'</dd></div>'+
       '<div class="metric-card"><dt>Media con penalizaciones</dt><dd>'+sec(summary.adjusted)+'</dd></div></dl>'+
       (Number.isFinite(best?.mean)?'<p><strong>'+(best.run===state.run?'🏅 Tu mejor marca sin fallos: ':'Tu mejor marca sin fallos: ')+'</strong>'+sec(best.mean)+'</p>':'')+
       '<div class="row">'+button('speed-again',view==='resultado'&&savedFor(entry,profile,key)?.results.length<speedLength?'Continuar partida':'Volver a jugar','primary',canPlay(level,profile.settings)?'':'disabled')+'</div>'+
-      speedChart(state.results)+
+      (invite?'<p>Ya tienes dos buenas rondas a este ritmo. ¿Probamos el siguiente nivel?</p><div class="row">'+button('speed-next','Probar nivel '+esc(next.id))+'</div>':'')+
+      '<div class="row">'+button('speed-history','Ver mi evolución','quiet')+'</div>'+
+      speedChart(state.results,unit)+
       (mixed?'<p class="session-progress">Esta ronda incluye frases de la versión anterior. Sus tiempos se conservan, pero no se comparan con el reto de tres pistas.</p>':'')+
       '<p class="muted">El tiempo incluye leer, mirar los dibujos y tocar. No cuenta cuando el juego está pausado. ↻ indica un reintento.</p>');
+    bind('speed-history',()=>openView('historial'));
+    bind('speed-next',()=>{
+      const saved=savedFor(entry,profile,next.id);
+      if(saved&&saved.results.length<speedLength&&canRunSpeed(next,saved,profile.settings))openView('jugar',next.id);
+      else if(saved&&saved.results.length<speedLength)openView('niveles');
+      else start(next);
+    });
     bind('speed-again',()=>{
       const current=savedFor(entry,profile,key);
       if(view==='resultado'&&current&&current.results.length<speedLength)openView('jugar',key);
@@ -151,11 +165,11 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     if(state.results.length===speedLength){results();if(spark)playCelebration(find('speed-title'));return;}
     const turn=state.round[state.results.length];
     const item=speedItem(level,turn.id);
-    const meta='<div class="reading-run-meta"><span>Frase '+(state.results.length+1)+' de 10</span>'+badge(level)+'</div>';
+    const meta='<div class="reading-run-meta"><span>Reto '+(state.results.length+1)+' de 10</span>'+badge(level)+'</div>';
     if(!playing){
       const initial=state.results.length===0&&state.carry===0&&!state.misses.length;
       show(meta+heading(initial?'¿Todo listo?':'Reto en pausa')+
-        '<p>El reloj solo corre cuando la frase está a la vista.</p>'+
+        '<p>El reloj solo corre cuando el texto está a la vista.</p>'+
         button('speed-continue',initial?'Empezar':'Continuar','primary'));
       bind('speed-continue',()=>{if(!document.hidden)draw(true);});
       return;
@@ -216,5 +230,6 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     draw();
   }
   else if(view==='resultado'&&state)results();
+  else if(view==='historial')show(heading('Mi evolución')+'<p>Compara rondas del mismo nivel. Los tiempos incluyen elegir el dibujo.</p>'+roundHistoryMarkup(profile,entry.levels));
   else menu();
 }

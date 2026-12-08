@@ -1,3 +1,5 @@
+import {logReadingTime,readingSamplesMarkup,roundHistoryMarkup,visibleReadingClock} from './reading-history.js';
+import {speedLevels} from './speed-content.js';
 import {buttonClass,confirmRestart} from './ui.js';
 import {planRestart} from './session-restart.js';
 import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './reading-level.js';
@@ -37,7 +39,7 @@ const formats={
   },
   'read-along':{active:hasReadAlongToResume,allowed:readAlongAvailable,
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
-  'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen})},
+  'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen,log})},
   dictation:{active:hasDictationToResume,defaultView:dictationRoute,picker:{view:'series',label:'Elegir dictado'},
     render:(entry,options)=>playDictation(root,shell,db,save,log,entry,options)},
   'speed-read':{active:hasSpeedToResume,defaultView:speedRoute,picker:{view:'niveles',label:'Elegir nivel'},render:(entry,options)=>playSpeed(root,shell,db,save,log,entry,options)},
@@ -438,10 +440,15 @@ function next(chosen,restored) {
   const quiz=questionGateMarkup('<h2 tabindex="-1" id="reading-question" class="ui-focus-target reader-question">'+esc(item.question)+'</h2><div class="answers">'+
     answers.map((answer,i)=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><button class="'+buttonClass('quiet','compact')+'" id="hint">💡 Pista</button>');
   const alternative=manualReading?'<button class="'+buttonClass('quiet','compact')+'" id="change-reading">Volver al mapa</button>':canReplace?'<button class="'+buttonClass('quiet','compact')+'" id="change-reading">Cambiar lectura</button>':'';
+  let readingTimer;
   shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p>'+readingRunMeta('<span>'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+'</span>',item.level)+'<div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="ui-focus-target story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+
-    quiz+(alternative?'<div class="row">'+alternative+'</div>':''),'practice');
-  const gate=bindQuestionGate(root,{revealed:questionOpen,onChange:open=>{questionOpen=open;checkpoint();save();}});
+    quiz+(alternative?'<div class="row">'+alternative+'</div>':''),'practice',true,{onLeave:()=>readingTimer?.cancel()});
+  const gate=bindQuestionGate(root,{revealed:questionOpen,onChange:open=>{
+    questionOpen=open;checkpoint();
+    logReadingTime(log,readingTimer,'practice',item.text,item.level,help);save();
+  }});
   enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;checkpoint();save();},db.reading,privateCharacterWords(db.cast));
+  if(!questionOpen&&!restored)readingTimer=visibleReadingClock(document);
   function mark(state) {
     sessionSteps[session]=state;
     root.querySelector('#reading-steps').innerHTML=stepsMarkup(sessionSteps,session);
@@ -606,6 +613,10 @@ function panel() {
     card('Tiempo total de partida',duration(n.totalMs),'Incluye tiempo en segundo plano')+
     card('Pistas pedidas',fmt.format(n.hints),n.skips+' lecturas saltadas')+
     '</dl><p class="muted">Las palabras se cuentan en los textos superados, también si se repiten. El tiempo visible no mide la atención.</p></section>'+
+    '<section class="panel"><h3>Ritmo de lectura</h3><p class="muted">Compara rondas del mismo nivel. El reto cuenta leer y elegir el dibujo; no es una prueba de fluidez.</p>'+
+    roundHistoryMarkup(db,speedLevels,period)+'<h4>Tiempos en otros juegos</h4>'+
+    '<p class="muted">Desde que aparece el texto hasta que pulsas para seguir. Se muestran aparte y no cuentan para subir de nivel.</p>'+
+    readingSamplesMarkup(db,period)+'</section>'+
     '<details class="panel"><summary>Detalle de la práctica (histórico)</summary><p>👍 '+e.likes+' · 👎 '+e.dislikes+'</p><p class="muted">Estimaciones orientativas, no diagnósticas.</p>'+
     Object.entries(db.model).map(([k,s])=>'<p>'+({literal:'Comprensión literal',inference:'Inferencias',vocabulary:'Vocabulario',sequence:'Secuencias'})[k]+': '+
       (s.n?Math.round(s.a/(s.a+s.b)*100)+'% estimado · '+s.n+' observaciones':'Sin evidencia')+'</p>').join('')+'</details>'+

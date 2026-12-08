@@ -1,3 +1,4 @@
+import {logReadingTime,visibleReadingClock} from './reading-history.js';
 import {buttonClass,phaseTrack} from './ui.js';
 import {composeWordSet,wordBuildingSets} from './word-building-content.js';
 import {effects} from './sounds.js';
@@ -66,7 +67,7 @@ export function shouldSpeakWord(state,activated,supported) {
   return activated===true&&supported===true&&state.phase==='build';
 }
 const games=new WeakMap();
-export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=false}={}) {
+export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=false,log=()=>{}}={}) {
   games.get(root)?.();
   const reader=createSpeaker(globalThis.speechSynthesis,globalThis.SpeechSynthesisUtterance);
   const win=root.ownerDocument.defaultView;
@@ -134,13 +135,14 @@ export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=fal
       '</p><article class="story word-build-phrase" id="word-build-phrase"></article>'+sound+audioStatus+
       (state.phase==='result'?'<div class="ui-actions--pair word-build-actions"><button class="'+buttonClass('secondary')+'" id="word-build-repeat" type="button" data-no-tap>Repetir</button>'+
         '<button id="word-build-next" type="button" data-no-tap class="'+buttonClass('primary')+'">Otra palabra</button></div>':'');
+    let readingTimer,assisted=false;
     shell('<section class="word-build">'+
       phaseTrack(['Construir','Leer','Encontrada'],step,'Pasos de la palabra')+
       '<h2 class="ui-focus-target" tabindex="-1">'+titles[step]+'</h2>'+(state.phase==='build'?build:phrase)+
-      '<p class="word-build-status" role="status"></p></section>',null,true);
+      '<p class="word-build-status" role="status"></p></section>',null,true,{onLeave:()=>readingTimer?.cancel()});
     frame=root.querySelector('.word-build');
     if(focus)frame.querySelector('h2').focus({preventScroll:true});
-    on('#word-build-listen',()=>say(word.target));
+    on('#word-build-listen',()=>{assisted=true;say(word.target);});
     if(state.phase==='build'){
       const slots=[...root.querySelectorAll('[data-word-build-slot]')];
       const choices=[...root.querySelectorAll('[data-word-build-tile]')];
@@ -180,12 +182,14 @@ export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=fal
         button.className=buttonClass('tonal','reading','compact')+' word-build-phrase-word';
         button.onclick=()=>{
           if(apply('identify',part)){
+            logReadingTime(log,readingTimer,'words',word.phrase,undefined,assisted);
             render();effects.play('correct');playCelebration(frame.querySelector('h2'));return;
           }
           announce('Busca otra palabra. La que has construido es «'+word.target+'».');
         };
         return button;
       });
+      if(state.phase==='reveal')readingTimer=visibleReadingClock(root.ownerDocument);
       on('#word-build-next',()=>{if(apply('next')){render();speakStart(true);}});
       on('#word-build-repeat',()=>{if(apply('restart')){render();speakStart(true);}});
     }

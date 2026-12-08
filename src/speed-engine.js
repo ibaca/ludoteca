@@ -94,5 +94,5 @@ export function speedSummary(results) {
   const average=fn=>results.length?sum(fn)/results.length:0;
   const first=sum(row=>row.misses===0?1:0);
   const mean=average(row=>row.ms),adjusted=average(row=>row.ms+penaltyMs(row.misses));
-  return {first,mean,adjusted,stars:first===speedLength?3:first>=speedLength-2?2:1,errors:sum(row=>row.misses)};
+  return {first,mean,adjusted,total:sum(row=>row.ms),stars:first===speedLength?3:first>=speedLength-2?2:1,errors:sum(row=>row.misses)};
 }

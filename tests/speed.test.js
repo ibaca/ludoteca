@@ -8,14 +8,14 @@ import {countWords} from '../src/metrics.js';
 
 test('banks provide short, single sentences and four visually distinct, labelled options',()=>{
   const questions=game.levels.flatMap(level=>level.items);
-  assert.equal(questions.length,60);
+  assert.equal(questions.length,104);
   assert.equal(new Set(questions.map(x=>x.id)).size,questions.length);
   for(const level of game.levels){
-    assert.equal(level.items.length,level.id==='1'?28:16);
+    assert.ok(level.items.length>=10);
     for(const row of level.items){
-      assert.match(row.text,/^[A-ZÁÉÍÓÚ].+\.$/);
-      assert.equal(row.text.match(/[.!?]/g).length,1);
-      assert.ok(countWords(row.text)<=12,row.text);
+      assert.match(row.text,/^[A-ZÁÉÍÓÚ]/);
+      assert.equal(row.text.match(/[.!?]/g)?.length??0,level.unit?0:level.id==='4'?2:level.id==='5'?3:1);
+      assert.ok(countWords(row.text)<=(level.unit?1:Number(level.id)>3?15:12),row.text);
       assert.equal(row.choices.length,4);
       assert.equal(new Set(row.choices.map(ch=>ch.art.join('|'))).size,4,row.id);
       assert.equal(new Set(row.choices.map(ch=>ch.label)).size,4);
@@ -41,7 +41,7 @@ test('ten unique phrases, stable shuffled options on reload, and no changing con
   assert.equal(speedState(level,{...state,version:2}),null);
   assert.equal(speedState(level,{...state,misses:[0]}),null);
   assert.equal(screenFromHash('#reto-lectura/jugar/3'),'reto-lectura/jugar/3');
-  assert.equal(screenFromHash('#reto-lectura/jugar/4'),null);
+  assert.equal(screenFromHash('#reto-lectura/jugar/6'),null);
 });
 
 test('penalties escalate, duplicate picks are ignored, and time is kept separately',()=>{
@@ -72,7 +72,7 @@ test('one completion after ten, raw mean and adjusted mean remain different',()=
     state=step.state;
   }
   assert.equal(answerSpeed(level,state,0,100).kind,'ignore');
-  assert.deepEqual(speedSummary(state.results),{first:9,mean:1300,adjusted:1500,stars:2,errors:1});
+  assert.deepEqual(speedSummary(state.results),{first:9,mean:1300,adjusted:1500,total:13000,stars:2,errors:1});
   assert.equal(speedSummary(Array.from({length:10},()=>({ms:24000,misses:0}))).stars,3);
   assert.match(speedChart(state.results),/Media: 1,3 s/);
   assert.match(speedChart(state.results),/--mean:[\d.]+%/);
@@ -148,4 +148,18 @@ test('legacy level 3 preserves resolved times and only replaces pending retired 
   assert.equal(upgradeSpeedRound(level,migrated,{}),migrated);
   const finished={...old,results:Array.from({length:10},()=>({ms:2000,misses:0})),misses:[],carry:0};
   assert.equal(upgradeSpeedRound(level,finished,{}),finished);
+});
+
+test('two and three sentence riddles have an unambiguous three-clue scene',()=>{
+  for(const id of ['4','5']){
+    const level=game.levels.find(x=>x.id===id);
+    for(const row of level.items){
+      const truth=row.choices[row.correct].art;
+      for(const omitted of [0,1,2])
+        assert.equal(row.choices.filter(choice=>truth.every((icon,i)=>i===omitted||choice.art[i]===icon)).length,2);
+    }
+    assert.ok(startSpeed(level,{},'multi'));
+  }
+  assert.equal(screenFromHash('#reto-lectura/jugar/palabras'),'reto-lectura/jugar/palabras');
+  assert.equal(screenFromHash('#reto-lectura/historial'),'reto-lectura/historial');
 });

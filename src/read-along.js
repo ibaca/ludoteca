@@ -1,3 +1,4 @@
+import {logReadingTime,visibleReadingClock} from './reading-history.js';
 import {buttonClass,phaseTrack} from './ui.js';
 import {readingRunMeta} from './reading-level.js';
 import {enableWordAudio,storyVoice} from './word-audio.js';
@@ -87,11 +88,12 @@ export function playReadAlong(root,shell,home,profile,save,log,entry,{map=home,r
       '<div class="row read-along-actions"><button class="'+buttonClass('primary','large','raised')+'" id="read-along-next" type="button"'+(narration?'':' data-no-tap')+'>'+
       (narration?(state.turn===chapter.turns.length-1?(state.index===entry.chapters.length-1?'Terminar el cuento':'Siguiente capítulo'):'Me toca leer'):'Siguiente · Escuchar')+'</button>'+
       (narration&&storyVoice.supported?'<button class="'+buttonClass('secondary','large')+'" id="read-along-voice" type="button" data-no-tap>🔊 Escuchar</button>':'')+'</div>';
+    let readingTimer,assisted=false;
     // Only the art moves; text and controls stay still and always remain usable.
     shell('<section class="read-along"><p class="read-along-book">'+esc(entry.title)+'</p>'+
       '<div class="read-along-scene scene-'+chapter.scene+(autoSpeak||end?' scene-motion':'')+'" aria-hidden="true">'+
       chapter.emoji.map(icon=>'<span>'+icon+'</span>').join('')+'</div>'+
-      phaseTrack(entry.chapters.map((_,i)=>String(i+1)),state.index,'Capítulos')+content+'</section>',end?null:entry.id,true);
+      phaseTrack(entry.chapters.map((_,i)=>String(i+1)),state.index,'Capítulos')+content+'</section>',end?null:entry.id,true,{onLeave:()=>readingTimer?.cancel()});
     if(end){
       bind('read-along-map',map);
       bind('read-along-restart',()=>{profile[key]=state=fresh();save();render();});
@@ -104,8 +106,11 @@ export function playReadAlong(root,shell,home,profile,save,log,entry,{map=home,r
           if(root.querySelector('#read-along-voice').dataset.speaking)storyVoice.stop();
           else speak(voice);
         });
-      }else enableWordAudio(text,child,()=>{},profile.reading);
-      bind('read-along-next',advance);
+      }else{
+        enableWordAudio(text,child,()=>{assisted=true;},profile.reading);
+        readingTimer=visibleReadingClock(root.ownerDocument);
+      }
+      bind('read-along-next',()=>{logReadingTime(log,readingTimer,'turns',child,entry.level,assisted);advance();});
     }
     focus();
     if(autoSpeak&&narration)speak(voice);

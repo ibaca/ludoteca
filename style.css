@@ -390,3 +390,13 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .game-local-nav .ui-button:last-child:not(:first-child){margin-inline-start:auto}
 .speed-art--triple{font-size:clamp(1.05rem,5.9vw,1.9rem)}
 .speed-art--chain{font-size:clamp(1rem,5.2vw,1.7rem);gap:.08em}
+
+.reading-history-group{margin:.65rem 0;border:1px solid var(--line,#d7dce4);border-radius:.7rem;padding:.65rem .85rem}
+.reading-history-group summary{cursor:pointer;font-weight:650}
+.reading-trend{margin:1rem 0}
+.reading-trend .speed-chart li{grid-template-columns:minmax(5.2rem,30%) minmax(0,1fr) max-content;gap:.45rem;align-items:center;margin-block:.15rem}
+.reading-trend time,.reading-entries time{font-size:.875rem}
+.reading-trend .speed-bar-track{height:.8rem;border-radius:.35rem}
+.reading-entries{padding-inline-start:1.35rem}
+.reading-entries li{padding-block:.35rem;overflow-wrap:anywhere}
+.reading-entries li>time{display:block}

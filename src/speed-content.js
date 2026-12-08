@@ -103,17 +103,47 @@ const triples=[
   ['fila-tortuga','En la fila van la tortuga, el oso y la rana.',['tortuga','conejo'],['oso','mono'],['rana','pato']]
 ].map(row=>triple(row,'orden')));
 // These IDs are recognized only to preserve old results and replace unfinished prompts.
+const scenePrompts=[
+  ['rana','la rana','gato','una pera','pera','manzana','una llave','llave','dado'],
+  ['pirata','el pirata','robot','una pizza','pizza','pelota','un libro','libro','regalo'],
+  ['pato','el pato','conejo','una pelota','pelota','manzana','una flor','flor','llave'],
+  ['oso','el oso','mono','una fresa','fresa','pera','un globo','globo','regalo'],
+  ['unicornio','el unicornio','zorro','un regalo','regalo','libro','una flor','flor','fresa'],
+  ['gato','el gato','perro','una manzana','manzana','pera','un dado','dado','llave'],
+  ['robot','el robot','pirata','un libro','libro','pizza','una pelota','pelota','globo'],
+  ['zorro','el zorro','conejo','una llave','llave','dado','un plátano','plátano','pera'],
+  ['tortuga','la tortuga','rana','un globo','globo','regalo','una caja','caja','silla'],
+  ['mono','el mono','oso','una flor','flor','fresa','una pizza','pizza','pelota'],
+  ['conejo','el conejo','pato','un dado','dado','llave','una pera','pera','manzana'],
+  ['perro','el perro','gato','una caja','caja','silla','un regalo','regalo','libro']
+];
+const capital=text=>text[0].toUpperCase()+text.slice(1);
+const paragraphs=n=>scenePrompts.map(([actor,subject,alt,a,one,altOne,b,two,altTwo])=>triple([
+  n+'-frases-'+actor,
+  n===2?capital(subject)+' lleva '+a+'. También tiene '+b+'.'
+    :'Mira '+(subject.startsWith('el ')?'al '+subject.slice(3):'a '+subject)+'. Tiene '+a+'. También lleva '+b+'.',
+  [actor,alt],[one,altOne],[two,altTwo]
+],'escena'));
+const wordKeys=['rana','gato','perro','robot','pato','oso','zorro','mono','pizza','pera','libro','llave','pelota','globo','fresa','caja','dado','silla','flor','regalo'];
+const singleWords=wordKeys.map((word,i)=>({
+  id:'palabra-'+word,text:capital(name(word)),correct:0,
+  choices:[0,1,6,13].map(offset=>wordKeys[(i+offset)%wordKeys.length])
+    .map(id=>({art:art(id),label:capital(name(id)),layout:'pair'}))
+}));
 const retiredThree=['orden-rana','orden-pato','orden-tortuga','orden-oso','orden-robot','orden-unicornio',
   'orden-perro','orden-pirata','no-pera','no-gato','no-globo','no-pizza','no-zorro','no-regalo','no-fresa','no-subida'];
 export const speedLevels=[
-  {id:'1',title:'Formas y colores',blurb:'Fíjate en las dos pistas.',items:shapes},
-  {id:'2',title:'Quién, qué y dónde',blurb:'Une las dos partes de la frase.',items:scenes},
-  {id:'3',title:'Tres pistas',blurb:'Encuentra quién lleva las dos cosas o quién va en cada lugar de la fila.',items:triples,retired:retiredThree,edition:'tres-pistas'}
+  {id:'1',title:'Formas y colores',next:'2',goal:5000,blurb:'Fíjate en las dos pistas.',items:shapes},
+  {id:'2',title:'Quién, qué y dónde',next:'3',goal:5000,blurb:'Une las dos partes de la frase.',items:scenes},
+  {id:'3',title:'Tres pistas',next:'4',goal:5000,blurb:'Encuentra quién lleva las dos cosas o quién va en cada lugar de la fila.',items:triples,retired:retiredThree,edition:'tres-pistas'},
+  {id:'4',title:'Dos frases',blurb:'Junta las pistas de dos frases cortas.',next:'5',goal:10000,items:paragraphs(2)},
+  {id:'5',title:'Tres frases',blurb:'Lee el mini texto para elegir el dibujo.',goal:10000,items:paragraphs(3)},
+  {id:'palabras',title:'Palabras sueltas',blurb:'Lee una palabra y toca su dibujo.',unit:'palabra',next:'1',items:singleWords}
 ];
 export const speedGame={
   kind:'speed-read',id:'reto-lectura',screen:'reto-lectura',title:'Reto de lectura',icon:'⏱️',
-  description:'Lee una frase y elige su dibujo. Diez retos contra tu propia marca.',
+  description:'Lee palabras, frases y textos cortos. Diez retos contra tu propia marca.',
   action:'Jugar al reto',resume:'Retomar el reto',
-  views:{niveles:{},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}},resultado:{restart:false,keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
+  views:{niveles:{},historial:{restart:false,back:{view:'niveles',label:'Elegir nivel'}},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}},resultado:{restart:false,keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
   levels:speedLevels
 };

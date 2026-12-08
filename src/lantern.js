@@ -1,3 +1,4 @@
+import {logReadingTime,visibleReadingClock} from './reading-history.js';
 import {buttonClass} from './ui.js';
 import {readingLevelBadge,readingRunMeta} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
@@ -102,8 +103,8 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
     if(preview){preview=newState;profile.branchPreviews[id].state=preview;}else profile[id]=newState;
     if(kind)log(kind,details);else save();
   }
-  function frame(html,playing=true) {
-    shell('<div class="branch-game">'+html+'</div>',playing?id:null,true);
+  function frame(html,playing=true,onLeave) {
+    shell('<div class="branch-game">'+html+'</div>',playing?id:null,true,{onLeave});
     root.querySelector('h2')?.focus({preventScroll:true});
   }
   function advance(choice) {
@@ -141,11 +142,14 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
     }
     const quiz=questionGateMarkup('<h3 tabindex="-1" class="ui-focus-target reader-question">'+node.question+'</h3><div class="answers">'+
       node.answers.map((answer,i)=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-branch-answer="'+i+'">'+answer+'</button>').join('')+'</div><button class="'+buttonClass('quiet','compact')+'" id="branch-show-hint">💡 Pista</button>');
-    frame(intro+'<div class="branch-heading">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+node.title+'</h2></div><article class="ui-focus-target story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+quiz);
-    const gate=bindQuestionGate(root,{revealed:current.questionOpen===true||current.pendingCorrect===true||Number.isInteger(current.retry),
-      onChange:open=>change({...state(),questionOpen:open})});
+    let readingTimer, assisted=false;
+    frame(intro+'<div class="branch-heading">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+node.title+'</h2></div><article class="ui-focus-target story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+quiz,true,()=>readingTimer?.cancel());
+    const revealed=current.questionOpen===true||current.pendingCorrect===true||Number.isInteger(current.retry);
+    const gate=bindQuestionGate(root,{revealed,
+      onChange:open=>{logReadingTime(log,readingTimer,id,node.text,story.level,assisted);change({...state(),questionOpen:open});}});
     const article=root.querySelector('#branch-story');
-    enableWordAudio(article,node.text,undefined,profile.reading,privateWords);
+    enableWordAudio(article,node.text,()=>{assisted=true;},profile.reading,privateWords);
+    if(!revealed)readingTimer=visibleReadingClock(root.ownerDocument);
     function hint() {
       change({...state(),hint:true},id+'.hint',{chapter:current.node});
       showReadingHint(root.querySelector('#branch-hint'),node.hint,{article,evidence:node.evidence});

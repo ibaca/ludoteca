@@ -1,3 +1,4 @@
+import {logReadingTime,visibleReadingClock} from './reading-history.js';
 import {buttonClass} from './ui.js';
 import {readingLevelBadge,readingRunMeta} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
@@ -89,8 +90,8 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     save();
   }
   const button = (id, action) => root.querySelector('#'+id).addEventListener('click',action);
-  const frame = html => {
-    shell('<div class="pizza-game">'+html+'</div>',playable&&index<total?'pizza':null,true);
+  const frame = (html,onLeave) => {
+    shell('<div class="pizza-game">'+html+'</div>',playable&&index<total?'pizza':null,true,{onLeave});
     root.querySelector('h2')?.focus({preventScroll:true});
   };
 
@@ -116,11 +117,14 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     let closed=pendingCorrect||(credited&&!replay);
     const quiz=questionGateMarkup('<h3 tabindex="-1" class="ui-focus-target reader-question">'+c.question+'</h3><div class="answers">'+
       c.answers.map((answer,i)=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button class="'+buttonClass('quiet','compact')+'" id="pizza-hint">💡 Pista</button>');
-    frame(bar+'<h2 class="ui-focus-target" tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="ui-focus-target story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz);
-    const gate=bindQuestionGate(root,{revealed:questionOpen||closed||Number.isInteger(retryIndex),
-      onChange:open=>{questionOpen=open;persist();}});
+    let readingTimer, assisted=false;
+    frame(bar+'<h2 class="ui-focus-target" tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="ui-focus-target story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz,()=>readingTimer?.cancel());
+    const revealed=questionOpen||closed||Number.isInteger(retryIndex);
+    const gate=bindQuestionGate(root,{revealed,
+      onChange:open=>{logReadingTime(log,readingTimer,'pizza',c.body,pizzaLevel,assisted);questionOpen=open;persist();}});
     const article=root.querySelector('#pizza-story');
-    enableWordAudio(article,c.body,undefined,reading,privateWords);
+    enableWordAudio(article,c.body,()=>{assisted=true;},reading,privateWords);
+    if(!revealed)readingTimer=visibleReadingClock(root.ownerDocument);
     function mark(value) {
       results[index]=value;persist();
       root.querySelector('#pizza-steps').innerHTML=stepsMarkup(results,index,'Capítulo');
