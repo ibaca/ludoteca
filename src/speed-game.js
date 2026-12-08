@@ -2,7 +2,7 @@ import {buttonClass,confirmAction,sessionActions} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {speedFigure} from './speed-figures.js';
-import {nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRoundTextSize} from './reading-history.js';
+import {bindRoundHistoryChart,nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRoundTextSize} from './reading-history.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {playCelebration} from './celebration.js';
 import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
@@ -224,10 +224,12 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     unlock=since+180;
   }
 
+  let historyMetric='words';
   function history(openLevels=null,announcement='',keepScroll=false){
     show(heading('Mi evolución')+'<p class="sr-only" role="status" id="reading-history-status">'+esc(announcement)+'</p>'+
-      '<div id="reading-history-body">'+roundHistoryMarkup(profile,entry.levels,'all',{allowDelete:true})+'</div>',{focus:!keepScroll});
+      '<div id="reading-history-body">'+roundHistoryMarkup(profile,entry.levels,'all',{allowDelete:true,metric:historyMetric})+'</div>',{focus:!keepScroll});
     const body=find('reading-history-body');
+    bindRoundHistoryChart(body,unit=>{historyMetric=unit;});
     if(openLevels)for(const group of body.querySelectorAll('[data-reading-level]'))
       if(openLevels.has(group.dataset.readingLevel))group.open=true;
     for(const remove of body.querySelectorAll('[data-delete-reading]'))remove.addEventListener('click',()=>{

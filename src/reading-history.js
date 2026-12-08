@@ -45,7 +45,7 @@ export function roundHistory(profile,level,period='all',now=new Date()) {
     const letterTotal=Number.isSafeInteger(event.letters)&&event.letters>=words?event.letters:recovered.letters;
     const meanLetters=words&&letterTotal>=words?letterTotal/words:null;
     const validTurns=Array.isArray(turns)&&turns.length===speedLength&&turns.every(turn=>Number.isInteger(turn?.ms)&&turn.ms>=0&&turn.ms<=3600000&&Number.isInteger(turn.misses)&&turn.misses>=0&&turn.misses<=3);
-    if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,first:event.first,comparable,edition,words,meanLetters,
+    if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,first:event.first,comparable,edition,words,letters:meanLetters?letterTotal:null,meanLetters,
       ...(validTurns?{turns}:{})});
   }
   return [...unique.values()].sort((a,b)=>a.at-b.at);
@@ -91,10 +91,19 @@ export function readingSamples(profile,period='all',now=new Date()) {
     .sort((a,b)=>b.at-a.at);
 }
 
-function trend(groups) {
-  const points=groups.flatMap(([level,rows],group)=>rows.filter(row=>row.words).map(row=>
-    ({row,level,group,pace:row.total/row.words/1000}))).sort((a,b)=>a.row.at-b.row.at);
-  if(!points.length)return '<p>No hay rondas con recuento de palabras para dibujar aún.</p>';
+const readingUnits={
+  words:{label:'Segundos por palabra',suffix:'s/palabra',amount:row=>row.words},
+  letters:{label:'Segundos por 10 letras',suffix:'s/10 letras',amount:row=>row.letters?row.letters/10:null}
+};
+const readingPace=(row,unit)=>row.total/readingUnits[unit].amount(row)/1000;
+
+function timeline(groups,unit,active) {
+  const {label,suffix,amount}=readingUnits[unit];
+  const points=groups.flatMap(([level,rows],group)=>rows.filter(amount).map(row=>
+    ({row,level,group,pace:readingPace(row,unit)}))).sort((a,b)=>a.row.at-b.row.at);
+  const container='<div data-reading-units="'+unit+'"'+(active?'':' hidden')+'>';
+  if(!points.length)return container+'<p>No hay rondas con recuento para esta medida.</p></div>';
+  const total=groups.reduce((sum,[,rows])=>sum+rows.length,0);
   const first=points[0].row.at,last=points.at(-1).row.at;
   const x=at=>last===first?215:52+326*(at-first)/(last-first);
   const axisDate=timestamp=>chartDate.format(first)===chartDate.format(last)&&first!==last?chartTime.format(timestamp):chartDate.format(timestamp);
@@ -103,43 +112,84 @@ function trend(groups) {
   const step=[1,2,2.5,5,10].find(n=>n*scale>=max/4)*scale;
   const y=pace=>144-124*pace/(4*step);
   const hasGroup=new Set(points.map(point=>point.group));
-  const series=new Map();
-  for(const point of points){
-    if(!point.row.comparable)continue;
-    if(!series.has(point.group))series.set(point.group,[]);
-    series.get(point.group).push(point);
-  }
-  return '<figure class="reading-overview"><figcaption><strong>Ritmo en el juego</strong><span>Segundos de juego por palabra</span></figcaption>'+
-    '<svg class="reading-timeline" viewBox="0 0 400 178" role="img" aria-label="Segundos por palabra en '+points.length+
+  const pointLabel=({row,pace,level})=>chartSeconds.format(pace)+' '+suffix+' · '+levelLabel(level)+' · '+dateLabel.format(row.at);
+  const segments=points.slice(1).map((next,i)=>{
+    const prior=points[i], left=x(prior.row.at),right=x(next.row.at),from=y(prior.pace),to=y(next.pace);
+    const mid=(left+right)/2;
+    const comparable=prior.group===next.group&&prior.row.comparable&&next.row.comparable;
+    return '<path class="reading-trendline '+(comparable?'reading-series-'+next.group:'reading-trendline--guide')+
+      '" d="M'+left+' '+from+'C'+mid+' '+from+' '+mid+' '+to+' '+right+' '+to+'"/>';
+  }).join('');
+  return container+'<p class="reading-chart-value" aria-live="polite" data-reading-value>'+
+    esc('Última ronda: '+pointLabel(points.at(-1)))+'</p>'+
+    '<svg class="reading-timeline" viewBox="0 0 400 178" role="img" aria-label="'+label+' en '+points.length+
     (points.length===1?' ronda':' rondas')+'. Los valores exactos aparecen en el historial.">'+
     [0,1,2,3,4].map(tick=>{
       const pos=y(tick*step);
       return '<path class="reading-gridline" d="M52 '+pos+'H378"/><text x="45" y="'+(pos+4)+'" text-anchor="end">'+chartSeconds.format(tick*step)+'</text>';
-    }).join('')+
-    [...series].map(([group,rounds])=>rounds.length>1?
-      '<polyline class="reading-trendline reading-series-'+group+'" points="'+
-        rounds.map(({row,pace})=>x(row.at)+','+y(pace)).join(' ')+'"/>':'').join('')+
-    points.map(({row,pace,level,group})=>'<circle class="reading-series-'+group+(row.comparable?'':' reading-point-unlinked')+'" cx="'+x(row.at)+'" cy="'+y(pace)+'" r="5"><title>'+
-      esc(levelLabel(level)+' · '+dateLabel.format(row.at)+' · '+chartSeconds.format(pace)+' s/palabra')+'</title></circle>').join('')+
+    }).join('')+segments+
+    points.map((point,i)=>'<circle class="reading-series-'+point.group+(point.row.comparable?'':' reading-point-unlinked')+
+      (i===points.length-1?' reading-point-active':'')+'" cx="'+x(point.row.at)+'" cy="'+y(point.pace)+'" r="5" data-reading-point="'+esc(pointLabel(point))+'"><title>'+
+      esc(pointLabel(point))+'</title></circle>').join('')+
     (first===last?'<text x="215" y="169" text-anchor="middle">'+chartDate.format(first)+'</text>':
       '<text x="52" y="169">'+axisDate(first)+'</text><text x="378" y="169" text-anchor="end">'+axisDate(last)+'</text>')+
     '</svg><ul class="reading-legend" aria-label="Niveles">'+groups.map(([level],i)=>hasGroup.has(i)?
       '<li><span class="reading-series-'+i+'" aria-hidden="true"></span>'+esc(levelLabel(level))+'</li>':'').join('')+'</ul>'+
-    '<p class="muted">Cada punto es una ronda. Las líneas unen rondas comparables. Los puntos huecos son de otro formato o de una mezcla distinta. El reloj cuenta leer y elegir el dibujo. Las palabras cortas también cuentan, así que un texto con muchas puede parecer más rápido.</p></figure>';
+    (total>points.length?'<p class="muted">Rondas con datos para esta medida: '+points.length+' de '+total+'.</p>':'')+'</div>';
 }
-export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=false}={}) {
+
+function trend(groups,preferred) {
+  if(!groups.some(([,rows])=>rows.some(row=>row.words)))return '<p>No hay rondas con recuento de palabras para dibujar aún.</p>';
+  const letters=groups.some(([,rows])=>rows.some(row=>row.letters));
+  const unit=letters&&preferred==='letters'?'letters':'words';
+  return '<figure class="reading-overview" data-reading-chart><figcaption><strong>Ritmo en el juego</strong></figcaption>'+
+    (letters?'<label class="reading-chart-control">Medida <select data-reading-metric>'+
+      Object.entries(readingUnits).map(([key,{label}])=>'<option value="'+key+'"'+(unit===key?' selected':'')+'>'+label+'</option>').join('')+
+      '</select></label>':'<p>Segundos por palabra</p>')+
+    timeline(groups,'words',unit==='words')+(letters?timeline(groups,'letters',unit==='letters'):'')+
+    '<p class="muted">Toca un punto para ver su valor. El tramo discontinuo une niveles o formatos distintos: sirve de guía, no mide mejora. El reloj incluye elegir el dibujo.</p></figure>';
+}
+
+export function bindRoundHistoryChart(root,onMetric=()=>{}) {
+  const chart=root.querySelector('[data-reading-chart]');
+  if(!chart)return;
+  chart.querySelector('[data-reading-metric]')?.addEventListener('change',event=>{
+    const unit=event.currentTarget.value;
+    for(const plot of chart.querySelectorAll('[data-reading-units]'))plot.hidden=plot.dataset.readingUnits!==unit;
+    onMetric(unit);
+  });
+  for(const svg of chart.querySelectorAll('svg'))svg.addEventListener('click',event=>{
+    const box=svg.getBoundingClientRect();
+    const matrix=svg.getScreenCTM();
+    if(!matrix||!box.width)return;
+    const center=svg.createSVGPoint();
+    let closest=null,distance=22;
+    for(const dot of svg.querySelectorAll('[data-reading-point]')){
+      center.x=dot.cx.baseVal.value;
+      center.y=dot.cy.baseVal.value;
+      const pixel=center.matrixTransform(matrix);
+      const delta=Math.hypot(event.clientX-pixel.x,event.clientY-pixel.y);
+      if(delta<distance){closest=dot;distance=delta;}
+    }
+    if(!closest)return;
+    svg.querySelector('.reading-point-active')?.classList.remove('reading-point-active');
+    closest.classList.add('reading-point-active');
+    svg.parentElement.querySelector('[data-reading-value]').textContent=closest.dataset.readingPoint;
+  });
+}
+export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=false,metric='words'}={}) {
   const groups=levels.map(level=>[level,roundHistory(profile,level,period)]);
   const populated=groups.filter(([,rows])=>rows.length);
   if(!populated.length)return '<p>Aún no hay rondas en este periodo. Termina una en el Reto de lectura para empezar el historial.</p>';
-  return trend(groups)+populated.map(([level,rows])=>
+  return trend(groups,metric)+populated.map(([level,rows])=>
     '<details class="reading-history-group" data-reading-level="'+esc(level.id)+'"'+(populated.length===1?' open':'')+'><summary>'+
       esc(level.unit?level.title:levelLabel(level)+' · '+level.title)+' · '+rows.length+(rows.length===1?' ronda':' rondas')+'</summary>'+
     '<ol class="reading-entries">'+[...rows].reverse().map(row=>
       '<li><div class="reading-entry"><div><time datetime="'+new Date(row.at).toISOString()+'">'+esc(dateLabel.format(row.at))+'</time>'+
       '<span>Media: <strong>'+readingSeconds(row.mean)+'</strong> · Total: '+readingSeconds(row.total)+
       ' · '+row.first+' de 10 a la primera'+(row.comparable?'':row.edition==='filtros'?' · Mezcla de longitudes distinta':' · Formato anterior o mixto')+'</span>'+
-      '<small class="reading-pace">'+(row.words?chartSeconds.format(row.total/row.words/1000)+' s/palabra · '+row.words+' palabras'+
-        (row.meanLetters?' · '+chartSeconds.format(row.meanLetters)+' letras por palabra de media':''):
+      '<small class="reading-pace">'+(row.words?chartSeconds.format(readingPace(row,'words'))+' s/palabra · '+row.words+' palabras'+
+        (row.meanLetters?' · '+chartSeconds.format(readingPace(row,'letters'))+' s/10 letras · '+chartSeconds.format(row.meanLetters)+' letras por palabra de media':''):
         'Sin recuento de palabras')+'</small></div>'+
       (allowDelete?'<button type="button" class="'+buttonClass('quiet')+'" data-delete-reading="'+esc(row.run)+'" aria-label="'+
         esc('Borrar ronda de '+levelLabel(level).toLowerCase()+' del '+dateLabel.format(row.at))+'">Borrar</button>':'')+'</div>'+

@@ -1,4 +1,4 @@
-import {logReadingTime,readingSamplesMarkup,roundHistoryMarkup,visibleReadingClock} from './reading-history.js';
+import {bindRoundHistoryChart,logReadingTime,readingSamplesMarkup,roundHistoryMarkup,visibleReadingClock} from './reading-history.js';
 import {speedLevels} from './speed-content.js';
 import {buttonClass,confirmRestart} from './ui.js';
 import {planRestart} from './session-restart.js';
@@ -594,6 +594,7 @@ function storyMap(open='') {
   (target??root.querySelector('#catalog-title')).focus();
   if(target)target.scrollIntoView({block:'start'});
 }
+let familyHistoryMetric='words';
 function panel() {
   setScreen('familia');
   const resume=gameScreen(db.lastGame)?'<button class="'+buttonClass('primary')+'" id="family-resume">'+(db.lastGame==='lectura'?'Volver a la lectura':'Volver a la partida')+'</button>':'';
@@ -614,7 +615,7 @@ function panel() {
     card('Pistas pedidas',fmt.format(n.hints),n.skips+' lecturas saltadas')+
     '</dl><p class="muted">Las palabras se cuentan en los textos superados, también si se repiten. El tiempo visible no mide la atención.</p></section>'+
     '<section class="panel"><h3>Ritmo de lectura</h3><p class="muted">El reto cuenta leer y elegir el dibujo; no es una prueba de fluidez.</p>'+
-    roundHistoryMarkup(db,speedLevels,period)+'<h4>Tiempos en otros juegos</h4>'+
+    roundHistoryMarkup(db,speedLevels,period,{metric:familyHistoryMetric})+'<h4>Tiempos en otros juegos</h4>'+
     '<p class="muted">Desde que aparece el texto hasta que pulsas para seguir. Se muestran aparte y no cuentan para subir de nivel.</p>'+
     readingSamplesMarkup(db,period)+'</section>'+
     '<details class="panel"><summary>Detalle de la práctica (histórico)</summary><p>👍 '+e.likes+' · 👎 '+e.dislikes+'</p><p class="muted">Estimaciones orientativas, no diagnósticas.</p>'+
@@ -622,6 +623,7 @@ function panel() {
       (s.n?Math.round(s.a/(s.a+s.b)*100)+'% estimado · '+s.n+' observaciones':'Sin evidencia')+'</p>').join('')+'</details>'+
     '<section class="panel"><label>Máximo de palabras del texto <input id="words" type="number" min="1" max="100" value="'+db.settings.maxWords+'"></label><label>Evitar temporalmente texto que contenga <input id="avoid" value="'+esc(db.settings.avoid)+'"></label><button class="'+buttonClass('secondary')+'" id="settings">Guardar ajustes</button></section>'+
     '<div class="row"><button class="'+buttonClass('secondary')+'" id="export">Exportar datos</button><button class="'+buttonClass('secondary')+'" id="drive-backup">Copias en Google Drive (prueba)</button><button class="'+buttonClass('secondary')+'" id="back">Volver al inicio</button></div>');
+  bindRoundHistoryChart(root,unit=>{familyHistoryMetric=unit;});
   root.querySelector('#metric-period').addEventListener('change',event=>{
     period=event.target.value;panel();root.querySelector('#metric-period').focus();
   });
