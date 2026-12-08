@@ -400,7 +400,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .reading-timeline text{font:16px system-ui,sans-serif;fill:currentColor}
 .reading-gridline,.reading-trendline{fill:none;stroke-width:1;vector-effect:non-scaling-stroke}
 .reading-gridline{stroke:var(--line)}
-.reading-trendline{stroke:var(--accent-deep);stroke-opacity:.55;stroke-width:1.75;stroke-linejoin:round}
+.reading-trendline{stroke:var(--series);stroke-opacity:.75;stroke-width:1.75;stroke-linejoin:round}
 .reading-series-0{--series:#008081}
 .reading-series-1{--series:#2f5fc2}
 .reading-series-2{--series:#8045ac}

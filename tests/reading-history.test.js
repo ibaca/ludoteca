@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nextReadingLevel,roundHistory,roundHistoryMarkup,readingSamples,speedRoundWords,visibleReadingClock} from '../src/reading-history.js';
+import {nextReadingLevel,roundHistory,roundHistoryMarkup,readingSamples,speedRoundTextSize,visibleReadingClock} from '../src/reading-history.js';
 import {speedLevels} from '../src/speed-content.js';
 import {countWords} from '../src/metrics.js';
 import {startSpeed} from '../src/speed-engine.js';
@@ -54,9 +54,12 @@ test('one chronological chart divides round time by actual words across levels',
   const snapshot=startSpeed(shapes,{maxWords:100,avoid:''},'saved',()=>0.5);
   snapshot.results=Array.from({length:10},()=>({ms:2000,misses:0}));
   const sum=snapshot.round.reduce((n,{id})=>n+countWords(shapes.items.find(i=>i.id===id).text),0);
-  assert.equal(speedRoundWords(shapes,snapshot),sum);
+  const letters=snapshot.round.reduce((n,{id})=>n+
+    shapes.items.find(i=>i.id===id).text.match(/\p{L}/gu).length,0);
+  assert.deepEqual(speedRoundTextSize(shapes,snapshot),{words:sum,letters});
+  assert.deepEqual(speedRoundTextSize(words,null),{words:10,letters:null});
   const profile={speedResults:{1:snapshot},events:[
-    round('5','latest',10000,10,{at:at+86400000,total:100000,words:100,adjusted:25000}),
+    round('5','latest',10000,10,{at:at+86400000,total:100000,words:100,letters:350,adjusted:25000}),
     round('palabras','words',1500,9,{at:at-86400000,adjusted:3000}),
     round('1','saved',2000,10),
     round('2','older',3000,10,{at:at-100000000})]};
@@ -68,6 +71,12 @@ test('one chronological chart divides round time by actual words across levels',
   assert.equal((markup.match(/<circle /g)??[]).length,3);
   assert.match(markup,/<circle[^>]*><title>Palabras[^<]*1,5 s\/palabra<\/title>.*<title>Nivel 1[^<]*<\/title>.*<title>Nivel 5[^<]*· 1 s\/palabra<\/title>/);
   assert.match(markup,/Sin recuento de palabras/);
+  assert.match(markup,/3,5 letras por palabra de media/);
+  assert.doesNotMatch(markup,/<polyline/);
+  profile.events.push(round('palabras','later-words',2000,10,{at:at+2000}));
+  const repeat=roundHistoryMarkup(profile,[shapes,scenes,paragraphs,words]);
+  assert.equal((repeat.match(/<polyline/g)??[]).length,1);
+  assert.match(repeat,/<polyline class="reading-trendline reading-series-3"/);
   assert.equal((markup.match(/data-delete-reading=/g)??[]).length,4);
   assert.doesNotMatch(roundHistoryMarkup(profile,[words]),/data-delete-reading=/);
 });

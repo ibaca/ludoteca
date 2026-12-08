@@ -2,7 +2,7 @@ import {buttonClass,confirmAction,sessionActions} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {speedFigure} from './speed-figures.js';
-import {nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRoundWords} from './reading-history.js';
+import {nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRoundTextSize} from './reading-history.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {playCelebration} from './celebration.js';
 import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedItem,speedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
@@ -123,26 +123,25 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     if(!hasRetiredTurns(level,state)&&summary.first===speedLength&&(!Number.isFinite(previous?.mean)||summary.mean<previous.mean)){
       profile.speedBests={...profile.speedBests,[bestKey()]:{mean:summary.mean,run:state.run}};
     }
-    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,words:speedRoundWords(level,state),turns:state.results,edition:hasRetiredTurns(level,state)?'anterior':level.edition??'actual',run:state.run});
+    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,...speedRoundTextSize(level,state),turns:state.results,edition:hasRetiredTurns(level,state)?'anterior':level.edition??'actual',run:state.run});
   }
   function results() {
     const summary=speedSummary(state.results);
     const mixed=hasRetiredTurns(level,state);
     const best=mixed?null:profile.speedBests?.[bestKey()];
-    const unit=level.unit??'reto';
     const next=entry.levels.find(candidate=>candidate.id===nextReadingLevel(profile,level));
     const invite=next&&canPlay(next,profile.settings);
     show(badge(level)+heading('¡Ronda completa!')+
       '<p class="speed-stars" aria-label="'+summary.stars+' de 3 estrellas">'+ '⭐'.repeat(summary.stars)+'</p>'+
       '<p><strong>'+summary.first+' de 10</strong> a la primera</p>'+
-      '<dl class="metrics-grid"><div class="metric-card"><dt>Tiempo medio por '+unit+'</dt><dd>'+sec(summary.mean)+'</dd></div>'+
+      '<dl class="metrics-grid"><div class="metric-card"><dt>Tiempo medio por reto</dt><dd>'+sec(summary.mean)+'</dd></div>'+
       '<div class="metric-card"><dt>Tiempo total de la ronda</dt><dd>'+sec(summary.total)+'</dd></div>'+
       '<div class="metric-card"><dt>Media con penalizaciones</dt><dd>'+sec(summary.adjusted)+'</dd></div></dl>'+
       (Number.isFinite(best?.mean)?'<p><strong>'+(best.run===state.run?'🏅 Tu mejor marca sin fallos: ':'Tu mejor marca sin fallos: ')+'</strong>'+sec(best.mean)+'</p>':'')+
       '<div class="row">'+button('speed-again',view==='resultado'&&savedFor(entry,profile,key)?.results.length<speedLength?'Continuar partida':'Volver a jugar','primary',canPlay(level,profile.settings)?'':'disabled')+'</div>'+
       (invite?'<p>Ya tienes dos buenas rondas a este ritmo. ¿Probamos el siguiente nivel?</p><div class="row">'+button('speed-next','Probar nivel '+esc(next.id))+'</div>':'')+
       '<div class="row">'+button('speed-history','Ver mi evolución','quiet')+'</div>'+
-      speedChart(state.results,unit)+
+      speedChart(state.results)+
       (mixed?'<p class="session-progress">Esta ronda incluye frases de la versión anterior. Sus tiempos se conservan, pero no se comparan con el reto de tres pistas.</p>':'')+
       '<p class="muted">El tiempo incluye leer, mirar los dibujos y tocar. No cuenta cuando el juego está pausado. ↻ indica un reintento.</p>');
     bind('speed-history',()=>openView('historial'));
