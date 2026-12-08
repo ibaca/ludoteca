@@ -138,7 +138,8 @@ export const speedLevels=[
   {id:'3',title:'Tres pistas',next:'4',goal:5000,blurb:'Encuentra quién lleva las dos cosas o quién va en cada lugar de la fila.',items:triples,retired:retiredThree,edition:'tres-pistas'},
   {id:'4',title:'Dos frases',blurb:'Junta las pistas de dos frases cortas.',next:'5',goal:10000,items:paragraphs(2)},
   {id:'5',title:'Tres frases',blurb:'Lee el mini texto para elegir el dibujo.',goal:10000,items:paragraphs(3)},
-  {id:'palabras',title:'Palabras sueltas',blurb:'Lee una palabra y toca su dibujo.',unit:'palabra',next:'1',items:singleWords}
+  {id:'palabras',title:'Palabras sueltas',blurb:'Lee una palabra y toca su dibujo.',unit:'palabra',next:'1',items:singleWords,edition:'longitud-equilibrada',
+    lengthMix:[{max:4,count:5},{max:5,count:4},{max:Infinity,count:1}]}
 ];
 export const speedGame={
   kind:'speed-read',id:'reto-lectura',screen:'reto-lectura',title:'Reto de lectura',icon:'⏱️',

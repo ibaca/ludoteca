@@ -34,10 +34,25 @@ function pickRound(items,random,length=speedLength) {
   }
   return picked;
 }
+// A stable mix by spelling length keeps an easy draw from becoming a record.
+function pickLengthMix(items,mix,random) {
+  const pools=mix.map(({max})=>({max,items:[]}));
+  for(const item of items){
+    const length=item.text.normalize('NFC').match(/\p{L}/gu)?.length??0;
+    pools.find(pool=>length<=pool.max)?.items.push(item);
+  }
+  if(pools.some((pool,i)=>pool.items.length<mix[i].count))return null;
+  return shuffled(pools.flatMap((pool,i)=>shuffled(pool.items,random).slice(0,mix[i].count)),random);
+}
+export function speedEdition(level,state) {
+  if(level.lengthMix)return state?.format==='equilibrado'?level.edition:state?.format==='filtros'?'filtros':'anterior';
+  return hasRetiredTurns(level,state)?'anterior':level.edition??'actual';
+}
 export function startSpeed(level,settings,run,random=Math.random) {
   const items=availableSpeed(level,settings);
   if(items.length<speedLength)return null;
-  return {version:1,run,level:level.id,round:pickRound(items,random).map(item=>({
+  const balanced=level.lengthMix?pickLengthMix(items,level.lengthMix,random):null;
+  return {version:1,run,level:level.id,...(level.lengthMix?{format:balanced?'equilibrado':'filtros'}:{}),round:(balanced??pickRound(items,random)).map(item=>({
     id:item.id,order:shuffled([0,1,2,3],random)
   })),results:[],misses:[],carry:0};
 }

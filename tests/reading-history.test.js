@@ -60,7 +60,7 @@ test('one chronological chart divides round time by actual words across levels',
   assert.deepEqual(speedRoundTextSize(words,null),{words:10,letters:null});
   const profile={speedResults:{1:snapshot},events:[
     round('5','latest',10000,10,{at:at+86400000,total:100000,words:100,letters:350,adjusted:25000}),
-    round('palabras','words',1500,9,{at:at-86400000,adjusted:3000}),
+    round('palabras','words',1500,9,{at:at-86400000,adjusted:3000,edition:words.edition}),
     round('1','saved',2000,10),
     round('2','older',3000,10,{at:at-100000000})]};
   assert.equal(roundHistory(profile,words)[0].words,10);
@@ -73,10 +73,14 @@ test('one chronological chart divides round time by actual words across levels',
   assert.match(markup,/Sin recuento de palabras/);
   assert.match(markup,/3,5 letras por palabra de media/);
   assert.doesNotMatch(markup,/<polyline/);
-  profile.events.push(round('palabras','later-words',2000,10,{at:at+2000}));
+  profile.events.push(round('palabras','later-words',2000,10,{at:at+2000,edition:words.edition}));
   const repeat=roundHistoryMarkup(profile,[shapes,scenes,paragraphs,words]);
   assert.equal((repeat.match(/<polyline/g)??[]).length,1);
   assert.match(repeat,/<polyline class="reading-trendline reading-series-3"/);
+  profile.events.push(round('palabras','filtered',4000,10,{at:at+2500,edition:'filtros'}));
+  const filtered=roundHistoryMarkup(profile,[words]);
+  assert.match(filtered,/Mezcla de longitudes distinta/);
+  assert.match(filtered,/reading-point-unlinked/);
   assert.equal((markup.match(/data-delete-reading=/g)??[]).length,4);
   assert.doesNotMatch(roundHistoryMarkup(profile,[words]),/data-delete-reading=/);
 });

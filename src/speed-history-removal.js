@@ -23,7 +23,7 @@ export function applySpeedRemovals(profile) {
         const best=out.speedBests[key];
         if(!best||!has(level.id,best.run))continue;
         delete out.speedBests[key];
-        const rows=roundHistory(out,level).filter(row=>row.first===speedLength&&row.comparable===(key===currentKey));
+        const rows=roundHistory(out,level).filter(row=>row.first===speedLength&&row.edition!=='filtros'&&row.comparable===(key===currentKey));
         const replacement=rows.reduce((best,row)=>!best||row.mean<best.mean?row:best,null);
         if(replacement)out.speedBests[key]={mean:replacement.mean,run:replacement.run};
       }

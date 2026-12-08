@@ -1,5 +1,5 @@
 import {countWords} from './metrics.js';
-import {hasRetiredTurns,speedItem,speedLength,speedState} from './speed-engine.js';
+import {hasRetiredTurns,speedEdition,speedItem,speedLength,speedState} from './speed-engine.js';
 
 import {buttonClass} from './ui.js';
 
@@ -29,13 +29,14 @@ export function roundHistory(profile,level,period='all',now=new Date()) {
   const snapshots=[profile.speedResults?.[level.id],profile.speedRuns?.[level.id]]
     .map(state=>speedState(level,state)).filter(state=>state?.results.length===speedLength);
   const byRun=new Map(snapshots.map(state=>[state.run,state]));
-  const known=new Map(snapshots.map(state=>[state.run,hasRetiredTurns(level,state)?'anterior':level.edition??'actual']));
+  const known=new Map(snapshots.map(state=>[state.run,speedEdition(level,state)]));
   const unique=new Map();
   for(const event of profile.events??[]){
     if(event?.type!=='speed.completed'||event.level!==level.id||typeof event.run!=='string'||!event.run||
       !Number.isFinite(event.mean)||event.mean<0||event.mean>3600000||
       !Number.isInteger(event.first)||event.first<0||event.first>speedLength||!inPeriod(event.at,period,now))continue;
-    const comparable=(event.edition??known.get(event.run)??(level.edition?'anterior':'actual'))===(level.edition??'actual');
+    const edition=event.edition??known.get(event.run)??(level.edition?'anterior':'actual');
+    const comparable=edition===(level.edition??'actual');
     const total=Number.isFinite(event.total)&&event.total>=0?event.total:event.mean*speedLength;
     const snapshot=byRun.get(event.run);
     const turns=event.turns??snapshot?.results;
@@ -44,7 +45,7 @@ export function roundHistory(profile,level,period='all',now=new Date()) {
     const letterTotal=Number.isSafeInteger(event.letters)&&event.letters>=words?event.letters:recovered.letters;
     const meanLetters=words&&letterTotal>=words?letterTotal/words:null;
     const validTurns=Array.isArray(turns)&&turns.length===speedLength&&turns.every(turn=>Number.isInteger(turn?.ms)&&turn.ms>=0&&turn.ms<=3600000&&Number.isInteger(turn.misses)&&turn.misses>=0&&turn.misses<=3);
-    if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,first:event.first,comparable,words,meanLetters,
+    if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,first:event.first,comparable,edition,words,meanLetters,
       ...(validTurns?{turns}:{})});
   }
   return [...unique.values()].sort((a,b)=>a.at-b.at);
@@ -118,13 +119,13 @@ function trend(groups) {
     [...series].map(([group,rounds])=>rounds.length>1?
       '<polyline class="reading-trendline reading-series-'+group+'" points="'+
         rounds.map(({row,pace})=>x(row.at)+','+y(pace)).join(' ')+'"/>':'').join('')+
-    points.map(({row,pace,level,group})=>'<circle class="reading-series-'+group+'" cx="'+x(row.at)+'" cy="'+y(pace)+'" r="5"><title>'+
+    points.map(({row,pace,level,group})=>'<circle class="reading-series-'+group+(row.comparable?'':' reading-point-unlinked')+'" cx="'+x(row.at)+'" cy="'+y(pace)+'" r="5"><title>'+
       esc(levelLabel(level)+' · '+dateLabel.format(row.at)+' · '+chartSeconds.format(pace)+' s/palabra')+'</title></circle>').join('')+
     (first===last?'<text x="215" y="169" text-anchor="middle">'+chartDate.format(first)+'</text>':
       '<text x="52" y="169">'+axisDate(first)+'</text><text x="378" y="169" text-anchor="end">'+axisDate(last)+'</text>')+
     '</svg><ul class="reading-legend" aria-label="Niveles">'+groups.map(([level],i)=>hasGroup.has(i)?
       '<li><span class="reading-series-'+i+'" aria-hidden="true"></span>'+esc(levelLabel(level))+'</li>':'').join('')+'</ul>'+
-    '<p class="muted">Cada punto es una ronda. Compara los puntos del mismo color: el reloj cuenta leer y elegir el dibujo. Las palabras cortas también cuentan, así que un texto con muchas puede parecer más rápido.</p></figure>';
+    '<p class="muted">Cada punto es una ronda. Las líneas unen rondas comparables. Los puntos huecos son de otro formato o de una mezcla distinta. El reloj cuenta leer y elegir el dibujo. Las palabras cortas también cuentan, así que un texto con muchas puede parecer más rápido.</p></figure>';
 }
 export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=false}={}) {
   const groups=levels.map(level=>[level,roundHistory(profile,level,period)]);
@@ -136,7 +137,7 @@ export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=fals
     '<ol class="reading-entries">'+[...rows].reverse().map(row=>
       '<li><div class="reading-entry"><div><time datetime="'+new Date(row.at).toISOString()+'">'+esc(dateLabel.format(row.at))+'</time>'+
       '<span>Media: <strong>'+readingSeconds(row.mean)+'</strong> · Total: '+readingSeconds(row.total)+
-      ' · '+row.first+' de 10 a la primera'+(row.comparable?'':' · Formato anterior o mixto')+'</span>'+
+      ' · '+row.first+' de 10 a la primera'+(row.comparable?'':row.edition==='filtros'?' · Mezcla de longitudes distinta':' · Formato anterior o mixto')+'</span>'+
       '<small class="reading-pace">'+(row.words?chartSeconds.format(row.total/row.words/1000)+' s/palabra · '+row.words+' palabras'+
         (row.meanLetters?' · '+chartSeconds.format(row.meanLetters)+' letras por palabra de media':''):
         'Sin recuento de palabras')+'</small></div>'+

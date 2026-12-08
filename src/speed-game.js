@@ -5,7 +5,7 @@ import {speedFigure} from './speed-figures.js';
 import {nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRoundTextSize} from './reading-history.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {playCelebration} from './celebration.js';
-import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedItem,speedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
+import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
@@ -115,20 +115,21 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       bind('speed-results-'+item.id,()=>openView('resultado',item.id));
     }
   }
-  const bestKey=()=>level.edition&&!hasRetiredTurns(level,state)?key+'-'+level.edition:key;
+  const bestKey=()=>speedEdition(level,state)===level.edition?key+'-'+level.edition:key;
+  const eligibleBest=()=>!hasRetiredTurns(level,state)&&speedEdition(level,state)!=='filtros';
   function finish() {
     profile.speedResults={...profile.speedResults,[key]:state};
     const summary=speedSummary(state.results);
     const previous=profile.speedBests?.[bestKey()];
-    if(!hasRetiredTurns(level,state)&&summary.first===speedLength&&(!Number.isFinite(previous?.mean)||summary.mean<previous.mean)){
+    if(eligibleBest()&&summary.first===speedLength&&(!Number.isFinite(previous?.mean)||summary.mean<previous.mean)){
       profile.speedBests={...profile.speedBests,[bestKey()]:{mean:summary.mean,run:state.run}};
     }
-    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,...speedRoundTextSize(level,state),turns:state.results,edition:hasRetiredTurns(level,state)?'anterior':level.edition??'actual',run:state.run});
+    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,...speedRoundTextSize(level,state),turns:state.results,edition:speedEdition(level,state),run:state.run});
   }
   function results() {
     const summary=speedSummary(state.results);
     const mixed=hasRetiredTurns(level,state);
-    const best=mixed?null:profile.speedBests?.[bestKey()];
+    const best=eligibleBest()?profile.speedBests?.[bestKey()]:null;
     const next=entry.levels.find(candidate=>candidate.id===nextReadingLevel(profile,level));
     const invite=next&&canPlay(next,profile.settings);
     show(badge(level)+heading('¡Ronda completa!')+
@@ -143,6 +144,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       '<div class="row">'+button('speed-history','Ver mi evolución','quiet')+'</div>'+
       speedChart(state.results)+
       (mixed?'<p class="session-progress">Esta ronda incluye frases de la versión anterior. Sus tiempos se conservan, pero no se comparan con el reto de tres pistas.</p>':'')+
+      (speedEdition(level,state)==='filtros'?'<p class="session-progress">Los filtros de Familia han cambiado la mezcla habitual de longitudes. Esta ronda no cuenta para la mejor marca.</p>':'')+
       '<p class="muted">El tiempo incluye leer, mirar los dibujos y tocar. No cuenta cuando el juego está pausado. ↻ indica un reintento.</p>');
     bind('speed-history',()=>openView('historial'));
     bind('speed-next',()=>{

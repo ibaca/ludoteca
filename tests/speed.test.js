@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {speedGame as game} from '../src/speed-content.js';
-import {answerSpeed,canRunSpeed,pauseSpeed,penaltyMs,speedLength,speedState,speedSummary,startSpeed,upgradeSpeedRound,hasRetiredTurns} from '../src/speed-engine.js';
+import {answerSpeed,canRunSpeed,pauseSpeed,penaltyMs,speedLength,speedEdition,speedState,speedSummary,startSpeed,upgradeSpeedRound,hasRetiredTurns} from '../src/speed-engine.js';
 import {speedChart,speedRoute} from '../src/speed-game.js';
 import {screenFromHash} from '../src/navigation.js';
 import {countWords} from '../src/metrics.js';
@@ -162,4 +162,28 @@ test('two and three sentence riddles have an unambiguous three-clue scene',()=>{
   }
   assert.equal(screenFromHash('#reto-lectura/jugar/palabras'),'reto-lectura/jugar/palabras');
   assert.equal(screenFromHash('#reto-lectura/historial'),'reto-lectura/historial');
+});
+
+
+test('word rounds repeat the same length mix without removing past or filtered play',()=>{
+  const level=game.levels.at(-1);
+  function seed(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/2**32);}
+  const signatures=new Set();
+  for(let n=1;n<=64;n++){
+    const run=startSpeed(level,{},'word-'+n,seed(n));
+    const sizes=run.round.map(({id})=>level.items.find(i=>i.id===id).text.length);
+    assert.deepEqual([sizes.filter(n=>n<=4).length,sizes.filter(n=>n===5).length,sizes.filter(n=>n>=6).length],[5,4,1]);
+    assert.equal(speedEdition(level,run),level.edition);
+    assert.equal(new Set(run.round.map(({id})=>id)).size,10);
+    signatures.add(run.round.map(({id})=>id).join('|'));
+  }
+  assert.ok(signatures.size>1);
+  const old=startSpeed({...level,lengthMix:undefined},{},'old',seed(1));
+  assert.deepEqual(speedState(level,structuredClone(old)),old);
+  assert.equal(speedEdition(level,old),'anterior');
+  const filteredLevel={...level,items:level.items.filter(i=>i.text.length<=5)};
+  const filtered=startSpeed(filteredLevel,{},'with-filters',seed(2));
+  assert.equal(speedEdition(level,filtered),'filtros');
+  assert.equal(filtered.round.length,10);
+  assert.ok(filtered.round.every(({id})=>filteredLevel.items.some(i=>i.id===id)));
 });

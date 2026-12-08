@@ -408,6 +408,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .reading-series-4{--series:#327b35}
 .reading-series-5{--series:#b52861}
 .reading-timeline circle{fill:var(--series);stroke:#fff;stroke-width:1}
+.reading-timeline .reading-point-unlinked{fill:#fff;stroke:var(--series);stroke-width:1.75}
 .reading-legend{display:flex;flex-wrap:wrap;gap:.35rem .85rem;list-style:none;padding:0;margin:.15rem 0 .45rem}
 .reading-legend li{display:flex;align-items:center;gap:.36rem}
 .reading-legend span{width:.65rem;height:.65rem;border-radius:50%;background:var(--series)}
