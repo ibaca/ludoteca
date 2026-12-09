@@ -366,6 +366,17 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .speed-art--stack {flex-direction:column;gap:0;min-block-size:3.1rem;font-size:clamp(1.04rem,5vw,1.56rem)}
 .speed-arrow {font-size:.64em}
 .speed-status {min-block-size:1.5em;margin-block:.65rem 0}
+.dynamic-entry{margin:.75rem 0;border:1px solid var(--line);background:var(--mist)}
+.dynamic-entry h3{margin:0}
+.dynamic-entry p{margin:.35rem 0 .65rem}
+.adaptive-hud{display:grid;gap:.45rem}
+.adaptive-goal{display:grid;gap:.25rem;font:650 .9rem/1.35 system-ui;color:var(--accent-deep)}
+.adaptive-goal progress{inline-size:100%;block-size:.8rem;accent-color:var(--accent)}
+.adaptive-rewards{margin:0;font:650 .95rem/1.45 system-ui;color:var(--accent-deep);overflow-wrap:anywhere}
+.adaptive-rewards>span{font-size:clamp(1rem,5vw,1.35rem)}
+.adaptive-hud .speed-status{margin:0;font:700 1rem/1.35 system-ui}
+.adaptive-hud .speed-status:empty{display:none}
+.adaptive-tools{display:flex;justify-content:space-between;gap:.5rem}
 .speed-stars {font-size:1.75rem;letter-spacing:.1em;margin-block:.4rem}
 .speed-figure {margin:1.25rem 0 0}
 .speed-figure figcaption {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;font-weight:700}

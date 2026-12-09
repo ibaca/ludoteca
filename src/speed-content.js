@@ -141,10 +141,19 @@ export const speedLevels=[
   {id:'palabras',title:'Palabras sueltas',blurb:'Lee una palabra y toca su dibujo.',unit:'palabra',next:'1',items:singleWords,edition:'longitud-equilibrada',
     lengthMix:[{max:4,count:5},{max:5,count:4},{max:Infinity,count:1}]}
 ];
+const scenicEnding={
+  rana:'Se para junto al estanque.',pirata:'Camina hacia el barco.',pato:'Vuelve a su charca.',oso:'Se sienta bajo un árbol.',
+  unicornio:'Cruza el puente del bosque.',gato:'Sale al patio a pasear.',robot:'Saluda con la mano.',zorro:'Se esconde entre los árboles.',
+  tortuga:'Camina despacio por la orilla.',mono:'Se sube a una rama.',conejo:'Se sienta en la hierba.',perro:'Mueve la cola muy contento.'
+};
+export const adaptiveLongTexts=scenePrompts.map(([actor,subject,alt,a,one,altOne,b,two,altTwo],index)=>triple([
+  'dinamico-largo-'+actor,capital(subject)+(index%2?' va de paseo.':' pasea.')+' Lleva '+a+'. También tiene '+b+'. '+scenicEnding[actor],
+  [actor,alt],[one,altOne],[two,altTwo]
+],'escena'));
 export const speedGame={
   kind:'speed-read',id:'reto-lectura',screen:'reto-lectura',title:'Reto de lectura',icon:'⏱️',
   description:'Lee palabras, frases y textos cortos. Diez retos contra tu propia marca.',
   action:'Jugar al reto',resume:'Retomar el reto',
-  views:{niveles:{},historial:{restart:false,back:{view:'niveles',label:'Elegir nivel'}},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}},resultado:{restart:false,keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
+  views:{niveles:{},dinamico:{restart:false,back:{view:'niveles',label:'Elegir modo'}},historial:{restart:false,back:{view:'niveles',label:'Elegir nivel'}},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}},resultado:{restart:false,keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
   levels:speedLevels
 };

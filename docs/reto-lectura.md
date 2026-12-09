@@ -12,6 +12,12 @@
 - **Nivel 5:** tres frases breves. Cada frase añade una de las pistas; cualquiera de las tres que falte deja dos opciones posibles.
 - En `src/speed-content.js`, conserva IDs estables para que se puedan reanudar las rondas. Comprueba en una pasada distinta que los cuatro dibujos se distinguen sin texto y que solo uno encaja con la frase entera, también cuando el orden visual cambia. Cada dibujo tiene un nombre accesible. Evita meter cálculo en el reto cronometrado: comparar resultados mezclaría leer y operar con números.
 
+## Lectura dinámica
+
+**Reto de lectura → Lectura dinámica** comienza con palabras sueltas o frases cortas. Los textos se agrupan por número real de palabras, de menos a más, hasta textos de cuatro frases. Dos aciertos seguidos a la primera por debajo de 9,5 s hacen subir una franja. Dos respuestas consecutivas por encima de 11,5 s o con reintento la bajan. Alrededor de diez segundos se mantiene. Un tiempo inadmisible según el filtro de ritmo no sube ni baja por sí solo. No es un plazo ni una prueba de velocidad lectora; incluye elegir el dibujo.
+
+Cada tres aciertos se gana un emoji del mundo del perfil. La barra avanza al completar un reto con tiempo plausible, y acredita como máximo 20 s por reto. Llenarla reconoce cinco minutos de práctica y no detiene la sesión. Pausa y Terminar siguen disponibles. La pantalla en pausa u oculta no suma tiempo. Los textos se repiten solo al agotar los de la franja con los filtros activos. La sesión se guarda aparte por perfil; terminarla no modifica las marcas de los niveles fijos. Cada lectura confirmada aparece como «Lectura dinámica» en Mi lectura.
+
 ## Qué mide y qué no
 
 Se mide tiempo visible hasta acertar (incluye reconocer dibujos, decidir y tocar). Al pausar, salir o volver de una recarga, se guarda lo transcurrido y no se muestra la frase hasta continuar. Los fallos añaden 2, 4 y 6 segundos, respectivamente, a una **segunda media**. La gráfica muestra los diez tiempos sin penalización y una línea vertical con su media. El total suma los diez tiempos reales, sin penalizaciones. Tres estrellas son 10 primeras respuestas correctas, dos son 8 o 9, una por terminar. Como mejor marca por nivel solo se acepta una ronda sin fallos; no hay tabla pública ni récord combinado entre niveles.

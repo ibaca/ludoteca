@@ -43,10 +43,10 @@ export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',r
     '<label>Juego <select id="global-reading-mode">'+choices(modes,mode)+'</select></label>'+
     '<label>Periodo <select id="global-reading-days">'+choices([[7,'Últimos 7 días'],[14,'Últimos 14 días'],[30,'Últimos 30 días'],[0,'Todo el historial']],days)+'</select></label>'+
     '<label>Medida <select id="global-reading-metric">'+choices([['words','Segundos por palabra'],['letters','Segundos por 10 letras']],metric)+'</select></label></div>'+
-    '<label class="global-reading-check"><input type="checkbox" id="global-reading-only"'+(readingOnly?' checked':'')+'> Excluir el Reto de lectura del ritmo</label>';
+    '<label class="global-reading-check"><input type="checkbox" id="global-reading-only"'+(readingOnly?' checked':'')+'> Excluir los retos con dibujos del ritmo</label>';
   const active=rows.filter(row=>row.words>0||row===today);
   return cards+controls+chart(rows,metric)+
-    '<details class="reading-history-group"><summary>Cómo se cuenta</summary><p>En las historias el tiempo va desde que aparece el texto hasta «Ver pregunta». No cuenta contestarla. En el Reto de lectura sí entra el tiempo de elegir el dibujo; puedes excluirlo del ritmo sin cambiar el total.</p>'+
+    '<details class="reading-history-group"><summary>Cómo se cuenta</summary><p>En las historias el tiempo va desde que aparece el texto hasta «Ver pregunta». No cuenta contestarla. En el Reto de lectura y su modo dinámico sí entra el tiempo de elegir el dibujo; puedes excluirlo del ritmo sin cambiar el total.</p>'+
     '<p>Se suman las palabras de cada lectura confirmada, incluidas las repeticiones. «Construye y lee» suma la palabra y la frase, pero solo cronometra la frase. Revisar un dictado suma sus palabras, no el tiempo de corregir. Los trazos no suman palabras.</p>'+
     '<p>La media usa el total de segundos dividido entre las palabras o letras de los tiempos válidos. Si se usa audio, se falla el dibujo, o se tarda más de 8 segundos más 3 por palabra, la lectura suma palabras, pero ese tiempo no entra. También se descartan toques demasiado rápidos. Compara el mismo juego para ver mejor la evolución. El histórico más antiguo no llevaba todas estas medidas.</p></details>'+
     '<h3>Registro diario</h3><ul class="global-reading-days">'+[...active].reverse().map(day=>

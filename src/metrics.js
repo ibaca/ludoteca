@@ -5,6 +5,10 @@ export function readingTextSize(text) {
   const value=String(text??'').normalize('NFC');
   return {words:countWords(value),letters:value.match(/\p{L}/gu)?.length??0};
 }
+// A long interruption or accidental tap still counts toward volume, not pace.
+export function validReadingPace(ms,words) {
+  return Number.isFinite(ms)&&ms>=Math.max(250,100*words)&&ms<=8000+3000*words;
+}
 export const dayKey=date=>[
   date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')
 ].join('-');

@@ -1,4 +1,4 @@
-import {dayKey,readingTextSize} from './metrics.js';
+import {dayKey,readingTextSize,validReadingPace} from './metrics.js';
 import {readingModeLabels,roundHistory} from './reading-history.js';
 import {speedItem,speedLength,speedState} from './speed-engine.js';
 import {speedLevels} from './speed-content.js';
@@ -7,14 +7,10 @@ export const globalReadingModes={speed:'Reto de lectura',...readingModeLabels,di
 const validAt=at=>Number.isFinite(at)&&at>=0&&at<=8640000000000000;
 const validWords=n=>Number.isSafeInteger(n)&&n>0;
 const readingKey=(level,run)=>JSON.stringify([level,run]);
-// Allow time to look at the task, then a generous allowance per word. A
-// clearly interrupted or too fast sample still counts toward reading volume.
-export function validReadingPace(ms,words) {
-  return Number.isFinite(ms)&&ms>=Math.max(250,100*words)&&ms<=8000+3000*words;
-}
+export {validReadingPace};
 
 export function globalReadingSamples(profile) {
-  const samples=[], liveRuns=new Map(), oldRounds=new Map(), firstTimed=new Map();
+  const samples=[], liveRuns=new Map(), oldRounds=new Map(), firstTimed=new Map(), dynamicTurns=new Set();
   const add=({at,words,letters,ms,assisted,misses},mode,kind)=>{
     if(!validAt(at)||!validWords(words))return;
     samples.push({at,words,letters:validWords(letters)?letters:null,mode,kind,
@@ -34,8 +30,15 @@ export function globalReadingSamples(profile) {
       const key=readingKey(event.level,event.run);
       if(!oldRounds.has(key))oldRounds.set(key,event);
     }else if(event?.type==='reading.timed'&&Object.hasOwn(readingModeLabels,event.mode)){
-      if(validAt(event.at)&&validWords(event.words))firstTimed.set(event.mode,Math.min(firstTimed.get(event.mode)??Infinity,event.at));
-      add(event,event.mode,'reading');
+      if(event.mode==='dynamic'){
+        if(!validAt(event.at)||!validWords(event.words)||typeof event.run!=='string'||!Number.isSafeInteger(event.turn)||event.turn<1)continue;
+        const key=readingKey(event.run,event.turn);
+        if(dynamicTurns.has(key))continue;
+        dynamicTurns.add(key);add(event,event.mode,'choice');
+      }else{
+        if(validAt(event.at)&&validWords(event.words))firstTimed.set(event.mode,Math.min(firstTimed.get(event.mode)??Infinity,event.at));
+        add(event,event.mode,'reading');
+      }
     }else if(event?.type==='reading.volume'&&['words','dictation'].includes(event.mode)){
       add({...event,ms:null},event.mode,'volume');
     }

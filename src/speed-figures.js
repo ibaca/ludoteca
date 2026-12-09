@@ -12,3 +12,9 @@ export function speedFigure(shape,color) {
   return '<svg class="speed-figure-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="'+colors[color]+
     '" stroke="#303044" stroke-width="1.7" stroke-linejoin="round">'+shapes[shape]+'</svg>';
 }
+
+export function emojiArt({art,layout,shape,color}) {
+  if(layout==='figure')return speedFigure(shape,color);
+  return '<span class="speed-art speed-art--'+layout+'" aria-hidden="true">'+
+    art.map((icon,index)=>(index&&layout==='chain'?'<span class="speed-arrow">→</span>':'')+'<span>'+icon+'</span>').join('')+'</span>';
+}

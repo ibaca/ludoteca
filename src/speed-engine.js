@@ -8,7 +8,7 @@ export const speedItem=(level,id)=>level.items.find(item=>item.id===id);
 const retired=(level,id)=>level.retired?.includes(id)===true;
 export const hasRetiredTurns=(level,state)=>Boolean(state?.round.some(({id})=>retired(level,id)));
 export const availableSpeed=(level,settings)=>level.items.filter(item=>practiceEligible(item,settings));
-function shuffled(items,random) {
+export function shuffled(items,random) {
   const values=[...items];
   for(let i=values.length-1;i>0;i--){
     const j=Math.floor(random()*(i+1));

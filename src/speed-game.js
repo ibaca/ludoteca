@@ -2,7 +2,9 @@ import {readingTextSize} from './metrics.js';
 import {buttonClass,confirmAction,sessionActions} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
-import {speedFigure} from './speed-figures.js';
+import {emojiArt} from './speed-figures.js';
+import {adaptiveState} from './adaptive-reading.js';
+import {playAdaptiveReading} from './adaptive-reading-game.js';
 import {bindRoundHistoryChart,nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRoundTextSize} from './reading-history.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {playCelebration} from './celebration.js';
@@ -33,15 +35,17 @@ export function resetSpeed(entry,profile,id,run=crypto.randomUUID()){
   return true;
 }
 export function speedRoute(entry,profile,reopen=false) {
+  const dynamic=adaptiveState(profile.adaptiveReading);
+  if(dynamic&&!dynamic.finished&&profile.lastGame==='reto-lectura/dinamico')return {view:'dinamico'};
   const keys=new Set([profile.speedLastLevel,...entry.levels.map(l=>l.id)]);
   for(const key of keys){
     const state=savedFor(entry,profile,key);
     if(state&&(reopen||state.results.length<speedLength)&&canRunSpeed(entry.levels.find(l=>l.id===key),state,profile.settings))
       return {view:'jugar',key};
   }
-  return {view:'niveles'};
+  return dynamic&&!dynamic.finished?{view:'dinamico'}:{view:'niveles'};
 }
-export const hasSpeedToResume=(entry,profile)=>speedRoute(entry,profile).view==='jugar';
+export const hasSpeedToResume=(entry,profile)=>speedRoute(entry,profile).view!=='niveles';
 
 export function speedChart(results,unit='reto') {
   const {mean}=speedSummary(results);
@@ -54,13 +58,8 @@ export function speedChart(results,unit='reto') {
       (row.misses?'<span class="speed-miss" aria-label=" con reintento" title="Con reintento"> ↻</span>':'')+'</span></li>'
     ).join('')+'</ol></figure>';
 }
-function emojiArt({art,layout,shape,color}) {
-  if(layout==='figure')return speedFigure(shape,color);
-  return '<span class="speed-art speed-art--'+layout+'" aria-hidden="true">'+
-    art.map((icon,index)=>(index&&layout==='chain'?'<span class="speed-arrow">→</span>':'')+'<span>'+icon+'</span>').join('')+'</span>';
-}
-
 export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,restart}) {
+  if(view==='dinamico')return playAdaptiveReading(root,shell,profile,save,log,entry);
   const level=entry.levels.find(l=>l.id===key);
   let state=view==='resultado'?completedFor(entry,profile,key):savedFor(entry,profile,key);
   const find=id=>root.querySelector('#'+id);
@@ -85,7 +84,9 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     openView('jugar',item.id);
   }
   function menu() {
-    show(heading('Reto de lectura')+'<p>Diez retos, cuatro dibujos. Lee el texto entero y elige. No hay cuenta atrás.</p>'+
+    show(heading('Reto de lectura')+'<p>Lee el texto entero y elige el dibujo. No hay cuenta atrás.</p>'+
+      '<article class="speed-level dynamic-entry"><h3>🌟 Lectura dinámica</h3><p>El texto cambia contigo. Colecciona emojis mientras lees.</p>'+
+      button('speed-dynamic',adaptiveState(profile.adaptiveReading)?.finished===false?'Continuar lectura dinámica':'Jugar a lectura dinámica','primary')+'</article>'+
       '<div class="row">'+button('speed-history','Ver mi evolución')+'</div>'+
       '<div class="speed-levels">'+[...entry.levels].sort((a,b)=>Number(Boolean(b.unit))-Number(Boolean(a.unit))).map(item=>{
         const saved=savedFor(entry,profile,item.id);
@@ -105,6 +106,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
           (!canStart&&!resume?'<p class="session-progress">'+(supported?'No hay diez retos disponibles con los filtros de Familia.':'Actualiza Ludoteca para abrir esta ronda guardada.')+'</p>':'')+'</article>';
       }).join('')+'</div><details><summary>Cómo se cuenta la marca</summary><p>Un fallo añade 2 s, el segundo 4 s más y el tercero 6 s más. Las estrellas premian acertar a la primera.</p>'+
       '<p>La media combina lectura, mirar los dibujos y responder; no mide por separado la velocidad lectora.</p></details>');
+    bind('speed-dynamic',()=>openView('dinamico'));
     bind('speed-history',()=>openView('historial'));
     for(const item of entry.levels){
       bind('speed-level-'+item.id,()=>{
