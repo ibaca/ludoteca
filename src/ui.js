@@ -1,6 +1,6 @@
 // No custom button paint in screens: choose an explicit semantic variant.
 export const buttonVariants=['primary','secondary','tonal','quiet','word','tile','card','brand'];
-export const buttonModifiers=['compact','large','icon','block','reading','start','raised','nowrap','square'];
+export const buttonModifiers=['compact','large','icon','block','reading','start','raised','nowrap','square','unbroken'];
 
 export function buttonClass(variant,...modifiers) {
   if(!buttonVariants.includes(variant))throw new Error('Variante UI no registrada: '+variant);

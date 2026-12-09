@@ -291,25 +291,22 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .word-build :is(.word-build-slots,.word-build-tiles,.word-build-phrase){
   font-family:var(--read-font,system-ui);letter-spacing:var(--read-letter);font-size:var(--reader-answer);
 }
-.word-build-icon{display:inline-block;font-size:clamp(34px,10vw,59px);line-height:1.1;vertical-align:middle}
-.word-build :is(.word-build-slots,.word-build-tiles){
-  display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:10px;margin:12px 0;
-}
+.word-build-heading{display:grid;grid-template-columns:clamp(48px,12vw,66px) minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.word-build-icon{display:inline-block;align-self:start;font-size:clamp(32px,9vw,54px);line-height:1.1;text-align:center}
+.word-build :is(.word-build-slots,.word-build-tiles){display:grid;gap:8px;margin:12px 0}
+.word-build-slots{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);max-inline-size:22em}
+.word-build-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,4em),1fr))}
 .word-build-slot{
-  display:grid;place-items:center;min-width:3.15em;min-height:2.55em;padding:3px;
+  display:grid;place-items:stretch;min-height:2.55em;
   border:1px dashed var(--accent);border-radius:8px;
-  color:var(--accent-deep);font-weight:750;
 }
-.word-build-slot.is-filled{border-style:solid;background:var(--mist)}
+.word-build-slot.is-filled{border-color:transparent}
 .word-build :is(.word-build-status,.word-build-audio-status){color:var(--accent-deep);font-size:15px;margin:6px 0}
-.word-build :is(.word-build-status,.word-build-audio-status):empty{display:none}
-
+.word-build-audio-status:empty{display:none}
+.word-build-status{min-block-size:1.4em}
 .word-build-instruction{font-size:clamp(16px,4.4vw,20px);margin:8px 0 12px}
-.word-build-clue{display:flex;gap:12px;align-items:center;margin:10px 0}
-.word-build-utilities{flex:1}
-.word-build-actions{margin-top:16px}
-.word-build-clue-text{margin:6px 0 12px;font-size:16px}
-@media(max-width:350px){.word-build-clue{gap:7px}}
+.word-build-utilities{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-top:12px}
+.word-build-clue-text{margin:0;font-size:16px}
 .word-build-target{font:750 var(--read-size)/1.2 var(--read-font,system-ui);letter-spacing:var(--read-letter);margin:.5em 0}
 .word-build-phrase-word{margin:2px 0}
 

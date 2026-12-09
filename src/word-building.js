@@ -29,6 +29,9 @@ export function buildTiles(word) {
 function fresh(id=wordBuildingWords[0].id) {
   return {id,phase:'build',picked:[],clue:false};
 }
+function nextWord(word) {
+  return fresh(wordBuildingWords[(wordBuildingWords.indexOf(word)+1)%wordBuildingWords.length].id);
+}
 function solution(picked,word,tiles) {
   return picked.length===word.chunks.length&&picked.every((index,i)=>tiles[index]===word.chunks[i]);
 }
@@ -40,6 +43,11 @@ export function readWordBuilding(value) {
     value.picked.length>word.chunks.length||new Set(value.picked).size!==value.picked.length||
     value.picked.some(index=>!Number.isInteger(index)||index<0||index>=tiles.length)||
     (value.phase!=='build'&&!solution(value.picked,word,tiles)))return fresh(word.id);
+  if(value.phase==='result')return nextWord(word);
+  if(value.phase==='build'&&value.picked.length===word.chunks.length){
+    if(solution(value.picked,word,tiles))return {id:word.id,phase:'reveal',picked:[...value.picked],clue:value.clue===true};
+    return {...fresh(word.id),clue:value.clue===true};
+  }
   return {id:word.id,phase:value.phase,picked:[...value.picked],clue:value.clue===true};
 }
 
@@ -47,18 +55,18 @@ export function wordBuildingStep(state,action,value) {
   const word=byId.get(state.id), tiles=buildTiles(word);
   if(state.phase==='build'){
     if(action==='pick'&&Number.isInteger(value)&&value>=0&&value<tiles.length&&
-      !state.picked.includes(value)&&state.picked.length<word.chunks.length)
-      return {...state,picked:[...state.picked,value]};
-    if(action==='undo'&&state.picked.length)return {...state,picked:state.picked.slice(0,-1)};
+      !state.picked.includes(value)&&state.picked.length<word.chunks.length){
+      const picked=[...state.picked,value];
+      if(picked.length<word.chunks.length)return {...state,picked};
+      return solution(picked,word,tiles)?{...state,phase:'reveal',picked}:{...state,picked:[]};
+    }
+    if(action==='remove'&&Number.isInteger(value)&&value>=0&&value<state.picked.length)
+      return {...state,picked:state.picked.filter((_,index)=>index!==value)};
     if(action==='clue')return {...state,clue:!state.clue};
-    if(action==='check'&&solution(state.picked,word,tiles))return {...state,phase:'reveal'};
   }
   if(state.phase==='reveal'&&action==='identify'&&normalizeWord(value)===normalizeWord(word.target))
     return {...state,phase:'result'};
-  if(state.phase==='result'&&action==='next'){
-    const next=wordBuildingWords[(wordBuildingWords.indexOf(word)+1)%wordBuildingWords.length];
-    return fresh(next.id);
-  }
+  if(state.phase==='result'&&action==='next')return nextWord(word);
   if(action==='restart')return fresh(state.id);
   return state;
 }
@@ -110,88 +118,101 @@ export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=fal
   function speakStart(activated) {
     if(shouldSpeakWord(state,activated,reader.supported))say(byId.get(state.id).target);
   }
-  function render(focus=true) {
+  function render({feedback='',scroll=false}={}) {
     reader.stop();
-    const word=byId.get(state.id);
-    const titles=['Construye la palabra','Lee la frase','¡Palabra encontrada!'];
-    const step=phases.indexOf(state.phase);
-    const sound=reader.supported?'<button id="word-build-listen" type="button" class="'+buttonClass('tonal')+' word-build-listen" data-no-tap><span aria-hidden="true">🔊</span> Escuchar palabra</button>':'';
+    const word=byId.get(state.id), step=phases.indexOf(state.phase);
+    const titles=['Construye la palabra',feedback?'¡Bien! Lee la frase':'Lee la frase','¡Palabra encontrada!'];
+    const sound=reader.supported?'<button id="word-build-listen" type="button" class="'+buttonClass('tonal','large','block')+'" data-no-tap><span aria-hidden="true">🔊</span> Escuchar palabra</button>':'';
     const audioStatus='<p class="word-build-audio-status" role="status"></p>';
-    const clue='<div class="word-build-clue"><span class="word-build-icon" role="img" aria-label="'+esc(word.clue)+'">'+esc(word.icon)+'</span>'+
-      '<div class="ui-actions--pair word-build-utilities">'+sound+
-      '<button id="word-build-clue-toggle" type="button" class="'+buttonClass('secondary')+' word-build-utility" aria-controls="word-build-clue-text" aria-expanded="'+state.clue+'">'+
-      (state.clue?'Ocultar pista':'💡 Pista')+'</button></div></div>'+
-      '<p id="word-build-clue-text" class="word-build-clue-text"'+(state.clue?'':' hidden')+'>'+esc(word.clue)+'</p>'+audioStatus;
+    const clue='<button id="word-build-clue-toggle" type="button" class="'+buttonClass('quiet','block')+'" aria-controls="word-build-clue-text" aria-expanded="'+state.clue+'">'+
+      (state.clue?'Ocultar pista':'💡 Pista')+'</button>'+
+      '<p id="word-build-clue-text" class="word-build-clue-text"'+(state.clue?'':' hidden')+'>'+esc(word.clue)+'</p>';
+    const status='<p class="word-build-status" role="status" aria-atomic="true"></p>';
     const tiles=buildTiles(word);
-    const build='<p class="word-build-instruction">'+(reader.supported?'Escucha la palabra y toca las sílabas en orden.':'Mira el dibujo y toca las sílabas en orden.')+'</p>'+clue+
+    const build='<p class="word-build-instruction">'+(reader.supported?'Escucha la palabra y toca las sílabas en orden.':'Mira el dibujo y toca las sílabas en orden.')+'</p>'+
       '<div class="word-build-slots" role="group" aria-label="Piezas que has puesto">'+word.chunks.map((_,i)=>
-        '<span class="word-build-slot" data-word-build-slot="'+i+'"></span>').join('')+'</div>'+
+        '<span class="word-build-slot" data-word-build-slot="'+i+'"><button type="button" class="'+
+        buttonClass('tonal','reading','unbroken','block')+'" hidden></button></span>').join('')+'</div>'+status+
       '<div class="word-build-tiles" role="group" aria-label="Piezas para elegir">'+tiles.map((part,i)=>
-        '<button type="button" class="'+buttonClass('tile','reading','square')+' word-build-tile" data-word-build-tile="'+i+'" aria-disabled="false">'+esc(part)+'</button>').join('')+'</div>'+
-      '<div class="ui-actions--pair word-build-actions"><button class="'+buttonClass('secondary')+'" id="word-build-undo" type="button">↶ Deshacer</button>'+
-      '<button id="word-build-check" type="button" data-result-sound class="'+buttonClass('primary')+'">Comprobar</button></div>';
-    const phrase='<p class="word-build-target">'+esc(word.target)+'</p><p>'+
-      (state.phase==='reveal'?'Toca la palabra que acabas de construir.':'Lee la frase una vez más.')+
-      '</p><article class="story word-build-phrase" id="word-build-phrase"></article>'+sound+audioStatus+
-      (state.phase==='result'?'<div class="ui-actions--pair word-build-actions"><button class="'+buttonClass('secondary')+'" id="word-build-repeat" type="button" data-no-tap>Repetir</button>'+
-        '<button id="word-build-next" type="button" data-no-tap class="'+buttonClass('primary')+'">Otra palabra</button></div>':'');
-    let readingTimer,assisted=false;
+        '<button type="button" class="'+buttonClass('tile','reading','unbroken')+'" data-word-build-tile="'+i+'" aria-disabled="false">'+esc(part)+'</button>').join('')+'</div>'+
+      '<div class="word-build-utilities">'+sound+audioStatus+clue+'</div>';
+    const phrase='<p class="word-build-target">'+esc(word.target)+'</p><p>Toca esa palabra en la frase.</p>'+
+      '<article class="story word-build-phrase" id="word-build-phrase"></article>'+status+
+      (sound?'<div class="word-build-utilities">'+sound+audioStatus+'</div>':'');
+    const done='<p class="word-build-target">'+esc(word.target)+'</p><p>Siguiente palabra…</p>';
+    let readingTimer,advance,assisted=false;
     shell('<section class="word-build">'+
       phaseTrack(['Construir','Leer','Encontrada'],step,'Pasos de la palabra')+
-      '<h2 class="ui-focus-target" tabindex="-1">'+titles[step]+'</h2>'+(state.phase==='build'?build:phrase)+
-      '<p class="word-build-status" role="status"></p></section>',null,true,{onLeave:()=>readingTimer?.cancel()});
+      '<div class="word-build-heading"><span class="word-build-icon" role="img" aria-label="'+esc(word.clue)+'">'+esc(word.icon)+'</span>'+
+      '<h2 class="ui-focus-target" tabindex="-1">'+titles[step]+'</h2></div>'+
+      (state.phase==='build'?build:state.phase==='reveal'?phrase:done)+'</section>',null,true,
+      {onLeave:()=>{readingTimer?.cancel();win?.clearTimeout(advance);reader.stop();}});
     frame=root.querySelector('.word-build');
-    if(focus)frame.querySelector('h2').focus({preventScroll:true});
+    frame.querySelector('h2').focus({preventScroll:true});
+    if(scroll)win?.scrollTo(0,0);
     on('#word-build-listen',()=>{assisted=true;say(word.target);});
     if(state.phase==='build'){
       const slots=[...root.querySelectorAll('[data-word-build-slot]')];
       const choices=[...root.querySelectorAll('[data-word-build-tile]')];
-      const undo=root.querySelector('#word-build-undo'),check=root.querySelector('#word-build-check');
       const clueToggle=root.querySelector('#word-build-clue-toggle'), clueText=root.querySelector('#word-build-clue-text');
       function update(){
         slots.forEach((slot,i)=>{
           const piece=tiles[state.picked[i]]??'';
-          slot.textContent=piece;
+          const button=slot.firstElementChild;
+          button.textContent=piece;
+          button.hidden=!piece;
+          button.setAttribute('aria-label','Quitar la sílaba «'+piece+'»');
           slot.classList.toggle('is-filled',Boolean(piece));
         });
-        choices.forEach((button,i)=>button.setAttribute('aria-disabled',String(state.picked.includes(i)||state.picked.length===slots.length)));
-        undo.disabled=!state.picked.length;
-        check.disabled=state.picked.length!==slots.length;
+        choices.forEach((button,i)=>button.setAttribute('aria-disabled',String(state.picked.includes(i))));
         clueText.hidden=!state.clue;
         clueToggle.setAttribute('aria-expanded',String(state.clue));
         clueToggle.textContent=state.clue?'Ocultar pista':'💡 Pista';
       }
       choices.forEach((button,i)=>button.onclick=()=>{
-        if(apply('pick',i)){update();announce('Pieza añadida: '+tiles[i]+'.');}
-      });
-      undo.onclick=()=>{if(apply('undo')){update();announce('Quitada la última pieza.');}};
-      check.onclick=()=>{
-        if(apply('check')){
-          render();effects.play('correct');playCelebration(frame.querySelector('h2'));return;
+        const last=state.picked.length+1===slots.length;
+        if(!apply('pick',i))return;
+        if(state.phase==='reveal'){
+          render({feedback:'correct',scroll:true});effects.play('correct');playCelebration(frame.querySelector('h2'));return;
         }
-        announce('Prueba otro orden. Puedes quitar la última pieza.');
-      };
+        update();
+        if(last){
+          announce('Casi. Prueba otra vez.');
+          effects.play('retry');
+        }else announce('Pieza añadida: '+tiles[i]+'.');
+      });
+      slots.forEach((slot,i)=>slot.firstElementChild.onclick=()=>{
+        const removed=state.picked[i];
+        if(apply('remove',i)){
+          update();
+          choices[removed]?.focus({preventScroll:true});
+          announce('Pieza quitada: '+tiles[removed]+'.');
+        }
+      });
       clueToggle.onclick=()=>{apply('clue');update();};
       update();
-    } else {
+    } else if(state.phase==='reveal') {
       const phraseNode=root.querySelector('#word-build-phrase');
       renderReading(phraseNode,word.phrase,profile.reading,part=>{
-        if(state.phase==='result')return;
         const button=phraseNode.ownerDocument.createElement('button');
         button.type='button';
         button.className=buttonClass('tonal','reading','compact')+' word-build-phrase-word';
+        button.setAttribute('data-result-sound','');
         button.onclick=()=>{
           if(apply('identify',part)){
             logReadingTime(log,readingTimer,'words',word.phrase,undefined,assisted);
-            render();effects.play('correct');playCelebration(frame.querySelector('h2'));return;
+            render({scroll:true});effects.play('correct');playCelebration(frame.querySelector('h2'));return;
           }
+          effects.play('retry');
           announce('Busca otra palabra. La que has construido es «'+word.target+'».');
         };
         return button;
       });
-      if(state.phase==='reveal')readingTimer=visibleReadingClock(root.ownerDocument);
-      on('#word-build-next',()=>{if(apply('next')){render();speakStart(true);}});
-      on('#word-build-repeat',()=>{if(apply('restart')){render();speakStart(true);}});
+      readingTimer=visibleReadingClock(root.ownerDocument);
+    } else {
+      advance=win?.setTimeout(()=>{
+        if(games.get(root)===cleanup&&root.contains(frame)&&apply('next')){render({scroll:true});speakStart(true);}
+      },1050);
     }
   }
   render();

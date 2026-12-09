@@ -19,6 +19,7 @@
 .ui-button--icon{min-block-size:var(--ui-control-compact);min-inline-size:var(--ui-control-compact);padding:4px;font-size:18px}
 .ui-button--block{inline-size:100%}
 .ui-button--start{justify-content:flex-start;text-align:start;text-wrap:wrap}
+.ui-button--unbroken{white-space:nowrap;overflow-wrap:normal;text-wrap:nowrap}
 .ui-button--nowrap{white-space:nowrap;overflow-wrap:normal;min-inline-size:5.4em}
 .ui-button--reading{
   font-family:var(--read-font,system-ui);font-size:var(--reader-answer,1.125rem);

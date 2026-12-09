@@ -25,38 +25,43 @@ test('descriptor list supplies ordered syllables and one exact target in a short
   assert.equal(wordBuildingWords[0].phrase,'El elfo come queso.');
   assert.deepEqual(wordBuildingWords[0].chunks,['que','so']);
 });
-test('wrong order can be changed without replacing the word; unused distractors do not count',()=>{
+test('a wrong final tile clears the slots immediately, and a partial choice is removable',()=>{
   const initial=readWordBuilding();
   const tiles=buildTiles(wordBuildingWords[0]);
   const first=wordBuildingStep(initial,'pick',tiles.indexOf('so'));
   assert.equal(wordBuildingStep(first,'pick',tiles.indexOf('so')),first);
-  const wrong=wordBuildingStep(first,'pick',tiles.indexOf('que'));
-  assert.equal(wordBuildingStep(wrong,'check'),wrong);
-  const undone=wordBuildingStep(wordBuildingStep(wrong,'undo'),'undo');
-  assert.deepEqual(undone,initial);
-  const distractor=wordBuildingStep(first,'pick',tiles.indexOf('qui'));
-  assert.equal(wordBuildingStep(distractor,'check'),distractor);
+  assert.deepEqual(wordBuildingStep(first,'pick',tiles.indexOf('que')),initial);
+  assert.deepEqual(wordBuildingStep(first,'pick',tiles.indexOf('qui')),initial);
+  assert.deepEqual(wordBuildingStep(first,'remove',0),initial);
+  const withClue=wordBuildingStep(first,'clue');
+  assert.equal(wordBuildingStep(withClue,'pick',tiles.indexOf('que')).clue,true);
 });
-test('selection, hint, revealed phrase, and result reload without mixing profiles',()=>{
-  const initial=readWordBuilding();
-  const resumed=readWordBuilding(JSON.parse(JSON.stringify(wordBuildingStep(initial,'clue'))));
-  assert.equal(resumed.clue,true);
-  assert.equal(readWordBuilding().clue,false);
+test('correct builds move straight to the phrase and a success advances to a fresh word',()=>{
   for(const word of wordBuildingWords) {
-    const picked=complete(word);
-    assert.equal(picked.picked.length,word.chunks.length);
-    assert.deepEqual(readWordBuilding(JSON.parse(JSON.stringify(picked))),picked);
-    const reveal=wordBuildingStep(picked,'check');
+    const reveal=complete(word);
+    assert.equal(reveal.picked.length,word.chunks.length);
     assert.equal(reveal.phase,'reveal');
-    assert.deepEqual(readWordBuilding(reveal),reveal);
+    assert.deepEqual(readWordBuilding(JSON.parse(JSON.stringify(reveal))),reveal);
     assert.equal(wordBuildingStep(reveal,'identify','palabra falsa'),reveal);
     const result=wordBuildingStep(reveal,'identify',word.target.toLocaleUpperCase('es'));
     assert.equal(result.phase,'result');
-    assert.deepEqual(readWordBuilding(result),result);
-    assert.equal(wordBuildingStep(result,'restart').id,word.id);
-    assert.equal(wordBuildingStep(result,'restart').phase,'build');
-    assert.notEqual(wordBuildingStep(result,'next').id,word.id);
+    const next=wordBuildingStep(result,'next');
+    assert.notEqual(next.id,word.id);
+    assert.equal(next.phase,'build');
+    assert.deepEqual(next.picked,[]);
+    assert.deepEqual(readWordBuilding(result),next);
   }
+});
+test('saved partial picks and hints survive; old full builds resume without the check button',()=>{
+  const initial=readWordBuilding();
+  const pool=buildTiles(wordBuildingWords[0]);
+  const pick=wordBuildingStep(initial,'clue');
+  const partial=wordBuildingStep(pick,'pick',pool.indexOf('que'));
+  assert.deepEqual(readWordBuilding(JSON.parse(JSON.stringify(partial))),partial);
+  assert.equal(readWordBuilding().clue,false);
+  const legacy={...complete(wordBuildingWords[0]),phase:'build',clue:true};
+  assert.deepEqual(readWordBuilding(legacy),{...legacy,phase:'reveal'});
+  assert.deepEqual(readWordBuilding({...legacy,picked:[...legacy.picked].reverse()}),{...initial,clue:true});
 });
 test('invalid saved selections fall back to the same descriptor or the first if absent',()=>{
   assert.deepEqual(readWordBuilding({id:'sapo',phase:'reveal',picked:[0]}),
