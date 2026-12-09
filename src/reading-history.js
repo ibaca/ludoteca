@@ -1,4 +1,4 @@
-import {readingTextSize} from './metrics.js';
+import {readingTextSize,validReadingPace} from './metrics.js';
 import {hasRetiredTurns,speedEdition,speedItem,speedLength,speedState} from './speed-engine.js';
 
 import {buttonClass} from './ui.js';
@@ -14,7 +14,8 @@ function inPeriod(at,period,now) {
     at>=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(period==='week'?6:0)).getTime());
 }
 
-const levelLabel=level=>level.unit?'Palabras':'Nivel '+level.id;
+const dynamicLevel={id:'dynamic',title:'Lectura dinámica'};
+const levelLabel=level=>level===dynamicLevel?level.title:level.unit?'Palabras':'Nivel '+level.id;
 const validWordTotal=words=>Number.isSafeInteger(words)&&words>=speedLength;
 export function speedRoundTextSize(level,state) {
   if(!state||hasRetiredTurns(level,state)||state.round.length!==speedLength)
@@ -94,14 +95,51 @@ export function readingSamples(profile,period='all',now=new Date()) {
     .sort((a,b)=>b.at-a.at);
 }
 
+// The same saved turns feed this chart and the global daily totals.
+export function dynamicReadingEvents(profile) {
+  const turns=new Set();
+  return (profile.events??[]).filter(event=>{
+    if(event?.type!=='reading.timed'||event.mode!=='dynamic'||typeof event.run!=='string'||!event.run||
+      !Number.isSafeInteger(event.turn)||event.turn<1||!Number.isSafeInteger(event.words)||event.words<1||
+      !inPeriod(event.at,'all'))return false;
+    const key=JSON.stringify([event.run,event.turn]);
+    if(turns.has(key))return false;
+    turns.add(key);
+    return true;
+  });
+}
+function dynamicHistory(profile,period) {
+  const sessions=new Map(), now=new Date();
+  for(const event of dynamicReadingEvents(profile)){
+    if(!inPeriod(event.at,period,now))continue;
+    if(!sessions.has(event.run))sessions.set(event.run,
+      {at:event.at,count:0,volume:0,usable:0,words:0,letters:0,total:0,letterMs:0,comparable:false});
+    const row=sessions.get(event.run);
+    row.at=Math.max(row.at,event.at);
+    row.count++;
+    row.volume+=event.words;
+    if(event.assisted||event.misses||!validReadingPace(event.ms,event.words))continue;
+    row.usable++;
+    row.words+=event.words;
+    row.total+=event.ms;
+    if(Number.isSafeInteger(event.letters)&&event.letters>0){
+      row.letters+=event.letters;
+      row.letterMs+=event.ms;
+    }
+  }
+  return [...sessions.values()].sort((a,b)=>a.at-b.at);
+}
+
 const readingUnits={
   words:{label:'Segundos por palabra',suffix:'s/palabra',amount:row=>row.words},
   letters:{label:'Segundos por 10 letras',suffix:'s/10 letras',amount:row=>row.letters?row.letters/10:null}
 };
-const readingPace=(row,unit)=>row.total/readingUnits[unit].amount(row)/1000;
+const readingPace=(row,unit)=>(unit==='letters'?(row.letterMs??row.total):row.total)/readingUnits[unit].amount(row)/1000;
 
 function timeline(groups,unit,active) {
   const {label,suffix,amount}=readingUnits[unit];
+  const hasDynamic=groups.some(([level])=>level===dynamicLevel);
+  const series=(level,index)=>'reading-series-'+(level===dynamicLevel?'dynamic':index);
   const points=groups.flatMap(([level,rows],group)=>rows.filter(amount).map(row=>
     ({row,level,group,pace:readingPace(row,unit)}))).sort((a,b)=>a.row.at-b.row.at);
   const container='<div data-reading-units="'+unit+'"'+(active?'':' hidden')+'>';
@@ -120,25 +158,25 @@ function timeline(groups,unit,active) {
     const prior=points[i], left=x(prior.row.at),right=x(next.row.at),from=y(prior.pace),to=y(next.pace);
     const mid=(left+right)/2;
     const comparable=prior.group===next.group&&prior.row.comparable&&next.row.comparable;
-    return '<path class="reading-trendline '+(comparable?'reading-series-'+next.group:'reading-trendline--guide')+
+    return '<path class="reading-trendline '+(comparable?series(next.level,next.group):'reading-trendline--guide')+
       '" d="M'+left+' '+from+'C'+mid+' '+from+' '+mid+' '+to+' '+right+' '+to+'"/>';
   }).join('');
   return container+'<p class="reading-chart-value" aria-live="polite" data-reading-value>'+
-    esc('Última ronda: '+pointLabel(points.at(-1)))+'</p>'+
+    esc((hasDynamic?'Último registro: ':'Última ronda: ')+pointLabel(points.at(-1)))+'</p>'+
     '<svg class="reading-timeline" viewBox="0 0 400 178" role="img" aria-label="'+label+' en '+points.length+
-    (points.length===1?' ronda':' rondas')+'. Los valores exactos aparecen en el historial.">'+
+    (hasDynamic?(points.length===1?' registro':' registros'):(points.length===1?' ronda':' rondas'))+'. Los valores exactos aparecen en el historial.">'+
     [0,1,2,3,4].map(tick=>{
       const pos=y(tick*step);
       return '<path class="reading-gridline" d="M52 '+pos+'H378"/><text x="45" y="'+(pos+4)+'" text-anchor="end">'+chartSeconds.format(tick*step)+'</text>';
     }).join('')+segments+
-    points.map((point,i)=>'<circle class="reading-series-'+point.group+(point.row.comparable?'':' reading-point-unlinked')+
+    points.map((point,i)=>'<circle class="'+series(point.level,point.group)+(point.row.comparable?'':' reading-point-unlinked')+
       (i===points.length-1?' reading-point-active':'')+'" cx="'+x(point.row.at)+'" cy="'+y(point.pace)+'" r="5" data-reading-point="'+esc(pointLabel(point))+'"><title>'+
       esc(pointLabel(point))+'</title></circle>').join('')+
     (first===last?'<text x="215" y="169" text-anchor="middle">'+chartDate.format(first)+'</text>':
       '<text x="52" y="169">'+axisDate(first)+'</text><text x="378" y="169" text-anchor="end">'+axisDate(last)+'</text>')+
-    '</svg><ul class="reading-legend" aria-label="Niveles">'+groups.map(([level],i)=>hasGroup.has(i)?
-      '<li><span class="reading-series-'+i+'" aria-hidden="true"></span>'+esc(levelLabel(level))+'</li>':'').join('')+'</ul>'+
-    (total>points.length?'<p class="muted">Rondas con datos para esta medida: '+points.length+' de '+total+'.</p>':'')+'</div>';
+    '</svg><ul class="reading-legend" aria-label="Niveles y modos">'+groups.map(([level],i)=>hasGroup.has(i)?
+      '<li><span class="'+series(level,i)+'" aria-hidden="true"></span>'+esc(levelLabel(level))+'</li>':'').join('')+'</ul>'+
+    (total>points.length?'<p class="muted">'+(hasDynamic?'Registros':'Rondas')+' con datos para esta medida: '+points.length+' de '+total+'.</p>':'')+'</div>';
 }
 
 function trend(groups,preferred) {
@@ -182,9 +220,23 @@ export function bindRoundHistoryChart(root,onMetric=()=>{}) {
 }
 export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=false,metric='words'}={}) {
   const groups=levels.map(level=>[level,roundHistory(profile,level,period)]);
+  const dynamic=dynamicHistory(profile,period);
+  if(dynamic.length)groups.push([dynamicLevel,dynamic]);
   const populated=groups.filter(([,rows])=>rows.length);
   if(!populated.length)return '<p>Aún no hay rondas en este periodo. Termina una en el Reto de lectura para empezar el historial.</p>';
-  return trend(groups,metric)+populated.map(([level,rows])=>
+  return trend(groups,metric)+populated.map(([level,rows])=>level===dynamicLevel?
+    '<details class="reading-history-group" data-reading-level="dynamic"'+(populated.length===1?' open':'')+'><summary>'+
+    level.title+' · '+rows.length+(rows.length===1?' sesión':' sesiones')+'</summary>'+
+    '<p class="muted">Cada punto resume una sesión, aunque siga abierta. Los tiempos atípicos y los reintentos cuentan como práctica, no para el ritmo.</p>'+
+    '<ol class="reading-entries">'+[...rows].reverse().map(row=>
+      '<li><time datetime="'+new Date(row.at).toISOString()+'">'+esc(dateLabel.format(row.at))+'</time>'+
+      '<span>'+row.volume+(row.volume===1?' palabra':' palabras')+' · '+row.count+(row.count===1?' reto':' retos')+'</span>'+
+      '<small class="reading-pace">'+(row.words?
+        chartSeconds.format(readingPace(row,'words'))+' s/palabra'+
+        (row.letters?' · '+chartSeconds.format(readingPace(row,'letters'))+' s/10 letras':'')+
+        ' · '+row.usable+' de '+row.count+' con tiempo válido':'Sin tiempo válido para el ritmo')+'</small></li>'
+    ).join('')+'</ol></details>':
+
     '<details class="reading-history-group" data-reading-level="'+esc(level.id)+'"'+(populated.length===1?' open':'')+'><summary>'+
       esc(level.unit?level.title:levelLabel(level)+' · '+level.title)+' · '+rows.length+(rows.length===1?' ronda':' rondas')+'</summary>'+
     '<ol class="reading-entries">'+[...rows].reverse().map(row=>
@@ -201,7 +253,7 @@ export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=fals
       '</li>').join('')+'</ol></details>').join('');
 }
 export function readingSamplesMarkup(profile,period='all') {
-  const rows=readingSamples(profile,period);
+  const rows=readingSamples(profile,period).filter(row=>row.mode!=='dynamic');
   if(!rows.length)return '<p>Aún no hay tiempos de otros juegos en este periodo.</p>';
   return Object.entries(readingModeLabels).map(([mode,label])=>{
     const group=rows.filter(row=>row.mode===mode);

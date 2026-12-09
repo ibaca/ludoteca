@@ -91,3 +91,26 @@ test('one chronological chart divides round time by actual words across levels',
   assert.equal((markup.match(/data-delete-reading=/g)??[]).length,4);
   assert.doesNotMatch(roundHistoryMarkup(profile,[words]),/data-delete-reading=/);
 });
+
+test('dynamic reading joins the normalized chart before finishing without duplicating saved turns',()=>{
+  const dynamic=(turn,words,letters,ms,extra={})=>({type:'reading.timed',mode:'dynamic',run:'dynamic-run',at:at+turn,turn,words,letters,ms,...extra});
+  const profile={events:[
+    round('1','fixed',2000,10,{words:40,letters:142}),
+    dynamic(1,1,5,2200),dynamic(1,1,5,2200),
+    dynamic(2,3,15,3800),dynamic(3,5,null,6000),
+    dynamic(4,4,20,95000),dynamic(5,2,8,2000,{misses:1}),
+  ]};
+  const markup=roundHistoryMarkup(profile,speedLevels,'all',{allowDelete:true});
+  assert.match(markup,/Lectura dinámica · 1 sesión/);
+  assert.match(markup,/15 palabras · 5 retos/);
+  assert.match(markup,/1,33 s\/palabra · 3 s\/10 letras · 3 de 5 con tiempo válido/);
+  assert.match(markup,/data-reading-point="1,33 s\/palabra · Lectura dinámica/);
+  assert.match(markup,/data-reading-point="3 s\/10 letras · Lectura dinámica/);
+  assert.match(markup,/reading-series-dynamic reading-point-unlinked/);
+  assert.match(markup,/reading-trendline--guide/);
+  assert.equal((markup.match(/data-delete-reading=/g)??[]).length,1);
+  const invalid=roundHistoryMarkup({events:[dynamic(1,1,5,50000)]},speedLevels);
+  assert.match(invalid,/1 palabra · 1 reto/);
+  assert.match(invalid,/Sin tiempo válido para el ritmo/);
+  assert.doesNotMatch(invalid,/<circle/);
+});

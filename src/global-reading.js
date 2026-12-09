@@ -1,5 +1,5 @@
 import {dayKey,readingTextSize,validReadingPace} from './metrics.js';
-import {readingModeLabels,roundHistory} from './reading-history.js';
+import {dynamicReadingEvents,readingModeLabels,roundHistory} from './reading-history.js';
 import {speedItem,speedLength,speedState} from './speed-engine.js';
 import {speedLevels} from './speed-content.js';
 
@@ -10,12 +10,13 @@ const readingKey=(level,run)=>JSON.stringify([level,run]);
 export {validReadingPace};
 
 export function globalReadingSamples(profile) {
-  const samples=[], liveRuns=new Map(), oldRounds=new Map(), firstTimed=new Map(), dynamicTurns=new Set();
+  const samples=[], liveRuns=new Map(), oldRounds=new Map(), firstTimed=new Map();
   const add=({at,words,letters,ms,assisted,misses},mode,kind)=>{
     if(!validAt(at)||!validWords(words))return;
     samples.push({at,words,letters:validWords(letters)?letters:null,mode,kind,
       ms:!assisted&&!misses&&validReadingPace(ms,words)?ms:null});
   };
+  for(const event of dynamicReadingEvents(profile))add(event,'dynamic','choice');
   for(const event of profile.events??[]){
     if(event?.type==='speed.reading'){
       if(!validAt(event.at)||!validWords(event.words)||typeof event.run!=='string'||
@@ -30,15 +31,9 @@ export function globalReadingSamples(profile) {
       const key=readingKey(event.level,event.run);
       if(!oldRounds.has(key))oldRounds.set(key,event);
     }else if(event?.type==='reading.timed'&&Object.hasOwn(readingModeLabels,event.mode)){
-      if(event.mode==='dynamic'){
-        if(!validAt(event.at)||!validWords(event.words)||typeof event.run!=='string'||!Number.isSafeInteger(event.turn)||event.turn<1)continue;
-        const key=readingKey(event.run,event.turn);
-        if(dynamicTurns.has(key))continue;
-        dynamicTurns.add(key);add(event,event.mode,'choice');
-      }else{
-        if(validAt(event.at)&&validWords(event.words))firstTimed.set(event.mode,Math.min(firstTimed.get(event.mode)??Infinity,event.at));
-        add(event,event.mode,'reading');
-      }
+      if(event.mode==='dynamic')continue;
+      if(validAt(event.at)&&validWords(event.words))firstTimed.set(event.mode,Math.min(firstTimed.get(event.mode)??Infinity,event.at));
+      add(event,event.mode,'reading');
     }else if(event?.type==='reading.volume'&&['words','dictation'].includes(event.mode)){
       add({...event,ms:null},event.mode,'volume');
     }

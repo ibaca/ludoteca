@@ -428,6 +428,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .reading-series-3{--series:#a14d16}
 .reading-series-4{--series:#327b35}
 .reading-series-5{--series:#b52861}
+.reading-series-dynamic{--series:#946000}
 .reading-timeline circle{fill:var(--series);stroke:#fff;stroke-width:1;cursor:pointer}
 .reading-timeline .reading-point-unlinked{fill:#fff;stroke:var(--series);stroke-width:1.75}
 .reading-timeline .reading-point-active{r:6px;stroke:var(--accent-deep);stroke-width:2}

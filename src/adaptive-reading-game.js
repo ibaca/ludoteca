@@ -10,7 +10,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const button=(id,label,variant='secondary',size='large')=>'<button type="button" class="'+buttonClass(variant,size)+
   '" id="'+id+'">'+label+'</button>';
 
-export function playAdaptiveReading(root,shell,profile,save,log,entry) {
+export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) {
   let state=adaptiveState(profile.adaptiveReading);
   const supported=!(Number(profile.adaptiveReading?.version)>1);
   const find=id=>root.querySelector('#'+id);
@@ -53,7 +53,9 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry) {
     show(heading(goal?'¡Meta conseguida!':'¡Buena lectura!')+hud()+
       '<p>Has resuelto <strong>'+state.solved+'</strong> '+(state.solved===1?'reto':'retos')+
       ' y practicado <strong>'+state.words+'</strong> '+(state.words===1?'palabra':'palabras')+'.</p>'+
-      '<div class="ui-session-actions">'+button('adaptive-again','Volver a jugar','primary')+'</div>');
+      '<div class="ui-session-actions">'+button('adaptive-again','Volver a jugar','primary')+
+      button('adaptive-history','Ver mi evolución','quiet')+'</div>');
+    bind('adaptive-history',()=>openView('historial'));
     bind('adaptive-again',()=>nextSession(adaptiveItem(state.prompt.id).band));
   }
   function ready(started=false){

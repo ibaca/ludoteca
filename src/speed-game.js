@@ -59,7 +59,7 @@ export function speedChart(results,unit='reto') {
     ).join('')+'</ol></figure>';
 }
 export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,restart}) {
-  if(view==='dinamico')return playAdaptiveReading(root,shell,profile,save,log,entry);
+  if(view==='dinamico')return playAdaptiveReading(root,shell,profile,save,log,entry,openView);
   const level=entry.levels.find(l=>l.id===key);
   let state=view==='resultado'?completedFor(entry,profile,key):savedFor(entry,profile,key);
   const find=id=>root.querySelector('#'+id);
