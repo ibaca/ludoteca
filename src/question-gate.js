@@ -12,12 +12,12 @@ export function bindQuestionGate(root,{revealed=false,onChange=()=>{}}={}) {
     panel.hidden=!open;
     button.hidden=open;
     button.setAttribute('aria-expanded',String(open));
+    if(notify)onChange(open);
     if(focus){
       const target=open?heading:button;
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'nearest'});
     }
-    if(notify)onChange(open);
   }
   set(revealed,false,false);
   button.onclick=()=>set(true,true);

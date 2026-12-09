@@ -1,7 +1,11 @@
 export function countWords(text) {
   return String(text??'').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)?.length??0;
 }
-const dayKey=date=>[
+export function readingTextSize(text) {
+  const value=String(text??'').normalize('NFC');
+  return {words:countWords(value),letters:value.match(/\p{L}/gu)?.length??0};
+}
+export const dayKey=date=>[
   date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')
 ].join('-');
 export function recordTime(profile,start,end,visible) {

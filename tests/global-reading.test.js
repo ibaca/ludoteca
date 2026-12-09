@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {dayPace,globalReadingDays,globalReadingSamples,validReadingPace} from '../src/global-reading.js';
+import {globalReadingMarkup} from '../src/global-reading-view.js';
+import {logReadingTime,visibleReadingClock} from '../src/reading-history.js';
+import {withoutSpeedRound} from '../src/speed-history-removal.js';
+import {speedLevels} from '../src/speed-content.js';
+import {screenFromHash,gameScreen} from '../src/navigation.js';
+
+const now=new Date(2026,11,9,13), at=now.getTime();
+const timed=(mode,words,letters,ms,extra={})=>({type:'reading.timed',at,mode,words,letters,ms,...extra});
+const volume=(mode,words,letters)=>({type:'reading.volume',at,mode,words,letters});
+const turn=(run,index,words,letters,ms,extra={})=>({type:'speed.reading',at,level:'palabras',run,turn:index,words,letters,ms,...extra});
+const complete=(level,run,extra={})=>({type:'speed.completed',at,level,run,mean:1000,first:10,...extra});
+
+test('counts completed reading across games, but only uses plausible unaided samples for weighted pace',()=>{
+  const events=[timed('practice',3,10,3000),timed('pizza',9,35,6000),
+    timed('lantern',5,20,90000),timed('turns',4,15,2000,{assisted:true}),
+    timed('words',4,15,2000),volume('words',1,5),volume('dictation',5,18),
+    timed('elves',2,9,12),timed('elves-short',7,25,null),
+    turn('speed',1,1,4,1250),turn('speed',2,1,4,900,{misses:1}),
+    {type:'completed',words:3,at},{type:'pizza.chapter',words:9,at}];
+  const samples=globalReadingSamples({events});
+  const day=globalReadingDays(samples,{now}).at(-1);
+  assert.equal(day.words,42);
+  assert.equal(day.usable,4);
+  assert.equal(day.excluded,5);
+  assert.equal(day.countOnly,2);
+  assert.equal(dayPace(day,'words'),12250/17000);
+  assert.equal(dayPace(day,'letters'),12250/6400);
+  const filtered=globalReadingDays(samples,{now,readingOnly:true}).at(-1);
+  assert.equal(filtered.words,day.words);
+  assert.equal(dayPace(filtered,'words'),11000/16000);
+  const construct=globalReadingDays(samples,{now,mode:'words'}).at(-1);
+  assert.equal(construct.words,5);
+  assert.equal(dayPace(construct,'words'),0.5);
+  assert.equal(dayPace(globalReadingDays(samples,{now,mode:'dictation'}).at(-1),'words'),null);
+  assert.equal(validReadingPace(11000,1),true);
+  assert.equal(validReadingPace(11001,1),false);
+  assert.equal(validReadingPace(null,1),false);
+});
+
+test('partial rounds are dated per turn, history is not double counted, deleted rounds vanish globally',()=>{
+  const midnight=new Date(2026,11,9).getTime();
+  const events=[turn('test',1,1,4,900,{at:midnight-5}),turn('test',1,1,4,900,{at:midnight-5}),
+    ...Array.from({length:9},(_,i)=>turn('test',i+2,1,4,1000)),
+    complete('palabras','test',{words:10,readingVersion:1,turns:Array.from({length:10},()=>({ms:1000,misses:0}))}),
+    turn('partial',1,1,3,2000),complete('1','old',{words:42,letters:180})];
+  const profile={events},days=globalReadingDays(globalReadingSamples(profile),{now,days:2});
+  assert.equal(days[0].words,1);
+  assert.equal(days[1].words,52);
+  assert.equal(days[1].timedWords,10);
+  const updated=withoutSpeedRound(profile,speedLevels.at(-1),'test');
+  const after=globalReadingDays(globalReadingSamples(updated),{now,days:2});
+  assert.equal(after[0].words,0);
+  assert.equal(after[1].words,43);
+  assert.equal(after[1].timedWords,1);
+  assert.equal(updated.events.some(e=>e.run==='test'),false);
+});
+
+test('missing historical letters do not supply timing to the letters denominator',()=>{
+  const samples=globalReadingSamples({events:[timed('practice',3,undefined,9000),timed('words',6,20,4000)]});
+  const day=globalReadingDays(samples,{now}).at(-1);
+  assert.equal(dayPace(day,'words'),13/9);
+  assert.equal(dayPace(day,'letters'),2);
+  assert.match(globalReadingMarkup(samples,{now,metric:'letters'}),/2 s\/10 letras/);
+  assert.match(globalReadingMarkup(samples,{now,metric:'letters'}),/1 con tiempo válido · 1 sin ritmo/);
+  assert.equal(screenFromHash('#estadisticas'),'estadisticas');
+  assert.equal(gameScreen('estadisticas'),false);
+});
+
+test('closing a reading logs duration once, independently of any later answer',()=>{
+  let t=100;
+  const doc=new EventTarget();
+  doc.hidden=false;
+  const timer=visibleReadingClock(doc,()=>t), logged=[];
+  const log=(type,fields)=>logged.push({type,...fields});
+  t=4100;
+  logReadingTime(log,timer,'pizza','Ana leyó aquí.',1);
+  t=18100;
+  logReadingTime(log,timer,'pizza','Ana leyó aquí.',1);
+  assert.deepEqual(logged,[{type:'reading.timed',mode:'pizza',level:1,ms:4000,words:3,letters:11,assisted:false}]);
+});
+
+
+test('legacy chapter credits add volume only until direct reading records exist for that activity',()=>{
+  const events=[{type:'pizza.chapter',at:at-1000,words:5},{type:'completed',at:at-500,words:20},
+    timed('pizza',3,10,2000),{type:'pizza.chapter',at:at+10,words:3}];
+  const day=globalReadingDays(globalReadingSamples({events}),{now}).at(-1);
+  assert.equal(day.words,28);
+  assert.equal(day.countOnly,2);
+  assert.equal(day.timedWords,3);
+  assert.equal(dayPace(day,'words'),2/3);
+});

@@ -1,3 +1,4 @@
+import {logReadingVolume} from './reading-history.js';
 import {buttonClass,phaseTrack,sessionActions} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {storyVoice} from './word-audio.js';
@@ -177,7 +178,10 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
       '<div class="row dictation-actions">'+button('dictation-next',review?(index+1===state.items.length?'Terminar el dictado':'Siguiente'):'Ya lo he escrito','primary')+
       (review?button('dictation-retry','Volver al dictado'):'')+'</div>',true);
     renderReading(find(review?'dictation-model':'dictation-adult-model'),item.text,profile.reading);
-    bind('dictation-next',advance);
+    bind('dictation-next',()=>{
+      if(review)logReadingVolume(log,'dictation',item.text);
+      advance();
+    });
     bind('dictation-retry',()=>{keep({...state,phase:'write'});render();});
     bind('dictation-listen',()=>{
       const control=find('dictation-listen'),status=find('dictation-audio-status');

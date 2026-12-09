@@ -1,3 +1,4 @@
+import {readingTextSize} from './metrics.js';
 import {buttonClass,confirmAction,sessionActions} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
@@ -124,7 +125,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     if(eligibleBest()&&summary.first===speedLength&&(!Number.isFinite(previous?.mean)||summary.mean<previous.mean)){
       profile.speedBests={...profile.speedBests,[bestKey()]:{mean:summary.mean,run:state.run}};
     }
-    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,...speedRoundTextSize(level,state),turns:state.results,edition:speedEdition(level,state),run:state.run});
+    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,...speedRoundTextSize(level,state),turns:state.results,readingVersion:1,edition:speedEdition(level,state),run:state.run});
   }
   function results() {
     const summary=speedSummary(state.results);
@@ -205,8 +206,12 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       if(next.kind==='ignore')return;
       since=null;
       keep(next.state);
+      if(next.kind!=='retry'){
+        const {ms,misses}=state.results.at(-1);
+        log('speed.reading',{level:key,run:state.run,turn:state.results.length,ms,misses,...readingTextSize(item.text)});
+      }
       if(next.kind==='done')finish();
-      else save();
+      else if(next.kind==='retry')save();
       if(next.kind==='retry'){
         choice.disabled=true;
         find('speed-status').textContent='Prueba otra · +'+(next.penalty/1000)+' s';

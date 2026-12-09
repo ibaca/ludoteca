@@ -1,4 +1,4 @@
-import {countWords} from './metrics.js';
+import {readingTextSize} from './metrics.js';
 import {hasRetiredTurns,speedEdition,speedItem,speedLength,speedState} from './speed-engine.js';
 
 import {buttonClass} from './ui.js';
@@ -20,10 +20,9 @@ export function speedRoundTextSize(level,state) {
   if(!state||hasRetiredTurns(level,state)||state.round.length!==speedLength)
     return {words:level.unit==='palabra'?speedLength:null,letters:null};
   const texts=state.round.map(({id})=>speedItem(level,id)?.text);
-  const counts=texts.map(countWords);
-  if(!counts.every(n=>n>0))return {words:level.unit==='palabra'?speedLength:null,letters:null};
-  return {words:counts.reduce((sum,n)=>sum+n,0),letters:texts.reduce((sum,text)=>
-    sum+(text.normalize('NFC').match(/\p{L}/gu)?.length??0),0)};
+  const sizes=texts.map(readingTextSize);
+  if(!sizes.every(size=>size.words>0))return {words:level.unit==='palabra'?speedLength:null,letters:null};
+  return sizes.reduce((sum,size)=>({words:sum.words+size.words,letters:sum.letters+size.letters}),{words:0,letters:0});
 }
 export function roundHistory(profile,level,period='all',now=new Date()) {
   const snapshots=[profile.speedResults?.[level.id],profile.speedRuns?.[level.id]]
@@ -71,21 +70,25 @@ export function visibleReadingClock(doc,now=()=>performance.now()){
     finish(){
       if(stopped)return null;
       stopped=true;controller.abort();flush();
-      return total>=250&&total<=3600000?Math.round(total):null;
+      return Math.round(total);
     }
   };
 }
-export function logReadingTime(log,timer,mode,text,level,assisted=false){
-  const ms=timer?.finish(),words=countWords(text);
-  if(ms!=null&&words)log('reading.timed',{mode,level,ms,words,assisted});
+export function logReadingTime(log,timer,mode,text,level,assisted=false,countUntimed=false){
+  const ms=timer?.finish(), size=readingTextSize(text);
+  if(size.words&&(ms!=null||(!timer&&countUntimed)))log('reading.timed',{mode,level,ms:ms??null,...size,assisted});
 }
-const modes={
+export function logReadingVolume(log,mode,text) {
+  const size=readingTextSize(text);
+  if(size.words)log('reading.volume',{mode,...size});
+}
+export const readingModeLabels={
   practice:'Historias de mi mundo',pizza:'La pizza de la fiesta',lantern:'El farol perdido',
   elves:'El escondite de los elfos','elves-short':'El escondite de los elfos (corto)',
   turns:'Lectura a turnos',words:'Construye y lee'
 };
 export function readingSamples(profile,period='all',now=new Date()) {
-  return (profile.events??[]).filter(event=>event?.type==='reading.timed'&&Object.hasOwn(modes,event.mode)&&
+  return (profile.events??[]).filter(event=>event?.type==='reading.timed'&&Object.hasOwn(readingModeLabels,event.mode)&&
     Number.isInteger(event.ms)&&event.ms>=250&&event.ms<=3600000&&
     Number.isInteger(event.words)&&event.words>0&&inPeriod(event.at,period,now))
     .sort((a,b)=>b.at-a.at);
@@ -200,7 +203,7 @@ export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=fals
 export function readingSamplesMarkup(profile,period='all') {
   const rows=readingSamples(profile,period);
   if(!rows.length)return '<p>Aún no hay tiempos de otros juegos en este periodo.</p>';
-  return Object.entries(modes).map(([mode,label])=>{
+  return Object.entries(readingModeLabels).map(([mode,label])=>{
     const group=rows.filter(row=>row.mode===mode);
     if(!group.length)return '';
     return '<details class="reading-history-group"><summary>'+esc(label)+' · '+group.length+

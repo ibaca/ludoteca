@@ -1,4 +1,4 @@
-import {logReadingTime,visibleReadingClock} from './reading-history.js';
+import {logReadingTime,logReadingVolume,visibleReadingClock} from './reading-history.js';
 import {buttonClass,phaseTrack} from './ui.js';
 import {composeWordSet,wordBuildingSets} from './word-building-content.js';
 import {effects} from './sounds.js';
@@ -173,6 +173,7 @@ export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=fal
         const last=state.picked.length+1===slots.length;
         if(!apply('pick',i))return;
         if(state.phase==='reveal'){
+          logReadingVolume(log,'words',word.target);
           render({feedback:'correct',scroll:true});effects.play('correct');playCelebration(frame.querySelector('h2'));return;
         }
         update();

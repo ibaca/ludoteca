@@ -10,7 +10,7 @@ export function applySpeedRemovals(profile) {
   if(!profile.speedRemoved||!Object.keys(profile.speedRemoved).length)return profile;
   const has=(level,run)=>profile.speedRemoved[speedRemovalKey(level,run)]===true;
   const out={...profile,events:profile.events.filter(event=>
-    event?.type!=='speed.completed'||!has(event.level,event.run))};
+    !['speed.completed','speed.reading'].includes(event?.type)||!has(event.level,event.run))};
   for(const field of ['speedRuns','speedResults']){
     if(profile[field])out[field]=Object.fromEntries(Object.entries(profile[field]).filter(([level,state])=>
       state?.results?.length!==speedLength||!has(level,state.run)));
