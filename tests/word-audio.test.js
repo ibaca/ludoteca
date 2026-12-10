@@ -36,3 +36,53 @@ test('speaks just one word, cancels the last tap and does not report failed audi
   assert.equal(failed,1);
   assert.equal(createSpeaker(undefined,undefined).supported,false);
 });
+
+test('falls back to automatic Spanish and then another Spanish voice before reporting an error',()=>{
+  const spoken=[];
+  const primary={lang:'es_ES',localService:true,voiceURI:'primary'};
+  const secondary={lang:'es-MX',localService:true,voiceURI:'secondary'};
+  const synth={getVoices:()=>[primary,secondary],speak:p=>spoken.push(p),cancel(){}};
+  const speaker=createSpeaker(synth,class{constructor(text){this.text=text;}});
+  let heard=0,finished=0,errors=0;
+  speaker.speak('pan',{start:()=>heard++,finish:()=>finished++,error:()=>errors++});
+  assert.equal(spoken[0].voice,primary);
+  assert.equal(spoken[0].lang,'es-es');
+  spoken[0].onerror({error:'voice-unavailable'});
+  assert.equal(spoken[1].voice,undefined);
+  assert.equal(spoken[1].lang,'es-ES');
+  spoken[0].onstart();
+  spoken[1].onerror({error:'synthesis-failed'});
+  assert.equal(spoken[2].voice,secondary);
+  spoken[2].onstart();
+  spoken[2].onstart();
+  spoken[2].onend();
+  assert.deepEqual([heard,finished,errors],[1,1,0]);
+});
+
+test('private words never fall back to automatic or network voices',()=>{
+  const spoken=[];
+  const local={lang:'es-ES',localService:true,voiceURI:'local'};
+  const remote={lang:'es-ES',localService:false,voiceURI:'remote'};
+  const reader=createSpeaker({getVoices:()=>[local,remote],speak:p=>spoken.push(p),cancel(){}},
+    class{});
+  let failed=0;
+  reader.speak('personalizado',{localOnly:true,error:()=>failed++});
+  spoken[0].onerror({error:'voice-unavailable'});
+  assert.equal(spoken.length,1);
+  assert.equal(spoken[0].voice,local);
+  assert.equal(failed,1);
+});
+
+test('does not retry after playback has started or after a new gesture cancels an attempt',()=>{
+  const spoken=[];
+  const local={lang:'es-ES',localService:true,voiceURI:'local'};
+  const reader=createSpeaker({getVoices:()=>[local],speak:p=>spoken.push(p),cancel(){}},class{});
+  let failed=0;
+  reader.speak('uno',{error:()=>failed++});
+  reader.speak('dos',{error:()=>failed++});
+  spoken[0].onerror({error:'synthesis-failed'});
+  spoken[1].onstart();
+  spoken[1].onerror({error:'synthesis-failed'});
+  assert.equal(spoken.length,2);
+  assert.equal(failed,1);
+});
