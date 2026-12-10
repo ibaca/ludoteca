@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {countWords,dayKey} from '../src/metrics.js';
+import {drumStory} from '../src/illustrated-story-content.js';
+import {illustratedState,illustratedAdvance,illustratedActive,illustratedAvailable} from '../src/illustrated-story.js';
+import {gameRoute} from '../src/navigation.js';
+import {planRestart} from '../src/session-restart.js';
+import {globalReadingDays,globalReadingSamples,globalReadingModes} from '../src/global-reading.js';
+
+test('illustrated story is discoverable, short, and has independent progress and filters',()=>{
+  const entry=gameRoute('tambor-perdido').game;
+  assert.equal(entry.level,2);
+  assert.equal(entry.chapters.length,6);
+  assert.equal(new Set(entry.chapters.map(c=>c.id)).size,6);
+  assert.equal(new Set(entry.chapters.map(c=>c.image)).size,6);
+  assert.ok(entry.chapters.every(c=>[2,3].includes((c.text.match(/[.!?](?=\s|$)/gu)??[]).length)));
+  assert.ok(entry.chapters.every(c=>countWords(c.text)<=36&&c.alt&&c.options.length===3&&c.options[c.correct]));
+  const profile={drumStory:{version:1,index:2,phase:'correct'},events:[{type:'other'}],songStory:{version:1},settings:{maxWords:100}};
+  assert.equal(illustratedActive(entry,profile),true);
+  assert.equal(illustratedAvailable(entry,{settings:{maxWords:10}}),false);
+  assert.equal(illustratedState(entry,{...profile.drumStory,index:7}).index,0);
+  assert.equal(illustratedState(entry,JSON.parse(JSON.stringify(profile.drumStory))).phase,'correct');
+  planRestart(entry,profile)();
+  assert.equal(profile.drumStory,undefined);
+  assert.equal(profile.events.length,1);
+  assert.deepEqual(profile.songStory,{version:1});
+  assert.equal(planRestart(entry,{drumStory:{version:2}}),null);
+});
+
+test('each illustrated page must be read and answered before advancing; finishing cannot be repeated',()=>{
+  let state=illustratedState(drumStory);
+  for(const [i,chapter] of drumStory.chapters.entries()){
+    assert.equal(state.index,i);
+    assert.equal(state.phase,'reading');
+    assert.equal(illustratedAdvance(drumStory,state,'next'),state);
+    state=illustratedAdvance(drumStory,state,'reveal');
+    assert.equal(state.phase,'question');
+    assert.equal(illustratedAdvance(drumStory,state,'answer',(chapter.correct+1)%3),state);
+    state=illustratedAdvance(drumStory,state,'answer',chapter.correct);
+    assert.equal(state.phase,'correct');
+    assert.equal(illustratedAdvance(drumStory,state,'reveal'),state);
+    state=illustratedAdvance(drumStory,state,'next');
+  }
+  assert.equal(state.phase,'done');
+  assert.equal(illustratedAdvance(drumStory,state,'next'),state);
+});
+
+test('the story feeds global reading stats once, not again when chapter is solved',()=>{
+  const now=new Date(2026,11,10,12),at=now.getTime();
+  const mode=drumStory.id;
+  assert.equal(globalReadingModes[mode],drumStory.title);
+  const samples=globalReadingSamples({events:[
+    {type:'reading.timed',at,mode,ms:6000,words:28,letters:100},
+    {type:mode+'.chapter',at,words:28},
+    {type:'reading.timed',at,mode,ms:6000,words:24,letters:90,assisted:true},
+  ]});
+  const day=globalReadingDays(samples,{mode,now}).find(row=>row.day===dayKey(now));
+  assert.equal(day.words,52);
+  assert.equal(day.usable,1);
+  assert.equal(day.excluded,1);
+});

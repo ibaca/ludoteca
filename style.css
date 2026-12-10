@@ -442,3 +442,9 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .reading-pace{font-variant-numeric:tabular-nums}
 .reading-entries{padding-inline-start:1.35rem}
 .reading-entries li{padding-block:.35rem;overflow-wrap:anywhere}
+
+.illustrated-story{max-inline-size:43rem;margin-inline:auto}
+.illustrated-story .eyebrow{margin-bottom:.35rem}
+.illustrated-story h2{margin-block:.65rem}
+.illustrated-art{display:block;inline-size:min(100%,28rem);block-size:auto;margin:.65rem auto 1rem;border-radius:var(--card-radius,1rem);background:var(--line)}
+.illustrated-story [hidden]{display:none}

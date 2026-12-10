@@ -8,6 +8,7 @@ import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './read
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,practiceCheckpoint} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
+import {illustratedActive,illustratedAvailable,playIllustratedStory} from './illustrated-story.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
 import {hasDictationToResume,dictationRoute,playDictation} from './dictation.js';
 import {hasSpeedToResume,playSpeed,speedRoute} from './speed-game.js';
@@ -39,6 +40,8 @@ const formats={
     allowed:(_entry,profile)=>pizzaAllowed(profile.settings,profile.cast),
     render:(_entry,options)=>playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{...options,profile:db,save})
   },
+  illustrated:{active:illustratedActive,allowed:illustratedAvailable,
+    render:(entry,options)=>playIllustratedStory(root,shell,db,save,log,entry,options)},
   'read-along':{active:hasReadAlongToResume,allowed:readAlongAvailable,
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen,log})},
@@ -564,7 +567,7 @@ function storyMap(open='') {
       routeCount||finished?status('complete','Con finales alcanzados'):a.chapters.some(c=>recent.chapters.has(a.id+'/'+c.id))?status('active','Empezada'):status('pending','Pendiente');
     return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong>'+readingLevelBadge(a.level)+'<span>'+marker+' '+a.total+' capítulos por partida'+(a.routes?' · '+routeCount+'/'+a.routes.length+' rutas registradas':'')+'</span></summary>'+
       (!available?'<p class="muted">No disponible con los filtros actuales de Familia.</p>':'')+
-      '<button class="'+buttonClass('secondary','compact')+'" data-free="'+a.id+'" aria-label="'+(current?'Retomar':'Jugar')+' '+esc(a.title)+' · Nivel '+a.level+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':a.kind==='read-along'?'Leer a turnos':'Jugar eligiendo sobre la marcha')+'</button>'+
+      '<button class="'+buttonClass('secondary','compact')+'" data-free="'+a.id+'" aria-label="'+(current?'Retomar':'Jugar')+' '+esc(a.title)+' · Nivel '+a.level+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':a.kind==='illustrated'?a.action:a.kind==='read-along'?'Leer a turnos':'Jugar eligiendo sobre la marcha')+'</button>'+
       (a.routes?'<h3>Rutas y variantes</h3>'+(current?'<p class="muted">Probar una ruta no cambia el punto guardado del cuento.</p>':'')+'<ul class="catalog-list">'+a.routes.map(r=>{
         const plays=recent.routes.get(a.id+'/'+r.id)??0;
         return '<li><div><strong>'+esc(r.label)+'</strong><div class="catalog-meta">'+(plays?status('complete','Final alcanzado · '+plays+(plays===1?' vez':' veces')):status('pending','Sin final registrado'))+'</div></div><button class="'+buttonClass('secondary','compact','nowrap')+'" data-game="'+a.id+'" data-map-route="'+esc(r.id)+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button></li>';

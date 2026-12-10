@@ -28,3 +28,8 @@ Las fases 2 y 3 son trabajo posterior. Incorporar los pilotos no supone que el c
 ### Lectura a turnos
 
 «El bosque que perdió su canción» es un cuento original de nivel 1: cuatro capítulos de cuatro frases infantiles (una por turno). **Siguiente · Escuchar** narra dos frases que hacen avanzar la escena; siempre hay transcripción, y se puede repetir, parar o continuar sin audio. No hay prueba que dependa de oír la narración. Las escenas cambian de color y los emojis se mueven brevemente fuera de la zona de lectura; respetan la preferencia del dispositivo de reducir el movimiento. Las frases de la parte infantil respetan los filtros del perfil y la práctica no modifica su nivel.
+
+
+### Cuentos ilustrados
+
+«Rulo y el tambor perdido» es una aventura original de nivel 2 con seis escenas lineales. Cada imagen apoya la narración y cada párrafo tiene dos o tres frases. Las preguntas aparecen después de leer y no dependen de ver la imagen (el texto las responde). Los dibujos son locales, tienen texto alternativo y están disponibles sin conexión tras la instalación de la versión. El punto de lectura, pregunta o acierto se conserva por perfil. Se registra una sola lectura por escena al abrir la pregunta, y el acierto y el final se registran aparte para el mapa.

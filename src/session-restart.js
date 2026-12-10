@@ -13,6 +13,7 @@ export function planRestart(entry,profile,{key,route}={}) {
     case 'recipe':
       if(route)return profile.pizzaPreview?.route===route.id?()=>{delete profile.pizzaPreview;}:null;
       break;
+    case 'illustrated':
     case 'read-along':
       if(Number(profile[entry.saveKey]?.version)>1)return null;
       break;
