@@ -27,7 +27,8 @@ export function illustratedAdvance(entry,state,action,answer) {
 }
 export function illustratedActive(entry,profile){
   const saved=profile[entry.saveKey];
-  return saved?.version===1&&illustratedState(entry,saved).phase!=='done'&&illustratedAvailable(entry,profile);
+  const state=illustratedState(entry,saved);
+  return state.phase!=='done'&&(state.index>0||state.phase!=='reading')&&illustratedAvailable(entry,profile);
 }
 
 export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reopen=false}={}) {

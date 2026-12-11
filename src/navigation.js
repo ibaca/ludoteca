@@ -42,3 +42,9 @@ export function practiceCheckpoint(value,readings,kind,eligible=()=>true) {
     selectedVote:[-1,1].includes(value.selectedVote)?value.selectedVote:null,
     scroll:Number.isFinite(value.scroll)&&value.scroll>=0?value.scroll:0},reading};
 }
+
+export function practiceInProgress(state) {
+  return Boolean(state&&state.step<state.marks.length&&
+    (state.step>0||state.questionOpen||state.hintShown||state.attempt>0||state.pendingCorrect||
+      state.pendingFeedback!=null||state.marks.some(mark=>mark!=='pending')));
+}

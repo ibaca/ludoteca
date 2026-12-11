@@ -58,6 +58,13 @@ export function usableLantern(state,story=lanternStory) {
     state.marks.every(mark=>['pending','correct','skip'].includes(mark))&&
     (state.phase!=='choice'||!!story.nodes[state.node].choices);
 }
+const matchingPreview=(preview,route)=>preview?.route===route?.id?preview?.state:null;
+export function hasLanternToResume(entry,profile,route) {
+  const saved=route?matchingPreview(profile.branchPreviews?.[entry.id],route):profile[entry.saveKey];
+  return Boolean(usableLantern(saved,entry.story)&&saved.phase!=='finished'&&
+    (saved.node!=='start'||saved.phase!=='reading'||saved.questionOpen||saved.hint||
+      saved.pendingCorrect||Number.isInteger(saved.retry)||saved.marks.some(mark=>mark!=='pending')));
+}
 export function personalizeStory(story,cast) {
   const resolve=characterResolver(cast,characterDefaults(Object.values(story.nodes)));
   return {...story,nodes:Object.fromEntries(Object.entries(story.nodes).map(([id,node])=>[id,localizeCharacters(node,resolve)]))};
@@ -88,8 +95,8 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
     shell('<section class="panel"><h2>Este cuento no encaja con los filtros de Familia</h2><p>Puedes ajustar el límite de palabras o elegir otra lectura.</p><button class="'+buttonClass('secondary')+'" id="branch-home">← Inicio</button></section>');
     root.querySelector('#branch-home').onclick=home;return;
   }
-  const savedPreview=route&&profile.branchPreviews?.[id];
-  const savedState=savedPreview?.route===route?.id&&usableLantern(savedPreview?.state,story)?savedPreview.state:null;
+  const savedPreview=route?matchingPreview(profile.branchPreviews?.[id],route):null;
+  const savedState=usableLantern(savedPreview,story)?savedPreview:null;
   let preview=route?(savedState&&(reopen||savedState.phase!=='finished')?savedState:beginLantern(story)):null;
   if(preview){
     profile.branchPreviews??={};

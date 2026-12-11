@@ -33,7 +33,7 @@ export function advanceReadAlong(entry,saved) {
 export const hasReadAlongToResume=(entry,profile)=>{
   if(!profile[entry.saveKey])return false;
   const state=readAlongState(entry,profile[entry.saveKey]);
-  return state.phase!=='done'&&readAlongAvailable(entry,profile.settings);
+  return state.phase!=='done'&&(state.index>0||state.turn>0||state.phase!=='child')&&readAlongAvailable(entry,profile.settings);
 };
 
 export function playReadAlong(root,shell,home,profile,save,log,entry,{map=home,reopen=false}={}) {

@@ -6,7 +6,7 @@ import {buttonClass,confirmRestart} from './ui.js';
 import {planRestart} from './session-restart.js';
 import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
-import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,practiceCheckpoint} from './navigation.js';
+import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,practiceCheckpoint,practiceInProgress} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {illustratedActive,illustratedAvailable,playIllustratedStory} from './illustrated-story.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
@@ -18,12 +18,12 @@ import {adventureCatalog,activities,adventureCards,adventureById,readingCatalog,
 import {catalogProgress,practiceEligible} from './catalog.js';
 import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
-import {lanternAllowed,personalizeStory,playLantern,usableLantern} from './lantern.js';
+import {lanternAllowed,personalizeStory,playLantern,hasLanternToResume} from './lantern.js';
 import {applyReadingStyle, readingFonts, readingOptions, renderReading} from './reading-format.js';
 import {enableWordAudio, stopReading} from './word-audio.js';
 import {answerDialog, stepsMarkup} from './answer-ui.js';
 import {countWords, gameClock, summarize, duration} from './metrics.js';
-import {playPizza,allowed as pizzaAllowed} from './pizza.js';
+import {playPizza,hasPizzaToResume,allowed as pizzaAllowed} from './pizza.js';
 import {avatars, cleanName, createProfile} from './profiles.js';
 import {openProfileStore} from './profile-storage.js';
 import {update,select,engagement,readingLevel} from './engine.js?v=3';
@@ -31,12 +31,12 @@ import {getWorld, worlds, readingsFor} from './worlds.js';
 
 const formats={
   branch:{
-    active:(entry,profile)=>usableLantern(profile[entry.saveKey],entry.story)&&profile[entry.saveKey].phase!=='finished',
+    active:hasLanternToResume,
     allowed:(entry,profile)=>lanternAllowed(profile.settings,personalizeStory(entry.story,profile.cast)),
     render:(entry,options)=>playLantern(root,shell,home,db,save,log,entry.story,options)
   },
   recipe:{
-    active:(entry,profile)=>Boolean(profile[entry.saveKey]&&profile[entry.saveKey].index<entry.total),
+    active:hasPizzaToResume,
     allowed:(_entry,profile)=>pizzaAllowed(profile.settings,profile.cast),
     render:(_entry,options)=>playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{...options,profile:db,save})
   },
@@ -301,7 +301,8 @@ function home() {
   const w=getWorld(db.world);
   const readingSaved=readingToResume();
   const routeGame=gameRoute(db.lastGame)?.game;
-  const openPreview=routeGame?.routes&&db.openRoute?.[routeGame.id];
+  const route=routeGame?.routes?.find(option=>option.id===db.openRoute?.[routeGame.id]);
+  const openPreview=route&&formats[routeGame.kind].active(routeGame,db,route);
   const cards=adventureCards();
   const optionsFor=group=>{
     const {entries}=group;
@@ -384,10 +385,8 @@ function readCheckpoint(kind) {
     reading=>practiceEligible(reading,db.settings));
 }
 function readingToResume() {
-  return [db.lastReading,db.lastReading==='single'?'practice':'single'].find(kind=>{
-    const checked=readCheckpoint(kind);
-    return checked&&checked.state.step<checked.state.marks.length;
-  });
+  return [db.lastReading,db.lastReading==='single'?'practice':'single'].find(kind=>
+    practiceInProgress(readCheckpoint(kind)?.state));
 }
 function storeReadingScroll() {
   if(screen!=='lectura'||!item)return;
@@ -401,16 +400,15 @@ function checkpoint(scroll=window.scrollY) {
     attempt,help,hintShown,pendingFeedback,selectedVote,questionOpen,pendingCorrect,replay,scroll};
 }
 function resumePractice(reopen=false) {
-  const slots=[db.lastReading,db.lastReading==='single'?'practice':'single'];
-  const candidates=slots.map(kind=>[kind,readCheckpoint(kind)]);
-  const entry=reopen?candidates[0]:candidates.find(([,c])=>c&&c.state.step<c.state.marks.length);
-  if(!entry?.[1]){
+  const kind=reopen?db.lastReading:readingToResume();
+  const saved=readCheckpoint(kind);
+  if(!saved){
     if(!reopen){startPractice();return;}
     setScreen('lectura');
     shell('<section class="panel"><h2>No se puede retomar esta lectura</h2><p>Puede que haya cambiado el catálogo o los filtros de Familia. El progreso anterior sigue guardado.</p><div class="row"><button class="'+buttonClass('secondary')+'" id="back">← Inicio</button><button class="'+buttonClass('primary')+'" id="start-new">Nueva partida</button></div></section>');
     bind('back',home);bind('start-new',()=>startPractice());return;
   }
-  const [kind,{state,reading}]=entry;
+  const {state,reading}=saved;
   manualReading=kind==='single';
   session=state.step;sessionSteps=[...state.marks];sessionCorrect=sessionSteps.filter(mark=>mark==='correct').length;
   if(session===sessionSteps.length){setScreen('lectura');renderReadingEnd(reading.level);return;}

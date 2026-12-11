@@ -73,10 +73,18 @@ export function validPizzaSave(value) {
     (value.index<=1||Boolean(shape))&&(value.index<=3||Boolean(topping));
 }
 
+const pizzaCheckpoint=(profile,key,route)=>route?
+  (profile?.pizzaPreview?.route===route.id?profile.pizzaPreview.state:null):profile?.[key];
+export function hasPizzaToResume(entry,profile,route) {
+  const saved=pizzaCheckpoint(profile,entry.saveKey,route);
+  return Boolean(validPizzaSave(saved)&&saved.index<total&&
+    (saved.index>0||saved.questionOpen||saved.hintShown||saved.pendingCorrect||
+      Number.isInteger(saved.retryIndex)||saved.results.some(mark=>mark!=='pending')));
+}
 export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast, {route,map=home,reopen=false,profile,save=()=>{}}={}) {
   const playable=allowed(settings,cast);
   const privateWords=privateCharacterWords(cast);
-  const previous=route?(profile?.pizzaPreview?.route===route.id?profile.pizzaPreview.state:null):profile?.pizzaGame;
+  const previous=pizzaCheckpoint(profile,'pizzaGame',route);
   const saved=validPizzaSave(previous)&&(reopen||previous.index<total)?previous:null;
   let index=saved?.index??0, hintShown=saved?.hintShown===true;
   let retryIndex=saved?.retryIndex??null, vote=saved?.vote??null;
