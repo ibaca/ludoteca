@@ -445,8 +445,8 @@ function next(chosen,restored) {
   const answers=answerOrder.map(index=>({text:item.answers[index],index}));
   checkpoint(restored?.scroll??0);setScreen('lectura');
   if(!restored)log('started');
-  const quiz=questionGateMarkup('<h2 tabindex="-1" id="reading-question" class="ui-focus-target reader-question">'+esc(item.question)+'</h2><div class="answers">'+
-    answers.map((answer,i)=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-answer="'+i+'">'+esc(answer.text)+'</button>').join('')+'</div><button class="'+buttonClass('quiet','compact')+'" id="hint">💡 Pista</button>');
+  const quiz=questionGateMarkup({question:item.question,answers:answers.map(answer=>answer.text),
+    headingId:'reading-question',level:2,hintId:'hint'});
   const alternative=manualReading?'<button class="'+buttonClass('quiet','compact')+'" id="change-reading">Volver al mapa</button>':canReplace?'<button class="'+buttonClass('quiet','compact')+'" id="change-reading">Cambiar lectura</button>':'';
   let readingTimer;
   shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p>'+readingRunMeta('<span>'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+'</span>',item.level)+'<div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="ui-focus-target story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+
@@ -513,16 +513,16 @@ function next(chosen,restored) {
       });
     } else {
       answerDialog(root,{silent,message:'Vuelve a mirar el texto o pide una pista.',
-        onRetry:()=>{const button=root.querySelector('[data-answer="'+pendingFeedback+'"]');dismissFeedback();button?.focus();},
+        onRetry:()=>{const button=gate.answers[pendingFeedback];dismissFeedback();button?.focus();},
         onHint:()=>{dismissFeedback();showHint();},
         onNext:!credited&&(manualReading||canReplace)?()=>{dismissFeedback();changeReading();}:undefined,
         alternativeLabel:manualReading?'Volver al mapa':'Cambiar lectura'});
     }
   }
-  root.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
+  gate.answers.forEach((button,index)=>button.onclick=()=>{
     if(!gate.isOpen()||done||root.querySelector('.answer-dialog'))return;
     stopReading();
-    pendingFeedback=Number(button.dataset.answer);
+    pendingFeedback=index;
     if(answers[pendingFeedback].index===rightIndex) {
       done=true;pendingCorrect=true;checkpoint();save();
     } else if(!credited)recordAnswer(false);

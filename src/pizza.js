@@ -115,8 +115,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     const c=chapter(index,pick,cast);
     const credited=results[index]==='correct';
     let closed=pendingCorrect||(credited&&!replay);
-    const quiz=questionGateMarkup('<h3 tabindex="-1" class="ui-focus-target reader-question">'+c.question+'</h3><div class="answers">'+
-      c.answers.map((answer,i)=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-pizza-answer="'+i+'">'+answer+'</button>').join('')+'</div><button class="'+buttonClass('quiet','compact')+'" id="pizza-hint">💡 Pista</button>');
+    const quiz=questionGateMarkup({question:c.question,answers:c.answers,hintId:'pizza-hint'});
     let readingTimer, assisted=false;
     frame(bar+'<h2 class="ui-focus-target" tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="ui-focus-target story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz,()=>readingTimer?.cancel());
     const revealed=questionOpen||closed||Number.isInteger(retryIndex);
@@ -143,18 +142,17 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
       log('pizza.hint',{chapter:index+1});
       showReadingHint(root.querySelector('#pizza-feedback'),c.hint,{article,evidence:c.evidence});
     }
-    const answers=[...root.querySelectorAll('[data-pizza-answer]')];
-    for (const answer of answers) answer.addEventListener('click', () => {
+    gate.answers.forEach((answer,choiceIndex)=>answer.onclick=()=>{
       if(!gate.isOpen()||closed||root.querySelector('.answer-dialog'))return;
       stopReading();
-      if(Number(answer.dataset.pizzaAnswer)!==c.correct) {
-        retryIndex=Number(answer.dataset.pizzaAnswer);if(!credited)mark('retry');else persist();showRetry();
+      if(choiceIndex!==c.correct) {
+        retryIndex=choiceIndex;if(!credited)mark('retry');else persist();showRetry();
         return;
       }
       closed=true;pendingCorrect=true;retryIndex=null;persist();showResult();
     });
     function showRetry(silent=false) {
-      const retry=answers[retryIndex];
+      const retry=gate.answers[retryIndex];
       const dismiss=()=>{retryIndex=null;persist();};
       answerDialog(root,{silent,message:'Vuelve a leer o sigue con la aventura.',
         onRetry:()=>{dismiss();retry?.focus();},onHint:()=>{dismiss();showHint();},
@@ -176,7 +174,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     }
     button('pizza-hint',showHint);
     if(hintShown)showReadingHint(root.querySelector('#pizza-feedback'),c.hint,{article,evidence:c.evidence,focus:false});
-    if(closed)showResult(true);else if(Number.isInteger(retryIndex)&&answers[retryIndex])showRetry(true);
+    if(closed)showResult(true);else if(Number.isInteger(retryIndex)&&gate.answers[retryIndex])showRetry(true);
   }
   if (!playable) {
     frame('<h2 class="ui-focus-target" tabindex="-1">La aventura no encaja con los filtros de Familia</h2><p>Puedes cambiar los filtros en Familia o elegir la práctica corta desde el inicio.</p><button class="'+buttonClass('secondary')+'" id="pizza-back">← Inicio</button>');

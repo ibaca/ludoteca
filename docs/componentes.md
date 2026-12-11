@@ -13,6 +13,7 @@ HTML nativo, `src/ui.js` y `ui.css`. Sin dependencias ni un framework de compone
 | `word`, `tile`, `card`, `brand` | Palabra en línea (audio), ficha, tarjeta interactiva y marca. |
 | `compact`, `large`, `icon`, `block`, `reading`, `start`, `raised`, `nowrap`, `square` | Modifican tamaño, distribución o tipografía sin crear otro botón. |
 | `.ui-actions--pair` | Dos acciones de igual ancho y altura; respeta el orden del HTML. |
+| `questionGateMarkup`, `bindQuestionGate` | Grupo de preguntas de lectura, opciones ordenadas, pista opcional, foco y desplazamiento. |
 | `phaseTrack`, `stepsMarkup`, `answerDialog` | Etapas, progreso con resultado y aviso modal accesible. |
 
 Ejemplo: en una plantilla de JS, usa `'<button class="' + buttonClass('primary','large') + '" type="button">Comprobar</button>'`. Mantén los atributos nativos como `disabled`, `aria-pressed` y `type`. El constructor valida la variante. Una vista no escribe reglas de color, borde o altura para su botón.
@@ -20,6 +21,8 @@ Ejemplo: en una plantilla de JS, usa `'<button class="' + buttonClass('primary',
 Si falta una pieza, revisa primero las variantes. Si no alcanza, crea o extiende la pieza en la biblioteca, cubre foco, toque, desactivación y pantalla estrecha; luego úsala en la vista. Guarda las ilustraciones únicas, el dibujo de trazos o una composición especial en su vista, no una copia del sistema de botones. Las pruebas detectan botones de plantillas que no pasan por la biblioteca y sobrescrituras directas de su apariencia en `style.css`.
 
 Los títulos con `tabindex="-1"` y `.ui-focus-target` se pueden enfocar por código al navegar para anunciar el cambio sin mostrar un marco de botón. Esto no quita el foco visible de botones ni campos al pasar con Tab.
+
+El bloque de preguntas recibe texto sin HTML; `after` queda reservado a controles estáticos de la vista. Los juegos usan `gate.answers` en el mismo orden para resolver opciones y devolver el foco al reintentar. El componente no puntúa, no guarda el intento ni decide si el juego avanza solo: cada modo conserva esas reglas.
 
 ## Navegación dentro de un juego
 

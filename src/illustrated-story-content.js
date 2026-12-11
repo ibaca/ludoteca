@@ -58,3 +58,5 @@ export const rainbowStory={
       question:'¿Quién baja a ver el arcoíris?',options:['El sol','La luna','La nube'],correct:2}
   ]
 };
+
+export const illustratedStories=[rainbowStory,drumStory];

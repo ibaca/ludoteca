@@ -4,7 +4,7 @@ import {buttonClass,phaseTrack} from './ui.js';
 import {readingRunMeta} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {logReadingTime,visibleReadingClock} from './reading-history.js';
-import {enableWordAudio} from './word-audio.js';
+import {enableWordAudio,stopReading} from './word-audio.js';
 import {effects} from './sounds.js';
 import {answerDialog} from './answer-ui.js';
 
@@ -59,15 +59,13 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
       focus('illustrated-title');bind('illustrated-map',map);return;
     }
     const last=state.index===entry.chapters.length-1;
-    const controls='<h3 class="reader-question ui-focus-target" id="illustrated-question" tabindex="-1">'+escape(chapter.question)+'</h3>'+
-      '<div class="answers" id="illustrated-options">'+chapter.options.map((option,i)=>
-        '<button type="button" class="'+buttonClass('tonal','large','reading','start','raised')+'" data-illustrated-answer="'+i+'">'+escape(option)+'</button>'
-      ).join('')+'</div><p id="illustrated-feedback" class="word-status" role="status"></p>';
+    const quiz=questionGateMarkup({question:chapter.question,answers:chapter.options,headingId:'illustrated-question',
+      after:'<p id="illustrated-feedback" class="word-status" role="status"></p>'});
     let timer,releaseDialog,assisted=false;
     shell(wrap('<p class="eyebrow">'+escape(entry.title)+'</p>'+
       readingRunMeta('<span>Escena '+(state.index+1)+' de '+entry.chapters.length+'</span>',entry.level)+
       progress+heading(chapter.title)+image+'<article class="story" id="illustrated-text"></article>'+
-      questionGateMarkup(controls)),entry.id,true,{onLeave:()=>{timer?.cancel();releaseDialog?.();}});
+      quiz),entry.id,true,{onLeave:()=>{timer?.cancel();releaseDialog?.();}});
     const story=find('illustrated-text');
     enableWordAudio(story,chapter.text,()=>{assisted=true;},profile.reading);
     const gate=bindQuestionGate(root,{revealed:state.phase!=='reading',onChange:open=>{
@@ -76,9 +74,10 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
       logReadingTime(log,timer,entry.id,chapter.text,entry.level,assisted,true);
     }});
     const feedback=find('illustrated-feedback');
-    for(const choice of root.querySelectorAll('[data-illustrated-answer]'))choice.addEventListener('click',()=>{
+    gate.answers.forEach((button,index)=>button.onclick=()=>{
       if(state.phase!=='question')return;
-      const next=illustratedAdvance(entry,state,'answer',Number(choice.dataset.illustratedAnswer));
+      stopReading();
+      const next=illustratedAdvance(entry,state,'answer',index);
       if(next===state){
         effects.play('retry');
         feedback.textContent='Casi. Vuelve a mirar el texto.';
@@ -88,7 +87,6 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
       success();
     });
     function success(silent=false){
-      find('illustrated-options').hidden=true;
       feedback.textContent='';
       releaseDialog=answerDialog(root,{correct:true,silent,showVotes:false,autoNextMs:5000,
         message:last?'¡Has llegado al final!':'¡Vamos a la siguiente escena!',

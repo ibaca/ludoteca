@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {countWords,dayKey} from '../src/metrics.js';
-import {drumStory,rainbowStory} from '../src/illustrated-story-content.js';
+import {drumStory,rainbowStory,illustratedStories} from '../src/illustrated-story-content.js';
 import {illustratedState,illustratedAdvance,illustratedActive,illustratedAvailable} from '../src/illustrated-story.js';
 import {gameRoute} from '../src/navigation.js';
 import {planRestart} from '../src/session-restart.js';
@@ -73,4 +73,13 @@ test('the rainbow story has eight easy independent chapters and counts toward Mi
   }));
   assert.equal(globalReadingModes[entry.id],entry.title);
   assert.notEqual(entry.saveKey,drumStory.saveKey);
+});
+
+test('every illustrated story uses the same catalog metadata in routes and reading stats',()=>{
+  for(const {id,screen,title} of illustratedStories){
+    assert.equal(gameRoute(screen).game.id,id);
+    assert.equal(globalReadingModes[id],title);
+  }
+  assert.equal(new Set(illustratedStories.map(s=>s.id)).size,illustratedStories.length);
+  assert.equal(new Set(illustratedStories.map(s=>s.saveKey)).size,illustratedStories.length);
 });

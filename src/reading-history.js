@@ -2,6 +2,7 @@ import {readingTextSize,validReadingPace} from './metrics.js';
 import {hasRetiredTurns,speedEdition,speedItem,speedLength,speedState} from './speed-engine.js';
 
 import {buttonClass} from './ui.js';
+import {illustratedStories} from './illustrated-story-content.js';
 
 export const readingSeconds=ms=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(ms/1000)+' s';
 const chartSeconds=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
@@ -86,8 +87,8 @@ export function logReadingVolume(log,mode,text) {
 export const readingModeLabels={
   practice:'Historias de mi mundo',pizza:'La pizza de la fiesta',lantern:'El farol perdido',
   elves:'El escondite de los elfos','elves-short':'El escondite de los elfos (corto)',
-  turns:'Lectura a turnos',words:'Construye y lee',dynamic:'Lectura dinámica','tambor-perdido':'Rulo y el tambor perdido',
-  arcoiris:'Alba y el arcoíris perdido'
+  turns:'Lectura a turnos',words:'Construye y lee',dynamic:'Lectura dinámica',
+  ...Object.fromEntries(illustratedStories.map(({id,title})=>[id,title]))
 };
 export function readingSamples(profile,period='all',now=new Date()) {
   return (profile.events??[]).filter(event=>event?.type==='reading.timed'&&Object.hasOwn(readingModeLabels,event.mode)&&

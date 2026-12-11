@@ -1,7 +1,7 @@
 import {branchRoutes} from './catalog.js';
 import {speedGame} from './speed-content.js';
 import {dictation} from './dictation-content.js';
-import {drumStory,rainbowStory} from './illustrated-story-content.js';
+import {illustratedStories} from './illustrated-story-content.js';
 import {songStory} from './read-along-content.js';
 import {readBaseItems} from './content.js';
 import {elfStory,elfShortStory} from './elves.js';
@@ -19,8 +19,7 @@ export const readingSkills={
 const elfCard={family:'elfos',metricGroup:'elves',featured:true,buttonId:'elves',preference:'elfLevel',description:'Sigue las pistas y descubre qué travesura han preparado.',
   action:'Buscar a los elfos',resume:'Retomar la búsqueda',theme:'christmas-card'};
 const adventures=[
-  rainbowStory,
-  drumStory,
+  ...illustratedStories,
   songStory,
   {kind:'branch',screen:'elfos-breve',story:elfShortStory,...elfCard,option:'1 o 2 frases'},
   {kind:'branch',screen:'elfos',story:elfStory,...elfCard,option:'Versión original'},

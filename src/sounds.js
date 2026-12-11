@@ -61,7 +61,7 @@ export const effects=createEffects(globalThis.AudioContext??globalThis.webkitAud
 
 export function buttonHasTap(button) {
   return Boolean(button&&!button.disabled&&!button.matches(
-    '#effects-toggle,.word-button,[data-no-tap],[data-answer],[data-pizza-answer],[data-branch-answer],[data-result-sound]'
+    '#effects-toggle,.word-button,[data-no-tap],[data-quiz-answer],[data-result-sound]'
   ));
 }
 

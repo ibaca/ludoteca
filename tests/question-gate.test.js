@@ -4,16 +4,18 @@ import {questionGateMarkup,bindQuestionGate} from '../src/question-gate.js';
 import {answerDialog} from '../src/answer-ui.js';
 
 test('question starts out hidden and can reopen or reset without an answer',()=>{
-  const html=questionGateMarkup('<h3 class="reader-question">¿Qué ves?</h3>');
+  const html=questionGateMarkup({question:'¿Qué ves?',answers:['Sol','Luna']});
   assert.match(html,/aria-controls="question-panel" aria-expanded="false">Ver pregunta/);
   assert.match(html,/id="question-panel" hidden>/);
   let focus=null;
   const toggles=[];
   const scrolls=[];
   const button={setAttribute(name,value){this[name]=value;},focus(){focus='gate';},scrollIntoView(){}};
-  const panel={scrollIntoView:opts=>scrolls.push(opts),querySelector:()=>({focus(){focus='heading';},scrollIntoView(){}})};
+  const answers=[{},{}];
+  const panel={querySelectorAll:()=>answers,scrollIntoView:opts=>scrolls.push(opts),querySelector:()=>({focus(){focus='heading';},scrollIntoView(){}})};
   const root={querySelector:id=>id==='#question-reveal'?button:panel};
   const gate=bindQuestionGate(root,{onChange:open=>toggles.push(open)});
+  assert.deepEqual(gate.answers,answers);
   assert.equal(gate.isOpen(),false);
   button.onclick();
   assert.equal(gate.isOpen(),true);
@@ -87,4 +89,12 @@ test('a story success dialog advances once, only while visible, and cancels clea
   dispose();
   assert.equal(timers.size,0);
   assert.equal(advances,2);
+});
+
+test('all reading questions use plain text and the same ordered answer buttons',()=>{
+  const html=questionGateMarkup({question:'¿Pan & queso?',answers:['<sol>','Luna'],
+    level:2,headingId:'test-heading',hintId:'test-hint',after:'<p role="status"></p>'});
+  assert.match(html,/<h2[^>]+id="test-heading">¿Pan &amp; queso\?<\/h2>/);
+  assert.match(html,/data-quiz-answer>&lt;sol&gt;<\/button>.*data-quiz-answer>Luna<\/button>/);
+  assert.match(html,/id="test-hint">💡 Pista<\/button><p role="status">/);
 });

@@ -140,8 +140,7 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
       if(current.marks[node.step]==='correct')showCorrect(true);
       return;
     }
-    const quiz=questionGateMarkup('<h3 tabindex="-1" class="ui-focus-target reader-question">'+node.question+'</h3><div class="answers">'+
-      node.answers.map((answer,i)=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-branch-answer="'+i+'">'+answer+'</button>').join('')+'</div><button class="'+buttonClass('quiet','compact')+'" id="branch-show-hint">💡 Pista</button>');
+    const quiz=questionGateMarkup({question:node.question,answers:node.answers,hintId:'branch-show-hint'});
     let readingTimer, assisted=false;
     frame(intro+'<div class="branch-heading">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+node.title+'</h2></div><article class="ui-focus-target story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+quiz,true,()=>readingTimer?.cancel());
     const revealed=current.questionOpen===true||current.pendingCorrect===true||Number.isInteger(current.retry);
@@ -164,29 +163,27 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
     }
     if(current.hint)showReadingHint(root.querySelector('#branch-hint'),node.hint,{article,evidence:node.evidence,focus:false});
     root.querySelector('#branch-show-hint').onclick=hint;
-    const answers=[...root.querySelectorAll('[data-branch-answer]')];
     function retry(index,silent=false) {
       const marks=[...state().marks];if(marks[node.step]!=='correct')marks[node.step]='retry';
       root.querySelector('#branch-steps').innerHTML=stepsMarkup(marks,node.step,'Capítulo');
       const dismiss=()=>change({...state(),retry:null});
       answerDialog(root,{silent,message:'Vuelve a mirar el texto o sigue con el cuento.',
-        onRetry:()=>{dismiss();answers[index]?.focus();},onHint:()=>{dismiss();hint();},
+        onRetry:()=>{dismiss();gate.answers[index]?.focus();},onHint:()=>{dismiss();hint();},
         onNext:state().marks[node.step]==='correct'?undefined:()=>{finish('skip');advance();}});
     }
-    answers.forEach(button=>button.onclick=()=>{
+    gate.answers.forEach((button,index)=>button.onclick=()=>{
       if(!gate.isOpen()||state().phase!=='reading'||root.querySelector('.answer-dialog'))return;
       stopReading();
-      const correct=Number(button.dataset.branchAnswer)===node.correct;
+      const correct=index===node.correct;
       if(correct) {
         change({...state(),pendingCorrect:true,retry:null});
         showCorrect();
         return;
       }
-      const index=Number(button.dataset.branchAnswer);
       change({...state(),retry:index});retry(index);
     });
     if(current.pendingCorrect)showCorrect(true);
-    else if(Number.isInteger(current.retry)&&answers[current.retry])retry(current.retry,true);
+    else if(Number.isInteger(current.retry)&&gate.answers[current.retry])retry(current.retry,true);
     function showCorrect(silent=false) {
       answerDialog(root,{correct:true,silent,message:'Encontraste la respuesta.',next:node.ending?'Ver el final':node.choices?'Elegir un camino':'Siguiente capítulo',
         initialVote:state().vote??null,onVoteChange:vote=>change({...state(),vote}),

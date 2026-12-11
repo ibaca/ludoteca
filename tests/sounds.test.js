@@ -70,7 +70,7 @@ test('effects fail open if audio or storage is unavailable',()=>{
 test('spoken words, answer buttons and scored traces do not also get a tap',()=>{
   const button=(tag='',disabled=false)=>({disabled,matches:rules=>rules.split(',').includes(tag)});
   assert.equal(buttonHasTap(button()),true);
-  for(const tag of ['#effects-toggle','.word-button','[data-answer]','[data-pizza-answer]','[data-branch-answer]','[data-result-sound]'])
+  for(const tag of ['#effects-toggle','.word-button','[data-quiz-answer]','[data-result-sound]'])
     assert.equal(buttonHasTap(button(tag)),false);
   assert.equal(buttonHasTap(button('',true)),false);
   assert.deepEqual([0,1,2,3].map(traceCue),['tap','retry','retry','correct']);
