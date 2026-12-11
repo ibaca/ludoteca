@@ -1,0 +1,95 @@
+import {expect,test} from '@playwright/test';
+
+const reveal=page=>page.getByRole('button',{name:'Ver pregunta',exact:true});
+const question=page=>page.locator('#question-panel');
+const dialog=page=>page.getByRole('dialog');
+async function home(page){
+  await page.getByRole('button',{name:'Inicio',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Elige un juego'})).toBeVisible();
+}
+
+test.beforeEach(async({page})=>{
+  await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await expect(page.getByRole('heading',{name:'Elige un juego'})).toBeVisible();
+});
+
+test('cuento ilustrado: pregunta centrada, reintento y avance automático al recargar',async({page})=>{
+  await page.locator('#arcoiris').tap();
+  await expect(page.getByRole('heading',{name:'La lluvia',exact:true})).toBeVisible();
+  const illustration=page.getByRole('img',{name:'Alba y su unicornio miran el arcoíris bajo la lluvia.'});
+  await expect(illustration).toBeVisible();
+  await expect.poll(()=>illustration.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  await expect(question(page)).toBeHidden();
+  await reveal(page).tap();
+
+  const panel=question(page);
+  await expect(panel.getByRole('heading')).toBeFocused();
+  await expect.poll(()=>panel.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const toolbar=document.querySelector('.game-toolbar').getBoundingClientRect();
+    return rect.top>=Math.max(0,toolbar.bottom)&&rect.bottom<=innerHeight+1&&
+      Math.abs((rect.top+rect.bottom)/2-innerHeight/2)<25&&
+      document.documentElement.scrollWidth<=innerWidth+1;
+  })).toBe(true);
+  await expect(panel.getByRole('button')).toHaveCount(3);
+  await panel.getByRole('button',{name:'El sol',exact:true}).tap();
+  await expect(panel.getByRole('status')).toContainText('Vuelve a mirar');
+  await expect(dialog(page)).toBeHidden();
+  await page.reload();
+  await expect(panel.getByRole('heading')).toBeFocused();
+
+  await panel.getByRole('button',{name:'El arcoíris',exact:true}).tap();
+  await expect(dialog(page).getByRole('heading',{name:'¡Bien hecho!'})).toBeVisible();
+  await expect(dialog(page).getByRole('button')).toHaveCount(1);
+  await expect(dialog(page).getByRole('button',{name:'Siguiente escena'})).toBeFocused();
+  await page.reload();
+  await expect(dialog(page).getByRole('heading',{name:'¡Bien hecho!'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'El charco',exact:true})).toBeVisible({timeout:10_000});
+  await expect(dialog(page)).toBeHidden();
+  await expect(reveal(page)).toBeVisible();
+});
+
+test('pizza: una respuesta incorrecta se puede retomar y devolver el foco',async({page})=>{
+  await page.locator('#pizza').tap();
+  await reveal(page).tap();
+  const wrong=question(page).getByRole('button',{name:'Para su gato',exact:true});
+  await wrong.tap();
+  await expect(dialog(page).getByRole('button',{name:'Reintentar'})).toBeVisible();
+  await page.reload();
+  await dialog(page).getByRole('button',{name:'Reintentar'}).tap();
+  await expect(wrong).toBeFocused();
+  await question(page).getByRole('button',{name:'Para sus amigos',exact:true}).tap();
+  await dialog(page).getByRole('button',{name:'Siguiente capítulo'}).tap();
+  await expect(page.getByRole('button',{name:'Redonda',exact:true})).toBeVisible();
+});
+
+for(const [id,fresh,action] of [
+  ['arcoiris','Leer el cuento',reveal],['tambor-perdido','Leer el cuento',reveal],
+  ['lantern','Jugar al cuento',reveal],['pizza','Jugar a la pizza',reveal],
+  ['elves','Buscar a los elfos',reveal],['bosque-cancion','Leer a turnos',page=>page.locator('#read-along-next')],
+  ['start','Jugar a las historias',reveal]
+]){
+  test(id+': empezar, continuar tras interactuar y volver a empezar',async({page})=>{
+    const card=page.locator('#'+id);
+    await expect(card).toHaveText(fresh);
+    await card.tap();
+    await expect(action(page)).toBeVisible();
+    await home(page);
+    await expect(card).toHaveText(fresh);
+
+    await card.tap();
+    await action(page).tap();
+    await home(page);
+    await expect(card).toHaveText('Continuar');
+
+    await card.tap();
+    await page.locator('#game-restart').tap();
+    await dialog(page).getByRole('button',{name:'Empezar de nuevo',exact:true}).tap();
+    await expect(action(page)).toBeVisible();
+    await home(page);
+    await expect(card).toHaveText(fresh);
+  });
+}

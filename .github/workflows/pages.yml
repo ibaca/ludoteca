@@ -35,6 +35,19 @@ jobs:
           node-version: '22'
       - run: npm test
       - run: npm run build
+      - run: npm ci
+      - name: Install Chromium for mobile checks
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Verify the build on a mobile viewport
+        run: npm run test:e2e
+      - name: Upload traces for failed mobile checks
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-failure-traces
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
