@@ -9,8 +9,9 @@ test('question starts out hidden and can reopen or reset without an answer',()=>
   assert.match(html,/id="question-panel" hidden>/);
   let focus=null;
   const toggles=[];
+  const scrolls=[];
   const button={setAttribute(name,value){this[name]=value;},focus(){focus='gate';},scrollIntoView(){}};
-  const panel={querySelector:()=>({focus(){focus='heading';},scrollIntoView(){}})};
+  const panel={scrollIntoView:opts=>scrolls.push(opts),querySelector:()=>({focus(){focus='heading';},scrollIntoView(){}})};
   const root={querySelector:id=>id==='#question-reveal'?button:panel};
   const gate=bindQuestionGate(root,{onChange:open=>toggles.push(open)});
   assert.equal(gate.isOpen(),false);
@@ -18,6 +19,7 @@ test('question starts out hidden and can reopen or reset without an answer',()=>
   assert.equal(gate.isOpen(),true);
   assert.equal(button['aria-expanded'],'true');
   assert.equal(focus,'heading');
+  assert.deepEqual(scrolls,[{block:'center',inline:'nearest'}]);
   gate.reset();
   assert.equal(gate.isOpen(),false);
   assert.equal(button.hidden,false);
@@ -45,4 +47,44 @@ test('retry on positive feedback closes without advancing or recording the selec
     retry.onclick();
     assert.deepEqual(calls,['close','reintentar']);
   } finally {globalThis.document=original;}
+});
+
+test('a story success dialog advances once, only while visible, and cancels cleanly on leaving',()=>{
+  let id=0,advances=0;
+  const timers=new Map(), listeners=new Map();
+  const next={},detail={},label={};
+  const dialog={
+    setAttribute(){},addEventListener(){},showModal(){},close(){},remove(){},
+    querySelector:selector=>({'#answer-detail':detail,'[data-next-label]':label,'[data-act=next]':next}[selector]??null),
+    querySelectorAll:()=>[],
+  };
+  const doc={hidden:false,createElement:()=>dialog,
+    addEventListener:(type,fn)=>listeners.set(type,fn),
+    removeEventListener:type=>listeners.delete(type),
+    defaultView:{
+      setTimeout(fn,ms){assert.equal(ms,5000); timers.set(++id,fn); return id;},
+      clearTimeout(timer){timers.delete(timer);}
+    }};
+  const root={ownerDocument:doc,querySelector:()=>null,append(){}};
+  const opts={correct:true,silent:true,showVotes:false,autoNextMs:5000,onNext:()=>advances++};
+  answerDialog(root,opts);
+  assert.doesNotMatch(dialog.innerHTML,/answer-vote-label|answer-redo/);
+  assert.equal(timers.size,1);
+  doc.hidden=true; listeners.get('visibilitychange')();
+  assert.equal(timers.size,0);
+  doc.hidden=false; listeners.get('visibilitychange')();
+  const [timeout]=timers.values();
+  assert.equal(timers.size,1);
+  next.onclick();
+  timeout();
+  assert.equal(advances,1);
+  assert.equal(timers.size,0);
+  assert.equal(listeners.size,0);
+  answerDialog(root,opts);
+  [...timers.values()][0]();
+  assert.equal(advances,2);
+  const dispose=answerDialog(root,opts);
+  dispose();
+  assert.equal(timers.size,0);
+  assert.equal(advances,2);
 });

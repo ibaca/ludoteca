@@ -188,6 +188,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 
 .question-reveal{display:flex;max-inline-size:36rem;margin:14px auto 8px}
 .question-panel[hidden]{display:none}
+.reader-page:has(.question-panel:not([hidden])){padding-block-end:max(1rem,calc(50dvh - 7rem))}
 .reader-page .question-panel .reader-question{scroll-margin-top:68px}
 .answer-redo{margin:5px auto 0}
 

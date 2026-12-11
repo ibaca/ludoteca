@@ -6,7 +6,7 @@ import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {logReadingTime,visibleReadingClock} from './reading-history.js';
 import {enableWordAudio} from './word-audio.js';
 import {effects} from './sounds.js';
-import {playCelebration} from './celebration.js';
+import {answerDialog} from './answer-ui.js';
 
 const fresh=()=>({version:1,index:0,phase:'reading'});
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,29 +50,27 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
   function render() {
     const chapter=entry.chapters[state.index];
     const done=state.phase==='done';
-    const image='<img class="illustrated-art" src="./art/'+entry.id+'/'+chapter.image+'.webp" width="510" height="510" alt="'+escape(chapter.alt)+'">';
+    const image='<img class="illustrated-art" src="./art/'+entry.id+'/'+chapter.image+'.webp" width="'+(entry.artWidth??510)+'" height="'+(entry.artHeight??510)+'" alt="'+escape(chapter.alt)+'">';
     const progress=phaseTrack(entry.chapters.map((_,i)=>String(i+1)),done?-1:state.index,'Escenas');
     if(done){
-      shell(wrap(heading('¡Que siga el baile!')+progress+image+
-        '<p>Has leído las '+entry.chapters.length+' escenas. ¡Un paso, dos pasos!</p>'+button('illustrated-map','Ver el mapa de historias')),null,true);
+      shell(wrap(heading(entry.endTitle??'¡Que siga el baile!')+progress+image+
+        '<p>'+escape(entry.endText??('Has leído las '+entry.chapters.length+' escenas. ¡Un paso, dos pasos!'))+'</p>'+
+        button('illustrated-map','Ver el mapa de historias')),null,true);
       focus('illustrated-title');bind('illustrated-map',map);return;
     }
     const last=state.index===entry.chapters.length-1;
-    const isCorrect=state.phase==='correct';
     const controls='<h3 class="reader-question ui-focus-target" id="illustrated-question" tabindex="-1">'+escape(chapter.question)+'</h3>'+
-      '<div class="answers" id="illustrated-options"'+(isCorrect?' hidden':'')+'>'+chapter.options.map((option,i)=>
+      '<div class="answers" id="illustrated-options">'+chapter.options.map((option,i)=>
         '<button type="button" class="'+buttonClass('tonal','large','reading','start','raised')+'" data-illustrated-answer="'+i+'">'+escape(option)+'</button>'
-      ).join('')+'</div><p id="illustrated-feedback" class="word-status" role="status">'+(isCorrect?'¡Bien! '+escape(chapter.options[chapter.correct])+'.':'')+'</p>'+
-      '<div id="illustrated-next-wrap"'+(isCorrect?'':' hidden')+'>'+button('illustrated-next',last?'Terminar el cuento':'Siguiente escena')+'</div>';
-    let timer,assisted=false;
+      ).join('')+'</div><p id="illustrated-feedback" class="word-status" role="status"></p>';
+    let timer,releaseDialog,assisted=false;
     shell(wrap('<p class="eyebrow">'+escape(entry.title)+'</p>'+
       readingRunMeta('<span>Escena '+(state.index+1)+' de '+entry.chapters.length+'</span>',entry.level)+
       progress+heading(chapter.title)+image+'<article class="story" id="illustrated-text"></article>'+
-      questionGateMarkup(controls)),entry.id,true,{onLeave:()=>timer?.cancel()});
+      questionGateMarkup(controls)),entry.id,true,{onLeave:()=>{timer?.cancel();releaseDialog?.();}});
     const story=find('illustrated-text');
     enableWordAudio(story,chapter.text,()=>{assisted=true;},profile.reading);
-    find('illustrated-options').hidden=isCorrect;
-    bindQuestionGate(root,{revealed:state.phase!=='reading',onChange:open=>{
+    const gate=bindQuestionGate(root,{revealed:state.phase!=='reading',onChange:open=>{
       if(!open||state.phase!=='reading')return;
       keep(illustratedAdvance(entry,state,'reveal'));
       logReadingTime(log,timer,entry.id,chapter.text,entry.level,assisted,true);
@@ -86,20 +84,23 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
         feedback.textContent='Casi. Vuelve a mirar el texto.';
         return;
       }
-      keep(next);save();effects.play('correct');
-      feedback.textContent='¡Bien! '+chapter.options[chapter.correct]+'.';
-      find('illustrated-options').hidden=true;
-      find('illustrated-next-wrap').hidden=false;
-      find('illustrated-next').focus();
-      playCelebration(feedback);
+      keep(next);save();
+      success();
     });
-    bind('illustrated-next',()=>{
+    function success(silent=false){
+      find('illustrated-options').hidden=true;
+      feedback.textContent='';
+      releaseDialog=answerDialog(root,{correct:true,silent,showVotes:false,autoNextMs:5000,
+        message:last?'¡Has llegado al final!':'¡Vamos a la siguiente escena!',
+        next:last?'Terminar el cuento':'Siguiente escena',onNext:advance});
+    }
+    function advance(){
       if(state.phase!=='correct')return;
       keep(illustratedAdvance(entry,state,'next'));
       log(entry.id+'.chapter',{chapter:chapter.id,words:countWords(chapter.text)});
       if(state.phase==='done')log(entry.id+'.completed');
       render();window.scrollTo(0,0);
-    });
+    }
     if(state.phase==='reading'){
       // Begin after decoding or failure so image loading is not mistaken for reading time.
       const art=root.querySelector('.illustrated-art');
@@ -107,7 +108,9 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
       if(art.complete)start();
       else{art.addEventListener('load',start,{once:true});art.addEventListener('error',start,{once:true});}
     }
-    focus(isCorrect?'illustrated-next':'illustrated-title');
+    if(state.phase==='correct')success(true);
+    else if(state.phase==='question')gate.showQuestion();
+    else focus('illustrated-title');
   }
   render();
 }

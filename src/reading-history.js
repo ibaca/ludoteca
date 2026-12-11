@@ -86,7 +86,8 @@ export function logReadingVolume(log,mode,text) {
 export const readingModeLabels={
   practice:'Historias de mi mundo',pizza:'La pizza de la fiesta',lantern:'El farol perdido',
   elves:'El escondite de los elfos','elves-short':'El escondite de los elfos (corto)',
-  turns:'Lectura a turnos',words:'Construye y lee',dynamic:'Lectura dinámica','tambor-perdido':'Rulo y el tambor perdido'
+  turns:'Lectura a turnos',words:'Construye y lee',dynamic:'Lectura dinámica','tambor-perdido':'Rulo y el tambor perdido',
+  arcoiris:'Alba y el arcoíris perdido'
 };
 export function readingSamples(profile,period='all',now=new Date()) {
   return (profile.events??[]).filter(event=>event?.type==='reading.timed'&&Object.hasOwn(readingModeLabels,event.mode)&&

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {countWords,dayKey} from '../src/metrics.js';
-import {drumStory} from '../src/illustrated-story-content.js';
+import {drumStory,rainbowStory} from '../src/illustrated-story-content.js';
 import {illustratedState,illustratedAdvance,illustratedActive,illustratedAvailable} from '../src/illustrated-story.js';
 import {gameRoute} from '../src/navigation.js';
 import {planRestart} from '../src/session-restart.js';
@@ -58,4 +58,19 @@ test('the story feeds global reading stats once, not again when chapter is solve
   assert.equal(day.words,52);
   assert.equal(day.usable,1);
   assert.equal(day.excluded,1);
+});
+
+test('the rainbow story has eight easy independent chapters and counts toward Mi lectura',()=>{
+  const entry=gameRoute(rainbowStory.screen).game;
+  assert.equal(entry.level,2);
+  assert.equal(entry.chapters.length,8);
+  assert.equal(new Set(entry.chapters.map(({image})=>image)).size,8);
+  assert.equal(new Set(entry.chapters.map(({id})=>id)).size,8);
+  assert.ok(entry.chapters.every(c=>countWords(c.text)<=16&&c.alt&&c.options.length===3&&c.options[c.correct]));
+  assert.ok(entry.chapters.every(c=>{
+    const sentences=c.text.split(/[.!?]/).filter(t=>t.trim());
+    return [2,3].includes(sentences.length)&&sentences.every(t=>countWords(t)<=9);
+  }));
+  assert.equal(globalReadingModes[entry.id],entry.title);
+  assert.notEqual(entry.saveKey,drumStory.saveKey);
 });

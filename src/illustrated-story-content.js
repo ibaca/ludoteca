@@ -24,3 +24,37 @@ export const drumStory={
       question:'¿Qué hace la gente cuando Luma da una vuelta?',options:['Se tapa los oídos','Se va al bosque','Da una vuelta también'],correct:2}
   ]
 };
+
+export const rainbowStory={
+  id:'arcoiris',screen:'arcoiris',kind:'illustrated',level:2,
+  title:'Alba y el arcoíris perdido',icon:'🌈',saveKey:'rainbowStory',
+  description:'La princesa Alba y su unicornio buscan un arcoíris tras la lluvia. Ocho escenas muy cortas.',
+  action:'Leer el cuento',featured:true,artWidth:438,artHeight:438,
+  endTitle:'¡Volvió el arcoíris!',endText:'Has leído las ocho escenas.',
+  chapters:[
+    {id:'lluvia',title:'La lluvia',image:'01',alt:'Alba y su unicornio miran el arcoíris bajo la lluvia.',
+      text:'Alba es una princesa. Mira el arcoíris. Llueve tanto que el arcoíris se borra.',
+      question:'¿Qué se borra?',options:['El sol','El arcoíris','La luna'],correct:1},
+    {id:'charco',title:'El charco',image:'02',alt:'Alba y su unicornio cruzan un charco.',
+      text:'Alba busca el arcoíris con su unicornio. Los dos saltan un charco.',
+      question:'¿Qué saltan?',options:['Una roca','Una valla','Un charco'],correct:2},
+    {id:'nube',title:'La nube triste',image:'03',alt:'Una nube gris llora junto a un árbol.',
+      text:'Una nube llora junto a un árbol. Tiene frío.',
+      question:'¿Quién llora?',options:['La nube','Alba','El unicornio'],correct:0},
+    {id:'paraguas',title:'Bajo el paraguas',image:'04',alt:'Alba pone su paraguas sobre la nube.',
+      text:'Alba deja de buscar. Pone su paraguas sobre la nube. La nube sonríe.',
+      question:'¿Qué usa Alba?',options:['Una manta','Un gorro','Un paraguas'],correct:2},
+    {id:'gota',title:'Una gota',image:'05',alt:'Una gota de la nube cae en el cuerno del unicornio.',
+      text:'La nube sube al cielo. Una gota cae en el cuerno del unicornio.',
+      question:'¿Dónde cae la gota?',options:['En un pie','En el cuerno','En una flor'],correct:1},
+    {id:'sol',title:'Sale el sol',image:'06',alt:'La luz del sol toca la gota que hay en el cuerno.',
+      text:'Sale el sol. Su luz toca la gota. La gota brilla de mil colores.',
+      question:'¿Qué toca la gota?',options:['La luz del sol','Una hoja','El viento'],correct:0},
+    {id:'colores',title:'Vuelven los colores',image:'07',alt:'Alba, el unicornio y la nube miran el arcoíris.',
+      text:'Los colores suben de la gota al cielo. ¡Es un arcoíris nuevo!',
+      question:'¿Qué hay ahora en el cielo?',options:['Una estrella','Un arcoíris','Un avión'],correct:1},
+    {id:'juntos',title:'Los tres juntos',image:'08',alt:'Alba y su unicornio están sentados debajo del arcoíris con la nube.',
+      text:'Alba se sienta con su unicornio. La nube baja para ver el arcoíris.',
+      question:'¿Quién baja a ver el arcoíris?',options:['El sol','La luna','La nube'],correct:2}
+  ]
+};
