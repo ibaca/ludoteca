@@ -28,6 +28,7 @@ import {avatars, cleanName, createProfile} from './profiles.js';
 import {openProfileStore} from './profile-storage.js';
 import {update,select,engagement,readingLevel} from './engine.js?v=3';
 import {getWorld, worlds, readingsFor} from './worlds.js';
+import {homeViewMarkup} from './home-view.js';
 
 const formats={
   branch:{
@@ -310,30 +311,23 @@ function home() {
       ??entries.find(activeAdventure)??entries[0];
   };
   const buttonId=group=>group.entries[0].buttonId??group.id;
-  const actionFor=entry=>activeAdventure(entry)?'Continuar':entry.action;
-  const card=(id,icon,title,text,label,restart='',extra='',between='',hideRestart=false,secondary='Empezar de nuevo')=>
-    '<section class="panel game-card '+extra+'"><div class="game-card-title"><span class="game-icon" aria-hidden="true">'+icon+'</span><h3>'+esc(title)+'</h3></div><p>'+esc(text)+'</p>'+
-    between+'<div class="game-actions"><button class="'+buttonClass('primary','large','block','raised')+' game-start" id="'+id+'">'+esc(label)+'</button>'+
-    (restart?'<button class="'+buttonClass('quiet','compact','block')+' game-restart" id="'+restart+'" aria-label="'+esc(secondary)+': '+esc(title)+'"'+(hideRestart?' hidden':'')+'>'+esc(secondary)+'</button>':'')+'</div></section>';
-  const adventureCard=group=>{
-    const entry=optionsFor(group),id=buttonId(group);
-    const levelPicker=group.entries.length>1?'<label class="game-level-picker" for="level-for-'+id+'">Nivel del cuento <select id="level-for-'+id+'">'+
-      group.entries.map(option=>'<option value="'+option.id+'"'+(option.id===entry.id?' selected':'')+'>Nivel '+option.level+
-        (option.option?' · '+esc(option.option):'')+'</option>').join('')+'</select></label>':readingLevelBadge(entry.level);
-    return card(id,entry.icon,entry.title,entry.description,actionFor(entry),id+'-new',entry.theme,levelPicker,!activeAdventure(entry));
+  const actionFor=(entry,active=activeAdventure(entry))=>active?'Continuar':entry.action;
+  const storyCard=group=>{
+    const entry=optionsFor(group),id=buttonId(group),active=activeAdventure(entry);
+    return {entry,id,variants:group.entries,label:actionFor(entry,active),
+      restart:{id:id+'-new',hidden:!active}};
   };
-  shell('<section class="world-hero"><div class="world-copy"><p class="eyebrow">El mundo de '+esc(db.name)+'</p><h2>'+w.name+'</h2><p>'+w.invitation+'</p><span class="level-pill">'+levelLabel(db)+'</span><div><button class="'+buttonClass('quiet','compact')+'" id="change-world">Cambiar mundo</button></div></div>'+
-    '<div class="world-art" aria-hidden="true"><div class="world-orb">'+w.icon+'</div>'+w.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+icon+'</span>').join('')+'</div></section>'+
-    '<div class="home-reading-stats"><button class="'+buttonClass('secondary','large','block')+'" id="home-reading-stats" type="button">📊 Mi lectura</button></div>'+
-    '<section class="game-library" aria-labelledby="home-games"><div class="row home-games-heading"><h2 id="home-games">Elige un juego</h2><div class="row home-shortcuts"><button class="'+buttonClass('quiet','compact')+'" id="home-map">🗺️ Mapa de historias</button>'+
-    (openPreview?'<button class="'+buttonClass('quiet','compact')+'" id="home-resume-route">Volver a la ruta elegida</button>':'')+'</div></div><div class="game-cards">'+
-    cards.filter(group=>group.entries[0].featured).map(adventureCard).join('')+
-    card('start','📖','Historias de mi mundo','Cinco retos de lectura a tu ritmo.',readingSaved?'Continuar':'Jugar a las historias',readingSaved?'restart-reading':'','','<p class="game-level-note">'+readingLevels.length+' niveles de lectura</p>')+
-    activities.map(entry=>{
-      const active=activeAdventure(entry),chooser=formats[entry.kind].picker;
-      return card(entry.id,entry.icon,entry.title,entry.description,actionFor(entry),active?entry.id+'-new':'','',readingLevelBadge(entry.level),false,chooser?.label??'Empezar de nuevo');
-    }).join('')+
-    cards.filter(group=>!group.entries[0].featured).map(adventureCard).join('')+'</div></section>');
+  const practice={entry:{id:'start',icon:'📖',title:'Historias de mi mundo',description:'Cinco retos de lectura a tu ritmo.'},
+    label:readingSaved?'Continuar':'Jugar a las historias',note:readingLevels.length+' niveles de lectura',
+    restart:readingSaved?{id:'restart-reading'}:null};
+  const activityCards=activities.map(entry=>{
+    const active=activeAdventure(entry),chooser=formats[entry.kind].picker;
+    return {entry,label:actionFor(entry,active),
+      restart:active?{id:entry.id+'-new',label:chooser?.label}:null};
+  });
+  const featured=group=>group.entries[0].featured;
+  const gameCards=[...cards.filter(featured).map(storyCard),practice,...activityCards,...cards.filter(group=>!featured(group)).map(storyCard)];
+  shell(homeViewMarkup({world:w,name:db.name,level:levelLabel(db),preview:openPreview,gameCards}));
   bind('change-world',changeWorld);
   bind('home-reading-stats',()=>leave(readingStats));
   bind('home-map',()=>storyMap());
