@@ -1,12 +1,11 @@
 import {adaptiveGoal,adaptiveItem,adaptiveRewardEvery,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive} from './adaptive-reading.js';
 import {emojiArt} from './speed-figures.js';
-import {buttonClass} from './ui.js';
+import {buttonClass,escapeHtml as esc} from './ui.js';
 import {effects} from './sounds.js';
 import {celebrationTheme,playCelebration} from './celebration.js';
 import {renderReading} from './reading-format.js';
 import {readingTextSize} from './metrics.js';
 
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const button=(id,label,variant='secondary',size='large')=>'<button type="button" class="'+buttonClass(variant,size)+
   '" id="'+id+'">'+label+'</button>';
 

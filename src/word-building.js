@@ -1,5 +1,5 @@
 import {logReadingTime,logReadingVolume,visibleReadingClock} from './reading-history.js';
-import {buttonClass,phaseTrack} from './ui.js';
+import {buttonClass,phaseTrack,escapeHtml as esc} from './ui.js';
 import {composeWordSet,wordBuildingSets} from './word-building-content.js';
 import {effects} from './sounds.js';
 import {playCelebration} from './celebration.js';
@@ -9,7 +9,6 @@ import {renderReading} from './reading-format.js';
 const wordBuildingWords=composeWordSet(wordBuildingSets[0]);
 const byId=new Map(wordBuildingWords.map(word=>[word.id,word]));
 const phases=['build','reveal','result'];
-const esc=text=>String(text).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const normalizeWord=text=>String(text).normalize('NFC').toLocaleLowerCase('es');
 
 // IDs keep tile order deterministic across reloads. Tiles with the same text

@@ -1,5 +1,5 @@
 import {logReadingVolume} from './reading-history.js';
-import {buttonClass,phaseTrack,sessionActions} from './ui.js';
+import {buttonClass,phaseTrack,sessionActions,escapeHtml as esc} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {storyVoice} from './word-audio.js';
 import {practiceEligible} from './catalog.js';
@@ -7,7 +7,6 @@ import {dictationLevels} from './dictation-content.js';
 
 const rounds=[4,6,8];
 const levelBadge=level=>'<span class="reading-level-badge">Nivel '+level+'</span>';
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
 const allowedItems=(pack,settings)=>pack.items.filter(item=>practiceEligible(item,settings));
 export const availableDictations=(entry,settings)=>entry.packs.filter(pack=>allowedItems(pack,settings).length>=rounds[0]);

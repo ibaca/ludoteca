@@ -1,6 +1,6 @@
 import {practiceEligible} from './catalog.js';
 import {countWords} from './metrics.js';
-import {buttonClass,phaseTrack} from './ui.js';
+import {buttonClass,phaseTrack,escapeHtml as escape} from './ui.js';
 import {readingRunMeta} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {logReadingTime,visibleReadingClock} from './reading-history.js';
@@ -9,7 +9,6 @@ import {effects} from './sounds.js';
 import {answerDialog} from './answer-ui.js';
 
 const fresh=()=>({version:1,index:0,phase:'reading'});
-const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(id,label,variant='primary')=>'<button type="button" class="'+buttonClass(variant,'large','block')+'" id="'+id+'">'+escape(label)+'</button>';
 export const illustratedAvailable=(entry,profile)=>entry.chapters.every(chapter=>practiceEligible(chapter,profile.settings));
 export function illustratedState(entry,value) {

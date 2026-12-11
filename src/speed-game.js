@@ -1,5 +1,5 @@
 import {readingTextSize} from './metrics.js';
-import {buttonClass,confirmAction,sessionActions} from './ui.js';
+import {buttonClass,confirmAction,sessionActions,escapeHtml as esc} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {emojiArt} from './speed-figures.js';
@@ -10,7 +10,6 @@ import {withoutSpeedRound} from './speed-history-removal.js';
 import {playCelebration} from './celebration.js';
 import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
 
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
 const badge=level=>'<span class="reading-level-badge">'+esc(level.unit?'Palabras':'Nivel '+level.id)+'</span>';
 const savedFor=(entry,profile,id)=>{const level=entry.levels.find(l=>l.id===id);return level?speedState(level,profile.speedRuns?.[id]):null;};

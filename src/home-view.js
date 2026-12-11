@@ -1,7 +1,6 @@
-import {buttonClass} from './ui.js';
+import {buttonClass,escapeHtml as esc} from './ui.js';
 import {readingLevelBadge} from './reading-level.js';
 
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function cardLevel(entry,id,{variants,note}){
   if(note)return '<p class="game-level-note">'+esc(note)+'</p>';
   if(!variants||variants.length<2)return readingLevelBadge(entry.level);

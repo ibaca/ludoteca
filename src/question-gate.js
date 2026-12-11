@@ -1,5 +1,4 @@
-import {buttonClass} from './ui.js';
-const escape=text=>String(text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+import {buttonClass,escapeHtml as escape} from './ui.js';
 
 export function questionGateMarkup({question,answers,headingId,level=3,hintId,after=''}) {
   const title=level===2?'h2':'h3';

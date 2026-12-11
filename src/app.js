@@ -2,7 +2,7 @@ import {bindRoundHistoryChart,logReadingTime,readingSamplesMarkup,roundHistoryMa
 import {globalReadingSamples} from './global-reading.js';
 import {globalReadingMarkup} from './global-reading-view.js';
 import {speedLevels} from './speed-content.js';
-import {buttonClass,confirmRestart} from './ui.js';
+import {buttonClass,confirmRestart,escapeHtml as esc} from './ui.js';
 import {planRestart} from './session-restart.js';
 import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
@@ -14,7 +14,7 @@ import {hasDictationToResume,dictationRoute,playDictation} from './dictation.js'
 import {hasSpeedToResume,playSpeed,speedRoute} from './speed-game.js';
 import {playTracing} from './tracing.js';
 import {playWordBuilding} from './word-building.js';
-import {adventureCatalog,activities,adventureCards,adventureById,readingCatalog,readingItems,readingSkills} from './learning-catalog.js';
+import {adventureCatalog,activities,adventureCards,adventureById,readingCatalog,readingItems} from './learning-catalog.js';
 import {catalogProgress,practiceEligible} from './catalog.js';
 import {castPresets,slots,normalizeName,validName,normalizeCast,characterResolver,privateCharacterWords,publicBackup} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
@@ -29,6 +29,7 @@ import {openProfileStore} from './profile-storage.js';
 import {update,select,engagement,readingLevel} from './engine.js?v=3';
 import {getWorld, worlds, readingsFor} from './worlds.js';
 import {homeViewMarkup} from './home-view.js';
+import {storyMapMarkup} from './story-map-view.js';
 
 const formats={
   branch:{
@@ -43,7 +44,7 @@ const formats={
   },
   illustrated:{active:illustratedActive,allowed:illustratedAvailable,
     render:(entry,options)=>playIllustratedStory(root,shell,db,save,log,entry,options)},
-  'read-along':{active:hasReadAlongToResume,allowed:readAlongAvailable,
+  'read-along':{active:hasReadAlongToResume,allowed:(entry,profile)=>readAlongAvailable(entry,profile.settings),
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen,log})},
   dictation:{active:hasDictationToResume,defaultView:dictationRoute,picker:{view:'series',label:'Elegir dictado'},
@@ -105,7 +106,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)storeReadin
 window.addEventListener('pagehide',()=>{stopReading();storeReadingScroll();clock.suspend();});
 window.addEventListener('pageshow',e=>{if(e.persisted)clock.resume();});
 const log=(type,extra={})=>{db.events.push({type,at:Date.now(),item:item?.id,...extra});save()};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
 function leave(next) {
   storeReadingScroll();
@@ -547,45 +547,15 @@ function storyMap(open='') {
   setScreen('mapa');
   const readings=personalizedReadings();
   const recent=catalogProgress(db.events,adventureCatalog.map(entry=>entry.id));
-  const status=(kind,label)=>'<span class="catalog-status status-'+kind+'"><span aria-hidden="true">'+
-    ({pending:'○',active:'◐',skipped:'↪',complete:'✓'}[kind])+'</span> '+label+'</span>';
-  const readingStatus=n=>status(['pending','active','skipped','complete'][n??0],['Pendiente','Empezada','Saltada','Superada'][n??0]);
-  const adventures=adventureCatalog.map(a=>{
-    const current=activeAdventure(a)?db[a.saveKey]:null;
-    const available=formats[a.kind].allowed(a,db);
-    const routeCount=a.routes?.filter(r=>recent.routes.has(a.id+'/'+r.id)).length??0;
-    const finished=recent.finishes.get(a.id)??0;
-    const marker=current?status('active','En curso · capítulo '+(a.story?a.story.nodes[current.node].step+1:current.index+1)+' de '+a.total):
-      routeCount||finished?status('complete','Con finales alcanzados'):a.chapters.some(c=>recent.chapters.has(a.id+'/'+c.id))?status('active','Empezada'):status('pending','Pendiente');
-    return '<details class="panel catalog-group" id="map-'+a.id+'"'+(open===a.id?' open':'')+'><summary><strong>'+a.icon+' '+a.title+'</strong>'+readingLevelBadge(a.level)+'<span>'+marker+' '+a.total+' capítulos por partida'+(a.routes?' · '+routeCount+'/'+a.routes.length+' rutas registradas':'')+'</span></summary>'+
-      (!available?'<p class="muted">No disponible con los filtros actuales de Familia.</p>':'')+
-      '<button class="'+buttonClass('secondary','compact')+'" data-free="'+a.id+'" aria-label="'+(current?'Retomar':'Jugar')+' '+esc(a.title)+' · Nivel '+a.level+'"'+(available?'':' disabled')+'>'+(current?'Retomar cuento':a.kind==='illustrated'?a.action:a.kind==='read-along'?'Leer a turnos':'Jugar eligiendo sobre la marcha')+'</button>'+
-      (a.routes?'<h3>Rutas y variantes</h3>'+(current?'<p class="muted">Probar una ruta no cambia el punto guardado del cuento.</p>':'')+'<ul class="catalog-list">'+a.routes.map(r=>{
-        const plays=recent.routes.get(a.id+'/'+r.id)??0;
-        return '<li><div><strong>'+esc(r.label)+'</strong><div class="catalog-meta">'+(plays?status('complete','Final alcanzado · '+plays+(plays===1?' vez':' veces')):status('pending','Sin final registrado'))+'</div></div><button class="'+buttonClass('secondary','compact','nowrap')+'" data-game="'+a.id+'" data-map-route="'+esc(r.id)+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button></li>';
-      }).join('')+'</ul>':'')+
-      '<details><summary>Ver todos los capítulos y su estado</summary><ul class="catalog-list">'+a.chapters.map(c=>
-        '<li><div><strong>'+(c.step+1)+'. '+esc(c.title)+'</strong><div class="catalog-meta">'+readingStatus(recent.chapters.get(a.id+'/'+c.id))+'</div></div></li>'
-      ).join('')+'</ul></details></details>';
-  }).join('');
-  const levels=readingLevels.map(({id:level})=>{
-    const group=readings.filter(r=>r.level===level);
-    const count=group.filter(r=>recent.readings.get(r.id)===3).length;
-    return '<details id="map-level-'+level+'"'+(open==='level-'+level?' open':'')+'><summary>Nivel '+level+' · '+labels[level]+' ('+count+'/'+group.length+' superadas)</summary><ul class="catalog-list">'+group.map(r=>{
-      const available=practiceEligible(r,db.settings);
-      const played=recent.readings.get(r.id)===3;
-      const title=r.text.match(/^.*?[.!?](?=\s|$)/u)?.[0]??r.text;
-      return '<li><div><strong>'+esc(title)+'</strong><div class="catalog-meta">'+readingStatus(recent.readings.get(r.id))+'<span>'+esc(r.world?getWorld(r.world).name:'Todos los mundos')+(available?'':' · Filtrada')+'</span><span>'+esc(readingSkills[r.skill])+'</span></div></div><button class="'+buttonClass('secondary','compact','nowrap')+'" data-reading="'+r.id+'" aria-label="'+(played?'Repetir: ':'Leer: ')+esc(title)+'"'+(available?'':' disabled')+'>'+(played?'Repetir':'Leer')+'</button></li>';
-    }).join('')+'</ul></details>';
-  }).join('');
-  shell('<section class="catalog"><h2 class="ui-focus-target" tabindex="-1" id="catalog-title">🗺️ Mapa de historias</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><p class="muted">La barra de cada partida solo muestra sus pasos. Aquí puedes elegir una lectura, ver el progreso y probar cualquier ruta sin desbloquear niveles.</p><div class="row catalog-launch"><button class="'+buttonClass('secondary')+'" id="catalog-home">← Inicio</button><button class="'+buttonClass('secondary')+'" id="catalog-family">Familia</button></div>'+
-    '<h3>Aventuras con capítulos</h3>'+adventures+
-    '<p class="muted">El mapa distingue llegar a un final y acertar cada capítulo. Las rutas cuentan desde esta actualización; las lecturas y capítulos anteriores conservan su propio historial.</p>'+
-    '<details class="panel catalog-group" id="map-readings"'+(open.startsWith('level-')||open==='readings'?' open':'')+'><summary><strong>📖 Lecturas cortas</strong><span>'+readings.length+' textos · '+readingLevels.length+' niveles de dificultad</span></summary><p class="muted">En una partida normal el juego elige cinco textos. Desde aquí eliges uno sin recalcular el nivel del perfil.</p>'+levels+'</details></section>');
+  const entries=adventureCatalog.map(adventure=>({
+    adventure,current:activeAdventure(adventure)?db[adventure.saveKey]:null,
+    available:formats[adventure.kind].allowed(adventure,db)
+  }));
+  shell(storyMapMarkup({entries,readings,recent,open:db.mapSection,name:db.name,levelLabel:levelLabel(db),settings:db.settings}));
   bind('catalog-home',home);bind('catalog-family',panel);
   root.querySelectorAll('[data-free]').forEach(button=>button.onclick=()=>launchEntry(adventureById(button.dataset.free)));
   root.querySelectorAll('[data-map-route]').forEach(button=>button.onclick=()=>{
-    const a=adventureCatalog.find(a=>a.id===button.dataset.game);
+    const a=adventureById(button.dataset.game);
     const route=a.routes.find(r=>r.id===button.dataset.mapRoute);
     if(route)launchEntry(a,route);
   });

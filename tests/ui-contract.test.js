@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
-import {buttonClass,buttonModifiers,buttonVariants,phaseTrack} from '../src/ui.js';
+import {buttonClass,buttonModifiers,buttonVariants,escapeHtml,phaseTrack} from '../src/ui.js';
 
 test('button variants are a shared, closed set with explicit modifiers',async()=>{
   assert.equal(buttonClass('tonal','large','reading'),'ui-button ui-button--tonal ui-button--large ui-button--reading');
@@ -49,4 +49,8 @@ test('phase tracks are list-based and escape content',()=>{
   assert.match(html,/role="list"/);
   assert.match(html,/Lee &lt;esto&gt;/);
   assert.match(html,/aria-current="step">Listo/);
+});
+
+test('shared HTML escape preserves text and quoted attributes',()=>{
+  assert.equal(escapeHtml(`Mía & Sol < > " '`),'Mía &amp; Sol &lt; &gt; &quot; &#39;');
 });

@@ -1,5 +1,5 @@
 import {logReadingTime,visibleReadingClock} from './reading-history.js';
-import {buttonClass,phaseTrack} from './ui.js';
+import {buttonClass,phaseTrack,escapeHtml as esc} from './ui.js';
 import {readingRunMeta} from './reading-level.js';
 import {enableWordAudio,storyVoice} from './word-audio.js';
 import {renderReading} from './reading-format.js';
@@ -7,7 +7,6 @@ import {practiceEligible} from './catalog.js';
 import {countWords} from './metrics.js';
 
 const fresh=()=>({version:1,index:0,turn:0,phase:'child'});
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function readAlongAvailable(entry,settings) {
   return entry.chapters.every(c=>c.turns.every(([text])=>practiceEligible({text},settings)));
 }

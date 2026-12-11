@@ -93,3 +93,54 @@ for(const [id,fresh,action] of [
     await expect(card).toHaveText(fresh);
   });
 }
+
+test('mapa: abre y conserva la ruta de la variante breve de los elfos',async({page})=>{
+  await page.locator('#home-map').tap();
+  const elf=page.locator('#map-elves-short');
+  await elf.locator(':scope > summary').tap();
+  const route=elf.getByRole('button',{name:'Probar Mirar en la cocina'});
+  await route.tap();
+  await expect(page).toHaveURL(/#elfos-breve$/);
+  async function answer(text,next){
+    await reveal(page).tap();
+    await question(page).getByRole('button',{name:text,exact:true}).tap();
+    await dialog(page).getByRole('button',{name:next,exact:true}).tap();
+  }
+  await answer('A los elfos','Elegir un camino');
+  await expect(page.locator('[data-branch-choice]')).toHaveCount(1);
+  await page.getByRole('button',{name:'Mirar en la cocina'}).tap();
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'Una fila rara'})).toBeVisible();
+  await answer('Azul','Siguiente capítulo');
+  await answer('Un árbol','Siguiente capítulo');
+  await answer('A una cesta','Siguiente capítulo');
+  await answer('La cesta','Ver el final');
+  await page.getByRole('button',{name:'Ver mapa de historias'}).tap();
+  await expect(elf.locator(':scope > summary')).toBeFocused();
+  await expect(elf.getByRole('button',{name:'Repetir Mirar en la cocina'})).toBeVisible();
+  await expect(page.locator('#map-elves')).not.toHaveAttribute('open','');
+});
+
+test('mapa: una lectura corta vuelve a su nivel y le devuelve el foco',async({page})=>{
+  await page.locator('#home-map').tap();
+  await page.locator('#map-readings > summary').tap();
+  const level=page.locator('#map-level-2 > summary');
+  await level.tap();
+  await page.locator('#map-level-2 [data-reading]').first().tap();
+  await expect(page).toHaveURL(/#lectura$/);
+  await page.getByRole('button',{name:'Volver al mapa',exact:true}).tap();
+  await expect(level).toBeFocused();
+  await expect(page.locator('#map-level-2 [data-reading]').first()).toBeVisible();
+});
+
+test('mapa: leer a turnos respeta el filtro de Familia',async({page})=>{
+  await page.locator('#home-map').tap();
+  await page.locator('#map-bosque-cancion > summary').tap();
+  await expect(page.locator('[data-free="bosque-cancion"]')).toBeEnabled();
+  await page.locator('#catalog-family').tap();
+  await page.locator('#avoid').fill('Púa');
+  await page.locator('#settings').tap();
+  await page.locator('#family-map').tap();
+  await page.locator('#map-bosque-cancion > summary').tap();
+  await expect(page.locator('[data-free="bosque-cancion"]')).toBeDisabled();
+});

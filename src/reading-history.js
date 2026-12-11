@@ -1,7 +1,7 @@
 import {readingTextSize,validReadingPace} from './metrics.js';
 import {hasRetiredTurns,speedEdition,speedItem,speedLength,speedState} from './speed-engine.js';
 
-import {buttonClass} from './ui.js';
+import {buttonClass,escapeHtml as esc} from './ui.js';
 import {illustratedStories} from './illustrated-story-content.js';
 
 export const readingSeconds=ms=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(ms/1000)+' s';
@@ -9,7 +9,6 @@ const chartSeconds=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
 const chartDate=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',year:'2-digit'});
 const chartTime=new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit'});
 const dateLabel=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function inPeriod(at,period,now) {
   return Number.isFinite(at)&&at>=0&&at<=8640000000000000&&(period==='all'||
     at>=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(period==='week'?6:0)).getTime());
