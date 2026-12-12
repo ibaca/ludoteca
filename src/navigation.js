@@ -1,7 +1,7 @@
 import {gameByScreen} from './learning-catalog.js';
 import {familyBookAvailable} from './family-book-content.js';
 
-const screens=['inicio','perfiles','familia','estadisticas','mapa','mundo','perfil','ajustar-letra','crear-perfil','lectura'];
+const screens=['inicio','perfiles','familia','estadisticas','cuentos','mapa','mundo','perfil','ajustar-letra','crear-perfil','lectura'];
 export function gameRoute(path) {
   const [base,view,key,...extra]=String(path).split('/');
   const game=gameByScreen(base);

@@ -54,3 +54,7 @@
 - La práctica de cinco retos y la lectura elegida del mapa tienen puntos de guardado separados. Guardan texto (por ID), paso, orden de opciones, intentos, pista y aviso de respuesta. Volver a un aviso no registra un segundo intento o acierto. «Continuar lectura» retoma; «Nueva partida» reinicia solo la práctica. Si el catálogo o los filtros impiden retomar el texto, no se sustituye en silencio.
 - Familia ofrece «Volver a la lectura» o «Volver a la partida», incluso después de ajustar la letra. Pizza y cuentos guardan capítulo y decisiones; una ruta elegida en el mapa tiene su propio punto, sin reemplazar el cuento libre.
 - En trazos se recuerda letra o número y fase, no el dibujo. No hay sincronización entre navegadores. Las versiones anteriores no guardaban el punto exacto de una práctica corta: sus niveles y métricas se conservan, pero ese punto no se puede recuperar.
+
+## Cuentos en Inicio
+
+Inicio ofrece una entrada a **Cuentos**, con un único atajo a una historia en curso cuando lo hay. Los cuentos y aventuras viven en una galería de portadas; «Historias de mi mundo» sigue con los juegos porque es una práctica de textos cortos. La portada lleva a la partida infantil, «En voz alta» al lector familiar sin medir el tiempo, y el Mapa conserva el catálogo detallado y sus rutas. Las variantes de una misma obra comparten portada y ficha narrativa.

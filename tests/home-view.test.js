@@ -4,11 +4,10 @@ import {homeGameCard,homeViewMarkup} from '../src/home-view.js';
 
 const entry={id:'a',title:'A & B',description:'<cuento>',icon:'📖',level:2};
 test('one game card renders the chosen level, main action and restart state',()=>{
-  const html=homeGameCard({entry,id:'story',label:'Leer',variants:[{id:'b',level:1},entry],
+  const html=homeGameCard({entry,id:'story',label:'Leer',
     restart:{id:'story-new',hidden:true}});
   assert.match(html,/<h3>A &amp; B<\/h3><\/div><p>&lt;cuento&gt;<\/p>/);
-  assert.match(html,/for="level-for-story".*id="level-for-story"/);
-  assert.match(html,/<option value="a" selected>Nivel 2<\/option>/);
+  assert.match(html,/reading-level-badge"[^>]*>Nivel 2<\/span>/);
   assert.match(html,/id="story">Leer<\/button>/);
   assert.match(html,/id="story-new" aria-label="Empezar de nuevo: A &amp; B" hidden>/);
 });

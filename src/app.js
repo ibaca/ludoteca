@@ -30,6 +30,7 @@ import {update,select,engagement,readingLevel} from './engine.js?v=3';
 import {getWorld, worlds, readingsFor} from './worlds.js';
 import {homeViewMarkup} from './home-view.js';
 import {storyMapMarkup} from './story-map-view.js';
+import {storyShelfMarkup} from './story-shelf.js';
 import {openFamilyBook} from './family-book.js';
 
 const formats={
@@ -91,6 +92,7 @@ function renderScreen(name,id=household.activeProfile) {
   if(page){launchEntry(page.game,undefined,true,page);return;}
   if(name==='familia'){panel();return;}
   if(name==='estadisticas'){readingStats();return;}
+  if(name==='cuentos'){storyShelf();return;}
   if(name==='mapa'){storyMap(db.mapSection);return;}
   if(name==='mundo'){changeWorld();return;}
   if(name==='perfil'||name==='ajustar-letra'){editProfile(db,name==='ajustar-letra');return;}
@@ -299,6 +301,40 @@ function editProfile(profile,focusReading=false) {
     db.reading=readFormat(form);db.cast=normalizeCast(cast);if(profile)panel();else home();
   });
 }
+const storyButtonId=group=>group.entries[0].buttonId??group.id;
+function storyVariant(group,requested) {
+  return group.entries.find(entry=>entry.id===requested)
+    ??group.entries.find(entry=>entry.level===db[entry.preference])
+    ??group.entries.find(activeAdventure)??group.entries[0];
+}
+function storyShelf({focus}={}) {
+  setScreen('cuentos');
+  const cards=adventureCards().map(group=>{
+    const entry=storyVariant(group),available=formats[entry.kind].allowed(entry,db);
+    const active=available&&activeAdventure(entry);
+    return {entry,id:storyButtonId(group),variants:group.entries,active,available,
+      action:!available?'Filtrado':active?'Continuar':entry.action,style:db.storyArtStyles?.[entry.id]};
+  });
+  shell(storyShelfMarkup(cards),null,true,{showRestart:false});
+  bind('story-shelf-map',()=>storyMap());
+  for(const card of cards){
+    const {entry,id}=card;
+    const picker=root.querySelector('#level-for-'+id);
+    if(picker)picker.onchange=()=>{
+      const next=card.variants.find(item=>item.id===picker.value);
+      if(!next)return;
+      db[next.preference]=next.level;save();storyShelf({focus:picker.id});
+    };
+    root.querySelector('#'+id).onclick=event=>{
+      event.preventDefault();
+      if(card.available)launchEntry(entry);
+    };
+    bind(id+'-adult',()=>familyBook(entry,()=>storyShelf({focus:id+'-adult'})));
+    bind(id+'-new',()=>restartGame(entry,{},true));
+  }
+  const target=root.querySelector('#'+(focus??'story-shelf-title'));
+  target?.focus({preventScroll:!focus});
+}
 function home() {
   setScreen('inicio');
   item = null;
@@ -308,18 +344,11 @@ function home() {
   const route=routeGame?.routes?.find(option=>option.id===db.openRoute?.[routeGame.id]);
   const openPreview=route&&formats[routeGame.kind].active(routeGame,db,route);
   const cards=adventureCards();
-  const optionsFor=group=>{
-    const {entries}=group;
-    return entries.find(entry=>entry.level===db[entry.preference])
-      ??entries.find(activeAdventure)??entries[0];
-  };
-  const buttonId=group=>group.entries[0].buttonId??group.id;
+  const adventures=cards.flatMap(group=>group.entries);
+  const recentStory=!openPreview&&(adventures.find(entry=>entry.id===routeGame?.id&&activeAdventure(entry))
+    ??cards.map(group=>storyVariant(group)).find(activeAdventure));
+  const coverEntries=adventures.filter(entry=>entry.kind==='illustrated').slice(0,3);
   const actionFor=(entry,active=activeAdventure(entry))=>active?'Continuar':entry.action;
-  const storyCard=group=>{
-    const entry=optionsFor(group),id=buttonId(group),active=activeAdventure(entry);
-    return {entry,id,variants:group.entries,label:actionFor(entry,active),
-      restart:{id:id+'-new',hidden:!active}};
-  };
   const practice={entry:{id:'start',icon:'📖',title:'Historias de mi mundo',description:'Cinco retos de lectura a tu ritmo.'},
     label:readingSaved?'Continuar':'Jugar a las historias',note:readingLevels.length+' niveles de lectura',
     restart:readingSaved?{id:'restart-reading'}:null};
@@ -328,9 +357,11 @@ function home() {
     return {entry,label:actionFor(entry,active),
       restart:active?{id:entry.id+'-new',label:chooser?.label}:null};
   });
-  const featured=group=>group.entries[0].featured;
-  const gameCards=[...cards.filter(featured).map(storyCard),practice,...activityCards,...cards.filter(group=>!featured(group)).map(storyCard)];
-  shell(homeViewMarkup({world:w,name:db.name,level:levelLabel(db),preview:openPreview,gameCards}));
+  const gameCards=[practice,...activityCards];
+  const storyShelfState={count:cards.length,covers:coverEntries.map(entry=>({entry,style:db.storyArtStyles?.[entry.id]})),resume:recentStory};
+  shell(homeViewMarkup({world:w,name:db.name,level:levelLabel(db),preview:openPreview,gameCards,storyShelf:storyShelfState}));
+  bind('home-stories',()=>storyShelf());
+  bind('home-story-resume',()=>launchEntry(recentStory,undefined,true));
   bind('change-world',changeWorld);
   bind('home-reading-stats',()=>leave(readingStats));
   bind('home-map',()=>storyMap());
@@ -343,18 +374,6 @@ function home() {
       if(chooser)launchEntry(entry,undefined,false,chooser);
       else restartGame(entry,{},true);
     });
-  }
-  for(const group of cards){
-    const id=buttonId(group),picker=root.querySelector('#level-for-'+id);
-    const picked=()=>group.entries.find(entry=>entry.id===picker?.value)??optionsFor(group);
-    if(picker)picker.onchange=()=>{
-      const entry=picked();
-      db[entry.preference]=entry.level;save();
-      root.querySelector('#'+id).textContent=actionFor(entry);
-      root.querySelector('#'+id+'-new').hidden=!activeAdventure(entry);
-    };
-    bind(id,()=>launchEntry(picked()));
-    bind(id+'-new',()=>restartGame(picked(),{},true));
   }
   bind('start',()=>resumePractice());
   bind('restart-reading',()=>restartReading(readingToResume()));
