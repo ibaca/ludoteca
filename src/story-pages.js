@@ -54,7 +54,7 @@ export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,
     const review=view!=='pages',background=view==='background';
     dialog.innerHTML='<div class="ui-page-dialog-heading"><h2 id="story-pages-title" tabindex="-1" class="ui-focus-target">'+
       (background?'Trasfondo del cuento':review?esc(entry.title):'Elige una página')+'</h2>'+familyToggle('story-pages-close','Cerrar','quiet','nowrap')+'</div>'+
-      (background?familyToggle('story-background-back','Volver al cuento')+storyBackgroundMarkup(fiche):
+      (background?familyToggle('story-background-back','Volver al cuento')+storyBackgroundMarkup(fiche,entry.series):
       review?'<p class="ui-page-note">Vista para familias. No cambia la partida.</p>'+
         '<div class="row">'+familyToggle('story-pages-toggle','Volver a las páginas')+
         (onReadAloud?familyToggle('story-read-aloud','Para leer en voz alta','primary'):'')+

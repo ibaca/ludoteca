@@ -520,7 +520,7 @@ test('Cuentos: portadas separadas, variante infantil y lector adulto',async({pag
   await expect(page.locator('#home-story-resume')).toHaveCount(0);
   await shelf(page);
   await expect(page).toHaveURL(/#cuentos$/);
-  await expect(page.locator('.story-cover')).toHaveCount(14);
+  await expect(page.locator('.story-cover')).toHaveCount(20);
   await expect(page.locator('#bruja-arcoiris img')).toHaveAttribute('src',/carboncillo\/01\.webp$/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.locator('#level-for-elves').selectOption({label:'Nivel 1'});
@@ -666,4 +666,59 @@ test('El mundo de Alba: cuatro portadas y tres nuevos cuentos con su lector fami
   await group.locator('#alba-jardin').tap();
   await expect(page.getByRole('button',{name:'Seguir sin responder'})).toBeVisible();
   await expect(page.locator('#illustrated-text')).toContainText('puerta');
+});
+
+test('cinco series: portadas, lectura familiar y un trasfondo compartido por mundo',async({page})=>{
+  test.setTimeout(75_000);
+  await shelf(page);
+  const collections=[
+    ['Clásicos de siempre y de estreno',3],
+    ['El mundo de Alba',4],
+    ['Las aventuras de Rulo y Luma',3],
+    ['La magia de Mara y Lía',3],
+    ['Los mapas imposibles de Teo',3]
+  ];
+  for(const [name,count] of collections){
+    const group=page.getByRole('region',{name,exact:true});
+    await expect(group.locator('.story-cover')).toHaveCount(count);
+  }
+  await expect(page.getByRole('heading',{name:'Series de aventuras'})).toHaveCount(0);
+  for(const [name] of collections.slice(2)){
+    const group=page.getByRole('region',{name,exact:true});
+    const newIds=await group.locator('.story-cover').evaluateAll(covers=>covers.slice(1).map(cover=>cover.id));
+    let premise;
+    for(const id of newIds){
+      const cover=group.locator('#'+id+' img');
+      await cover.scrollIntoViewIfNeeded();
+      await expect.poll(()=>cover.evaluate(async img=>{await img.decode();return img.naturalWidth})).toBeGreaterThan(0);
+      await group.locator('#'+id+'-adult').tap();
+      const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+      await expect(reader.getByText('Página 1 de 6')).toBeVisible();
+      await reader.getByRole('button',{name:'A turnos'}).tap();
+      await expect(reader.locator('mark')).toHaveCount(1);
+      await reader.getByRole('button',{name:'Siguiente'}).tap();
+      await expect(reader.getByText('Página 2 de 6')).toBeVisible();
+      await reader.getByRole('button',{name:'Volver',exact:true}).tap();
+
+      await group.locator('#'+id).tap();
+      await expect(page.getByRole('button',{name:'Seguir sin responder'})).toBeVisible();
+      await page.locator('#illustrated-pages').tap();
+      const book=dialog(page);
+      await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
+      await book.getByRole('button',{name:'Trasfondo del cuento'}).tap();
+      const world=book.locator('.ui-story-background > details');
+      await expect(world.locator('summary')).toBeVisible();
+      await expect(world.locator('h3').first()).not.toBeVisible();
+      await world.locator('summary').tap();
+      await expect(world.getByRole('heading',{name,exact:true})).toBeVisible();
+      const text=await world.locator(':scope > p').first().textContent();
+      if(premise)expect(text).toBe(premise);
+      premise=text;
+      await book.getByRole('button',{name:'Cerrar'}).tap();
+      await expect(page.locator('#illustrated-pages')).toHaveAttribute('aria-label',/Página 1 de 6/);
+      await page.goto('#cuentos');
+      await expect(page.getByRole('heading',{name:'Cuentos',exact:true})).toBeVisible();
+    }
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

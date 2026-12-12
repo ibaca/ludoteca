@@ -1,10 +1,17 @@
 import {gardenBackground,castleBackground,skyBackground} from './alba-books.js';
+import {ruloBackgrounds} from './rulo-books.js';
+import {compassBackground,nestBackground} from './teo-books.js';
+import {maraBackgrounds} from './mara-books.js';
 import {trainBackground} from './train-story.js';
 import {pigBackground,hoodBackground} from './traditional-stories.js';
 import {islandBackground} from './island-story.js';
 
 // Canon compartido por lectores y mapa. La versión breve de Elfos usa la misma ficha.
 export const storyBackgrounds={
+  ...ruloBackgrounds,
+  ...maraBackgrounds,
+  'teo-brujula':compassBackground,
+  'teo-nidos':nestBackground,
   'alba-jardin':gardenBackground,
   'alba-castillo':castleBackground,
   'alba-cielo':skyBackground,

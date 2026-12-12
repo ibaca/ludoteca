@@ -45,22 +45,24 @@ Este desglose complementa la ficha, para quien revise una adaptación o prepare 
 
 **Arte:** conservar el Carboncillo expresivo sin emojis dentro de la ilustración. La acuarela anterior se guarda como referencia de otra colección. No cambiar quién posee cada nariz, la geografía ni el orden de revelación. Al revisar la doble página puente/rocas, comprobar que el punto quede sobre el agua y que el murciélago no se revele hasta el chillido. El color del papel o del traje no cuenta como color devuelto al cielo. Para conversar después: «¿Qué oyó Mara? ¿Qué creía que significaba? ¿Qué podría preguntar la próxima vez?».
 
-## Colecciones
+## Colecciones y mundos
 
-Cada serie agrupa historias que comparten un lenguaje visual. Las series se plantean normalmente en grupos de tres; El mundo de Alba reúne cuatro. No hay portadas vacías ni episodios inventados para llenar huecos. Una obra puede pertenecer a una colección sin cambiar su partida guardada o sus variantes. La [ficha de colecciones](../src/story-collections.js) gobierna la galería.
+El catálogo tiene cinco series. Cuatro comparten un mundo narrativo: sus protagonistas conservan sus motivaciones, los lugares se pueden volver a visitar y lo que aprendieron no se borra al empezar otro cuento. Cada episodio se puede leer por separado; el orden de la estantería recomienda empezar por el original, pero no bloquea nada. **Clásicos** comparte la ilustración, no el universo: Inés no viaja al bosque de Caperucita.
 
-- **Clásicos de siempre y de estreno · Acuarela de cuaderno:** un tren original, Los tres cerditos y Caperucita Roja. Aguadas visibles, textura de papel y línea de lápiz o pluma irregular. Las [ilustraciones de estudio de Mara](referencias-de-arte/acuarela-de-cuaderno/) se conservan como referencia fuera de la aplicación; no se reutilizan personajes ni escenas.
-- **Las aventuras de Rulo y Luma:** conservar el dibujo de la aventura del tambor como guía de personaje y movimiento.
-- **La magia de Mara y Lía · Carboncillo expresivo:** conservar el gesto, la silueta y el contraste de los dibujos de Mara; los colores acompañan los giros.
-- **Los mapas imposibles de Teo · 3D con trazos de manga:** mantener el aspecto del grumete y usar los trazos para reforzar una pista o una reacción, no como adornos.
+En **Para familias → Trasfondo del cuento → El mundo de la serie** se puede abrir [la ficha común](../src/story-series-worlds.js). Explica el reparto, la geografía, las reglas y la continuidad del dibujo. La [ficha de cada cuento](../src/story-backgrounds.js) conserva su guion y sus giros. Antes de escribir otro episodio, comprobar las dos fichas, decidir qué aporta y revisar que las versiones y las imágenes cuenten la misma historia. No cambiar el texto, el arte o la partida del primer cuento para explicar lo que venga después.
 
-- **El mundo de Alba:** cuatro cuentos que se pueden leer por separado. El arcoíris es el origen de la amistad con la nube. El jardín está junto al palacio, el castillo tiene una cocina con dos puertas y las islas quedan encima de las nubes. Alba conserva su capa amarilla, sus botas verdes y su corona; el unicornio blanco conserva la melena lila. La nube amiga es blanca, distinta de la nubecita lila de las islas. Bruna pertenece al jardín y Pipo a la cocina. Cada aventura tiene su propia regla y su propia resolución: esperar a la noche, cerrar dos puertas a la vez o escuchar antes de decidir quién habla. No cambiar el texto, arte o partida del primer cuento para explicar lo que venga después.
-
-
-### Próximos volúmenes (ideas, no publicados)
-
-| Serie | Segundo cuento | Tercer cuento |
+| Serie | Estilo | Libros |
 | --- | --- | --- |
-| Rulo y Luma | **La caja de las risas.** Rulo guarda una risa en una caja y descubre que no puede saber qué la provocó sin oír el resto. | **El farol de las luciérnagas.** Luma intenta alumbrar todo el bosque; aprende a dejar sombra para que las luciérnagas puedan verse. |
-| Mara y Lía | **El eco que no volvía.** La [idea anotada](lectura-compartida.md) usa los turnos y el silencio, sin repetir el malentendido del primer cuento. | **La capa al revés.** Mara presta la capa y descubre que Lía la usa de una manera que ella nunca había imaginado. |
-| Teo | **La brújula que apuntaba a casa.** Teo prueba una brújula que no apunta al norte y descubre que señala un lugar distinto para cada tripulante. | **La isla de los nidos prestados.** Teo tiene que corregir un mapa porque los refugios que parecen vacíos han pasado a ser casas. |
+| Clásicos de siempre y de estreno | Acuarela de cuaderno | El tren de los paraguas perdidos, Los tres cerditos, Caperucita Roja |
+| El mundo de Alba | Acuarela suave | Alba y el arcoíris perdido, Alba y el jardín secreto, Alba y el castillo al revés, Alba y las islas del cielo |
+| Las aventuras de Rulo y Luma | Animación de cuento | Rulo y el tambor perdido, La caja de las risas, El farol de las luciérnagas |
+| La magia de Mara y Lía | Carboncillo expresivo | Mara y los arcoíris escondidos, El eco que no volvía, La capa al revés |
+| Los mapas imposibles de Teo | 3D con trazos de manga | La isla de las huellas gigantes, La brújula que apuntaba a casa, La isla de los nidos prestados |
+
+### Continuidad entre libros
+
+- **Alba.** El arcoíris es el origen de la amistad con la nube blanca (distinta de la nubecita lila de las islas). El jardín está junto al palacio, el castillo tiene una cocina con dos puertas y las islas quedan encima de las nubes. Bruna pertenece al jardín y Pipo a la cocina. Las reglas locales preparan las resoluciones: esperar a la noche, cerrar dos puertas a la vez o escuchar antes de decidir quién habla.
+- **Rulo y Luma.** El camino une la plaza de faroles con el bosque y sus claros. El músico pequeño ya no tiene por qué practicar solo. El compás compartido del primer cuento abre paso a dos decisiones distintas: una risa fuera de su escena no basta para saber qué pasó, y una luz fuerte puede ocultar los destellos que queríamos ver.
+- **Mara y Lía.** El pueblo, el río y el puente son los mismos. Ñico y las dos narices no cambian de diseño. El error del primer cuento no se repite: el eco plantea cómo dejar un turno libre, y la capa prestada pone a prueba una forma nueva de usar algo conocido. La bruja no necesita resolver con su magia lo que se puede resolver escuchando.
+- **Teo.** El barco de Vega reúne los mapas que Teo dibuja para otras tripulaciones. El triceratops de motas doradas sigue con su manada, aunque vuelve a cruzarse con Teo. La X, la brújula y los nidos enseñan cosas distintas: identificar un lugar, reconocer qué nos hace sentir en casa y anotar qué ha cambiado.
+- **Clásicos.** Aguadas visibles, textura de papel y línea de lápiz o pluma irregular. Las [ilustraciones de estudio de Mara](referencias-de-arte/acuarela-de-cuaderno/) se conservan como referencia fuera de la aplicación; no se reutilizan personajes ni escenas.

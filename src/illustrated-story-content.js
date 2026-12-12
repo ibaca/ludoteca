@@ -1,4 +1,7 @@
 import {gardenStory,castleStory,skyStory} from './alba-books.js';
+import {ruloBooks} from './rulo-books.js';
+import {compassStory,nestStory} from './teo-books.js';
+import {maraBooks} from './mara-books.js';
 import {trainStory} from './train-story.js';
 import {pigStory,hoodStory} from './traditional-stories.js';
 import {islandStory} from './island-story.js';
@@ -108,4 +111,4 @@ export const witchStory={
   ]
 };
 
-export const illustratedStories=[rainbowStory,drumStory,witchStory,islandStory,trainStory,pigStory,hoodStory,gardenStory,castleStory,skyStory];
+export const illustratedStories=[rainbowStory,drumStory,witchStory,islandStory,trainStory,pigStory,hoodStory,gardenStory,castleStory,skyStory,...ruloBooks,...maraBooks,compassStory,nestStory];

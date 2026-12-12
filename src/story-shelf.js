@@ -20,13 +20,13 @@ export function homeStoryShelf({covers,count,resume}){
     '<div class="home-story-art" aria-hidden="true">'+covers.map(cover=>'<div>'+art(cover.entry,cover.style)+'</div>').join('')+'</div></section>';
 }
 
-function storyCover({entry,id,variants,action,style,active,available,seriesTitle}){
+function storyCover({entry,id,variants,action,style,active,available}){
   const variant=variants.length>1?'<label class="story-cover-picker">Versión <select id="level-for-'+esc(id)+'">'+variants.map(option=>
         '<option value="'+esc(option.id)+'"'+(option.id===entry.id?' selected':'')+'>Nivel '+option.level+'</option>').join('')+'</select></label>':'';
   return '<article class="story-shelf-item"><a class="story-cover" href="#'+esc(entry.screen)+'" id="'+esc(id)+'"'+
         (!available?' aria-disabled="true" tabindex="-1"':'')+' aria-label="'+esc(action+': '+entry.title)+'">'+
         '<div class="story-cover-art" aria-hidden="true">'+art(entry,style)+'</div>'+
-        '<div class="story-cover-copy">'+(seriesTitle?'<small>'+esc(seriesTitle)+'</small>':'')+'<span class="story-cover-level">Nivel '+entry.level+'</span>'+
+        '<div class="story-cover-copy"><span class="story-cover-level">Nivel '+entry.level+'</span>'+
         '<strong>'+esc(entry.title)+'</strong><span class="story-cover-action">'+esc(action)+'</span></div></a>'+
         '<div class="story-cover-tools">'+variant+'<button type="button" class="'+buttonClass('secondary','compact','block')+
         '" id="'+esc(id)+'-adult" aria-label="'+esc('En voz alta: '+entry.title)+'">En voz alta</button>'+

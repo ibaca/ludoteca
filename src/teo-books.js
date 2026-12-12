@@ -1,0 +1,91 @@
+import {illustratedBook} from './illustrated-book.js';
+
+export const compassStory=illustratedBook({id:'teo-brujula',series:'teo',saveKey:'teoCompassStory',title:'La brújula que apuntaba a casa',icon:'🧭',description:'La aguja se mueve al cambiar de mano. Teo quiere saber qué busca.',endTitle:'¡Rumbo a casa!'},[
+  ['caja','La caja','En la cubierta, Teo le enseña a Vega la brújula de latón que ha sacado de la caja.',
+    'Teo abre una caja. Dentro hay una brújula. Su aguja roja no apunta al norte.',
+    '¿Qué hay en la caja?',['Una lupa','Una brújula','Una llave'],1,
+    'En el fondo de una caja de madera, Teo encontró una brújula redonda. La aguja era roja. La puso bien plana sobre su mano, tal como le habían enseñado. En vez de mirar al norte, la aguja giró hacia la proa. Vega quiso probarla en tierra para ver si hacía lo mismo.',
+    'La aguja era roja.'],
+  ['hamaca','El sitio de Vega','Con la brújula en la mano de Vega, los dos miran una hamaca entre dos palmeras.',
+    'Vega toma la brújula en la playa. La aguja apunta a su hamaca. Allí descansa cuando pisan tierra.',
+    '¿Adónde apunta la aguja en la mano de Vega?',['A la hamaca','Al barco','Al sol'],0,
+    'Vega dejó que la arena le entrara entre los dedos de los pies. Le daba gusto quitarse las botas cuando bajaba a tierra. La aguja señaló su hamaca. Estaba entre dos palmeras, bajo la sombra. «Es mi sitio favorito de esta playa», dijo Vega. «Pero vayamos a ver qué hace con alguien más».',
+    'La aguja señaló su hamaca.'],
+  ['cria','El hocico','El pequeño triceratops acerca el hocico a la brújula abierta en la mano de Teo.',
+    'La cría de tres cuernos se acerca. Huele la brújula. La aguja gira hacia una roca.',
+    '¿Quién huele la brújula?',['Vega','Teo','La cría'],2,
+    'La cría de motas doradas se acercó por el sendero. Teo acercó la mano al suelo, sin tocarla. La cría olió la brújula. Su soplido levantó un poco de polvo y Teo se rio. Pero cuando el polvo cayó, la aguja ya no miraba a la hamaca. Ahora apuntaba hacia una roca.',
+    'La cría olió la brújula.'],
+  ['roca','Al pie de la roca','La cría corre hacia su madre junto a una roca de musgo; Teo y Vega observan.',
+    'Junto a la roca está su madre. La cría corre hacia ella. Juntas se tumban al sol.',
+    '¿Quién espera junto a la roca?',['La madre de la cría','Otro pirata','Un pájaro'],0,
+    'La cría levantó el hocico justo cuando sonó un resoplido detrás de la roca. La cría echó a correr. Su madre la esperaba en un claro tibio y dejó que se tumbara pegada a ella. A Teo le dio la risa otra vez. Había creído que la aguja apuntaba a una piedra.',
+    'La cría echó a correr.'],
+  ['barco','El sitio de Teo','Teo sostiene la brújula en la playa y enseña a Vega el barco que está mar adentro.',
+    'Teo mira la brújula. Ahora señala el barco. «Ese es mi sitio», dice Teo.',
+    '¿Cuál es el sitio de Teo?',['La hamaca','El barco','La roca'],1,
+    'Vega se apartó un poco para que la aguja no la notara. Teo sostuvo la brújula entre las manos. La punta señaló el barco. Al verlo, pensó en el crujido de las tablas, las historias de la tripulación y el barril en el que dibujaba. «Ese es mi sitio», le dijo a Vega.',
+    'La punta señaló el barco.'],
+  ['papel','De vuelta','En cubierta al atardecer, hay una brújula de latón al lado del papel de Teo.',
+    'A bordo, Teo deja la brújula junto al papel. «Hay más de un modo de volver a casa».',
+    '¿Dónde deja Teo la brújula?',['Bajo la hamaca','En la roca','Junto al papel'],2,
+    'Ya en cubierta, Teo dejó la brújula al lado del papel. El cielo se volvía morado y la isla era una sombra al fondo. Vega le preguntó si iba a marcar otra X. Teo miró el papel. Podía dibujar la roca o la hamaca. Pero el sitio donde estaba ahora también contaba.',
+    'Teo miró el papel.']
+]);
+
+export const nestStory=illustratedBook({id:'teo-nidos',series:'teo',saveKey:'teoNestStory',title:'La isla de los nidos prestados',icon:'🪺',description:'El mapa marca refugios vacíos, pero Teo oye algo tras las rocas.',endTitle:'¡Un mapa que cuida!'},[
+  ['abrigo','El mapa viejo','A la entrada de un camino entre refugios de roca, Teo enseña a Vega un mapa viejo.',
+    'Teo mira un mapa viejo. El mapa dice que no hay nidos. Va con Vega a mirar.',
+    '¿Qué miran al principio?',['Un nido','Un huevo','Un mapa viejo'],2,
+    'El mapa que Teo encontró en el barco era tan viejo que los dobleces se abrían solos. Mostraba refugios vacíos bajo las rocas. Teo y Vega querían un sitio con sombra. Llegaron al pie de las rocas y se pararon. No hacía viento. Pero del hueco más cercano salía un rumor muy suave.',
+    'No hacía viento.'],
+  ['siesta','La siesta','Teo mira a la cría de triceratops, dormida en la hierba seca bajo una roca.',
+    'Teo mira bajo una roca. La cría duerme sobre la hierba. Teo no la despierta.',
+    '¿Qué hace la cría?',['Corre','Duerme','Come'],1,
+    'Teo se agachó despacio, lo justo para ver sin sacar la cabeza por debajo de la roca. La cría dormía. Sus motas brillaban donde llegaba el sol. El ruidito que habían oído lo hacía con la nariz. Teo tocó el brazo de Vega para que se acercara sin hacer ruido con las botas.',
+    'La cría dormía.'],
+  ['huevos','El otro nido','Vega señala dos huevos bajo una gran hoja que da sombra a otro nido.',
+    'Vega señala otro hueco. Hay dos huevos bajo una hoja. Ese sitio tampoco está vacío.',
+    '¿Cuántos huevos hay en el otro hueco?',['Dos','Tres','Uno'],0,
+    'Vega le señaló el otro hueco sin acercarse más. Había dos huevos. Descansaban juntos en un montón de hierbas. La hoja más grande de la ladera les daba sombra por la tarde. Teo volvió a mirar la raya del mapa que pasaba justo por allí. Le entraron ganas de borrarla con el dedo.',
+    'Había dos huevos.'],
+  ['rodeo','La vuelta','Teo y Vega toman un camino seco y ancho por fuera de las rocas, con el mar al fondo.',
+    'Teo ve un camino junto a las rocas. Van por allí. La cría sigue dormida.',
+    '¿Por dónde van Teo y Vega?',['Por el agua','Por un nido','Por el camino junto a las rocas'],2,
+    'Desde el sitio donde estaban, Teo vio unas matas bajas que se abrían camino hacia la playa. No había que pasar junto a ningún nido. «Por aquí podemos dar la vuelta», dijo bajito. Vega lo siguió. Las rocas les dieron un poco de sombra sin necesidad de meterse bajo ellas.',
+    'Vega lo siguió.'],
+  ['linea','La raya nueva','A cierta distancia de los nidos, Teo dibuja un camino curvo en el mapa y Vega sujeta la hoja.',
+    'Teo saca un lápiz. Dibuja el camino que rodea las rocas. Así nadie pasará por los nidos.',
+    '¿Qué dibuja Teo?',['Un cofre','Un camino','Una vela'],1,
+    'En el otro extremo de las rocas, Teo se sentó con el lápiz. Vega sostuvo una esquina del mapa. Teo trazó una raya nueva. Parecía el arco de una ola quieta alrededor de las rocas. Dejó el resto del dibujo igual. La raya nueva pasaba lejos del sitio donde dormía la cría.',
+    'Teo trazó una raya nueva.'],
+  ['caja','Para otros piratas','Teo archiva el mapa doblado en la caja de madera de la cubierta.',
+    'Teo guarda el mapa en el barco. El próximo pirata dará la vuelta. Los nidos se quedan en paz.',
+    '¿Dónde guarda el mapa?',['En el barco','En un nido','Bajo una hoja'],0,
+    'Ya a bordo, Teo dobló el mapa. Lo guardó en la caja que usaba toda la tripulación. Quizá el próximo pirata no sabría qué había bajo las rocas. Tampoco necesitaba saberlo para llegar a la playa. Para él, los piratas habían prestado su viejo paso a los nidos. Podían pasar por otro lado.',
+    'Teo dobló el mapa.']
+]);
+
+export const compassBackground={
+  purpose:'Teo pasa de querer una sola respuesta para todos a descubrir que una persona reconoce como suyo un lugar distinto de otra. No tiene que convencer a Vega de que suba al barco para que su experiencia sea válida.',
+  world:'En la isla de los pasos de arena y a bordo del mismo barco de Vega, una brújula de latón señala el lugar al que quiere volver quien sostiene su caja o se acerca a ella. Esta brújula no vale para navegar: la carta y los instrumentos normales siguen a bordo.',
+  depth:'La proa introduce una pista discreta: al tenerla por primera vez, Teo está ya en su casa. No se explica en voz alta. Con Vega señala la hamaca, lugar donde se permite descansar cuando baja a la isla; con la cría señala a su madre.\n\nLa roca hace que Teo crea que los lugares se definen por lo que vemos. La madre permite entender que a veces reconocemos un sitio por la compañía que encontramos allí.',
+  cast:[['Teo','Reconoce qué le hace sentir parte de la tripulación.'],['Vega','Descansa en su hamaca a la sombra e invita a Teo a probar una hipótesis.'],['La cría y su madre','Su reencuentro permite comprender la pista detrás de la roca.']],
+  before:'Teo ya hizo el mapa de los dos caminos de su primer viaje y sabe dónde guarda la tripulación sus objetos.',
+  beats:['Encuentra una brújula y detecta que no señala el norte.','Vega y la cría encuentran sitios distintos; Teo descubre a la madre detrás de la roca.','Teo reconoce el barco como su sitio y guarda la brújula junto al mapa.'],
+  after:'Queda una herramienta fantástica a bordo, junto a cartas normales. No sustituye a la brújula de Vega.',
+  art:'Mantener el pañuelo coral y el chaleco verde azulado de Teo, la casaca azul de Vega y las motas doradas de la cría. La brújula tiene una única aguja roja, sin texto. La madre no asoma antes de la roca.',
+  talk:'Si la aguja te señalara un sitio distinto del de Teo, ¿cuál crees que sería? ¿Qué hay allí que echas de menos cuando te vas?'
+};
+
+export const nestBackground={
+  purpose:'Un lugar que parece libre a quien pasa puede importar mucho a quien vive allí. Teo hace un cambio pequeño y útil sin exigir que el mundo se adapte a su mapa.',
+  world:'La misma costa de la isla principal. Junto al paso de arena hay una zona alta de roca, con huecos amplios que ofrecen sombra. Un nido se usa para la siesta de un triceratops joven; el otro contiene huevos. La nueva ruta seca bordea la roca por fuera.',
+  depth:'El mapa no es falso: se dibujó cuando los huecos estaban vacíos. Este paisaje cambia con el tiempo, no por magia.\n\nEl camino de vuelta y la revisión del mapa resuelven dos cosas distintas: primero no molestan a la cría hoy; después evitan que la siguiente persona repita el error. Teo dibuja la alternativa sin mostrar la posición exacta de los nidos.',
+  cast:[['Teo','Escucha un resoplido pequeño antes de ver la cría; propone rodear la roca.'],['Vega','Ve el otro nido desde lejos y ayuda sujetando la hoja del mapa.'],['La cría y los dos huevos','Dos usos distintos de unos huecos que otros no necesitaban para vivir.']],
+  before:'La tripulación guarda un mapa de cuando los refugios de roca parecían vacíos. Teo y Vega buscan sombra en tierra.',
+  beats:['Descubren que en un refugio duerme la cría y en otro hay dos huevos.','Eligen un camino alternativo y lo recorren sin apartar ni tocar nada.','Teo modifica la ruta del mapa y guarda la nueva versión para otros piratas.'],
+  after:'Las huellas de los lectores del mapa quedarán fuera de los refugios. Tal vez encuentren sombra más lejos.',
+  art:'Distinguir dos huecos, uno con cría y otro con dos huevos pálidos y una hoja grande. No dibujar a nadie manipulando animales. El camino alternativo es seco, elevado y ancho.',
+  talk:'¿Por qué preferirías que los demás aprendieran dónde caminar y no dónde están los huevos?'
+};

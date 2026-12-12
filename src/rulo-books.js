@@ -1,0 +1,93 @@
+import {illustratedBook} from './illustrated-book.js';
+
+export const ruloBooks=[
+  illustratedBook({id:'rulo-risas',series:'rulo',saveKey:'ruloLaughStory',title:'La caja de las risas',icon:'📦',description:'Rulo guarda una risa en una caja, pero ¿qué hizo reír a todos?',endTitle:'¡Esa era la risa!'},[
+    ['plaza','La risa','Entre los faroles de la plaza, Rulo abre una caja de madera y Luma se vuelve hacia el ruido.',
+      'Se oye una risa en la plaza. Rulo abre su caja y guarda la risa.',
+      '¿Qué guarda Rulo?',['Un farol','Una risa','Un tambor'],1,
+      'Rulo acababa de sacar del taller una caja de eco. Si la abrías, guardaba el último sonido que entraba. Si volvías a abrirla, te lo devolvía. Se oyó una risa en la plaza. Rulo levantó la tapa y la cerró de golpe. Luma miró hacia el banco, pero desde allí no veía qué había pasado.',
+      'Se oyó una risa en la plaza.'],
+    ['taller','La caja','Rulo abre la caja junto al banco del taller. Luma inclina la oreja.',
+      'Rulo abre la caja en el taller. Se oye la risa, pero no sabe por qué se ríen.',
+      '¿Dónde abre Rulo la caja?',['En la plaza','En su casa','En el taller'],2,
+      'En el taller se oía mejor. Rulo abrió la caja. La risa volvió a sonar, con su mismo hipo al final. «Seguro que fue un chiste», dijo Rulo. Luma negó con la cabeza. No se oían palabras, ni pasos, ni nada más. La caja guardaba la risa, pero no podía contarles lo que había pasado antes.',
+      'Rulo abrió la caja.'],
+    ['palos','Un golpe','A un lado del tambor azul, se le cae un palo al robot pequeño.',
+      'Vuelven a la plaza. El robot pequeño toca el tambor. Se le cae un palo.',
+      '¿Qué se le cae al robot?',['Un palo','Un botón','La caja'],0,
+      'En la plaza seguía el robot pequeño con su tambor azul. Había dejado sitio en el banco a su lado. Rulo se acercó a preguntarle por la risa. El robot levantó los dos palos para mostrarle lo que había pasado. Uno le resbaló otra vez. El palo dio un bote en la madera.',
+      'Uno le resbaló otra vez.'],
+    ['baile','Dos pies','El palo queda entre los pies del robot pequeño y los tres se ríen.',
+      'El palo acaba entre sus pies. El robot da un salto de baile. ¡Por eso se ríen todos!',
+      '¿Qué hace el robot cuando cae el palo?',['Se sienta','Toca el tambor','Da un salto'],2,
+      'El palo acabó entre los pies del robot. Para no pisarlo, dio un saltito, giró y cayó con una rodilla doblada, como un bailarín que saluda. Los tres se rieron. «¡Eso hice antes!», dijo el robot. Rulo oyó el mismo hipo de la caja. Ahora sí entendía la risa completa.',
+      'Los tres se rieron.'],
+    ['juego','El eco','Luma marca un golpe con el casco junto a la caja y Rulo se agacha para oírlo.',
+      'Luma da un golpe con el casco. La caja repite el golpe. Ahora juegan a los ecos.',
+      '¿Qué repite la caja?',['El golpe','Los pasos de Rulo','Una canción'],0,
+      'Luma abrió el juego con un golpe de casco. Rulo cerró la tapa y la abrió de nuevo: toc. «¿Qué ha sonado?», preguntó el robot pequeño. Esta vez ya sabían que podían fallar. Luma dio dos golpecitos más. Toc, toc. Rulo no perdió el turno: probó a imitarla con los pies.',
+      'Luma dio dos golpecitos más.'],
+    ['vuelta','La fiesta sigue','Rulo deja la caja en un estante del taller; en la plaza siguen tocando.',
+      'Rulo deja la caja en el taller. Luma y él vuelven a la plaza. La fiesta sigue.',
+      '¿Dónde deja Rulo la caja?',['En el banco','En el taller','En el bosque'],1,
+      'Rulo puso la caja en el estante del taller, donde la habían dejado para el juego. Desde la puerta, Luma oyó otra vez el tambor. La fiesta seguía. Rulo pensó en volver a por la caja, pero ya tenía otro plan: quedarse al lado de sus amigos para oír cómo empezaba la próxima risa.',
+      'La fiesta seguía.']
+  ]),
+  illustratedBook({id:'rulo-luciernagas',series:'rulo',saveKey:'ruloFireflyStory',title:'El farol de las luciérnagas',icon:'🏮',description:'Luma trae una luz para enseñar el claro a Rulo, pero las luces del bosque son muy pequeñas.',endTitle:'¡Luces en el claro!'},[
+    ['claro','La luz pequeña','En el claro, Luma mira una luz diminuta sobre la hierba mientras Rulo llega por el sendero.',
+      'Luma ve una luz en la hierba. Rulo llega por el camino. Luma lo llama.',
+      '¿Dónde ve la luz Luma?',['En un árbol','En una casa','En la hierba'],2,
+      'Luma volvió de la plaza por el sendero del bosque. Al llegar al claro vio una chispa, tan pequeña como la punta de un lápiz. No quemaba: se movía sobre la hierba. Luma llamó a Rulo. Él aún estaba en el camino y no veía nada desde donde estaba. «Ven», le dijo Luma.',
+      'Luma llamó a Rulo.'],
+    ['rama','El farol alto','El farol cuelga de una rama encima del claro. Rulo y Luma miran la hierba.',
+      'Luma cuelga un farol en una rama. La hierba brilla. Ya no ven la luz pequeña.',
+      '¿Dónde cuelga Luma el farol?',['En una roca','En una rama','En una puerta'],1,
+      'Luma pensó que un farol les ayudaría a buscar. Lo colgó de una rama. La luz dorada iluminó toda la hierba y hasta las piedras del borde. «¿Dónde estaba?», preguntó Rulo. Luma miró el mismo sitio otra vez. Ahora podía contar las briznas de hierba, pero no veía la chispa.',
+      'Lo colgó de una rama.'],
+    ['sombra','La pista','La mano de Rulo da sombra a una brizna y una luciérnaga se distingue allí.',
+      'Rulo hace sombra con su mano. En esa sombra ven la luz. Es una luciérnaga.',
+      '¿Qué hace Rulo con la mano?',['Sombra','Un saludo','Un ruido'],0,
+      'El farol le daba a Rulo en los ojos y él levantó una mano. Junto al camino se hizo un trocito de sombra. Algo brilló allí. «¡Una luciérnaga!», dijo Rulo. Al mover la mano, dejó de verla. Luma no vio que se fuera: solo había vuelto a caer la luz fuerte del farol sobre la hierba.',
+      'Algo brilló allí.'],
+    ['poste','El farol bajo','Luma traslada el farol a un poste bajo junto al camino.',
+      'Luma baja el farol con su cuerno. Lo deja en un poste junto al camino.',
+      '¿Con qué baja Luma el farol?',['Con la cola','Con una pata','Con su cuerno'],2,
+      'Luma pasó el cuerno por el asa y bajó el farol. El sendero tenía un poste bajo que ya usaban a veces para colgar cosas. Luma dejó allí el farol. Rulo puso el pie sobre la primera piedra y luego sobre la siguiente. Se veían bien, aunque la hierba ya quedaba en sombra.',
+      'Luma dejó allí el farol.'],
+    ['luces','Muchas luces','El sendero queda iluminado; al otro lado, muchas luciérnagas brillan sobre la hierba oscura.',
+      'Ven bien las piedras del camino. La hierba está a oscuras. ¡Ahora hay luces por todas partes!',
+      '¿Qué parte queda a oscuras?',['La hierba','El camino','El farol'],0,
+      'Mientras Rulo miraba una piedra plana, Luma vio un destello y después otro. El claro no se había quedado vacío. Una luciérnaga pasó junto a otra y las dos brillaron por turnos. Había luces por todas partes. El farol seguía encendido: ahora alumbraba justo donde les hacía falta, junto a los pies.',
+      'Había luces por todas partes.'],
+    ['juntos','Un sitio para mirar','Luma y Rulo miran desde el sendero, junto al farol. Sus vecinos se acercan por las piedras.',
+      'Rulo y Luma miran desde el camino. Sus vecinos se acercan. Nadie pisa la hierba.',
+      '¿Desde dónde miran Rulo y Luma?',['Desde una rama','Desde el camino','Desde la plaza'],1,
+      'Rulo se sentó en una piedra junto a Luma. Dejaron sitio a los vecinos que llegaban de la plaza. Nadie pisó la hierba. Alguien señaló un destello y retiró la mano para que el de al lado también lo viera. Luma se quedó quieta. Por una vez, alumbrar menos le había permitido enseñar más.',
+      'Nadie pisó la hierba.']
+  ])
+];
+
+export const ruloBackgrounds={
+  'rulo-risas':{
+    purpose:'La risa sin su contexto deja sitio a suposiciones. Jugar con el eco permite probar hipótesis, equivocarse y reír juntos sin que nadie sea el blanco de una burla.',
+    world:'El taller da a la misma plaza de El tambor perdido. La caja de eco, hecha de madera con borde azul, solo guarda el último sonido captado cuando se abre. No guarda imágenes ni explicaciones.',
+    depth:'El músico pequeño se ríe de su propio paso de baile antes de que los demás compartan la risa. Rulo podría perderse esta diferencia si adivina la causa sin verlo. Luma no le regaña: señala lo que les falta saber.\n\nLa caja vuelve al taller: es buena para jugar a los ecos. Los amigos se quedan en la plaza para escuchar la próxima historia desde el principio.',
+    cast:[['Rulo','Robot turquesa de manos naranjas y antena roja. Prueba la caja y luego decide quedarse presente.'],['Luma','Unicornio blanco de crin lavanda que distingue oír de saber.'],['El robot pequeño','Robot naranja que ensayaba el tambor. Su salto es voluntario, para no pisar el palo.']],
+    before:'A raíz del baile, el robot pequeño suele tocar en la plaza, mientras Rulo pasa por el taller.',
+    beats:['Una caja guarda la risa, pero no su causa.','El músico muestra el golpe y el saltito que hicieron reír.','Usan la caja para jugar a los ecos y la devuelven al taller.'],
+    after:'La fiesta sigue; el músico y los amigos tienen un juego que pueden compartir cualquier tarde.',
+    art:'Mismo robot pequeño y tambor azul con cuerdas amarillas. Mantener el color azul del canto de la caja; el sonido no se representa como objeto.',
+    talk:'¿Qué cosas te ayudan a saber si alguien se ríe contigo o de ti?'
+  },
+  'rulo-luciernagas':{
+    purpose:'Luma descubre que, cuando intenta ayudar, importa el lugar y la medida. Atiende primero a lo que Rulo observa y cambia algo pequeño que ambos pueden comprobar.',
+    world:'El claro pertenece al bosque del sendero de El tambor perdido. Ya hay piedras y postes bajos a un lado para que los vecinos no pisen la hierba. El farol es corriente. Las luciérnagas no desaparecen: la luz fuerte las hace difíciles de ver.',
+    depth:'El bosque sigue siendo seguro y vivo cuando queda oscuro. Rulo encuentra la pista sin querer: su mano da sombra a una parte de la hierba y deja visible una señal muy débil.\n\nEl farol no se apaga ni se rompe. Se coloca más bajo y cerca de las piedras, con espacio oscuro suficiente para el claro. Cada luz conserva su función.',
+    cast:[['Luma','Quiere compartir lo que ha visto. Prueba el farol alto y luego lo baja.'],['Rulo','Sigue el camino y descubre la sombra al cubrirse los ojos.'],['Vecinos','Comparten las piedras del camino y se quedan fuera de la hierba.']],
+    before:'Los amigos salen de la plaza al anochecer. Luma va un poco por delante y ve una chispa.',
+    beats:['La luz fuerte del farol oculta la señal tenue.','La sombra de una mano delata una luciérnaga.','El farol baja al camino y el claro vuelve a revelar sus luces.'],
+    after:'Es posible llevar a otro vecino al claro y enseñar las luciérnagas desde el sendero.',
+    art:'Una luz baja entre la hierba al comienzo; no dibujar los puntos bajo el farol fuerte. La luz del camino y el claro oscuro se distinguen al final. Mismo farol circular de metal y asa.',
+    talk:'¿Por qué cambiar el farol de sitio ayudó a ver dos cosas distintas?'
+  }
+};

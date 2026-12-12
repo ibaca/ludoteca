@@ -1,13 +1,6 @@
-function book(key,saveKey,title,icon,description,endTitle,rows){
-  const id='alba-'+key;
-  return {id,screen:id,saveKey,title,icon,description,endTitle,series:'alba',kind:'illustrated',level:2,
-    artWidth:512,artHeight:512,optionalQuestions:true,featured:true,action:'Leer el cuento',endText:'Has llegado al final.',
-    chapters:rows.map(([id,title,alt,text,question,options,correct],i)=>({id,title,image:'0'+(i+1),alt,text,question,options,correct})),
-    readAloud:Object.fromEntries(rows.map(row=>[row[0],row[7]])),
-    sharedLines:Object.fromEntries(rows.map(row=>[row[0],row[8]]))};
-}
+import {illustratedBook} from './illustrated-book.js';
 
-export const gardenStory=book('jardin','albaGardenStory','Alba y el jardín secreto','🌙','Una puerta pequeña, una jardinera diminuta y una flor que tarda en abrirse.','¡Una flor de noche!',[
+export const gardenStory=illustratedBook({id:'alba-jardin',series:'alba',saveKey:'albaGardenStory',title:'Alba y el jardín secreto',icon:'🌙',description:'Una puerta pequeña, una jardinera diminuta y una flor que tarda en abrirse.',endTitle:'¡Una flor de noche!'},[
   ['puerta','La puerta pequeña','Alba y el unicornio se agachan frente a una puerta pequeña entre las hojas del muro.',
     'Alba ve una puerta pequeña. Se agacha con su unicornio. La puerta se abre.',
     '¿Qué hace Alba al ver la puerta?',['Se agacha','Da un salto','Sube al muro'],0,
@@ -40,7 +33,7 @@ export const gardenStory=book('jardin','albaGardenStory','Alba y el jardín secr
     'Bruna alzó una mano.']
 ]);
 
-export const castleStory=book('castillo','albaCastleStory','Alba y el castillo al revés','🐉','La tarta está lista, pero las puertas llevan a sitios que no tocan.','¡A merendar!',[
+export const castleStory=illustratedBook({id:'alba-castillo',series:'alba',saveKey:'albaCastleStory',title:'Alba y el castillo al revés',icon:'🐉',description:'La tarta está lista, pero las puertas llevan a sitios que no tocan.',endTitle:'¡A merendar!'},[
   ['tarta','La tarta','Alba, el unicornio y Pipo ponen una tarta de fresas sobre una bandeja.',
     'Pipo es un dragón cocinero. Alba y su unicornio le ayudan con la tarta. La ponen en una bandeja.',
     '¿Dónde ponen la tarta?',['En el horno','En una caja','En una bandeja'],2,
@@ -73,7 +66,7 @@ export const castleStory=book('castillo','albaCastleStory','Alba y el castillo a
     'Sirvió tres trozos.']
 ]);
 
-export const skyStory=book('cielo','albaSkyStory','Alba y las islas del cielo','☁️','En las islas flotantes el viento mezcla las voces, y Alba tiene que averiguar quién llama.','¡Cada voz en su sitio!',[
+export const skyStory=illustratedBook({id:'alba-cielo',series:'alba',saveKey:'albaSkyStory',title:'Alba y las islas del cielo',icon:'☁️',description:'En las islas flotantes el viento mezcla las voces, y Alba tiene que averiguar quién llama.',endTitle:'¡Cada voz en su sitio!'},[
   ['nube','Un viaje al cielo','Alba y su unicornio vuelan sobre una nube blanca hacia una isla flotante.',
     'La nube amiga llega al palacio. Alba y su unicornio suben. Los lleva a las islas del cielo.',
     '¿Quién lleva a Alba a las islas?',['El viento','Una nube','Una rana'],1,

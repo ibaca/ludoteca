@@ -28,7 +28,7 @@ export function storyMapMarkup({entries,readings,recent,open='',name,levelLabel,
         return itemRow(r.label,plays?status('complete','Final alcanzado · '+plays+(plays===1?' vez':' veces')):status('pending','Sin final registrado'),'<button class="'+buttonClass('secondary','compact','nowrap')+'" data-game="'+a.id+'" data-map-route="'+esc(r.id)+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button>');
       })):'')+
       '<button class="'+buttonClass('quiet','compact')+'" data-family-book="'+a.id+'" type="button">Para leer en voz alta</button>'+
-      (fiche?'<details><summary>Para familias: trasfondo del cuento</summary>'+storyBackgroundMarkup(fiche)+'</details>':'')+
+      (fiche?'<details><summary>Para familias: trasfondo del cuento</summary>'+storyBackgroundMarkup(fiche,a.series)+'</details>':'')+
       '<details><summary>Ver todos los capítulos y su estado</summary>'+list(a.chapters.map(c=>
         itemRow((c.step+1)+'. '+c.title,readingStatus(recent.chapters.get(a.id+'/'+c.id)))
       ))+'</details></details>';
