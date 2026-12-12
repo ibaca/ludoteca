@@ -47,12 +47,15 @@ Este desglose complementa la ficha, para quien revise una adaptación o prepare 
 
 ## Colecciones
 
-Cada serie agrupa historias que comparten un lenguaje visual. Las series se plantean en grupos de tres, sin portadas vacías ni episodios inventados para llenar huecos. Una obra puede pertenecer a una colección sin cambiar su partida guardada o sus variantes. La [ficha de colecciones](../src/story-collections.js) gobierna la galería.
+Cada serie agrupa historias que comparten un lenguaje visual. Las series se plantean normalmente en grupos de tres; El mundo de Alba reúne cuatro. No hay portadas vacías ni episodios inventados para llenar huecos. Una obra puede pertenecer a una colección sin cambiar su partida guardada o sus variantes. La [ficha de colecciones](../src/story-collections.js) gobierna la galería.
 
 - **Clásicos de siempre y de estreno · Acuarela de cuaderno:** un tren original, Los tres cerditos y Caperucita Roja. Aguadas visibles, textura de papel y línea de lápiz o pluma irregular. Las [ilustraciones de estudio de Mara](referencias-de-arte/acuarela-de-cuaderno/) se conservan como referencia fuera de la aplicación; no se reutilizan personajes ni escenas.
 - **Las aventuras de Rulo y Luma:** conservar el dibujo de la aventura del tambor como guía de personaje y movimiento.
 - **La magia de Mara y Lía · Carboncillo expresivo:** conservar el gesto, la silueta y el contraste de los dibujos de Mara; los colores acompañan los giros.
 - **Los mapas imposibles de Teo · 3D con trazos de manga:** mantener el aspecto del grumete y usar los trazos para reforzar una pista o una reacción, no como adornos.
+
+- **El mundo de Alba:** cuatro cuentos que se pueden leer por separado. El arcoíris es el origen de la amistad con la nube. El jardín está junto al palacio, el castillo tiene una cocina con dos puertas y las islas quedan encima de las nubes. Alba conserva su capa amarilla, sus botas verdes y su corona; el unicornio blanco conserva la melena lila. La nube amiga es blanca, distinta de la nubecita lila de las islas. Bruna pertenece al jardín y Pipo a la cocina. Cada aventura tiene su propia regla y su propia resolución: esperar a la noche, cerrar dos puertas a la vez o escuchar antes de decidir quién habla. No cambiar el texto, arte o partida del primer cuento para explicar lo que venga después.
+
 
 ### Próximos volúmenes (ideas, no publicados)
 

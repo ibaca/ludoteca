@@ -1,3 +1,4 @@
+import {gardenStory,castleStory,skyStory} from './alba-books.js';
 import {trainStory} from './train-story.js';
 import {pigStory,hoodStory} from './traditional-stories.js';
 import {islandStory} from './island-story.js';
@@ -32,7 +33,7 @@ export const drumStory={
 };
 
 export const rainbowStory={
-  id:'arcoiris',screen:'arcoiris',kind:'illustrated',level:2,
+  id:'arcoiris',screen:'arcoiris',kind:'illustrated',level:2,series:'alba',
   title:'Alba y el arcoíris perdido',icon:'🌈',saveKey:'rainbowStory',
   description:'La princesa Alba y su unicornio buscan un arcoíris tras la lluvia. Ocho escenas muy cortas.',
   action:'Leer el cuento',featured:true,readAloud:rainbowReadAloud,artWidth:438,artHeight:438,
@@ -107,4 +108,4 @@ export const witchStory={
   ]
 };
 
-export const illustratedStories=[rainbowStory,drumStory,witchStory,islandStory,trainStory,pigStory,hoodStory];
+export const illustratedStories=[rainbowStory,drumStory,witchStory,islandStory,trainStory,pigStory,hoodStory,gardenStory,castleStory,skyStory];

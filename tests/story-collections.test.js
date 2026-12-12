@@ -9,7 +9,7 @@ test('collection groups retain every adventure exactly once, with three Classics
   const cards=adventureCards().map(({entries,id})=>({id,entry:entries[0]}));
   const groups=storyCollectionGroups(cards);
   assert.deepEqual(groups.flatMap(g=>g.cards.map(c=>c.id)).sort(),cards.map(c=>c.id).sort());
-  assert.equal(storyCollections.length,4);
+  assert.equal(storyCollections.length,5);
   const classics=groups.find(g=>g.id==='clasicos');
   assert.deepEqual(classics.cards.map(c=>c.id),['tren-paraguas','tres-cerditos','caperucita']);
   const starters=groups.find(g=>g.id==='aventuras').cards;
@@ -23,6 +23,27 @@ test('collection groups retain every adventure exactly once, with three Classics
       assert.ok(countWords(child.text)<=22);
       assert.ok(child.options[child.correct]);
       assert.ok(page.text.includes(page.sharedLine));
+    }
+  }
+});
+
+test('Alba groups the untouched first story with three new six-page editions',()=>{
+  const cards=adventureCards().map(({entries,id})=>({id,entry:entries[0]}));
+  const alba=storyCollectionGroups(cards).find(group=>group.id==='alba');
+  assert.equal(alba.target,4);
+  assert.deepEqual(alba.cards.map(c=>c.id),['arcoiris','alba-jardin','alba-castillo','alba-cielo']);
+  assert.equal(alba.cards[0].entry.saveKey,'rainbowStory');
+  assert.equal(alba.cards[0].entry.chapters.length,8);
+  for(const {entry} of alba.cards.slice(1)){
+    assert.equal(entry.chapters.length,6);
+    assert.ok(entry.optionalQuestions);
+    const pages=familyBookPages(entry);
+    for(const [index,page] of pages.entries()){
+      const child=entry.chapters[index];
+      assert.ok(countWords(child.text)<=20,entry.id+'/'+child.id);
+      assert.ok(child.options[child.correct]);
+      assert.ok(page.text.includes(page.sharedLine));
+      assert.ok(countWords(page.sharedLine)<=7);
     }
   }
 });

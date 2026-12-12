@@ -520,7 +520,7 @@ test('Cuentos: portadas separadas, variante infantil y lector adulto',async({pag
   await expect(page.locator('#home-story-resume')).toHaveCount(0);
   await shelf(page);
   await expect(page).toHaveURL(/#cuentos$/);
-  await expect(page.locator('.story-cover')).toHaveCount(11);
+  await expect(page.locator('.story-cover')).toHaveCount(14);
   await expect(page.locator('#bruja-arcoiris img')).toHaveAttribute('src',/carboncillo\/01\.webp$/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.locator('#level-for-elves').selectOption({label:'Nivel 1'});
@@ -645,4 +645,25 @@ test('Clásicos: tres portadas de acuarela y tres ediciones para leer en familia
   }
   await group.locator('#tren-paraguas').tap();
   await expect(page.locator('#illustrated-text')).toContainText('paraguas amarillo');
+});
+
+test('El mundo de Alba: cuatro portadas y tres nuevos cuentos con su lector familiar',async({page})=>{
+  await shelf(page);
+  const group=page.getByRole('region',{name:'El mundo de Alba'});
+  await expect(group.locator('.story-cover')).toHaveCount(4);
+  await expect(group.locator('#arcoiris')).toHaveAttribute('href','#arcoiris');
+  for(const id of ['alba-jardin','alba-castillo','alba-cielo']){
+    const cover=group.locator('#'+id+' img');
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(()=>cover.evaluate(async img=>{await img.decode();return img.naturalWidth})).toBe(512);
+    await group.locator('#'+id+'-adult').tap();
+    const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+    await expect(reader.getByText('Página 1 de 6')).toBeVisible();
+    await reader.getByRole('button',{name:'A turnos'}).tap();
+    await expect(reader.locator('mark')).toHaveCount(1);
+    await reader.getByRole('button',{name:'Volver',exact:true}).tap();
+  }
+  await group.locator('#alba-jardin').tap();
+  await expect(page.getByRole('button',{name:'Seguir sin responder'})).toBeVisible();
+  await expect(page.locator('#illustrated-text')).toContainText('puerta');
 });

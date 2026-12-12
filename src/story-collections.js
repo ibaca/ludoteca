@@ -1,6 +1,8 @@
 export const storyCollections=[
   {id:'clasicos',title:'Clásicos de siempre y de estreno',style:'Acuarela de cuaderno',
     blurb:'Dos cuentos tradicionales y uno nuevo, dibujados como en un cuaderno.',target:3},
+  {id:'alba',title:'El mundo de Alba',style:'Cuento ilustrado',
+    blurb:'Cuatro aventuras de Alba y su unicornio, del palacio a las islas del cielo.',target:4},
   {id:'rulo',title:'Las aventuras de Rulo y Luma',style:'Animación de cuento',target:3},
   {id:'mara',title:'La magia de Mara y Lía',style:'Carboncillo expresivo',target:3},
   {id:'teo',title:'Los mapas imposibles de Teo',style:'3D con trazos de manga',target:3}

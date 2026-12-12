@@ -1,9 +1,13 @@
+import {gardenBackground,castleBackground,skyBackground} from './alba-books.js';
 import {trainBackground} from './train-story.js';
 import {pigBackground,hoodBackground} from './traditional-stories.js';
 import {islandBackground} from './island-story.js';
 
 // Canon compartido por lectores y mapa. La versión breve de Elfos usa la misma ficha.
 export const storyBackgrounds={
+  'alba-jardin':gardenBackground,
+  'alba-castillo':castleBackground,
+  'alba-cielo':skyBackground,
   'tren-paraguas':trainBackground,
   'tres-cerditos':pigBackground,
   caperucita:hoodBackground,
