@@ -426,61 +426,56 @@ test('dos frases: volver a jugar abre diez escenas distintas sin borrar el resul
   await expect(page.locator('[data-reading-level="4"] [data-delete-reading]')).toHaveCount(2);
 });
 
-test('Mara: lectura en voz alta conserva el arte y vuelve a la pregunta abierta',async({page})=>{
+test('Mara: el lector familiar aparte conserva el arte y la pregunta infantil',async({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.locator('#bruja-arcoiris').tap();
   const bar=page.locator('#illustrated-pages');
   await bar.tap();
   await page.getByLabel('Estilo de dibujo').selectOption('carboncillo');
   await dialog(page).getByRole('button',{name:'Página 5',exact:true}).tap();
-  await expect(page.locator('#illustrated-text')).toContainText('Es el reflejo de su nariz');
   await reveal(page).tap();
   const prompt=page.getByRole('heading',{name:'¿De qué color es el punto?'});
   await expect(prompt).toBeVisible();
   const readingState=()=>page.evaluate(()=>{
-    const {witchRainbowStory,events}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
-    return {witchRainbowStory,events};
+    const {witchRainbowStory,events,lastGame}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {witchRainbowStory,events,lastGame};
   });
   const initial=await readingState();
   await bar.tap();
-  const book=dialog(page);
-  await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
-  await expect(book.getByText('Respuesta: Rojo')).toBeVisible();
-  await book.getByRole('button',{name:'Para leer en voz alta'}).tap();
-  await expect(book.getByText('Lectura en voz alta. Sin preguntas ni tiempo.')).toBeVisible();
-  await expect(book.getByRole('heading',{name:'Mara y los arcoíris escondidos'})).toBeFocused();
-  await expect(book.locator('.ui-page-book section')).toHaveCount(10);
-  const bridge=book.locator('.ui-page-book section').nth(4);
-  await expect(bridge).toContainText('Era el reflejo de su nariz de payasa.');
-  await expect(bridge.locator('img')).toHaveAttribute('src',/carboncillo\/05\.webp$/);
-  await expect(book.getByText('Respuesta:',{exact:false})).toHaveCount(0);
-  expect(await book.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
-  await book.getByRole('button',{name:'Ver el texto del juego'}).tap();
-  await expect(book.getByText('Respuesta: Rojo')).toBeVisible();
-  await book.getByRole('button',{name:'Cerrar'}).tap();
+  await dialog(page).getByRole('button',{name:'Para leer en voz alta'}).tap();
+  const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+  await expect(page).toHaveURL(/#leer-en-familia\/bruja-arcoiris$/);
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(reader.getByText('Página 1 de 10')).toBeVisible();
+  const cdp=await page.context().newCDPSession(page);
+  for(const [type,touchPoints] of [['touchStart',[{x:260,y:225}]],['touchMove',[{x:165,y:226}]],['touchEnd',[]]])
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+  await expect(reader.getByText('Página 2 de 10')).toBeVisible();
+  for(let i=3;i<=5;i++){
+    await page.keyboard.press('ArrowRight');
+    await expect(reader.getByText('Página '+i+' de 10')).toBeVisible();
+  }
+  await expect(reader).toContainText('Era el reflejo de su nariz de payasa.');
+  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/05\.webp$/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await reader.getByRole('button',{name:'Volver',exact:true}).tap();
   await expect(bar).toHaveAttribute('aria-label',/Página 5 de 10/);
   await expect(prompt).toBeVisible();
   expect(await readingState()).toEqual(initial);
 });
 
-test('trasfondo ilustrado: se abre desde Familias y conserva la lectura en voz alta',async({page})=>{
-  await page.setViewportSize({width:320,height:680});
+test('trasfondo ilustrado: sigue en el menú, sin convertirlo en lector',async({page})=>{
   await page.locator('#bruja-arcoiris').tap();
   const bar=page.locator('#illustrated-pages');
   await bar.tap();
   const book=dialog(page);
-  await expect(book.getByRole('heading',{name:'Trasfondo del cuento'})).toHaveCount(0);
   await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
-  await book.getByRole('button',{name:'Para leer en voz alta'}).tap();
   const background=book.getByRole('button',{name:'Trasfondo del cuento'});
   await background.tap();
   await expect(book.getByRole('heading',{name:'Trasfondo del cuento'})).toBeFocused();
-  await expect(book.getByText('Para familias · Contiene el final.')).toBeVisible();
-  await expect(book.getByRole('heading',{name:'El mundo y sus reglas'})).toBeVisible();
+  await expect(book.getByRole('heading',{name:'Lo que no se cuenta en la versión corta'})).toBeVisible();
   await expect(book.getByText(/El chillido, no el reflejo/)).toBeVisible();
-  expect(await book.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
   await book.getByRole('button',{name:'Volver al cuento'}).tap();
-  await expect(book.getByText('Lectura en voz alta. Sin preguntas ni tiempo.')).toBeVisible();
   await expect(background).toBeFocused();
   await book.getByRole('button',{name:'Cerrar'}).tap();
   await expect(bar).toHaveAttribute('aria-label',/Página 1 de 10/);
@@ -495,4 +490,21 @@ test('el mapa da acceso a las fichas también en las aventuras sin lector ilustr
   await expect(group.getByRole('heading',{name:'Guion y giros'})).toBeVisible();
   await expect(group.getByText(/El molino permite/)).toBeVisible();
   await expect(page).toHaveURL(/#mapa/);
+});
+
+test('lector adulto: el farol puede leerse por sus rutas sin jugar ni guardar progreso',async({page})=>{
+  await page.locator('#home-map').tap();
+  const group=page.locator('#map-lantern');
+  await group.locator('summary').first().tap();
+  await group.getByRole('button',{name:'Para leer en voz alta'}).tap();
+  const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+  await expect(page).toHaveURL(/#leer-en-familia\/farol$/);
+  await reader.getByLabel('Versión').selectOption({label:'Entrar en el huerto → Ir a la plaza'});
+  await reader.getByRole('button',{name:'Siguiente'}).tap();
+  await expect(reader).toContainText('calabazas');
+  for(let i=0;i<3;i++)await reader.getByRole('button',{name:'Siguiente'}).tap();
+  await expect(reader).toContainText('teatro de sombras');
+  await reader.getByRole('button',{name:'Terminar'}).tap();
+  await expect(page).toHaveURL(/#mapa$/);
+  await expect(group.getByText('Pendiente',{exact:false}).first()).toBeVisible();
 });

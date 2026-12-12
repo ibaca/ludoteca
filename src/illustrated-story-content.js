@@ -1,10 +1,11 @@
+import {rainbowReadAloud,drumReadAloud} from './family-illustrated-text.js';
 import {maraReadAloud} from './mara-read-aloud.js';
 
 export const drumStory={
   id:'tambor-perdido',screen:'tambor-perdido',kind:'illustrated',level:2,
   title:'Rulo y el tambor perdido',icon:'🤖',saveKey:'drumStory',
   description:'Un robot y un unicornio siguen un ruido por el bosque. Seis escenas ilustradas.',
-  action:'Leer el cuento',featured:true,
+  action:'Leer el cuento',featured:true,readAloud:drumReadAloud,
   chapters:[
     {id:'fiesta',title:'Antes del baile',image:'01',alt:'Rulo y Luma miran hacia el bosque desde una plaza con faroles.',
       text:'Esta noche hay baile en la plaza. Rulo y Luma van a buscar el tambor, pero no está en su sitio. Del bosque llega un ruido: ¡pum, pum!',
@@ -31,7 +32,7 @@ export const rainbowStory={
   id:'arcoiris',screen:'arcoiris',kind:'illustrated',level:2,
   title:'Alba y el arcoíris perdido',icon:'🌈',saveKey:'rainbowStory',
   description:'La princesa Alba y su unicornio buscan un arcoíris tras la lluvia. Ocho escenas muy cortas.',
-  action:'Leer el cuento',featured:true,artWidth:438,artHeight:438,
+  action:'Leer el cuento',featured:true,readAloud:rainbowReadAloud,artWidth:438,artHeight:438,
   endTitle:'¡Volvió el arcoíris!',endText:'Has leído las ocho escenas.',
   chapters:[
     {id:'lluvia',title:'La lluvia',image:'01',alt:'Alba y su unicornio miran el arcoíris bajo la lluvia.',

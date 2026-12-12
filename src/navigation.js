@@ -1,4 +1,5 @@
 import {gameByScreen} from './learning-catalog.js';
+import {familyBookAvailable} from './family-book-content.js';
 
 const screens=['inicio','perfiles','familia','estadisticas','mapa','mundo','perfil','ajustar-letra','crear-perfil','lectura'];
 export function gameRoute(path) {
@@ -13,9 +14,16 @@ export function gameRoute(path) {
 export function gamePath(game,view,key) {
   return [game.screen,view,key].filter(part=>part!=null).join('/');
 }
+export function familyBookEntry(path) {
+  const [base,key,...extra]=String(path).split('/');
+  if(base!=='leer-en-familia'||extra.length)return null;
+  const entry=gameByScreen(key);
+  return familyBookAvailable(entry)?entry:null;
+}
+export function familyBookPath(entry){return 'leer-en-familia/'+entry.screen;}
 export function screenFromHash(hash) {
   const name=String(hash).replace(/^#/,'');
-  return screens.includes(name)||gameRoute(name)?name:null;
+  return screens.includes(name)||gameRoute(name)||familyBookEntry(name)?name:null;
 }
 export function gameScreen(name) {
   return name==='lectura'||Boolean(gameRoute(name));

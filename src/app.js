@@ -6,7 +6,7 @@ import {buttonClass,confirmRestart,escapeHtml as esc} from './ui.js';
 import {planRestart} from './session-restart.js';
 import {readingLevelBadge,readingRunHeader,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
-import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,practiceCheckpoint,practiceInProgress} from './navigation.js';
+import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,familyBookEntry,familyBookPath,practiceCheckpoint,practiceInProgress} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {illustratedActive,illustratedAvailable,playIllustratedStory} from './illustrated-story.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
@@ -30,6 +30,7 @@ import {update,select,engagement,readingLevel} from './engine.js?v=3';
 import {getWorld, worlds, readingsFor} from './worlds.js';
 import {homeViewMarkup} from './home-view.js';
 import {storyMapMarkup} from './story-map-view.js';
+import {openFamilyBook} from './family-book.js';
 
 const formats={
   branch:{
@@ -84,6 +85,8 @@ function renderScreen(name,id=household.activeProfile) {
   if(name==='crear-perfil'){db=null;editProfile();return;}
   if(!db){choose();return;}
   if(name==='lectura'){resumePractice(true);return;}
+  const familyEntry=familyBookEntry(name);
+  if(familyEntry){familyBook(familyEntry);return;}
   const page=gameRoute(name);
   if(page){launchEntry(page.game,undefined,true,page);return;}
   if(name==='familia'){panel();return;}
@@ -369,7 +372,7 @@ function launchEntry(entry,route,reopen=false,requested={}) {
   setScreen(path);
   scrollOnRender=true;
   const openView=(view,key)=>{if(gameRoute(gamePath(entry,view,key)))launchEntry(entry,undefined,false,{view,key});};
-  format.render(entry,{route,map:()=>storyMap(entry.id),reopen,view:target.view,key:target.key,openView,
+  format.render(entry,{route,map:()=>storyMap(entry.id),readAloud:()=>familyBook(entry,()=>launchEntry(entry,undefined,true)),reopen,view:target.view,key:target.key,openView,
     restart:(view,key)=>restartGame(entry,{view,key})});
 }
 const personalizedReadings=()=>readingCatalog(db.cast);
@@ -546,6 +549,10 @@ function renderReadingEnd(currentLevel) {
   bind('back',home);bind('end-map',()=>storyMap(manualReading?'level-'+currentLevel:'readings'));bind('again',()=>startPractice());
   root.querySelector('#reading-end').focus();
 }
+function familyBook(entry,close=()=>storyMap(entry.id)) {
+  setScreen(familyBookPath(entry));
+  openFamilyBook(root,shell,entry,db,{close,preferredRoute:db.openRoute?.[entry.id]});
+}
 function storyMap(open='') {
   db.mapSection=open??'';
   setScreen('mapa');
@@ -557,6 +564,7 @@ function storyMap(open='') {
   }));
   shell(storyMapMarkup({entries,readings,recent,open:db.mapSection,name:db.name,levelLabel:levelLabel(db),settings:db.settings}));
   bind('catalog-home',home);bind('catalog-family',panel);
+  root.querySelectorAll('[data-family-book]').forEach(button=>button.onclick=()=>familyBook(adventureById(button.dataset.familyBook)));
   root.querySelectorAll('[data-free]').forEach(button=>button.onclick=()=>launchEntry(adventureById(button.dataset.free)));
   root.querySelectorAll('[data-map-route]').forEach(button=>button.onclick=()=>{
     const a=adventureById(button.dataset.game);

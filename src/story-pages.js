@@ -28,39 +28,39 @@ export function storyPagesBar(title,level,total,index,read,done) {
     cue+'. Elegir página"><span class="ui-page-track" aria-hidden="true">'+segments+'</span></button>';
 }
 
-export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,onDismiss}) {
+export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,onDismiss,onReadAloud}) {
   const doc=root.ownerDocument,opener=root.querySelector('#illustrated-pages');
   const dialog=doc.createElement('dialog');
   dialog.className='ui-confirm ui-page-dialog';
   dialog.setAttribute('aria-labelledby','story-pages-title');
   const fiche=storyBackground(entry);
   let returnView='review';
-  let chosen=null,artStyle=storyArtStyle(entry,style)?.id;
+  let chosen=null,openReader=false,artStyle=storyArtStyle(entry,style)?.id;
   const styles=()=>entry.artStyles?.length>1?'<label class="ui-page-art-select">Estilo de dibujo <select id="story-art-style">'+
     entry.artStyles.map(({id,label})=>'<option value="'+esc(id)+'"'+(artStyle===id?' selected':'')+'>'+esc(label)+'</option>').join('')+
     '</select></label>':'';
   const tiles=()=>'<div class="ui-page-grid">'+entry.chapters.map((_,i)=>
     '<button type="button" class="'+buttonClass(!done&&i===index?'primary':'secondary','square')+'" data-story-page="'+i+
     '" aria-label="Página '+(i+1)+(read.includes(i)?', leída':'')+'"'+(!done&&i===index?' aria-current="page"':'')+'>'+(i+1)+'</button>').join('')+'</div>';
-  const fullBook=aloud=>'<div class="ui-page-book">'+entry.chapters.map((page,i)=>
+  const fullBook=()=>'<div class="ui-page-book">'+entry.chapters.map((page,i)=>
     '<section><h3>Página '+(i+1)+'</h3>'+storyImage(entry,page,{lazy:true,style:artStyle})+
-    '<p>'+esc(aloud?entry.readAloud[page.id]:page.text)+'</p>'+
-    (aloud?'':'<p><strong>'+esc(page.question)+'</strong><br>Respuesta: '+esc(page.options[page.correct])+'</p>')+
+    '<p>'+esc(page.text)+'</p>'+
+    '<p><strong>'+esc(page.question)+'</strong><br>Respuesta: '+esc(page.options[page.correct])+'</p>'+
     '</section>').join('')+'</div>';
   const pageFocus=()=>dialog.querySelector('[aria-current="page"]')??dialog.querySelector('[data-story-page]');
   const familyToggle=(id,label,variant='secondary',...modifiers)=>'<button class="'+
     buttonClass(variant,'compact',...modifiers)+'" id="'+id+'" type="button">'+label+'</button>';
   function draw(view='pages') {
-    const review=view!=='pages',aloud=view==='aloud',background=view==='background';
+    const review=view!=='pages',background=view==='background';
     dialog.innerHTML='<div class="ui-page-dialog-heading"><h2 id="story-pages-title" tabindex="-1" class="ui-focus-target">'+
       (background?'Trasfondo del cuento':review?esc(entry.title):'Elige una página')+'</h2>'+familyToggle('story-pages-close','Cerrar','quiet','nowrap')+'</div>'+
       (background?familyToggle('story-background-back','Volver al cuento')+storyBackgroundMarkup(fiche):
-      review?'<p class="ui-page-note">'+(aloud?'Lectura en voz alta. Sin preguntas ni tiempo.':'Vista para familias. No cambia la partida.')+'</p>'+
+      review?'<p class="ui-page-note">Vista para familias. No cambia la partida.</p>'+
         '<div class="row">'+familyToggle('story-pages-toggle','Volver a las páginas')+
-        (entry.readAloud?familyToggle('story-read-aloud',aloud?'Ver el texto del juego':'Para leer en voz alta','primary'):'')+
+        (onReadAloud?familyToggle('story-read-aloud','Para leer en voz alta','primary'):'')+
         (fiche?familyToggle('story-background','Trasfondo del cuento','quiet'):'')+
-        '</div>'+fullBook(aloud):
-        tiles()+styles()+'<button class="'+buttonClass('secondary','block')+'" id="story-pages-toggle" type="button">Para familias: ver el cuento entero</button>');
+        '</div>'+fullBook():
+        tiles()+styles()+(onReadAloud?familyToggle('story-read-aloud','Para leer en voz alta'):'')+'<button class="'+buttonClass('secondary','block')+'" id="story-pages-toggle" type="button">Para familias: ver el cuento entero</button>');
     dialog.querySelector('#story-pages-close').onclick=()=>dialog.close();
     const toggle=dialog.querySelector('#story-pages-toggle');
     if(toggle)toggle.onclick=()=>draw(review?'pages':'review');
@@ -72,7 +72,7 @@ export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,
       dialog.querySelector('#story-background').focus({preventScroll:true});
     };
     const readAloud=dialog.querySelector('#story-read-aloud');
-    if(readAloud)readAloud.onclick=()=>draw(aloud?'review':'aloud');
+    if(readAloud)readAloud.onclick=()=>{openReader=true;dialog.close();};
     dialog.querySelector('#story-art-style')?.addEventListener('change',event=>{
       const next=storyArtStyle(entry,event.target.value)?.id;
       if(next&&next!==artStyle){artStyle=next;onStyle?.(next);}
@@ -93,6 +93,7 @@ export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,
     dialog.remove();
     opener.setAttribute('aria-expanded','false');
     if(!opener.isConnected)return;
+    if(openReader){onReadAloud();return;}
     if(chosen===null){onDismiss();opener.focus({preventScroll:true});}
     else onPage(chosen);
   },{once:true});

@@ -142,5 +142,5 @@ test('the expanded Mara text is tied to the same ten pages and the clues do not 
   assert.match(entry.readAloud.rocas,/chillido/i);
   assert.match(entry.readAloud.secreto,/se la colocó otra vez/i);
   assert.equal(bridge.options[bridge.correct],'Rojo');
-  assert.equal(gameRoute(rainbowStory.screen).game.readAloud,undefined);
+  assert.equal(Object.keys(gameRoute(rainbowStory.screen).game.readAloud).length,rainbowStory.chapters.length);
 });

@@ -20,6 +20,10 @@ Una ficha de una o dos páginas, escrita antes de dividir el cuento o encargar e
 
 El canon de cada obra vive en [las fichas narrativas](../src/story-backgrounds.js). Ludoteca las muestra en **Para familias → Trasfondo del cuento** en el lector ilustrado y en el **Mapa de historias** para todas las aventuras. No hay un resumen que mantener por separado. Estas fichas tienen destripes; no se muestran mientras el niño lee. Las dos variantes de Elfos enlazan a la misma ficha.
 
+### Lector en voz alta
+
+Cada aventura con capítulos tiene una edición para leer en voz alta. El lector está en una pantalla aparte, no en el pop-up que muestra la ficha, las páginas o las respuestas. Usa las ilustraciones existentes y, si un cuento no está ilustrado, una viñeta decorativa que no revela los giros. Elige la ruta o el ingrediente cuando el libro tenga variantes. El adulto pasa páginas con botones, flechas de teclado o un gesto horizontal; puede desplazar el texto verticalmente. No hay cronómetro, preguntas ni eventos, y leer ahí no cambia el progreso ni los ajustes del juego infantil.
+
 ### Continuidad de Mara, escena a escena
 
 Este desglose complementa la ficha, para quien revise una adaptación o prepare nuevas ilustraciones.

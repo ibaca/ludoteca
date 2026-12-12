@@ -13,6 +13,7 @@ test('every adventure has a complete canon; elf levels share it rather than copy
     for(const field of ['purpose','world','before','after','art','talk'])
       assert.ok(fiche[field]?.trim(),entry.id+' '+field);
     assert.ok(fiche.cast.length>=2&&fiche.cast.every(([name,motive])=>name&&motive));
+    assert.equal(fiche.depth.split('\n\n').length,2);
     assert.ok(fiche.beats.length>=3&&fiche.beats.every(beat=>beat.trim()));
   }
   assert.deepEqual([...keys].sort(),Object.keys(storyBackgrounds).sort());

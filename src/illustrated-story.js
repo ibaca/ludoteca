@@ -40,7 +40,7 @@ export function illustratedActive(entry,profile){
   return state.phase!=='done'&&(state.index>0||state.phase!=='reading')&&illustratedAvailable(entry,profile);
 }
 
-export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reopen=false,pausePlay=()=>{}}={}) {
+export function playIllustratedStory(root,shell,profile,save,log,entry,{map,readAloud,reopen=false,pausePlay=()=>{}}={}) {
   const saved=profile[entry.saveKey];
   let state=illustratedState(entry,saved);
   let style=storyArtStyle(entry,profile.storyArtStyles?.[entry.id])?.id;
@@ -71,7 +71,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
         if(pagesOpen)return;
         pagesOpen=true;stopReading();timer?.pause();
         if(!done)pausePlay(true);
-        releasePages=openStoryPages(root,entry,{index:state.index,done,read,style,onStyle:changeStyle,onDismiss:resumeAfterPages,onPage:index=>{
+        releasePages=openStoryPages(root,entry,{index:state.index,done,read,style,onStyle:changeStyle,onReadAloud:readAloud,onDismiss:resumeAfterPages,onPage:index=>{
           const next=illustratedJump(entry,state,index);
           if(next===state){resumeAfterPages();focus('illustrated-pages');return;}
           keep(next);save();render(true);window.scrollTo(0,0);
