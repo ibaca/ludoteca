@@ -124,9 +124,9 @@ test('jumping can revisit a page but never credits unread pages or destroys earn
 
 test('art styles are descriptor-driven and keep the old path for single-style books',()=>{
   const entry=gameRoute('bruja-arcoiris').game;
-  assert.equal(storyArtStyle(entry,'missing').id,'acuarela');
+  assert.equal(storyArtStyle(entry,'acuarela').id,'carboncillo');
   assert.equal(storyArt(entry,entry.chapters[5],'carboncillo').src,'./art/bruja-arcoiris/carboncillo/06.webp');
-  assert.equal(storyArt(entry,entry.chapters[5]).src,'./art/bruja-arcoiris/acuarela/06.webp');
+  assert.equal(storyArt(entry,entry.chapters[5]).src,'./art/bruja-arcoiris/carboncillo/06.webp');
   assert.equal(storyArtStyle(rainbowStory,'carboncillo'),undefined);
   assert.equal(storyArt(rainbowStory,rainbowStory.chapters[0]).src,'./art/arcoiris/01.webp');
 });

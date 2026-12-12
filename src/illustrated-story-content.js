@@ -1,9 +1,11 @@
+import {trainStory} from './train-story.js';
+import {pigStory,hoodStory} from './traditional-stories.js';
 import {islandStory} from './island-story.js';
 import {rainbowReadAloud,drumReadAloud} from './family-illustrated-text.js';
 import {maraReadAloud} from './mara-read-aloud.js';
 
 export const drumStory={
-  id:'tambor-perdido',screen:'tambor-perdido',kind:'illustrated',level:2,
+  id:'tambor-perdido',screen:'tambor-perdido',kind:'illustrated',level:2,series:'rulo',
   title:'Rulo y el tambor perdido',icon:'🤖',saveKey:'drumStory',
   description:'Un robot y un unicornio siguen un ruido por el bosque. Seis escenas ilustradas.',
   action:'Leer el cuento',featured:true,readAloud:drumReadAloud,
@@ -64,11 +66,11 @@ export const rainbowStory={
 };
 
 export const witchStory={
-  id:'bruja-arcoiris',screen:'bruja-arcoiris',kind:'illustrated',level:2,
+  id:'bruja-arcoiris',screen:'bruja-arcoiris',kind:'illustrated',level:2,series:'mara',
   title:'Mara y los arcoíris escondidos',icon:'🦇',saveKey:'witchRainbowStory',
   description:'Una bruja borra los arcoíris. Su hija payasa y un pequeño murciélago le ayudan a devolverlos.',
   action:'Leer el cuento',artWidth:640,artHeight:427,
-  artStyles:[{id:'acuarela',label:'Acuarela de cuaderno'},{id:'carboncillo',label:'Carboncillo expresivo'}],
+  artStyles:[{id:'carboncillo',label:'Carboncillo expresivo'}],
   readAloud:maraReadAloud,
   endTitle:'¡Arcoíris para todos!',endText:'Has leído los diez capítulos.',
   chapters:[
@@ -105,4 +107,4 @@ export const witchStory={
   ]
 };
 
-export const illustratedStories=[rainbowStory,drumStory,witchStory,islandStory];
+export const illustratedStories=[rainbowStory,drumStory,witchStory,islandStory,trainStory,pigStory,hoodStory];

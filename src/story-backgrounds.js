@@ -1,7 +1,12 @@
+import {trainBackground} from './train-story.js';
+import {pigBackground,hoodBackground} from './traditional-stories.js';
 import {islandBackground} from './island-story.js';
 
 // Canon compartido por lectores y mapa. La versión breve de Elfos usa la misma ficha.
 export const storyBackgrounds={
+  'tren-paraguas':trainBackground,
+  'tres-cerditos':pigBackground,
+  caperucita:hoodBackground,
   'isla-huellas':islandBackground,
   'bruja-arcoiris':{
     depth:'Al principio del paseo hay dos escenas a la vez en la misma calle: Mara siente el agua entrar en las botas y Lía mira a Ñico. Mara oye la risa, pero no ve a qué está mirando su hija. De ahí sale una regla para contar el cuento: no mostrar qué mira Lía hasta que ella lo cuente. El reflejo hace eco de esa confusión sin ser una segunda pista del murciélago.\n\nLa capa puede esconder lo que Mara no quiere ver, pero no puede deshacer ni el chapuzón ni el susto de Ñico. Para iluminar la orilla tiene que abrirla ella misma. En el charco final sigue habiendo agua, y Mara ya no intenta esquivarla.',
@@ -20,7 +25,7 @@ export const storyBackgrounds={
       'Mara abre la capa para iluminar la ruta. Ñico cruza volando y los tres se ríen. Mara vuelve al charco y devuelve el color.'
     ],
     after:'Los tres regresan juntos. En otro cuento Lía puede seguir haciendo bromas; Mara puede preguntar de qué se ríe antes de sacar conclusiones.',
-    art:'En ninguna versión se cambia quién tiene cada nariz, de dónde sale la luz ni cuándo se descubre a Ñico. En el puente solo se ve el reflejo; en la siguiente escena se reconoce al murciélago. La acuarela y el carboncillo cambian el trazo y la ropa, no esos hechos. Sin emojis dentro del dibujo.',
+    art:'En ninguna versión se cambia quién tiene cada nariz, de dónde sale la luz ni cuándo se descubre a Ñico. En el puente solo se ve el reflejo; en la siguiente escena se reconoce al murciélago. El carboncillo expresivo es el estilo de esta serie. Los estudios en acuarela quedan como referencia de otra colección. Sin emojis dentro del dibujo.',
     talk:'¿Qué oyó Mara? ¿Qué pensó que significaba? ¿En qué momento supo lo que de verdad había visto Lía?'
   },
   arcoiris:{

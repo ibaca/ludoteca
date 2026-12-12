@@ -1,5 +1,5 @@
 export const islandStory={
-  id:'isla-huellas',screen:'isla-huellas',kind:'illustrated',level:2,
+  id:'isla-huellas',screen:'isla-huellas',kind:'illustrated',level:2,series:'teo',
   title:'La isla de las huellas gigantes',icon:'🦕',saveKey:'islandStory',
   description:'Un grumete, un mapa pirata y dos rastros en la arena. Ocho escenas ilustradas.',
   action:'Leer el cuento',featured:true,artWidth:640,artHeight:427,optionalQuestions:true,

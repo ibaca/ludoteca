@@ -366,15 +366,14 @@ test('leer a turnos: conserva de quién es el turno y retoma la narración',asyn
   await expect(page.getByText('Turno 2 de 4')).toBeVisible();
 });
 
-test('Mara: alterna acuarela y carboncillo sin alterar la partida',async({page,context})=>{
+test('Mara: una preferencia antigua de acuarela abre el carboncillo sin perder la partida',async({page,context})=>{
   await page.setViewportSize({width:320,height:680});
   await openStory(page,'bruja-arcoiris');
   const picture=page.locator('.illustrated-story .illustrated-art');
   const picker=page.locator('#illustrated-pages');
-  const style=page.getByLabel('Estilo de dibujo');
-  await expect(picture).toHaveAttribute('src',/acuarela\/01\.webp$/);
+  await expect(picture).toHaveAttribute('src',/carboncillo\/01\.webp$/);
   await picker.tap();
-  await expect(style).toHaveValue('acuarela');
+  await expect(page.getByLabel('Estilo de dibujo')).toHaveCount(0);
   await dialog(page).getByRole('button',{name:'Página 6',exact:true}).tap();
   await reveal(page).tap();
   const savedProgress=()=>page.evaluate(()=>{
@@ -382,32 +381,21 @@ test('Mara: alterna acuarela y carboncillo sin alterar la partida',async({page,c
     return {witchRainbowStory,events};
   });
   const before=await savedProgress();
-  await picker.tap();
-  await style.selectOption('carboncillo');
-  await expect(picture).toHaveAttribute('src',/carboncillo\/06\.webp$/);
-  expect(await dialog(page).evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
-  await dialog(page).getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
-  const reviewArt=dialog(page).locator('img');
-  await expect(reviewArt).toHaveCount(10);
-  expect((await reviewArt.evaluateAll(imgs=>imgs.map(img=>img.getAttribute('src')))).every(path=>path.includes('/carboncillo/'))).toBe(true);
-  await dialog(page).getByRole('button',{name:'Cerrar'}).tap();
-  expect(await savedProgress()).toEqual(before);
-  await expect(question(page)).toBeVisible();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    data.profiles[0].storyArtStyles={'bruja-arcoiris':'acuarela'};
+    localStorage.setItem(key,JSON.stringify(data));
+  });
   await page.reload();
   await expect(picture).toHaveAttribute('src',/carboncillo\/06\.webp$/);
+  expect(await savedProgress()).toEqual(before);
   await expect(question(page)).toBeVisible();
   await page.evaluate(()=>navigator.serviceWorker.ready);
-  const cached=await page.evaluate(async()=>Promise.all(['acuarela','carboncillo'].flatMap(style=>
-    Array.from({length:10},(_,i)=>caches.match('./art/bruja-arcoiris/'+style+'/'+String(i+1).padStart(2,'0')+'.webp').then(Boolean)))));
+  const cached=await page.evaluate(async()=>Promise.all(Array.from({length:10},(_,i)=>
+    caches.match('./art/bruja-arcoiris/carboncillo/'+String(i+1).padStart(2,'0')+'.webp').then(Boolean))));
   expect(cached.every(Boolean)).toBe(true);
   await context.setOffline(true);
-  await picker.tap();
-  await style.selectOption('acuarela');
-  await dialog(page).getByRole('button',{name:'Cerrar'}).tap();
-  await expect(picture).toHaveAttribute('src',/acuarela\/06\.webp$/);
-  await expect.poll(()=>picture.evaluate(img=>img.complete&&img.naturalWidth===Number(img.getAttribute('width'))&&
-    img.naturalHeight===Number(img.getAttribute('height')))).toBe(true);
-  await expect(question(page)).toBeVisible();
+  await expect.poll(()=>picture.evaluate(img=>img.complete&&img.naturalWidth===Number(img.getAttribute('width')))).toBe(true);
 });
 
 test('dos frases: volver a jugar abre diez escenas distintas sin borrar el resultado',async({page})=>{
@@ -447,7 +435,7 @@ test('Mara: el lector familiar aparte conserva el arte y la pregunta infantil',a
   await openStory(page,'bruja-arcoiris');
   const bar=page.locator('#illustrated-pages');
   await bar.tap();
-  await page.getByLabel('Estilo de dibujo').selectOption('carboncillo');
+  await expect(page.getByLabel('Estilo de dibujo')).toHaveCount(0);
   await dialog(page).getByRole('button',{name:'Página 5',exact:true}).tap();
   await reveal(page).tap();
   const prompt=page.getByRole('heading',{name:'¿De qué color es el punto?'});
@@ -532,8 +520,8 @@ test('Cuentos: portadas separadas, variante infantil y lector adulto',async({pag
   await expect(page.locator('#home-story-resume')).toHaveCount(0);
   await shelf(page);
   await expect(page).toHaveURL(/#cuentos$/);
-  await expect(page.locator('.story-cover')).toHaveCount(8);
-  await expect(page.locator('#bruja-arcoiris img')).toHaveAttribute('src',/acuarela\/01\.webp$/);
+  await expect(page.locator('.story-cover')).toHaveCount(11);
+  await expect(page.locator('#bruja-arcoiris img')).toHaveAttribute('src',/carboncillo\/01\.webp$/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.locator('#level-for-elves').selectOption({label:'Nivel 1'});
   await expect(page.locator('#elves .story-cover-level')).toHaveText('Nivel 1');
@@ -639,4 +627,22 @@ test('Lector panorámico: imagen completa y texto al lado, sin tapar la página 
   await page.setViewportSize({width:320,height:680});
   await expect(reader.getByText('Página 2 de 8')).toBeVisible();
   await expect(reader.locator('mark')).toContainText('¡Una huella más!');
+});
+
+test('Clásicos: tres portadas de acuarela y tres ediciones para leer en familia',async({page})=>{
+  await shelf(page);
+  const group=page.getByRole('region',{name:'Clásicos de siempre y de estreno'});
+  await expect(group.getByText('Acuarela de cuaderno')).toBeVisible();
+  await expect(group.locator('.story-cover')).toHaveCount(3);
+  for(const id of ['tren-paraguas','tres-cerditos','caperucita']){
+    await expect.poll(()=>group.locator('#'+id+' img').evaluate(async img=>{await img.decode();return img.naturalWidth})).toBe(512);
+    await group.locator('#'+id+'-adult').tap();
+    const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+    await expect(reader.getByText('Página 1 de 6')).toBeVisible();
+    await reader.getByRole('button',{name:'A turnos'}).tap();
+    await expect(reader.locator('mark')).toHaveCount(1);
+    await reader.getByRole('button',{name:'Volver',exact:true}).tap();
+  }
+  await group.locator('#tren-paraguas').tap();
+  await expect(page.locator('#illustrated-text')).toContainText('paraguas amarillo');
 });

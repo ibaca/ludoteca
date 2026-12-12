@@ -347,7 +347,8 @@ function home() {
   const adventures=cards.flatMap(group=>group.entries);
   const recentStory=!openPreview&&(adventures.find(entry=>entry.id===routeGame?.id&&activeAdventure(entry))
     ??cards.map(group=>storyVariant(group)).find(activeAdventure));
-  const coverEntries=adventures.filter(entry=>entry.kind==='illustrated').slice(0,3);
+  const illustrated=adventures.filter(entry=>entry.kind==='illustrated');
+  const coverEntries=[...illustrated.filter(entry=>entry.series==='clasicos'),...illustrated.filter(entry=>entry.series!=='clasicos')].slice(0,3);
   const actionFor=(entry,active=activeAdventure(entry))=>active?'Continuar':entry.action;
   const practice={entry:{id:'start',icon:'📖',title:'Historias de mi mundo',description:'Cinco retos de lectura a tu ritmo.'},
     label:readingSaved?'Continuar':'Jugar a las historias',note:readingLevels.length+' niveles de lectura',

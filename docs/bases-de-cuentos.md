@@ -43,4 +43,21 @@ Este desglose complementa la ficha, para quien revise una adaptación o prepare 
 
 **Versiones:** diez escenas de Nivel 2, con 2–3 frases claras; diez escenas de [lectura en voz alta](../src/mara-read-aloud.js), con la misma secuencia y el motivo más visible. Una futura versión inicial puede abreviar el baile y nombrar la pista sin añadir vocabulario difícil; una avanzada puede contar la misma risa desde las dos perspectivas. Ambas deben conservar engaño aparente, hallazgo, escucha y reparación. No hay que meter estas versiones futuras en Inicio antes de escribirlas.
 
-**Arte:** conservar los dos estilos sin emojis dentro de la ilustración. Acuarela y carboncillo pueden diferir en trazo, ropa y paleta; no en quién posee cada nariz, la geografía, ni el orden de revelación. Al revisar la doble página puente/rocas, comprobar que el punto quede sobre el agua y que el murciélago no se revele hasta el chillido. El color del papel o del traje no cuenta como color devuelto al cielo. Para conversar después: «¿Qué oyó Mara? ¿Qué creía que significaba? ¿Qué podría preguntar la próxima vez?».
+**Arte:** conservar el Carboncillo expresivo sin emojis dentro de la ilustración. La acuarela anterior se guarda como referencia de otra colección. No cambiar quién posee cada nariz, la geografía ni el orden de revelación. Al revisar la doble página puente/rocas, comprobar que el punto quede sobre el agua y que el murciélago no se revele hasta el chillido. El color del papel o del traje no cuenta como color devuelto al cielo. Para conversar después: «¿Qué oyó Mara? ¿Qué creía que significaba? ¿Qué podría preguntar la próxima vez?».
+
+## Colecciones
+
+Cada serie agrupa historias que comparten un lenguaje visual. Las series se plantean en grupos de tres, sin portadas vacías ni episodios inventados para llenar huecos. Una obra puede pertenecer a una colección sin cambiar su partida guardada o sus variantes. La [ficha de colecciones](../src/story-collections.js) gobierna la galería.
+
+- **Clásicos de siempre y de estreno · Acuarela de cuaderno:** un tren original, Los tres cerditos y Caperucita Roja. Aguadas visibles, textura de papel y línea de lápiz o pluma irregular. Las [ilustraciones de estudio de Mara](referencias-de-arte/acuarela-de-cuaderno/) se conservan como referencia fuera de la aplicación; no se reutilizan personajes ni escenas.
+- **Las aventuras de Rulo y Luma:** conservar el dibujo de la aventura del tambor como guía de personaje y movimiento.
+- **La magia de Mara y Lía · Carboncillo expresivo:** conservar el gesto, la silueta y el contraste de los dibujos de Mara; los colores acompañan los giros.
+- **Los mapas imposibles de Teo · 3D con trazos de manga:** mantener el aspecto del grumete y usar los trazos para reforzar una pista o una reacción, no como adornos.
+
+### Próximos volúmenes (ideas, no publicados)
+
+| Serie | Segundo cuento | Tercer cuento |
+| --- | --- | --- |
+| Rulo y Luma | **La caja de las risas.** Rulo guarda una risa en una caja y descubre que no puede saber qué la provocó sin oír el resto. | **El farol de las luciérnagas.** Luma intenta alumbrar todo el bosque; aprende a dejar sombra para que las luciérnagas puedan verse. |
+| Mara y Lía | **El eco que no volvía.** La [idea anotada](lectura-compartida.md) usa los turnos y el silencio, sin repetir el malentendido del primer cuento. | **La capa al revés.** Mara presta la capa y descubre que Lía la usa de una manera que ella nunca había imaginado. |
+| Teo | **La brújula que apuntaba a casa.** Teo prueba una brújula que no apunta al norte y descubre que señala un lugar distinto para cada tripulante. | **La isla de los nidos prestados.** Teo tiene que corregir un mapa porque los refugios que parecen vacíos han pasado a ser casas. |
