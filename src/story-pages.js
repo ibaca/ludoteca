@@ -1,9 +1,20 @@
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {readingRunHeader} from './reading-level.js';
 
-export function storyImage(entry,page,lazy=false) {
-  return '<img class="illustrated-art" src="./art/'+esc(entry.id)+'/'+esc(page.image)+'.webp" width="'+(entry.artWidth??510)+
-    '" height="'+(page.artHeight??entry.artHeight??510)+'" alt="'+esc(page.alt)+'"'+(lazy?' loading="lazy"':'')+'>';
+export function storyArtStyle(entry,id) {
+  return entry.artStyles?.find(style=>style.id===id)??entry.artStyles?.[0];
+}
+
+export function storyArt(entry,page,styleId) {
+  const style=storyArtStyle(entry,styleId);
+  return {src:'./art/'+entry.id+'/'+(style?style.id+'/':'')+page.image+'.webp',width:entry.artWidth??510,
+    height:style?.heights?.[page.image]??page.artHeight??entry.artHeight??510};
+}
+
+export function storyImage(entry,page,{lazy=false,style}={}) {
+  const {src,width,height}=storyArt(entry,page,style);
+  return '<img class="illustrated-art" src="'+esc(src)+'" width="'+width+
+    '" height="'+height+'" alt="'+esc(page.alt)+'"'+(lazy?' loading="lazy"':'')+'>';
 }
 
 export function storyPagesBar(title,level,total,index,read,done) {
@@ -15,17 +26,20 @@ export function storyPagesBar(title,level,total,index,read,done) {
     cue+'. Elegir página"><span class="ui-page-track" aria-hidden="true">'+segments+'</span></button>';
 }
 
-export function openStoryPages(root,entry,{index,done,read,onPage,onDismiss}) {
+export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,onDismiss}) {
   const doc=root.ownerDocument,opener=root.querySelector('#illustrated-pages');
   const dialog=doc.createElement('dialog');
   dialog.className='ui-confirm ui-page-dialog';
   dialog.setAttribute('aria-labelledby','story-pages-title');
-  let chosen=null;
+  let chosen=null,artStyle=storyArtStyle(entry,style)?.id;
+  const styles=()=>entry.artStyles?.length>1?'<label class="ui-page-art-select">Estilo de dibujo <select id="story-art-style">'+
+    entry.artStyles.map(({id,label})=>'<option value="'+esc(id)+'"'+(artStyle===id?' selected':'')+'>'+esc(label)+'</option>').join('')+
+    '</select></label>':'';
   const tiles=()=>'<div class="ui-page-grid">'+entry.chapters.map((_,i)=>
     '<button type="button" class="'+buttonClass(!done&&i===index?'primary':'secondary','square')+'" data-story-page="'+i+
     '" aria-label="Página '+(i+1)+(read.includes(i)?', leída':'')+'"'+(!done&&i===index?' aria-current="page"':'')+'>'+(i+1)+'</button>').join('')+'</div>';
   const fullBook=()=>'<div class="ui-page-book">'+entry.chapters.map((page,i)=>
-    '<section><h3>Página '+(i+1)+'</h3>'+storyImage(entry,page,true)+'<p>'+esc(page.text)+'</p><p><strong>'+
+    '<section><h3>Página '+(i+1)+'</h3>'+storyImage(entry,page,{lazy:true,style:artStyle})+'<p>'+esc(page.text)+'</p><p><strong>'+
     esc(page.question)+'</strong><br>Respuesta: '+esc(page.options[page.correct])+'</p></section>').join('')+'</div>';
   const pageFocus=()=>dialog.querySelector('[aria-current="page"]')??dialog.querySelector('[data-story-page]');
   function draw(review=false) {
@@ -33,9 +47,13 @@ export function openStoryPages(root,entry,{index,done,read,onPage,onDismiss}) {
       (review?esc(entry.title):'Elige una página')+'</h2><button class="'+buttonClass('quiet','compact','nowrap')+'" id="story-pages-close" type="button">Cerrar</button></div>'+
       (review?'<p class="ui-page-note">Vista para familias. No cambia la partida.</p><button class="'+buttonClass('secondary','compact')+
         '" id="story-pages-toggle" type="button">Volver a las páginas</button>'+fullBook():
-        tiles()+'<button class="'+buttonClass('secondary','block')+'" id="story-pages-toggle" type="button">Para familias: ver el cuento entero</button>');
+        tiles()+styles()+'<button class="'+buttonClass('secondary','block')+'" id="story-pages-toggle" type="button">Para familias: ver el cuento entero</button>');
     dialog.querySelector('#story-pages-close').onclick=()=>dialog.close();
     dialog.querySelector('#story-pages-toggle').onclick=()=>draw(!review);
+    dialog.querySelector('#story-art-style')?.addEventListener('change',event=>{
+      const next=storyArtStyle(entry,event.target.value)?.id;
+      if(next&&next!==artStyle){artStyle=next;onStyle?.(next);}
+    });
     dialog.querySelectorAll('[data-story-page]').forEach(control=>control.onclick=()=>{
       chosen=Number(control.dataset.storyPage);
       dialog.close();

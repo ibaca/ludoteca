@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {storyArt,storyArtStyle} from '../src/story-pages.js';
 import {countWords,dayKey} from '../src/metrics.js';
 import {drumStory,rainbowStory,illustratedStories} from '../src/illustrated-story-content.js';
 import {illustratedState,illustratedAdvance,illustratedActive,illustratedAvailable,illustratedJump,illustratedReadPages} from '../src/illustrated-story.js';
@@ -119,4 +120,13 @@ test('jumping can revisit a page but never credits unread pages or destroys earn
   const again=illustratedJump(entry,done,0);
   assert.equal(again.phase,'reading');
   assert.deepEqual(illustratedReadPages(again),[0,1,9]);
+});
+
+test('art styles are descriptor-driven and keep the old path for single-style books',()=>{
+  const entry=gameRoute('bruja-arcoiris').game;
+  assert.equal(storyArtStyle(entry,'missing').id,'acuarela');
+  assert.equal(storyArt(entry,entry.chapters[5],'carboncillo').src,'./art/bruja-arcoiris/carboncillo/06.webp');
+  assert.equal(storyArt(entry,entry.chapters[5]).src,'./art/bruja-arcoiris/acuarela/06.webp');
+  assert.equal(storyArtStyle(rainbowStory,'carboncillo'),undefined);
+  assert.equal(storyArt(rainbowStory,rainbowStory.chapters[0]).src,'./art/arcoiris/01.webp');
 });

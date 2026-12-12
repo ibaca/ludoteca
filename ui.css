@@ -131,3 +131,5 @@ body[data-world="forest"],.world-forest{--accent:#23694f;--accent-deep:#173e35;-
   .ui-reading-heading h2{font-size:.82rem;letter-spacing:-.018em}
   .ui-reading-heading .reading-level-badge{font-size:.74rem;padding-inline:.3rem}
 }
+.ui-page-art-select{display:block;margin-block:.6rem 1rem;font:700 .93rem/1.35 system-ui,sans-serif}
+.ui-page-art-select select{display:block;width:100%;margin-block-start:.35rem;min-block-size:44px}

@@ -55,3 +55,5 @@ Al extender la limpieza, conserva los títulos que sean instrucciones, decisione
 Las lecturas usan `readingRunHeader` para el título y el nivel en una sola fila. La barra numerada de cuentos ilustrados abre el índice sin un icono añadido: sigue siendo un botón nativo, con nombre accesible y foco visible. Los juegos ramificados conservan la barra de resultados y sus decisiones, sin saltar entre ramas. El contador detallado solo aparece si orienta una acción, como alternar dos voces o pausar una ronda cronometrada.
 
 En un ejercicio, no repitas una consigna en el título, la barra y un párrafo. Mantén lo que permite actuar: turno, papel, voz, modelo, respuesta, pausa y errores. Quitar el recordatorio visual de voz nunca quita el audio de las palabras ni sus etiquetas y avisos.
+
+Los cuentos que declaran `artStyles` ofrecen «Estilo de dibujo» en el mismo selector de páginas. El estilo se recuerda por cuento y perfil, no forma parte del punto de lectura. Cambiarlo no reinicia texto, preguntas, progreso ni métricas. La vista familiar usa la misma elección. Los álbumes se empaquetan junto con el cuento para que ambas variantes se puedan leer sin conexión.

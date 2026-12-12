@@ -237,6 +237,7 @@ test('Rulo comparte el índice y Pizza mantiene su progreso por capítulos',asyn
   await expect(page.getByRole('heading',{name:'Rulo y el tambor perdido'})).toBeVisible();
   await expect(page.locator('#game-restart')).toHaveCount(0);
   await page.locator('#illustrated-pages').tap();
+  await expect(page.getByLabel('Estilo de dibujo')).toHaveCount(0);
   await dialog(page).getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
   await expect(dialog(page).locator('img')).toHaveCount(6);
   await dialog(page).getByRole('button',{name:'Cerrar'}).tap();
@@ -347,4 +348,48 @@ test('leer a turnos: conserva de quién es el turno y retoma la narración',asyn
   await expect(page.getByRole('heading',{name:'Ahora cuenta el móvil'})).toBeVisible();
   await page.locator('#read-along-next').tap();
   await expect(page.getByText('Turno 2 de 4')).toBeVisible();
+});
+
+test('Mara: alterna acuarela y carboncillo sin alterar la partida',async({page,context})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#bruja-arcoiris').tap();
+  const picture=page.locator('.illustrated-story .illustrated-art');
+  const picker=page.locator('#illustrated-pages');
+  const style=page.getByLabel('Estilo de dibujo');
+  await expect(picture).toHaveAttribute('src',/acuarela\/01\.webp$/);
+  await picker.tap();
+  await expect(style).toHaveValue('acuarela');
+  await dialog(page).getByRole('button',{name:'Página 6',exact:true}).tap();
+  await reveal(page).tap();
+  const savedProgress=()=>page.evaluate(()=>{
+    const {witchRainbowStory,events}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {witchRainbowStory,events};
+  });
+  const before=await savedProgress();
+  await picker.tap();
+  await style.selectOption('carboncillo');
+  await expect(picture).toHaveAttribute('src',/carboncillo\/06\.webp$/);
+  expect(await dialog(page).evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await dialog(page).getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
+  const reviewArt=dialog(page).locator('img');
+  await expect(reviewArt).toHaveCount(10);
+  expect((await reviewArt.evaluateAll(imgs=>imgs.map(img=>img.getAttribute('src')))).every(path=>path.includes('/carboncillo/'))).toBe(true);
+  await dialog(page).getByRole('button',{name:'Cerrar'}).tap();
+  expect(await savedProgress()).toEqual(before);
+  await expect(question(page)).toBeVisible();
+  await page.reload();
+  await expect(picture).toHaveAttribute('src',/carboncillo\/06\.webp$/);
+  await expect(question(page)).toBeVisible();
+  await page.evaluate(()=>navigator.serviceWorker.ready);
+  const cached=await page.evaluate(async()=>Promise.all(['acuarela','carboncillo'].flatMap(style=>
+    Array.from({length:10},(_,i)=>caches.match('./art/bruja-arcoiris/'+style+'/'+String(i+1).padStart(2,'0')+'.webp').then(Boolean)))));
+  expect(cached.every(Boolean)).toBe(true);
+  await context.setOffline(true);
+  await picker.tap();
+  await style.selectOption('acuarela');
+  await dialog(page).getByRole('button',{name:'Cerrar'}).tap();
+  await expect(picture).toHaveAttribute('src',/acuarela\/06\.webp$/);
+  await expect.poll(()=>picture.evaluate(img=>img.complete&&img.naturalWidth===Number(img.getAttribute('width'))&&
+    img.naturalHeight===Number(img.getAttribute('height')))).toBe(true);
+  await expect(question(page)).toBeVisible();
 });
