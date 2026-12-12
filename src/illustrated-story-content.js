@@ -1,3 +1,4 @@
+import {islandStory} from './island-story.js';
 import {rainbowReadAloud,drumReadAloud} from './family-illustrated-text.js';
 import {maraReadAloud} from './mara-read-aloud.js';
 
@@ -104,4 +105,4 @@ export const witchStory={
   ]
 };
 
-export const illustratedStories=[rainbowStory,drumStory,witchStory];
+export const illustratedStories=[rainbowStory,drumStory,witchStory,islandStory];

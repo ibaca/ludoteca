@@ -15,11 +15,14 @@ export function illustratedState(entry,value) {
   if(value?.version!==1||!Number.isInteger(value.index)||value.index<0||value.index>=entry.chapters.length||
     !['reading','question','correct','done'].includes(value.phase)||
     (value.phase==='done'&&value.index!==entry.chapters.length-1))return fresh();
-  const visited=Array.isArray(value.visited)?[...new Set(value.visited.filter(i=>
+  const pages=items=>Array.isArray(items)?[...new Set(items.filter(i=>
     Number.isInteger(i)&&i>=0&&i<entry.chapters.length))]:undefined;
-  return {version:1,index:value.index,phase:value.phase,...(visited?{visited}:{})};
+  const visited=pages(value.visited);
+  const skipped=entry.optionalQuestions&&pages(value.skipped)?.filter(i=>!visited?.includes(i));
+  return {version:1,index:value.index,phase:value.phase,...(visited?{visited}:{}),...(skipped?.length?{skipped}:{})};
 }
 export const illustratedReadPages=state=>state.visited??Array.from({length:state.index+(state.phase==='done'?1:0)},(_,i)=>i);
+export const illustratedSeenPages=state=>[...new Set([...illustratedReadPages(state),...(state.skipped??[])])];
 export function illustratedJump(entry,state,index){
   if(!Number.isInteger(index)||index<0||index>=entry.chapters.length||
     (index===state.index&&state.phase==='reading'))return state;
@@ -28,8 +31,19 @@ export function illustratedJump(entry,state,index){
 export function illustratedAdvance(entry,state,action,answer) {
   if(action==='reveal'&&state.phase==='reading')return {...state,phase:'question'};
   if(action==='answer'&&state.phase==='question'&&answer===entry.chapters[state.index].correct)return {...state,phase:'correct'};
-  if(action==='next'&&state.phase==='correct'){
-    const next=state.visited?{...state,visited:[...new Set([...state.visited,state.index])]}:state;
+  const skipped=action==='skip'&&entry.optionalQuestions&&['reading','question'].includes(state.phase);
+  if(skipped||(action==='next'&&state.phase==='correct')){
+    const next={...state};
+    if(skipped){
+      next.visited=illustratedReadPages(state);
+      if(!next.visited.includes(state.index))next.skipped=[...new Set([...(state.skipped??[]),state.index])];
+    }else{
+      if(state.visited)next.visited=[...new Set([...state.visited,state.index])];
+      if(state.skipped){
+        next.skipped=state.skipped.filter(i=>i!==state.index);
+        if(!next.skipped.length)delete next.skipped;
+      }
+    }
     return state.index===entry.chapters.length-1?{...next,phase:'done'}:{...next,index:state.index+1,phase:'reading'};
   }
   return state;
@@ -62,9 +76,9 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
     const chapter=entry.chapters[state.index];
     const done=state.phase==='done';
     const image=storyImage(entry,chapter,{style});
-    const read=illustratedReadPages(state);
+    const read=illustratedSeenPages(state);
     const progress=storyPagesBar(entry.title,entry.level,entry.chapters.length,state.index,read,done);
-    let timer,releaseDialog,releasePages,assisted=false,pagesOpen=false;
+    let timer,pendingSample,releaseDialog,releasePages,assisted=false,pagesOpen=false;
     const lifecycle={showRestart:false,onLeave:()=>{timer?.cancel();releaseDialog?.();releasePages?.();}};
     function bindPages(){
       bind('illustrated-pages',()=>{
@@ -108,14 +122,21 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
     const quiz=questionGateMarkup({question:chapter.question,answers:chapter.options,headingId:'illustrated-question',
       after:'<p id="illustrated-feedback" class="word-status" role="status"></p>'});
     const text='<article class="story ui-focus-target" tabindex="-1" aria-label="Página '+(state.index+1)+' de '+entry.chapters.length+'" id="illustrated-text"></article>';
-    shell(wrap(progress+image+text+quiz),entry.id,true,lifecycle);
+    const skip=entry.optionalQuestions?button('illustrated-skip','Seguir sin responder','quiet'):'';
+    shell(wrap(progress+image+text+quiz+skip),entry.id,true,lifecycle);
+    bind('illustrated-skip',()=>advance('skip'));
     bindPages();
     const story=find('illustrated-text');
     enableWordAudio(story,chapter.text,()=>{assisted=true;},profile.reading,undefined,{showGuide:false});
     const gate=bindQuestionGate(root,{revealed:state.phase!=='reading',onChange:open=>{
       if(!open||state.phase!=='reading')return;
       keep(illustratedAdvance(entry,state,'reveal'));
-      logReadingTime(log,timer,entry.id,chapter.text,entry.level,assisted,true);
+      if(entry.optionalQuestions){
+        // Keep the text-only time, but do not record it if the reader skips.
+        const ms=timer?.finish();
+        if(ms!=null)pendingSample={finish:()=>ms};
+        save();
+      }else logReadingTime(log,timer,entry.id,chapter.text,entry.level,assisted,true);
     }});
     const feedback=find('illustrated-feedback');
     gate.answers.forEach((button,index)=>button.onclick=()=>{
@@ -134,13 +155,18 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
       feedback.textContent='';
       releaseDialog=answerDialog(root,{correct:true,silent,showVotes:false,autoNextMs:5000,
         message:last?'¡Has llegado al final!':'¡Vamos a la siguiente escena!',
-        next:last?'Terminar el cuento':'Siguiente escena',onNext:advance});
+        next:last?'Terminar el cuento':'Siguiente escena',onNext:()=>advance('next')});
     }
-    function advance(){
-      if(state.phase!=='correct')return;
-      keep(illustratedAdvance(entry,state,'next'));
-      log(entry.id+'.chapter',{chapter:chapter.id,words:countWords(chapter.text)});
-      if(state.phase==='done'&&illustratedReadPages(state).length===entry.chapters.length)log(entry.id+'.completed');
+    function advance(action) {
+      const next=illustratedAdvance(entry,state,action);
+      if(next===state)return;
+      keep(next);
+      if(action==='skip')save();
+      else{
+        if(entry.optionalQuestions)logReadingTime(log,pendingSample,entry.id,chapter.text,entry.level,assisted,true);
+        log(entry.id+'.chapter',{chapter:chapter.id,words:countWords(chapter.text)});
+      }
+      if(state.phase==='done'&&illustratedSeenPages(state).length===entry.chapters.length)log(entry.id+'.completed');
       render();window.scrollTo(0,0);
     }
     if(state.phase==='reading'){

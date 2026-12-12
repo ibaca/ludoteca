@@ -6,10 +6,21 @@ import {storyImage,storyArtStyle} from './story-pages.js';
 const control=(id,label,variant='secondary',disabled=false)=>'<button type="button" class="'+buttonClass(variant,'large')+
   '" data-no-tap id="'+id+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
 
+export function familyBookCaption(text,line) {
+  let marked=false;
+  return text.split(/\n\s*\n/u).map(part=>{
+    const offset=line&&!marked?part.indexOf(line):-1;
+    if(offset<0)return '<p>'+esc(part)+'</p>';
+    marked=true;
+    return '<p>'+esc(part.slice(0,offset))+'<mark class="family-book-turn"><span class="sr-only">Tu turno: </span>'+
+      esc(line)+'</mark>'+esc(part.slice(offset+line.length))+'</p>';
+  }).join('');
+}
+
 export function openFamilyBook(root,shell,entry,profile,{close,preferredRoute}) {
   const routes=entry.routes??[];
   let route=routes.find(item=>item.id===preferredRoute)??routes[0];
-  let pages=familyBookPages(entry,route,profile.cast),index=0;
+  let pages=familyBookPages(entry,route,profile.cast),index=0,shared=false;
   let style=storyArtStyle(entry,profile.storyArtStyles?.[entry.id])?.id;
   shell('<section class="family-book" aria-label="Lectura en voz alta"></section>',null,true,{showRestart:false});
   const reader=root.querySelector('.family-book');
@@ -23,6 +34,8 @@ export function openFamilyBook(root,shell,entry,profile,{close,preferredRoute}) 
     '<option value="'+esc(option.id)+'"'+(option.id===route.id?' selected':'')+'>'+esc(option.label)+'</option>').join('')+'</select></label>':'';
   const styleSelector=()=>entry.artStyles?.length>1?'<label>Estilo de dibujo <select id="family-book-style">'+entry.artStyles.map(option=>
     '<option value="'+esc(option.id)+'"'+(option.id===style?' selected':'')+'>'+esc(option.label)+'</option>').join('')+'</select></label>':'';
+  const shareToggle=()=>entry.sharedLines?'<button type="button" class="'+buttonClass('secondary','compact')+
+    '" id="family-book-shared" aria-pressed="'+shared+'" data-no-tap>A turnos</button>':'';
   let origin;
   function flip(delta,focus) {
     const next=index+delta;
@@ -36,13 +49,16 @@ export function openFamilyBook(root,shell,entry,profile,{close,preferredRoute}) 
     const art=page.scene?storyImage(entry,page.scene,{style}):familyBookArt(page.art);
     frame.innerHTML='<header class="family-book-bar"><p>Para leer en voz alta</p>'+control('family-book-close','Volver','quiet')+
       '<h2 id="family-book-heading" tabindex="-1" aria-describedby="family-book-page">'+bookLabel+'</h2></header>'+
-      (routes.length>1||entry.artStyles?.length>1?'<div class="family-book-options">'+routeSelector()+styleSelector()+'</div>':'')+
+      (routes.length>1||entry.artStyles?.length>1||entry.sharedLines?'<div class="family-book-options">'+routeSelector()+styleSelector()+shareToggle()+'</div>':'')+
+      (shared?'<p class="family-book-shared-note">Leed juntos la frase marcada o repartíos las voces.</p>':'')+
       '<article class="family-book-spread" aria-labelledby="family-book-heading"><div class="family-book-picture">'+art+'</div>'+
       '<div class="family-book-caption"><p id="family-book-page" class="family-book-page" aria-live="polite">Página '+(index+1)+' de '+pages.length+'</p>'+
-      page.text.split(/\n\s*\n/u).map(text=>'<p>'+esc(text)+'</p>').join('')+'</div></article>';
+      familyBookCaption(page.text,shared?page.sharedLine:null)+'</div></article>';
     previous.disabled=index===0;
     next.textContent=last?'Terminar':'Siguiente';
     reader.querySelector('#family-book-close').onclick=close;
+    const sharedControl=reader.querySelector('#family-book-shared');
+    if(sharedControl)sharedControl.onclick=()=>{shared=!shared;draw('family-book-shared');};
     const chosen=reader.querySelector('#family-book-route');
     if(chosen)chosen.onchange=()=>{
       const next=routes.find(item=>item.id===chosen.value);

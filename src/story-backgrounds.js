@@ -1,5 +1,8 @@
+import {islandBackground} from './island-story.js';
+
 // Canon compartido por lectores y mapa. La versión breve de Elfos usa la misma ficha.
 export const storyBackgrounds={
+  'isla-huellas':islandBackground,
   'bruja-arcoiris':{
     depth:'Al principio del paseo hay dos escenas a la vez en la misma calle: Mara siente el agua entrar en las botas y Lía mira a Ñico. Mara oye la risa, pero no ve a qué está mirando su hija. De ahí sale una regla para contar el cuento: no mostrar qué mira Lía hasta que ella lo cuente. El reflejo hace eco de esa confusión sin ser una segunda pista del murciélago.\n\nLa capa puede esconder lo que Mara no quiere ver, pero no puede deshacer ni el chapuzón ni el susto de Ñico. Para iluminar la orilla tiene que abrirla ella misma. En el charco final sigue habiendo agua, y Mara ya no intenta esquivarla.',
     purpose:'¿Cómo sabemos de qué se ríe otra persona? Mara pasa de la vergüenza al enfado porque cree saberlo. Cuando escucha a Lía, puede reparar lo que hizo. El último charco muestra el cambio: al principio quiere evitarlo; al final se agacha para llenarlo de color.',

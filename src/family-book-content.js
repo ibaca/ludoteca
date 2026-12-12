@@ -5,7 +5,7 @@ const branch={lantern:lanternReadAloud,elves:elfReadAloud,'elves-short':elfReadA
 export const familyBookAvailable=entry=>Boolean(entry&&(entry.readAloud||branch[entry.id]||entry.id==='pizza'||entry.id==='bosque-cancion'));
 
 export function familyBookPages(entry,route,cast) {
-  if(entry.kind==='illustrated')return entry.chapters.map(scene=>({id:scene.id,scene,text:entry.readAloud[scene.id]}));
+  if(entry.kind==='illustrated')return entry.chapters.map(scene=>({id:scene.id,scene,text:entry.readAloud[scene.id],sharedLine:entry.sharedLines?.[scene.id]}));
   if(entry.kind==='read-along')return entry.chapters.map(scene=>({id:scene.id,art:'forest-'+scene.scene,
     text:scene.turns.map(([,narration])=>narration).join('\n\n')}));
   if(entry.kind==='branch'){

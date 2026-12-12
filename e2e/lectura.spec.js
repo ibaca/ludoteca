@@ -532,7 +532,7 @@ test('Cuentos: portadas separadas, variante infantil y lector adulto',async({pag
   await expect(page.locator('#home-story-resume')).toHaveCount(0);
   await shelf(page);
   await expect(page).toHaveURL(/#cuentos$/);
-  await expect(page.locator('.story-cover')).toHaveCount(7);
+  await expect(page.locator('.story-cover')).toHaveCount(8);
   await expect(page.locator('#bruja-arcoiris img')).toHaveAttribute('src',/acuarela\/01\.webp$/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.locator('#level-for-elves').selectOption({label:'Nivel 1'});
@@ -550,4 +550,58 @@ test('Cuentos: portadas separadas, variante infantil y lector adulto',async({pag
   await page.locator('#home-story-resume').tap();
   await expect(page).toHaveURL(/#elfos-breve$/);
   await expect(question(page).getByRole('heading')).toHaveText(heading);
+});
+
+test('Isla: el lector familiar destaca una frase por página y no cambia la partida',async({page})=>{
+  await shelf(page);
+  await page.locator('#isla-huellas-adult').tap();
+  const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+  const toggle=reader.getByRole('button',{name:'A turnos',exact:true});
+  await expect(page).toHaveURL(/#leer-en-familia\/isla-huellas$/);
+  await expect(reader.locator('mark')).toHaveCount(0);
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute('aria-pressed','true');
+  await expect(reader.locator('mark')).toContainText('En el mapa había una X.');
+  await reader.getByRole('button',{name:'Siguiente'}).tap();
+  await expect(reader.locator('mark')).toContainText('¡Una huella más!');
+  await toggle.tap();
+  await expect(reader.locator('mark')).toHaveCount(0);
+  await expect(reader.getByText('Página 2 de 8')).toBeVisible();
+  expect(await page.evaluate(()=>{
+    const {events,islandStory}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return events.length===0&&!islandStory;
+  })).toBe(true);
+});
+
+test('Isla: se puede pasar antes o después de abrir la pregunta sin puntuarla',async({page})=>{
+  await openStory(page,'isla-huellas');
+  const skip=page.getByRole('button',{name:'Seguir sin responder'});
+  await expect(page.locator('#illustrated-text')).toContainText('Teo es un grumete');
+  await skip.tap();
+  await reveal(page).tap();
+  await expect(question(page).getByRole('heading')).toHaveText('¿Dónde ve Teo las huellas?');
+  await skip.tap();
+  await expect(page.locator('#illustrated-text')).toContainText('Dos caminos se cruzan');
+  const reading=()=>page.evaluate(()=>{
+    const {islandStory,events}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {islandStory,events:events.filter(e=>e.mode==='isla-huellas'||e.type.startsWith('isla-huellas.'))};
+  });
+  expect((await reading()).events).toEqual([]);
+  await page.reload();
+  await expect(page.locator('#illustrated-text')).toContainText('Dos caminos se cruzan');
+  await reveal(page).tap();
+  await question(page).getByRole('button',{name:'Un cruce'}).tap();
+  await dialog(page).getByRole('button',{name:'Siguiente escena'}).tap();
+  const afterAnswer=(await reading()).events;
+  expect(afterAnswer.map(e=>e.type)).toEqual(['reading.timed','isla-huellas.chapter']);
+  expect(afterAnswer[1].chapter).toBe('cruce');
+  for(let i=3;i<8;i++){
+    await expect(page.locator('#illustrated-pages')).toHaveAttribute('aria-label',new RegExp('Página '+(i+1)+' de 8'));
+    await skip.tap();
+  }
+  await expect(page.getByRole('heading',{name:'¡Un mapa para otros piratas!'})).toBeVisible();
+  const finished=await reading();
+  expect(finished.islandStory.visited).toEqual([2]);
+  expect(finished.islandStory.skipped).toEqual([0,1,3,4,5,6,7]);
+  expect(finished.events.map(e=>e.type)).toEqual(['reading.timed','isla-huellas.chapter','isla-huellas.completed']);
 });
