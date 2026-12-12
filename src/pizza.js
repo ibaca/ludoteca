@@ -1,6 +1,6 @@
 import {logReadingTime,visibleReadingClock} from './reading-history.js';
 import {buttonClass} from './ui.js';
-import {readingLevelBadge,readingRunMeta} from './reading-level.js';
+import {readingLevelBadge,readingRunHeader} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
@@ -81,7 +81,7 @@ export function hasPizzaToResume(entry,profile,route) {
     (saved.index>0||saved.questionOpen||saved.hintShown||saved.pendingCorrect||
       Number.isInteger(saved.retryIndex)||saved.results.some(mark=>mark!=='pending')));
 }
-export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast, {route,map=home,reopen=false,profile,save=()=>{}}={}) {
+export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast, {route,map=home,reopen=false,profile,save=()=>{},title}={}) {
   const playable=allowed(settings,cast);
   const privateWords=privateCharacterWords(cast);
   const previous=pizzaCheckpoint(profile,'pizzaGame',route);
@@ -100,7 +100,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
   const button = (id, action) => root.querySelector('#'+id).addEventListener('click',action);
   const frame = (html,onLeave) => {
     shell('<div class="pizza-game">'+html+'</div>',playable&&index<total?'pizza':null,true,{onLeave});
-    root.querySelector('h2')?.focus({preventScroll:true});
+    root.querySelector('.pizza-game > h2')?.focus({preventScroll:true});
   };
 
   function render() {
@@ -112,8 +112,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
       return;
     }
     const choice = index === 1 && !pick.shape ? ['shape','¿Qué forma le das a la masa?', shapeOptions] : index === 3 && !pick.topping ? ['topping','¿Cuál será tu ingrediente secreto?', toppingOptions] : null;
-    const label='Capítulo '+(index+1)+' de '+total;
-    const bar=readingRunMeta('<span>'+label+'</span>',pizzaLevel)+'<div id="pizza-steps">'+stepsMarkup(results,index,'Capítulo')+'</div>';
+    const bar=readingRunHeader(title,pizzaLevel)+'<div id="pizza-steps">'+stepsMarkup(results,index,'Capítulo')+'</div>';
     if (choice) {
       const [key,title,options]=choice;
       frame(bar+'<h2 class="ui-focus-target" tabindex="-1">'+title+'</h2>'+visual(index,pick)+'<div class="answers">'+options.map(([id,text])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" id="pizza-'+id+'">'+text+'</button>').join('')+'</div>');
@@ -125,12 +124,13 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     let closed=pendingCorrect||(credited&&!replay);
     const quiz=questionGateMarkup({question:c.question,answers:c.answers,hintId:'pizza-hint'});
     let readingTimer, assisted=false;
-    frame(bar+'<h2 class="ui-focus-target" tabindex="-1">'+c.title+'</h2><div id="pizza-image">'+visual(index,pick)+'</div><article class="ui-focus-target story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz,()=>readingTimer?.cancel());
+    frame(bar+'<div id="pizza-image">'+visual(index,pick)+'</div><article class="ui-focus-target story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz,()=>readingTimer?.cancel());
     const revealed=questionOpen||closed||Number.isInteger(retryIndex);
     const gate=bindQuestionGate(root,{revealed,
       onChange:open=>{logReadingTime(log,readingTimer,'pizza',c.body,pizzaLevel,assisted);questionOpen=open;persist();}});
     const article=root.querySelector('#pizza-story');
-    enableWordAudio(article,c.body,()=>{assisted=true;},reading,privateWords);
+    enableWordAudio(article,c.body,()=>{assisted=true;},reading,privateWords,{showGuide:false});
+    article.focus({preventScroll:true});
     if(!revealed)readingTimer=visibleReadingClock(root.ownerDocument);
     function mark(value) {
       results[index]=value;persist();

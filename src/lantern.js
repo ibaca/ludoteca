@@ -1,6 +1,6 @@
 import {logReadingTime,visibleReadingClock} from './reading-history.js';
 import {buttonClass} from './ui.js';
-import {readingLevelBadge,readingRunMeta} from './reading-level.js';
+import {readingLevelBadge,readingRunHeader} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {characterDefaults,characterResolver,localizeCharacters,privateCharacterWords} from './character-names.js';
 import {readingHintMarkup,showReadingHint} from './reading-cue.js';
@@ -90,7 +90,7 @@ export function nextLantern(state,choice,story=lanternStory) {
 export function playLantern(root,shell,home,profile,save,log,story=lanternStory,{route,map=home,reopen=false}={}) {
   story=personalizeStory(story,profile.cast);
   const privateWords=privateCharacterWords(profile.cast);
-  const {id,total}=story;
+  const {id}=story;
   if(!lanternAllowed(profile.settings,story)) {
     shell('<section class="panel"><h2>Este cuento no encaja con los filtros de Familia</h2><p>Puedes ajustar el límite de palabras o elegir otra lectura.</p><button class="'+buttonClass('secondary')+'" id="branch-home">← Inicio</button></section>');
     root.querySelector('#branch-home').onclick=home;return;
@@ -112,7 +112,7 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
   }
   function frame(html,playing=true,onLeave) {
     shell('<div class="branch-game">'+html+'</div>',playing?id:null,true,{onLeave});
-    root.querySelector('h2')?.focus({preventScroll:true});
+    root.querySelector('.branch-scene h2')?.focus({preventScroll:true});
   }
   function advance(choice) {
     const next=nextLantern(state(),choice,story);
@@ -133,28 +133,29 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
       root.querySelector('#branch-map').onclick=map;
       return;
     }
-    const intro=readingRunMeta('<span>'+story.icon+' '+story.title+' · Capítulo '+(node.step+1)+' de '+total+'</span>',story.level)+track;
+    const intro=readingRunHeader(story.title,story.level,{icon:node.icon})+track;
     if(current.phase==='choice') {
       const selected=route?.chapters[node.step+1];
       const choices=selected?node.choices.filter(([key])=>key===selected):node.choices;
-      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+(selected?'Tu camino elegido':'¿Por dónde sigues?')+'</h2><div class="answers">'+choices.map(([id,emoji,label])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
+      frame(intro+'<section class="panel branch-scene"><h2 class="ui-focus-target" tabindex="-1">'+(selected?'Tu camino elegido':'¿Por dónde sigues?')+'</h2><div class="answers">'+choices.map(([id,emoji,label])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
       root.querySelectorAll('[data-branch-choice]').forEach(button=>button.onclick=()=>advance(button.dataset.branchChoice));
       return;
     }
     if(current.phase==='result') {
-      frame(intro+'<section class="panel branch-scene">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+node.title+'</h2><p>Tu capítulo está guardado.</p><button id="branch-continue" class="'+buttonClass('primary')+'">Continuar cuento →</button></section>');
+      frame(intro+'<section class="panel branch-scene"><h2 class="ui-focus-target" tabindex="-1">Capítulo guardado</h2><button id="branch-continue" class="'+buttonClass('primary')+'">Continuar cuento →</button></section>');
       root.querySelector('#branch-continue').onclick=()=>advance();
       if(current.marks[node.step]==='correct')showCorrect(true);
       return;
     }
     const quiz=questionGateMarkup({question:node.question,answers:node.answers,hintId:'branch-show-hint'});
     let readingTimer, assisted=false;
-    frame(intro+'<div class="branch-heading">'+icon+'<h2 class="ui-focus-target" tabindex="-1">'+node.title+'</h2></div><article class="ui-focus-target story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+quiz,true,()=>readingTimer?.cancel());
+    frame(intro+'<article class="ui-focus-target story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+quiz,true,()=>readingTimer?.cancel());
     const revealed=current.questionOpen===true||current.pendingCorrect===true||Number.isInteger(current.retry);
     const gate=bindQuestionGate(root,{revealed,
       onChange:open=>{logReadingTime(log,readingTimer,id,node.text,story.level,assisted);change({...state(),questionOpen:open});}});
     const article=root.querySelector('#branch-story');
-    enableWordAudio(article,node.text,()=>{assisted=true;},profile.reading,privateWords);
+    enableWordAudio(article,node.text,()=>{assisted=true;},profile.reading,privateWords,{showGuide:false});
+    article.focus({preventScroll:true});
     if(!revealed)readingTimer=visibleReadingClock(root.ownerDocument);
     function hint() {
       change({...state(),hint:true},id+'.hint',{chapter:current.node});

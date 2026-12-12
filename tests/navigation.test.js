@@ -46,7 +46,7 @@ test('a pinned route reloads its own chapter without touching the free story',()
   const profile={settings:{maxWords:100},lantern:beginLantern(),
     branchPreviews:{lantern:{route:route.id,state:saved}}};
   const rendered=new Error('rendered');
-  assert.throws(()=>playLantern({},html=>{assert.match(html,/Capítulo 2 de 5/);throw rendered;},
+  assert.throws(()=>playLantern({},html=>{assert.match(html,/aria-current="step"><span class="sr-only">Capítulo 2:/);throw rendered;},
     ()=>{},profile,()=>{},()=>{},lanternStory,{route,reopen:true}),err=>err===rendered);
   assert.equal(profile.lantern.node,'start');
   assert.equal(profile.branchPreviews.lantern.state,saved);

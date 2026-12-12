@@ -109,16 +109,14 @@ body[data-world="forest"],.world-forest{--accent:#23694f;--accent-deep:#173e35;-
 .ui-confirm h2{margin-block:0 .45rem}
 
 /* A compact two-row book header; the whole numbered track is one control. */
-.ui-page-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
-.ui-page-heading h2{flex:1;min-inline-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.9rem,4vw,1.18rem);line-height:1.25}
-.ui-page-heading .reading-level-badge{flex:none;padding-inline:.38rem}
+.ui-reading-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem;padding-block:.6rem}
+.ui-reading-heading h2{flex:1;min-inline-size:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:750 clamp(.9rem,4vw,1.18rem)/1.25 system-ui,sans-serif;letter-spacing:normal;word-spacing:normal;margin:0}
+.ui-reading-heading .reading-level-badge{flex:none;padding-inline:.38rem;white-space:nowrap}
 .ui-page-progress.ui-button{margin-block:0 .45rem;padding-inline:.25rem}
-.ui-page-progress-row{width:100%;display:flex;gap:.4rem;align-items:center}
-.ui-page-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;flex:1;min-inline-size:0}
+.ui-page-track{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;flex:1;min-inline-size:0}
 .ui-page-segment{display:block;text-align:center;padding-block:.15rem .2rem;border-bottom:3px solid var(--line);font-size:.76rem;line-height:1.15}
 .ui-page-segment.is-read{border-color:var(--accent)}
 .ui-page-segment.is-current{border-color:var(--accent);border-bottom-width:5px;font-weight:850}
-.ui-page-chevron{flex:none;font-size:1rem}
 .ui-page-dialog{max-width:38rem}
 .ui-page-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.45rem}
 .ui-page-dialog-heading h2{font-size:clamp(1.05rem,4.7vw,1.5rem);min-inline-size:0}

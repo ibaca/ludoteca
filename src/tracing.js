@@ -166,7 +166,7 @@ export function playTracing(root,shell,home,profile,save,{view,openView}={}) {
   function render() {
     profile.tracePlace={key,phase,guide};save();
     const glyph=traceGlyph(key,font());
-    const intro='<p class="world-trail"><span aria-hidden="true">'+glyph.icon+'</span> '+glyph.label+' · Paso '+(phase+1)+' de 3</p>'+
+    const intro='<p class="world-trail"><span aria-hidden="true">'+glyph.icon+'</span> '+glyph.label+'</p>'+
       phaseTrack(phases,phase)+
       '<div class="trace-title"><h2 class="ui-focus-target" tabindex="-1">'+titles[phase]+'</h2><span class="trace-font-sample" aria-hidden="true">'+key+'</span></div>';
     const help=phase===0?glyph.hint:phase===1?(guide?glyph.hint:'Dibuja la forma desde el punto verde. También puedes hacerlo en papel.') :glyph.paper;

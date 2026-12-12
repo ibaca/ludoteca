@@ -99,8 +99,8 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
           ...(resume&&canStart?[{id:'speed-reset-'+item.id,label:'Empezar de nuevo',name:'Empezar de nuevo: nivel '+item.id}]:[]),
           ...(previous?[{id:'speed-results-'+item.id,label:'Último resultado',name:'Último resultado del nivel '+item.id,variant:'quiet'}]:[])
         ];
-        return '<article class="speed-level">'+badge(item)+'<h3>'+esc(item.title)+'</h3><p>'+esc(item.blurb)+'</p>'+
-          (resume?'<p class="session-progress">'+saved.results.length+' de 10 resueltas'+(canResume?'':' · En pausa por los filtros de Familia')+'</p>':'')+
+        return '<article class="speed-level">'+(item.unit?'':badge(item))+'<h3>'+esc(item.title)+'</h3><p>'+esc(item.blurb)+'</p>'+
+          (resume?'<p class="session-progress">'+saved.results.length+' de '+speedLength+' resueltas'+(canResume?'':' · En pausa por los filtros de Familia')+'</p>':'')+
           sessionActions(actions)+
           (!canStart&&!resume?'<p class="session-progress">'+(supported?'No hay diez retos disponibles con los filtros de Familia.':'Actualiza Ludoteca para abrir esta ronda guardada.')+'</p>':'')+'</article>';
       }).join('')+'</div><details><summary>Cómo se cuenta la marca</summary><p>Un fallo añade 2 s, el segundo 4 s más y el tercero 6 s más. Las estrellas premian acertar a la primera.</p>'+
@@ -147,7 +147,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       speedChart(state.results)+
       (mixed?'<p class="session-progress">Esta ronda incluye frases de la versión anterior. Sus tiempos se conservan, pero no se comparan con el reto de tres pistas.</p>':'')+
       (speedEdition(level,state)==='filtros'?'<p class="session-progress">Los filtros de Familia han cambiado la mezcla habitual de longitudes. Esta ronda no cuenta para la mejor marca.</p>':'')+
-      '<p class="muted">El tiempo incluye leer, mirar los dibujos y tocar. No cuenta cuando el juego está pausado. ↻ indica un reintento.</p>');
+      '<details><summary>Cómo se cuenta la marca</summary><p>El tiempo incluye leer, mirar los dibujos y tocar. No cuenta cuando el juego está pausado. ↻ indica un reintento.</p></details>');
     bind('speed-history',()=>openView('historial'));
     bind('speed-next',()=>{
       const saved=savedFor(entry,profile,next.id);
@@ -169,11 +169,11 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     if(state.results.length===speedLength){results();if(spark)playCelebration(find('speed-title'));return;}
     const turn=state.round[state.results.length];
     const item=speedItem(level,turn.id);
-    const meta='<div class="reading-run-meta"><span>Reto '+(state.results.length+1)+' de 10</span>'+badge(level)+'</div>';
+    const meta='<div class="reading-run-meta"><span>Reto '+(state.results.length+1)+' de '+speedLength+'</span>'+badge(level)+'</div>';
     if(!playing){
       const initial=state.results.length===0&&state.carry===0&&!state.misses.length;
       show(meta+heading(initial?'¿Todo listo?':'Reto en pausa')+
-        '<p>El reloj solo corre cuando el texto está a la vista.</p>'+
+        '<p>'+(initial?'Lee el texto y toca el dibujo.':'El reloj está parado.')+'</p>'+
         button('speed-continue',initial?'Empezar':'Continuar','primary'));
       bind('speed-continue',()=>{if(!document.hidden)draw(true);});
       return;
@@ -187,7 +187,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     }
     const close=()=>{lifecycle.abort();hold();};
     const pause=()=>{close();draw(false);};
-    show(meta+'<div class="speed-top"><span id="speed-fuse" class="speed-fuse" aria-hidden="true"><span>✨</span></span>'+
+    show('<div class="speed-top adaptive-tools">'+meta+
       '<button class="'+buttonClass('quiet','compact')+'" id="speed-pause" type="button">Pausa</button></div>'+
       '<div id="speed-phrase"><h2 class="ui-focus-target story speed-text" tabindex="-1" id="speed-title"></h2></div>'+
       '<div class="speed-choices" role="group" aria-label="Elige el dibujo">'+turn.order.map(i=>
@@ -196,7 +196,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       ).join('')+'</div><p class="speed-status" id="speed-status" role="status"></p>',{timed:true,onLeave:close,onSuspend:hold,focus:false});
     renderReading(find('speed-title'),item.text,profile.reading);
     find('speed-title').focus({preventScroll:true});
-    if(spark)playCelebration(find('speed-fuse'));
+    if(spark)playCelebration(find('speed-phrase'));
     bind('speed-pause',pause);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();},{signal:lifecycle.signal});
     window.addEventListener('pagehide',pause,{signal:lifecycle.signal});

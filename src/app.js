@@ -4,7 +4,7 @@ import {globalReadingMarkup} from './global-reading-view.js';
 import {speedLevels} from './speed-content.js';
 import {buttonClass,confirmRestart,escapeHtml as esc} from './ui.js';
 import {planRestart} from './session-restart.js';
-import {readingLevelBadge,readingRunMeta,levelLabels,readingLevels} from './reading-level.js';
+import {readingLevelBadge,readingRunHeader,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,practiceCheckpoint,practiceInProgress} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
@@ -40,7 +40,7 @@ const formats={
   recipe:{
     active:hasPizzaToResume,
     allowed:(_entry,profile)=>pizzaAllowed(profile.settings,profile.cast),
-    render:(_entry,options)=>playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{...options,profile:db,save})
+    render:(entry,options)=>playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{...options,profile:db,save,title:entry.title})
   },
   illustrated:{active:illustratedActive,allowed:illustratedAvailable,
     render:(entry,options)=>playIllustratedStory(root,shell,db,save,log,entry,{...options,pausePlay:paused=>clock.change(db,paused?null:entry.id)})},
@@ -441,17 +441,21 @@ function next(chosen,restored) {
     headingId:'reading-question',level:2,hintId:'hint'});
   const alternative=manualReading?'<button class="'+buttonClass('quiet','compact')+'" id="change-reading">Volver al mapa</button>':canReplace?'<button class="'+buttonClass('quiet','compact')+'" id="change-reading">Cambiar lectura</button>':'';
   let readingTimer;
-  shell('<p class="world-trail"><span aria-hidden="true">'+w.icon+'</span> '+w.name+'</p>'+readingRunMeta('<span>'+(manualReading?'Lectura elegida':'Reto '+(session+1)+' de '+sessionSteps.length)+'</span>',item.level)+'<div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div><article tabindex="-1" id="reading-story" class="ui-focus-target story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+
+  const readingTitle=manualReading?'Lectura corta':'Historias de mi mundo';
+  shell(readingRunHeader(readingTitle,item.level)+
+    (manualReading?'':'<div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div>')+
+    '<article tabindex="-1" id="reading-story" class="ui-focus-target story">'+esc(item.text)+'</article>'+readingHintMarkup('message')+
     quiz+(alternative?'<div class="row">'+alternative+'</div>':''),'practice',true,{onLeave:()=>readingTimer?.cancel()});
   const gate=bindQuestionGate(root,{revealed:questionOpen,onChange:open=>{
     questionOpen=open;checkpoint();
     logReadingTime(log,readingTimer,'practice',item.text,item.level,help,true);save();
   }});
-  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;checkpoint();save();},db.reading,privateCharacterWords(db.cast));
+  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;checkpoint();save();},db.reading,privateCharacterWords(db.cast),{showGuide:false});
   if(!questionOpen&&!restored)readingTimer=visibleReadingClock(document);
   function mark(state) {
     sessionSteps[session]=state;
-    root.querySelector('#reading-steps').innerHTML=stepsMarkup(sessionSteps,session);
+    const track=root.querySelector('#reading-steps');
+    if(track)track.innerHTML=stepsMarkup(sessionSteps,session);
   }
   function displayHint(focus=true) {
     showReadingHint(root.querySelector('#message'),item.hint,{

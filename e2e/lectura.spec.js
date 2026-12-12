@@ -115,7 +115,7 @@ test('mapa: abre y conserva la ruta de la variante breve de los elfos',async({pa
   await expect(page.locator('[data-branch-choice]')).toHaveCount(1);
   await page.getByRole('button',{name:'Mirar en la cocina'}).tap();
   await page.reload();
-  await expect(page.getByRole('heading',{name:'Una fila rara'})).toBeVisible();
+  await expect(page.locator('#branch-story')).toContainText('Las mandarinas llevan ojos de papel.');
   await answer('Azul','Siguiente capítulo');
   await answer('Un árbol','Siguiente capítulo');
   await answer('A una cesta','Siguiente capítulo');
@@ -180,7 +180,10 @@ test('Mara: cabecera compacta, selector accesible y lectura familiar sin perder 
   const current=page.locator('#illustrated-text');
   await expect(heading).toBeVisible();
   expect(await heading.evaluate(h=>h.scrollWidth<=h.clientWidth+1&&h.getBoundingClientRect().height<30)).toBe(true);
-  await expect(page.getByText('L2',{exact:true})).toBeVisible();
+  const level=page.getByText('Nivel 2',{exact:true});
+  await expect(level).toBeVisible();
+  expect(await level.evaluate(pill=>Math.abs(pill.getBoundingClientRect().y-document.querySelector('#illustrated-book').getBoundingClientRect().y)<8)).toBe(true);
+  await expect(progress).not.toContainText('⌄');
   await expect(page.locator('#game-restart')).toHaveCount(0);
   await expect(page.getByText('Toca una palabra para oírla.',{exact:false})).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Ya no llueve'})).toHaveCount(0);
@@ -229,7 +232,7 @@ test('Mara: ir a la última página no termina el cuento completo',async({page})
   await expect(page.locator('#map-bruja-arcoiris')).not.toContainText('Con finales alcanzados');
 });
 
-test('Rulo comparte el índice y la vista familiar; Pizza conserva su lector',async({page})=>{
+test('Rulo comparte el índice y Pizza mantiene su progreso por capítulos',async({page})=>{
   await page.locator('#tambor-perdido').tap();
   await expect(page.getByRole('heading',{name:'Rulo y el tambor perdido'})).toBeVisible();
   await expect(page.locator('#game-restart')).toHaveCount(0);
@@ -240,5 +243,108 @@ test('Rulo comparte el índice y la vista familiar; Pizza conserva su lector',as
   await home(page);
   await page.locator('#pizza').tap();
   await expect(page.locator('#game-restart')).toBeVisible();
-  await expect(page.getByText('Toca una palabra para oírla.',{exact:false})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'La pizza de la fiesta'})).toBeVisible();
+  await expect(page.locator('#pizza-story')).toBeFocused();
+  await expect(page.locator('.word-note')).toHaveCount(0);
+  await expect(page.locator('#pizza-steps')).toBeVisible();
+});
+
+test('lecturas cortas: cabecera simple, pregunta, pista y audio de palabras',async({page})=>{
+  await page.locator('#start').tap();
+  await expect(page.getByRole('heading',{name:'Historias de mi mundo'})).toBeVisible();
+  await expect(page.locator('.ui-reading-heading .reading-level-badge')).toBeVisible();
+  await expect(page.locator('.world-trail,.word-note')).toHaveCount(0);
+  await expect(page.locator('#reading-story .word-button').first()).toBeVisible();
+  await reveal(page).tap();
+  await expect(question(page).getByRole('heading')).toBeFocused();
+  await question(page).getByRole('button',{name:'Pista'}).tap();
+  await expect(page.locator('#message')).toBeVisible();
+  await home(page);
+  await expect(page.locator('#start')).toHaveText('Continuar');
+});
+
+test('dictado: una consigna escrita y acceso a la comparación en papel',async({page})=>{
+  await page.locator('#dictado').tap();
+  const firstPack=page.locator('#dictation-level-1 button[id^="dictation-pack-"]').first();
+  await firstPack.tap();
+  await expect(page.getByRole('heading',{name:'Escucha y escribe',exact:true})).toBeVisible();
+  await expect(page.getByText('Escucha y escribe',{exact:true})).toHaveCount(1);
+  await expect(page.getByText('Usa papel y lápiz. Puedes repetir el audio.')).toBeVisible();
+  await page.getByRole('button',{name:'Ya lo he escrito'}).tap();
+  await expect(page.getByRole('heading',{name:'Compara con tu papel'})).toBeVisible();
+  await expect(page.locator('#dictation-model')).not.toBeEmpty();
+});
+
+test('trazos: el paso lo indica una barra; guía y comparación siguen disponibles',async({page})=>{
+  await page.locator('#trace-launch').tap();
+  await page.locator('[data-trace-pick="S"]').tap();
+  await expect(page.locator('.trace-game .world-trail')).not.toContainText('Paso');
+  await expect(page.getByRole('button',{name:'Ver el trazo'})).toBeVisible();
+  await page.getByRole('button',{name:'Probar de memoria'}).tap();
+  await expect(page.getByRole('heading',{name:'Prueba de memoria'})).toBeVisible();
+  await page.getByRole('button',{name:'Ver guía'}).tap();
+  await expect(page.getByRole('button',{name:'Ocultar guía'})).toBeVisible();
+  await page.getByRole('button',{name:'Comparar',exact:true}).tap();
+  await expect(page.getByRole('heading',{name:'¡Ronda terminada!'})).toBeVisible();
+});
+
+test('Construye y lee: la frase tiene una sola consigna y la palabra sigue activa',async({page})=>{
+  await page.locator('#word-build').tap();
+  const {composeWordSet,wordBuildingSets}=await import('../src/word-building-content.js');
+  const [word]=composeWordSet(wordBuildingSets[0]);
+  const tiles=page.locator('[data-word-build-tile]');
+  for(const syllable of word.chunks)
+    await tiles.and(page.getByRole('button',{name:syllable,exact:true})).and(page.locator('[aria-disabled="false"]')).first().tap();
+  await expect(page.getByRole('heading',{name:/Toca esa palabra en la frase/})).toBeVisible();
+  await expect(page.getByText(/Toca esa palabra en la frase/)).toHaveCount(1);
+  await page.locator('#word-build-phrase').getByRole('button',{name:word.target,exact:true}).tap();
+  await expect(page.getByRole('heading',{name:'¡Palabra encontrada!'})).toBeVisible();
+});
+
+test('reto fijo: contador, nivel y pausa juntos; reanudar mantiene el reto',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-level-1').tap();
+  await page.locator('#speed-continue').tap();
+  const bar=page.locator('.speed-top');
+  await expect(bar.getByText('Reto 1 de 10')).toBeVisible();
+  await expect(bar.getByText('Nivel 1',{exact:true})).toBeVisible();
+  const prompt=page.locator('#speed-title');
+  const text=await prompt.textContent();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await bar.getByRole('button',{name:'Pausa'}).tap();
+  await expect(page.getByRole('heading',{name:'Reto en pausa'})).toBeVisible();
+  await expect(page.getByText('El reloj está parado.')).toBeVisible();
+  await page.locator('#speed-continue').tap();
+  await expect(prompt).toHaveText(text);
+});
+
+test('reto dinámico: conserva barra, premios, pausa y resumen',async({page})=>{
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-dynamic').tap();
+  await page.getByText('Meta y premios',{exact:true}).tap();
+  await expect(page.getByText(/Ganas un emoji cada tres aciertos/)).toBeVisible();
+  await page.locator('#adaptive-start').tap();
+  await expect(page.getByRole('progressbar',{name:'Meta de práctica, 5 minutos'})).toBeVisible();
+  const prompt=page.locator('#adaptive-title');
+  const text=await prompt.textContent();
+  await page.locator('#adaptive-pause').tap();
+  await page.getByRole('button',{name:'Seguir leyendo'}).tap();
+  await expect(prompt).toHaveText(text);
+  await page.locator('#adaptive-finish').tap();
+  await expect(page.getByRole('button',{name:'Ver mi evolución'})).toBeVisible();
+});
+
+test('leer a turnos: conserva de quién es el turno y retoma la narración',async({page})=>{
+  await page.locator('#bosque-cancion').tap();
+  await expect(page.getByRole('heading',{name:'El bosque que perdió su canción'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Ahora lees tú'})).toBeFocused();
+  await expect(page.getByText('Turno 1 de 4')).toBeVisible();
+  await expect(page.locator('.word-note')).toHaveCount(0);
+  await page.locator('#read-along-next').tap();
+  await expect(page.getByRole('heading',{name:'Ahora cuenta el móvil'})).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'Ahora cuenta el móvil'})).toBeVisible();
+  await page.locator('#read-along-next').tap();
+  await expect(page.getByText('Turno 2 de 4')).toBeVisible();
 });

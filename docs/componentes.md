@@ -49,3 +49,9 @@ La navegación compartida muestra **Empezar de nuevo** dentro de la partida. El 
 Alba, Rulo y Mara usan el mismo lector: una fila con título y nivel, una barra pulsable de páginas y la lectura sin subtítulo de escena ni recordatorio visual de voz. Las palabras siguen siendo controles de audio. El selector usa un diálogo nativo y la vista familiar muestra texto, arte y respuestas sin modificar la partida. Ni la revisión ni el selector cuentan en el tiempo de juego o de lectura. Saltar páginas no las marca como leídas: el final completo requiere responder en todas.
 
 Al extender la limpieza, conserva los títulos que sean instrucciones, decisiones o cambios de turno. No conviertas una aventura ramificada en un índice lineal ni quites los controles de pausa durante un reto con reloj. Comprueba en móvil los estados de inicio, progreso, error y final antes de cambiar otro tipo de juego.
+
+## Reducir ruido sin perder instrucciones
+
+Las lecturas usan `readingRunHeader` para el título y el nivel en una sola fila. La barra numerada de cuentos ilustrados abre el índice sin un icono añadido: sigue siendo un botón nativo, con nombre accesible y foco visible. Los juegos ramificados conservan la barra de resultados y sus decisiones, sin saltar entre ramas. El contador detallado solo aparece si orienta una acción, como alternar dos voces o pausar una ronda cronometrada.
+
+En un ejercicio, no repitas una consigna en el título, la barra y un párrafo. Mantén lo que permite actuar: turno, papel, voz, modelo, respuesta, pausa y errores. Quitar el recordatorio visual de voz nunca quita el audio de las palabras ni sus etiquetas y avisos.

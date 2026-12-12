@@ -23,18 +23,18 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     shell('<section class="panel speed-panel adaptive-panel">'+markup+'</section>',playing?entry.id:null,true,{onLeave,onSuspend});
     if(focus)find('adaptive-title')?.focus({preventScroll:true});
   }
-  function hud(message=''){
+  function hud(finished=false){
     const earned=Math.floor((state?.solved??0)/adaptiveRewardEvery);
     const collection=celebrationTheme(root.ownerDocument.body.dataset.world).emoji;
     const chips=Array.from({length:Math.min(earned,8)},(_,i)=>collection[(Math.max(0,earned-8)+i)%collection.length]).join(' ');
     const goal=(state?.activeMs??0)>=adaptiveGoal;
-    return '<div class="adaptive-hud">'+
-      '<div class="adaptive-goal"><span>'+(goal?'🏅 Meta de 5 minutos conseguida':'Meta: 5 minutos de práctica')+'</span>'+
+    const label=goal?'🏅 5 min completados':'Meta: 5 min';
+    return '<div class="adaptive-hud"><div class="adaptive-goal">'+
+      '<div class="adaptive-tools">'+(finished&&goal?'':'<span>'+label+'</span>')+
+      '<p class="adaptive-rewards" aria-label="'+earned+(earned===1?' premio':' premios')+'">'+
+      '<span aria-hidden="true">'+(chips||'✨')+'</span> <strong>'+earned+'</strong></p></div>'+
       '<progress id="adaptive-progress" aria-label="Meta de práctica, 5 minutos" max="'+adaptiveGoal+
-      '" value="'+Math.min(state?.activeMs??0,adaptiveGoal)+'"></progress></div>'+
-      '<p class="adaptive-rewards" aria-label="'+earned+' premios">'+
-      (chips?'<span aria-hidden="true">'+chips+'</span> <strong>'+earned+'</strong>':'<span aria-hidden="true">✨</span> Un emoji cada tres aciertos')+'</p>'+
-      '<p id="adaptive-feedback" class="speed-status" role="status">'+esc(message)+'</p></div>';
+      '" value="'+Math.min(state?.activeMs??0,adaptiveGoal)+'"></progress></div></div>';
   }
   function nextSession(band){
     const fresh=startAdaptive(profile.settings,crypto.randomUUID(),band);
@@ -49,7 +49,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
   }
   function summary(){
     const goal=state.activeMs>=adaptiveGoal;
-    show(heading(goal?'¡Meta conseguida!':'¡Buena lectura!')+hud()+
+    show(heading(goal?'¡Meta conseguida!':'¡Buena lectura!')+hud(true)+
       '<p>Has resuelto <strong>'+state.solved+'</strong> '+(state.solved===1?'reto':'retos')+
       ' y practicado <strong>'+state.words+'</strong> '+(state.words===1?'palabra':'palabras')+'.</p>'+
       '<div class="ui-session-actions">'+button('adaptive-again','Volver a jugar','primary')+
@@ -60,9 +60,10 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
   function ready(started=false){
     if(!state){
       show(heading('Lectura dinámica')+
-        '<p>El texto se alarga o se acorta a tu ritmo. No hay cuenta atrás y tú decides cuándo parar.</p>'+
+        '<p>Lee el texto y toca el dibujo. La dificultad se adapta a ti.</p>'+
         '<div class="ui-session-actions">'+button('adaptive-start','Empezar con palabras','primary')+
-        button('adaptive-phrase-start','Empezar con frases cortas')+'</div>'+hud());
+        button('adaptive-phrase-start','Empezar con frases cortas')+'</div>'+
+        '<details><summary>Meta y premios</summary><p>La meta es leer 5 minutos. Ganas un emoji cada tres aciertos. No hay cuenta atrás y puedes parar cuando quieras.</p></details>');
       bind('adaptive-start',()=>nextSession(0));
       bind('adaptive-phrase-start',()=>nextSession(1));
       return;
@@ -86,13 +87,14 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     }
     function close(){lifecycle.abort();hold();}
     function pause(){close();ready(true);}
-    show(hud(message)+'<div class="adaptive-tools">'+button('adaptive-pause','Pausa','quiet','compact')+
+    show(hud()+'<div class="adaptive-tools">'+button('adaptive-pause','Pausa','quiet','compact')+
       button('adaptive-finish','Terminar','quiet','compact')+'</div>'+
       '<h2 class="speed-text story ui-focus-target" id="adaptive-title" tabindex="-1"></h2>'+
       '<div class="speed-choices" role="group" aria-label="Elige el dibujo">'+state.prompt.order.map(index=>
         '<button class="'+buttonClass('tonal','large','raised')+'" type="button" data-adaptive-choice="'+index+'" data-no-tap aria-label="'+
         esc(item.choices[index].label)+'"'+(state.misses.includes(index)?' disabled':'')+'>'+emojiArt(item.choices[index])+'</button>'
-      ).join('')+'</div>',{playing:true,onLeave:close,onSuspend:hold,focus:false});
+      ).join('')+'</div><div class="adaptive-hud"><p id="adaptive-feedback" class="speed-status" role="status">'+
+      esc(message)+'</p></div>',{playing:true,onLeave:close,onSuspend:hold,focus:false});
     renderReading(find('adaptive-title'),item.text,profile.reading);
     find('adaptive-title').focus({preventScroll:true});
     if(spark)playCelebration(find('adaptive-feedback'));

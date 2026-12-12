@@ -120,7 +120,7 @@ export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=fal
   function render({feedback='',scroll=false}={}) {
     reader.stop();
     const word=byId.get(state.id), step=phases.indexOf(state.phase);
-    const titles=['Construye la palabra',feedback?'¡Bien! Lee la frase':'Lee la frase','¡Palabra encontrada!'];
+    const titles=['Construye la palabra',feedback?'¡Bien! Toca esa palabra en la frase':'Toca esa palabra en la frase','¡Palabra encontrada!'];
     const sound=reader.supported?'<button id="word-build-listen" type="button" class="'+buttonClass('tonal','large','block')+'" data-no-tap><span aria-hidden="true">🔊</span> Escuchar palabra</button>':'';
     const audioStatus='<p class="word-build-audio-status" role="status"></p>';
     const clue='<button id="word-build-clue-toggle" type="button" class="'+buttonClass('quiet','block')+'" aria-controls="word-build-clue-text" aria-expanded="'+state.clue+'">'+
@@ -135,7 +135,7 @@ export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=fal
       '<div class="word-build-tiles" role="group" aria-label="Piezas para elegir">'+tiles.map((part,i)=>
         '<button type="button" class="'+buttonClass('tile','reading','unbroken')+'" data-word-build-tile="'+i+'" aria-disabled="false">'+esc(part)+'</button>').join('')+'</div>'+
       '<div class="word-build-utilities">'+sound+audioStatus+clue+'</div>';
-    const phrase='<p class="word-build-target">'+esc(word.target)+'</p><p>Toca esa palabra en la frase.</p>'+
+    const phrase='<p class="word-build-target">'+esc(word.target)+'</p>'+
       '<article class="story word-build-phrase" id="word-build-phrase"></article>'+status+
       (sound?'<div class="word-build-utilities">'+sound+audioStatus+'</div>':'');
     const done='<p class="word-build-target">'+esc(word.target)+'</p><p>Siguiente palabra…</p>';

@@ -67,7 +67,7 @@ test('a pinned route starts from chapter one without overwriting a saved checkpo
   const saved={...beginLantern(),node:'river',trail:['start','river']};
   const profile={settings:{maxWords:100},lantern:saved};
   const captured=new Error('captured rendered page');
-  const shell=html=>{assert.match(html,/Capítulo 1 de 5/);assert.match(html,/La noche sin farol/);throw captured;};
+  const shell=html=>{assert.match(html,/aria-current="step"><span class="sr-only">Capítulo 1:/);assert.match(html,/Qué falta en la plaza/);throw captured;};
   assert.throws(()=>playLantern({},shell,()=>{},profile,()=>{},()=>{},
     lanternStory,{route:branchRoutes(lanternStory)[3]}),err=>err===captured);
   assert.equal(profile.lantern,saved);

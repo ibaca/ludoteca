@@ -1,6 +1,6 @@
 # Reto de lectura
 
-**Inicio → Reto de lectura**. Elige entre palabras sueltas y cinco niveles abiertos. Cada ronda toma diez retos distintos y baraja de nuevo los cuatro dibujos. No hay tiempo límite. Acertar muestra el siguiente texto a la vez que salta el brillo temático; no hay diálogo ni botón «Siguiente». La chispa de la mecha es decorativa, no avisa del tiempo que queda, y deja de moverse si se ha pedido reducir movimiento.
+**Inicio → Reto de lectura**. Elige entre palabras sueltas y cinco niveles abiertos. Cada ronda toma diez retos distintos y baraja de nuevo los cuatro dibujos. No hay tiempo límite. Acertar muestra el siguiente texto a la vez que salta el brillo temático; no hay diálogo ni botón «Siguiente». La celebración breve aparece sobre el texto al acertar, no representa tiempo restante y respeta la preferencia de reducir movimiento.
 
 ## Diseñar una frase y cuatro dibujos
 

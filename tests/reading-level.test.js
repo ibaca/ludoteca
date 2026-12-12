@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readingLevelBadge,readingRunMeta} from '../src/reading-level.js';
+import {readingLevelBadge,readingRunHeader} from '../src/reading-level.js';
 import {catalogProgress} from '../src/catalog.js';
 import {gameScreen,screenOnLoad} from '../src/navigation.js';
 import {summarize} from '../src/metrics.js';
 
 test('a passage and a chapter use the same accessible difficulty label',()=>{
-  assert.match(readingRunMeta('Reto 1 de 5',1),/Reto 1 de 5.*Nivel 1/);
-  assert.match(readingRunMeta('Capítulo 2 de 5',2),/Capítulo 2 de 5.*Nivel 2/);
+  assert.match(readingRunHeader('Reto 1 de 5',1),/Reto 1 de 5.*Nivel 1/);
+  assert.match(readingRunHeader('Capítulo 2 de 5',2),/Capítulo 2 de 5.*Nivel 2/);
   assert.equal(readingLevelBadge('2'),'');
 });
 
@@ -30,4 +30,10 @@ test('both elf levels can be resumed separately and still count in family totals
   assert.equal(family.readings,3);
   assert.equal(family.words,45);
   assert.equal(family.hints,1);
+});
+
+test('compact headers reuse the full level badge and escape their content',()=>{
+  const header=readingRunHeader('Mara < Lía',2,{id:'book'});
+  assert.match(header,/id="book".*Mara &lt; Lía.*Nivel 2/);
+  assert.doesNotMatch(header,/>L2</);
 });

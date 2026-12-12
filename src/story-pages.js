@@ -1,4 +1,5 @@
 import {buttonClass,escapeHtml as esc} from './ui.js';
+import {readingRunHeader} from './reading-level.js';
 
 export function storyImage(entry,page,lazy=false) {
   return '<img class="illustrated-art" src="./art/'+esc(entry.id)+'/'+esc(page.image)+'.webp" width="'+(entry.artWidth??510)+
@@ -9,11 +10,9 @@ export function storyPagesBar(title,level,total,index,read,done) {
   const cue=done?'Fin · '+total+' páginas':'Página '+(index+1)+' de '+total;
   const segments=Array.from({length:total},(_,i)=>'<span class="ui-page-segment'+
     (read.includes(i)?' is-read':'')+(!done&&i===index?' is-current':'')+'">'+(i+1)+'</span>').join('');
-  return '<div class="ui-page-heading"><h2 class="ui-focus-target" tabindex="-1" id="illustrated-book" title="'+esc(title)+'">'+esc(title)+
-    '</h2><span class="reading-level-badge" title="Nivel '+level+'"><span aria-hidden="true">L'+level+
-    '</span><span class="sr-only">Nivel '+level+'</span></span></div>'+
+  return readingRunHeader(title,level,{id:'illustrated-book'})+
     '<button class="'+buttonClass('quiet','block')+' ui-page-progress" id="illustrated-pages" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="'+
-    cue+'. Elegir página"><span class="ui-page-progress-row" aria-hidden="true"><span class="ui-page-track">'+segments+'</span><span class="ui-page-chevron">⌄</span></span></button>';
+    cue+'. Elegir página"><span class="ui-page-track" aria-hidden="true">'+segments+'</span></button>';
 }
 
 export function openStoryPages(root,entry,{index,done,read,onPage,onDismiss}) {

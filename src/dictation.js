@@ -73,7 +73,7 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
   const bind=(id,fn)=>find(id)?.addEventListener('click',fn);
   const heading=text=>'<h2 id="dictation-title" class="ui-focus-target" tabindex="-1">'+text+'</h2>';
   function show(content,playing=false,focus='dictation-title') {
-    shell('<section class="panel dictation-panel"><p class="eyebrow">📝 Dictado con lápiz</p>'+content+'</section>',playing?entry.id:null,true);
+    shell('<section class="panel dictation-panel">'+(playing?'':'<p class="eyebrow">📝 Dictado con lápiz</p>')+content+'</section>',playing?entry.id:null,true);
     find(focus)?.focus({preventScroll:true});
   }
   function keep(next) {
@@ -166,13 +166,13 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
     const feedback='<p id="dictation-model" class="story"></p>'+
       '<p>Compara lo que escribiste. Si cambiarías algo, elige un detalle y vuelve a escribir esa parte en el papel.</p>'+
       '<details class="dictation-tip"><summary>💡 Una pista para revisar</summary><p class="reader-hint">'+esc(item.cue)+'</p></details>';
-    const writing='<p>Escucha y escribe en el papel. Puedes escuchar tantas veces como quieras.</p>'+
+    const writing='<p>Usa papel y lápiz. Puedes repetir el audio.</p>'+
       (storyVoice.supported?button('dictation-listen','🔊 Escuchar','tonal','data-no-tap'):'')+
       '<p id="dictation-audio-status" class="word-status" role="status">'+
       (storyVoice.supported?'':'No hay voz en este navegador. Pide a un adulto que te lo lea.')+'</p>'+
       '<details><summary>Para el adulto: leer en voz alta</summary><p>Lee el texto sin enseñar la pantalla. Repite si te lo piden.</p><p id="dictation-adult-model" class="story"></p></details>';
     show('<div class="reading-run-meta"><span class="dictation-run-title">'+esc(pack.title)+' · '+(index+1)+' de '+state.items.length+'</span>'+levelBadge(pack.level)+'</div>'+
-      phaseTrack(['Escucha y escribe','Compara'],review?1:0,'Pasos del dictado')+
+      phaseTrack(['Dictado','Revisión'],review?1:0,'Pasos del dictado')+
       heading(review?'Compara con tu papel':'Escucha y escribe')+(review?feedback:writing)+
       '<div class="row dictation-actions">'+button('dictation-next',review?(index+1===state.items.length?'Terminar el dictado':'Siguiente'):'Ya lo he escrito','primary')+
       (review?button('dictation-retry','Volver al dictado'):'')+'</div>',true);
