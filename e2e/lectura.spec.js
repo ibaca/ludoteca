@@ -144,3 +144,25 @@ test('mapa: leer a turnos respeta el filtro de Familia',async({page})=>{
   await page.locator('#map-bosque-cancion > summary').tap();
   await expect(page.locator('[data-free="bosque-cancion"]')).toBeDisabled();
 });
+
+test('Mara: los diez capítulos tienen arte, guardan progreso y vuelven al mapa',async({page})=>{
+  await page.locator('#bruja-arcoiris').tap();
+  const correct=['Mara','Mara','En la capa','A Ñico','Rojo','Un chillido','Por el baile de Ñico','Volar','Para ver el camino','Hasta los charcos'];
+  for(const [index,answer] of correct.entries()){
+    await expect(page.getByText('Escena '+(index+1)+' de 10',{exact:true})).toBeVisible();
+    await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.complete&&img.naturalWidth>0&&img.naturalWidth===Number(img.getAttribute("width"))&&img.naturalHeight===Number(img.getAttribute("height")))).toBe(true);
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    await reveal(page).tap();
+    if(index===4) {
+      await page.reload();
+      await expect(question(page).getByRole('heading')).toBeFocused();
+    }
+    await question(page).getByRole('button',{name:answer,exact:true}).tap();
+    await dialog(page).getByRole('button',{name:index===9?'Terminar el cuento':'Siguiente escena',exact:true}).tap();
+  }
+  await expect(page.getByRole('heading',{name:'¡Arcoíris para todos!'})).toBeVisible();
+  await page.getByRole('button',{name:'Ver el mapa de historias'}).tap();
+  const book=page.locator('#map-bruja-arcoiris');
+  await expect(book.locator(':scope > summary')).toBeFocused();
+  await expect(book.getByText('Con finales alcanzados')).toBeVisible();
+});

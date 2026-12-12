@@ -59,4 +59,44 @@ export const rainbowStory={
   ]
 };
 
-export const illustratedStories=[rainbowStory,drumStory];
+export const witchStory={
+  id:'bruja-arcoiris',screen:'bruja-arcoiris',kind:'illustrated',level:2,
+  title:'Mara y los arcoíris escondidos',icon:'🦇',saveKey:'witchRainbowStory',
+  description:'Una bruja borra los arcoíris. Su hija payasa y un pequeño murciélago le ayudan a devolverlos.',
+  action:'Leer el cuento',artWidth:640,artHeight:320,
+  endTitle:'¡Arcoíris para todos!',endText:'Has leído los diez capítulos.',
+  chapters:[
+    {id:'lluvia',title:'Ya no llueve',image:'01',alt:'Una niña con traje de payasa y una bruja salen a pasear.',
+      text:'Ya no llueve. Mara es una bruja. Su hija Lía es payasa.',
+      question:'¿Cómo se llama la bruja?',options:['Lía','Mara','Ñico'],correct:1},
+    {id:'risa',title:'Una risa',image:'02',alt:'Mara se vuelve hacia Lía, junto a un charco.',
+      text:'Mara pisa un charco. Lía se ríe. Mara cree que Lía se ríe de ella.',
+      question:'¿Quién cree que se ríen de ella?',options:['Lía','Mara','Las dos'],correct:1},
+    {id:'capa',title:'Un mal rato',image:'03',alt:'Mara agita su capa bajo un cielo cada vez más oscuro.',
+      text:'Mara se enfada. «Ya no quiero colores». Borra los arcoíris y los mete en su capa.',
+      question:'¿Dónde mete Mara los arcoíris?',options:['En la capa','En el río','En la casa'],correct:0},
+    {id:'busqueda',title:'La casa vacía',image:'04',alt:'Mara y Lía miran una pequeña casa en un árbol.',
+      text:'El cielo se queda gris. Su murciélago Ñico no vuelve a casa. Las dos salen a buscarlo.',
+      question:'¿A quién buscan Mara y Lía?',options:['A un sapo','A otra bruja','A Ñico'],correct:2},
+    {id:'puente',title:'Algo brilla',image:'05',artHeight:427,alt:'Lía y Mara se asoman a un puente de piedra.',
+      text:'Lía se para en el puente. Ve un punto rojo junto al río. El punto va de un lado a otro.',
+      question:'¿De qué color es el punto?',options:['Azul','Rojo','Verde'],correct:1},
+    {id:'rocas',title:'Entre las rocas',image:'06',artHeight:427,alt:'Las dos se asoman a unas rocas junto al agua.',
+      text:'Mara oye un chillido entre las rocas. Allí está Ñico. Lleva una nariz roja de payaso.',
+      question:'¿Qué oye Mara?',options:['Una canción','Un golpe','Un chillido'],correct:2},
+    {id:'secreto',title:'Lo que vio Lía',image:'07',artHeight:427,alt:'Lía le cuenta algo a Mara mientras Ñico las mira.',
+      text:'Lía le puso la nariz a Ñico. Él hizo un baile muy raro. Por eso se reía Lía.',
+      question:'¿Por qué se reía Lía?',options:['Por el baile de Ñico','Por el charco','Por el sombrero'],correct:0},
+    {id:'miedo',title:'Al otro lado',image:'08',artHeight:427,alt:'Mara y Lía están en la orilla, frente a Ñico.',
+      text:'Con tanta sombra, Ñico no ve el camino. Le da miedo volar. Mara abre su capa para ayudarlo.',
+      question:'¿Qué le da miedo a Ñico?',options:['Bailar','Volar','Reír'],correct:1},
+    {id:'luz',title:'El camino de luz',image:'09',artHeight:640,alt:'La orilla se llena de luz y de color.',
+      text:'Los colores salen de la capa. Hacen un puente de luz sobre el agua. Ñico ya ve por dónde volar.',
+      question:'¿Para qué le sirve el puente a Ñico?',options:['Para ver el camino','Para dormir','Para guardar su nariz'],correct:0},
+    {id:'todos',title:'Hasta en los charcos',image:'10',artHeight:640,alt:'Mara, Lía y Ñico están juntos bajo un cielo de colores.',
+      text:'Ñico vuela hasta Lía. Los tres se ríen. Mara pinta arcoíris hasta en los charcos.',
+      question:'¿Hasta dónde llegan los arcoíris?',options:['Hasta las cuevas','Hasta los bolsillos','Hasta los charcos'],correct:2}
+  ]
+};
+
+export const illustratedStories=[rainbowStory,drumStory,witchStory];

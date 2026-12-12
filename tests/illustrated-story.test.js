@@ -83,3 +83,24 @@ test('every illustrated story uses the same catalog metadata in routes and readi
   assert.equal(new Set(illustratedStories.map(s=>s.id)).size,illustratedStories.length);
   assert.equal(new Set(illustratedStories.map(s=>s.saveKey)).size,illustratedStories.length);
 });
+
+test('Mara inherits the shared reader and keeps ten easy, independent chapters',()=>{
+  const entry=gameRoute('bruja-arcoiris').game;
+  assert.equal(entry.level,2);
+  assert.equal(entry.chapters.length,10);
+  assert.equal(new Set(entry.chapters.map(c=>c.id)).size,10);
+  assert.equal(new Set(entry.chapters.map(c=>c.image)).size,10);
+  for(const chapter of entry.chapters){
+    const sentences=chapter.text.split(/[.!?]/).filter(t=>t.trim());
+    assert.ok([2,3].includes(sentences.length),chapter.id);
+    assert.ok(sentences.every(t=>countWords(t)<=10),chapter.id);
+    assert.ok(countWords(chapter.text)<=22,chapter.id);
+    assert.ok(chapter.alt&&new Set(chapter.options).size===3&&chapter.options[chapter.correct],chapter.id);
+  }
+  assert.equal(globalReadingModes[entry.id],entry.title);
+  const profile={witchRainbowStory:{version:1,index:9,phase:'correct'},rainbowStory:{version:1,index:4,phase:'reading'}};
+  assert.ok(illustratedActive(entry,profile));
+  planRestart(entry,profile)();
+  assert.equal(profile.witchRainbowStory,undefined);
+  assert.equal(profile.rainbowStory.index,4);
+});

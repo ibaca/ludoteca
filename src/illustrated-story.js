@@ -50,7 +50,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
   function render() {
     const chapter=entry.chapters[state.index];
     const done=state.phase==='done';
-    const image='<img class="illustrated-art" src="./art/'+entry.id+'/'+chapter.image+'.webp" width="'+(entry.artWidth??510)+'" height="'+(entry.artHeight??510)+'" alt="'+escape(chapter.alt)+'">';
+    const image='<img class="illustrated-art" src="./art/'+entry.id+'/'+chapter.image+'.webp" width="'+(entry.artWidth??510)+'" height="'+(chapter.artHeight??entry.artHeight??510)+'" alt="'+escape(chapter.alt)+'">';
     const progress=phaseTrack(entry.chapters.map((_,i)=>String(i+1)),done?-1:state.index,'Escenas');
     if(done){
       shell(wrap(heading(entry.endTitle??'¡Que siga el baile!')+progress+image+
