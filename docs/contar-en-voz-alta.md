@@ -1,0 +1,16 @@
+# Que el cuento suene bien al contarlo
+
+La versión en voz alta es para quien cuenta y para quien escucha. No es una versión infantil con más adjetivos. Cada página añade, cuando hace falta, algo que ayuda a oír la escena: la voz de alguien, una pista, una pausa para que el oyente se adelante o un detalle que vuelve al final.
+
+## Tres recursos de los cuentos clásicos
+
+- **Repetir con un cambio.** En [Los tres cerditos, recopilado por Joseph Jacobs](https://www.gutenberg.org/cache/epub/7439/pg7439-images.html), cada visita del lobo repite una misma fórmula, pero la casa cambia. El oyente reconoce el ritmo y espera un resultado distinto. En Ludoteca, «Un paso, dos pasos» acompaña primero un susto y luego el camino de vuelta en compañía.
+- **Dejar que el diálogo descubra lo raro.** En [Caperucita Roja, de los Grimm](https://en.wikisource.org/wiki/Household_stories_from_the_collection_of_the_Bros_Grimm_%28L_%26_W_Crane%29/Little_Red-cap), la niña pregunta y cada respuesta confirma que algo no encaja. Una pregunta breve de un personaje puede hacer más que una frase del narrador que diga «se sorprendió». En el castillo, la sombrilla en la despensa cumple ese papel.
+- **Devolver un detalle.** En [La princesa y el guisante, de Andersen](https://en.wikisource.org/wiki/Fairy_tales_and_stories_%28Andersen%2C_Tegner%29/The_Princess_and_the_Pea), un objeto pequeño pasa casi inadvertido y vuelve al final con otra importancia. El primer y el último charco de Mara muestran el cambio sin explicarlo. No hace falta acabar con una moraleja.
+
+## Dos pasadas
+
+1. **Como oyente.** ¿Quién habla? ¿Qué quiere hacer? ¿Qué cambia en esta página? Al alternar personajes, nombrar a quien actúa antes de que el oyente tenga que adivinarlo. Si la solución es ingeniosa, preparar antes una pista y dejar que alguien la pruebe. La ilustración la puede reforzar, pero la voz sola tiene que bastar.
+2. **Como narrador.** Buscar respiraciones y golpes de voz. Leer seguido, con cambios de página, y recortar lo que repite la ilustración o explica el final. Añadir solo lo que ayuda a escuchar o anticipar. Dejar las frases de «A turnos» literales; al revisar, comprobar que el turno encaje de forma natural con la frase siguiente.
+
+El criterio es editorial, no una adaptación de los argumentos de los clásicos ni una escala de dificultad. No cambiar las versiones infantiles, la continuidad de las ilustraciones o las reglas del mundo solo para alargar un párrafo.

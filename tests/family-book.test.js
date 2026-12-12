@@ -34,3 +34,22 @@ test('family variants use the original choices and character resolver',()=>{
   assert.match(pages[0].text,/Luna/);
   assert.doesNotMatch(pages[3].text,/aceitunas/);
 });
+
+test('the forest family chapter has continuous prose independent from the game turns',()=>{
+  const entry=adventureCatalog.find(book=>book.id==='bosque-cancion');
+  const pages=familyBookPages(entry);
+  assert.match(pages[0].text,/Ni un grillo. Ni una hoja\./);
+  assert.notEqual(pages[0].text,entry.chapters[0].turns.map(([,text])=>text).join('\n\n'));
+  assert.equal(pages[0].art,'forest-'+entry.chapters[0].scene);
+});
+
+test('each family book with turns cues exactly one literal phrase per page',()=>{
+  for(const entry of adventureCatalog.filter(book=>book.sharedLines)){
+    for(const page of familyBookPages(entry)){
+      const key=entry.id+'/'+page.id;
+      assert.ok(page.sharedLine,key);
+      assert.equal(page.text.split(page.sharedLine).length,2,key);
+      assert.ok(page.text.split(/\n\s*\n/u).some(part=>part.includes(page.sharedLine)),key);
+    }
+  }
+});

@@ -722,3 +722,36 @@ test('cinco series: portadas, lectura familiar y un trasfondo compartido por mun
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test('Castillo: el lector familiar prepara el giro y deja intacta la página infantil',async({page})=>{
+  await openStory(page,'alba-castillo');
+  await page.locator('#illustrated-pages').tap();
+  await dialog(page).getByRole('button',{name:'Página 3',exact:true}).tap();
+  const bar=page.locator('#illustrated-pages');
+  await expect(bar).toHaveAttribute('aria-label',/Página 3 de 6/);
+  const state=()=>page.evaluate(()=>{
+    const {albaCastleStory,events,lastGame}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {albaCastleStory,events,lastGame};
+  });
+  const saved=await state();
+  await bar.tap();
+  await dialog(page).getByRole('button',{name:'Para leer en voz alta',exact:true}).tap();
+  const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+  const prose=reader.getByRole('region',{name:'Texto de la página'});
+  await expect(prose).toContainText('Por la azul, al salón. Por la roja, a por el mantel');
+  await reader.getByRole('button',{name:'A turnos',exact:true}).tap();
+  await expect(prose.locator('mark')).toContainText('La tarta estaba lista.');
+  const next=reader.getByRole('button',{name:'Siguiente',exact:true});
+  await next.tap();
+  await next.tap();
+  await expect(prose).toContainText('¿desde cuándo hay una sombrilla en la despensa?');
+  await next.tap();
+  await expect(prose).toContainText('La harina escapó hacia la azul.');
+  await expect(prose).toContainText('la harina volvió a la roja.');
+  await next.tap();
+  await expect(prose).toContainText('¡y tres!');
+  await expect(prose.locator('mark')).toContainText('Las dos puertas se cerraron.');
+  await reader.getByRole('button',{name:'Volver',exact:true}).tap();
+  await expect(bar).toHaveAttribute('aria-label',/Página 3 de 6/);
+  expect(await state()).toEqual(saved);
+});

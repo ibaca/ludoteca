@@ -4,6 +4,7 @@ Empieza aquí para retomar el proyecto. El [README principal](../README.md) expl
 
 - [Biblioteca de componentes](componentes.md): variantes, estados y reglas antes de crear una vista nueva.
 - [Bases de los cuentos](bases-de-cuentos.md): relato maestro, coherencia entre niveles, lectura en familia y arte.
+- [Contar en voz alta](contar-en-voz-alta.md): ritmo, diálogo y dos pasadas de edición antes de publicar.
 - [Lectura compartida y próximos cuentos](lectura-compartida.md): propuesta de turnos, preguntas opcionales y nuevas historias.
 - [Lectura y experiencia infantil](lectura-y-ux.md): jerarquía, ayudas y accesibilidad.
 - [Diseño de ejercicios de lectura](diseno-lectura.md): pilotos, evidencia, catálogo y plan por fases.

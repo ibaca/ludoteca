@@ -1,4 +1,4 @@
-import {lanternReadAloud, elfReadAloud, pizzaReadAloud} from './family-adventure-text.js';
+import {lanternReadAloud, elfReadAloud, pizzaReadAloud, forestReadAloud} from './family-adventure-text.js';
 import {characterDefaults,characterResolver} from './character-names.js';
 
 const branch={lantern:lanternReadAloud,elves:elfReadAloud,'elves-short':elfReadAloud};
@@ -7,7 +7,7 @@ export const familyBookAvailable=entry=>Boolean(entry&&(entry.readAloud||branch[
 export function familyBookPages(entry,route,cast) {
   if(entry.kind==='illustrated')return entry.chapters.map(scene=>({id:scene.id,scene,text:entry.readAloud[scene.id],sharedLine:entry.sharedLines?.[scene.id]}));
   if(entry.kind==='read-along')return entry.chapters.map(scene=>({id:scene.id,art:'forest-'+scene.scene,
-    text:scene.turns.map(([,narration])=>narration).join('\n\n')}));
+    text:forestReadAloud[scene.id]??scene.turns.map(([,narration])=>narration).join('\n\n')}));
   if(entry.kind==='branch'){
     const resolve=characterResolver(cast,characterDefaults(Object.values(entry.story.nodes)));
     return route.chapters.map(id=>({id,art:entry.family==='elfos'?'elf-'+id:'lantern-'+id,text:resolve(branch[entry.id][id])}));
