@@ -1,6 +1,6 @@
 # Reto de lectura
 
-**Inicio → Reto de lectura**. Elige entre palabras sueltas y cinco niveles abiertos. Cada ronda toma diez retos distintos y baraja de nuevo los cuatro dibujos. No hay tiempo límite. Acertar muestra el siguiente texto a la vez que salta el brillo temático; no hay diálogo ni botón «Siguiente». La celebración breve aparece sobre el texto al acertar, no representa tiempo restante y respeta la preferencia de reducir movimiento.
+**Inicio → Reto de lectura**. Elige entre palabras sueltas y cinco niveles abiertos. Cada ronda toma diez retos distintos y baraja de nuevo los cuatro dibujos. En dos y tres frases se priorizan escenas elegibles que no salieron en la ronda anterior del mismo nivel; si no alcanzan, se completa sin duplicados. Dos frases tiene veinte escenas, suficientes para dos rondas sin solaparse con los filtros de serie. No hay tiempo límite. Acertar muestra el siguiente texto a la vez que salta el brillo temático; no hay diálogo ni botón «Siguiente». La celebración breve aparece sobre el texto al acertar, no representa tiempo restante y respeta la preferencia de reducir movimiento.
 
 ## Diseñar una frase y cuatro dibujos
 

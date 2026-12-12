@@ -393,3 +393,35 @@ test('Mara: alterna acuarela y carboncillo sin alterar la partida',async({page,c
     img.naturalHeight===Number(img.getAttribute('height')))).toBe(true);
   await expect(question(page)).toBeVisible();
 });
+
+test('dos frases: volver a jugar abre diez escenas distintas sin borrar el resultado',async({page})=>{
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-level-4').tap();
+  const playRound=async()=>{
+    await page.locator('#speed-continue').tap();
+    const seen=new Set();
+    for(let i=1;i<=10;i++){
+      await expect(page.getByText('Reto '+i+' de 10',{exact:true})).toBeVisible();
+      const text=(await page.locator('#speed-title').innerText()).trim();
+      expect(text.match(/\./g)).toHaveLength(2);
+      seen.add(text);
+      const choices=page.locator('[data-speed-choice]');
+      await expect(choices).toHaveCount(4);
+      expect(new Set(await choices.evaluateAll(buttons=>buttons.map(btn=>btn.getAttribute('aria-label')))).size).toBe(4);
+      await expect(async()=>{
+        const step=page.getByText('Reto '+i+' de 10',{exact:true});
+        if(await step.isVisible())await choices.and(page.locator('[data-speed-choice="0"]')).tap();
+        await expect(step).toBeHidden({timeout:300});
+      }).toPass({timeout:4000});
+    }
+    await expect(page.getByRole('heading',{name:'¡Ronda completa!'})).toBeVisible();
+    expect(seen.size).toBe(10);
+    return seen;
+  };
+  const first=await playRound();
+  await page.getByRole('button',{name:'Volver a jugar'}).tap();
+  const second=await playRound();
+  expect([...second].filter(text=>first.has(text))).toEqual([]);
+  await page.locator('#speed-history').tap();
+  await expect(page.locator('[data-reading-level="4"] [data-delete-reading]')).toHaveCount(2);
+});

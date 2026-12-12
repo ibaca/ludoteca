@@ -29,7 +29,7 @@ export function resetSpeed(entry,profile,id,run=crypto.randomUUID()){
   const level=entry.levels.find(l=>l.id===id);
   const completed=completedFor(entry,profile,id);
   if(completed)profile.speedResults={...profile.speedResults,[id]:completed};
-  profile.speedRuns={...profile.speedRuns,[id]:startSpeed(level,profile.settings,run)};
+  profile.speedRuns={...profile.speedRuns,[id]:startSpeed(level,profile.settings,run,Math.random,savedFor(entry,profile,id).round)};
   profile.speedLastLevel=id;
   return true;
 }
@@ -74,9 +74,9 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     profile.speedLastLevel=next.level;
   }
   function start(item) {
-    const next=startSpeed(item,profile.settings,crypto.randomUUID());
-    if(!next)return;
     const previous=completedFor(entry,profile,item.id);
+    const next=startSpeed(item,profile.settings,crypto.randomUUID(),Math.random,previous?.round);
+    if(!next)return;
     if(previous)profile.speedResults={...profile.speedResults,[item.id]:previous};
     keep(next);
     save();

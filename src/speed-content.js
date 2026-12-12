@@ -102,7 +102,6 @@ const triples=[
   ['fila-zorro','Van en fila el zorro, el perro y el pato.',['zorro','oso'],['perro','gato'],['pato','rana']],
   ['fila-tortuga','En la fila van la tortuga, el oso y la rana.',['tortuga','conejo'],['oso','mono'],['rana','pato']]
 ].map(row=>triple(row,'orden')));
-// These IDs are recognized only to preserve old results and replace unfinished prompts.
 const scenePrompts=[
   ['rana','la rana','gato','una pera','pera','manzana','una llave','llave','dado'],
   ['pirata','el pirata','robot','una pizza','pizza','pelota','un libro','libro','regalo'],
@@ -118,8 +117,18 @@ const scenePrompts=[
   ['perro','el perro','gato','una caja','caja','silla','un regalo','regalo','libro']
 ];
 const capital=text=>text[0].toUpperCase()+text.slice(1);
-const paragraphs=n=>scenePrompts.map(([actor,subject,alt,a,one,altOne,b,two,altTwo])=>triple([
-  n+'-frases-'+actor,
+const extraTwoSentenceScenes=[
+  ['rana','la rana','tortuga','un globo','globo','regalo','un libro','libro','pizza','-globo'],
+  ['pirata','el pirata','robot','un dado','dado','llave','una flor','flor','fresa','-dado'],
+  ['pato','el pato','conejo','una llave','llave','dado','una fresa','fresa','pera','-llave'],
+  ['oso','el oso','mono','una caja','caja','silla','un plátano','plátano','pera','-caja'],
+  ['unicornio','el unicornio','zorro','un libro','libro','pizza','una pelota','pelota','globo','-libro'],
+  ['gato','el gato','perro','una flor','flor','fresa','un globo','globo','regalo','-flor'],
+  ['robot','el robot','pirata','una pera','pera','manzana','un regalo','regalo','libro','-pera'],
+  ['zorro','el zorro','conejo','una pizza','pizza','pelota','una manzana','manzana','pera','-pizza']
+];
+const paragraphs=n=>(n===2?[...scenePrompts,...extraTwoSentenceScenes]:scenePrompts).map(([actor,subject,alt,a,one,altOne,b,two,altTwo,suffix=''])=>triple([
+  n+'-frases-'+actor+suffix,
   n===2?capital(subject)+' lleva '+a+'. También tiene '+b+'.'
     :'Mira '+(subject.startsWith('el ')?'al '+subject.slice(3):'a '+subject)+'. Tiene '+a+'. También lleva '+b+'.',
   [actor,alt],[one,altOne],[two,altTwo]
@@ -136,8 +145,8 @@ export const speedLevels=[
   {id:'1',title:'Formas y colores',next:'2',goal:5000,blurb:'Fíjate en las dos pistas.',items:shapes},
   {id:'2',title:'Quién, qué y dónde',next:'3',goal:5000,blurb:'Une las dos partes de la frase.',items:scenes},
   {id:'3',title:'Tres pistas',next:'4',goal:5000,blurb:'Encuentra quién lleva las dos cosas o quién va en cada lugar de la fila.',items:triples,retired:retiredThree,edition:'tres-pistas'},
-  {id:'4',title:'Dos frases',blurb:'Junta las pistas de dos frases cortas.',next:'5',goal:10000,items:paragraphs(2)},
-  {id:'5',title:'Tres frases',blurb:'Lee el mini texto para elegir el dibujo.',goal:10000,items:paragraphs(3)},
+  {id:'4',title:'Dos frases',blurb:'Junta las pistas de dos frases cortas.',next:'5',goal:10000,items:paragraphs(2),rotate:true},
+  {id:'5',title:'Tres frases',blurb:'Lee el mini texto para elegir el dibujo.',goal:10000,items:paragraphs(3),rotate:true},
   {id:'palabras',title:'Palabras sueltas',blurb:'Lee una palabra y toca su dibujo.',unit:'palabra',next:'1',items:singleWords,edition:'longitud-equilibrada',
     lengthMix:[{max:4,count:5},{max:5,count:4},{max:Infinity,count:1}]}
 ];

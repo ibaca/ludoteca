@@ -48,11 +48,20 @@ export function speedEdition(level,state) {
   if(level.lengthMix)return state?.format==='equilibrado'?level.edition:state?.format==='filtros'?'filtros':'anterior';
   return hasRetiredTurns(level,state)?'anterior':level.edition??'actual';
 }
-export function startSpeed(level,settings,run,random=Math.random) {
+function rotateRound(items,previousRound,random) {
+  const seen=new Set(previousRound.map(({id})=>id));
+  const fresh=items.filter(item=>!seen.has(item.id));
+  const count=Math.min(fresh.length,speedLength);
+  if(count===speedLength)return pickRound(fresh,random);
+  const repeats=items.filter(item=>seen.has(item.id));
+  return shuffled([...pickRound(fresh,random,count),...pickRound(repeats,random,speedLength-count)],random);
+}
+export function startSpeed(level,settings,run,random=Math.random,previousRound=[]) {
   const items=availableSpeed(level,settings);
   if(items.length<speedLength)return null;
   const balanced=level.lengthMix?pickLengthMix(items,level.lengthMix,random):null;
-  return {version:1,run,level:level.id,...(level.lengthMix?{format:balanced?'equilibrado':'filtros'}:{}),round:(balanced??pickRound(items,random)).map(item=>({
+  const picked=balanced??(level.rotate&&previousRound.length?rotateRound(items,previousRound,random):pickRound(items,random));
+  return {version:1,run,level:level.id,...(level.lengthMix?{format:balanced?'equilibrado':'filtros'}:{}),round:picked.map(item=>({
     id:item.id,order:shuffled([0,1,2,3],random)
   })),results:[],misses:[],carry:0};
 }

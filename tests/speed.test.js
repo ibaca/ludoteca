@@ -8,7 +8,7 @@ import {countWords} from '../src/metrics.js';
 
 test('banks provide short, single sentences and four visually distinct, labelled options',()=>{
   const questions=game.levels.flatMap(level=>level.items);
-  assert.equal(questions.length,104);
+  assert.equal(questions.length,112);
   assert.equal(new Set(questions.map(x=>x.id)).size,questions.length);
   for(const level of game.levels){
     assert.ok(level.items.length>=10);
@@ -186,4 +186,27 @@ test('word rounds repeat the same length mix without removing past or filtered p
   assert.equal(speedEdition(level,filtered),'filtros');
   assert.equal(filtered.round.length,10);
   assert.ok(filtered.round.every(({id})=>filteredLevel.items.some(i=>i.id===id)));
+});
+
+test('two-sentence rounds do not overlap; smaller banks repeat only what is needed',()=>{
+  const level=game.levels.find(x=>x.id==='4');
+  const short=game.levels.find(x=>x.id==='5');
+  const ids=round=>round.round.map(({id})=>id);
+  const seed=n=>()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/2**32);
+  for(let n=1;n<=64;n++){
+    for(const [bank,overlap] of [[level,0],[short,8]]){
+      const first=startSpeed(bank,{},'first',seed(n));
+      const next=startSpeed(bank,{},'next',seed(n+100),first.round);
+      assert.equal(new Set(ids(next)).size,10);
+      assert.equal(ids(next).filter(id=>ids(first).includes(id)).length,overlap);
+      assert.deepEqual(speedState(bank,structuredClone(first)),first);
+    }
+    const settings={avoid:'globo'};
+    const first=startSpeed(level,settings,'filtered',seed(n));
+    const next=startSpeed(level,settings,'next',seed(n+100),first.round);
+    const eligible=level.items.filter(item=>!item.text.includes('globo')).map(item=>item.id);
+    assert.ok(ids(next).every(id=>eligible.includes(id)));
+    assert.equal(new Set(ids(next)).size,10);
+    assert.equal(ids(next).filter(id=>ids(first).includes(id)).length,20-eligible.length);
+  }
 });
