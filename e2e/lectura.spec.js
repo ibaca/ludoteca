@@ -462,3 +462,37 @@ test('Mara: lectura en voz alta conserva el arte y vuelve a la pregunta abierta'
   await expect(prompt).toBeVisible();
   expect(await readingState()).toEqual(initial);
 });
+
+test('trasfondo ilustrado: se abre desde Familias y conserva la lectura en voz alta',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#bruja-arcoiris').tap();
+  const bar=page.locator('#illustrated-pages');
+  await bar.tap();
+  const book=dialog(page);
+  await expect(book.getByRole('heading',{name:'Trasfondo del cuento'})).toHaveCount(0);
+  await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
+  await book.getByRole('button',{name:'Para leer en voz alta'}).tap();
+  const background=book.getByRole('button',{name:'Trasfondo del cuento'});
+  await background.tap();
+  await expect(book.getByRole('heading',{name:'Trasfondo del cuento'})).toBeFocused();
+  await expect(book.getByText('Para familias · Contiene el final.')).toBeVisible();
+  await expect(book.getByRole('heading',{name:'El mundo y sus reglas'})).toBeVisible();
+  await expect(book.getByText(/El chillido, no el reflejo/)).toBeVisible();
+  expect(await book.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await book.getByRole('button',{name:'Volver al cuento'}).tap();
+  await expect(book.getByText('Lectura en voz alta. Sin preguntas ni tiempo.')).toBeVisible();
+  await expect(background).toBeFocused();
+  await book.getByRole('button',{name:'Cerrar'}).tap();
+  await expect(bar).toHaveAttribute('aria-label',/Página 1 de 10/);
+});
+
+test('el mapa da acceso a las fichas también en las aventuras sin lector ilustrado',async({page})=>{
+  await page.locator('#home-map').tap();
+  const group=page.locator('#map-lantern');
+  await group.locator('summary').first().tap();
+  const fiche=group.getByText('Para familias: trasfondo del cuento',{exact:true});
+  await fiche.tap();
+  await expect(group.getByRole('heading',{name:'Guion y giros'})).toBeVisible();
+  await expect(group.getByText(/El molino permite/)).toBeVisible();
+  await expect(page).toHaveURL(/#mapa/);
+});

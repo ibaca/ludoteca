@@ -126,6 +126,11 @@ body[data-world="forest"],.world-forest{--accent:#23694f;--accent-deep:#173e35;-
 .ui-page-book p{white-space:pre-line}
 .ui-page-dialog-heading .ui-button{flex:none}
 .ui-page-note{font:400 1rem/1.45 system-ui,sans-serif}
+.ui-story-background{font:400 1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+.ui-story-background h3{margin-block:1.15rem .35rem;font-size:1.05rem}
+.ui-story-background p,.ui-story-background dl,.ui-story-background ol{margin-block:.35rem}
+.ui-story-background dd{margin-inline-start:.6rem;margin-block-end:.35rem}
+.ui-story-background li+li{margin-block-start:.35rem}
 @media(max-width:360px){
   .ui-reading-heading{gap:.3rem}
   .ui-reading-heading h2{font-size:.82rem;letter-spacing:-.018em}

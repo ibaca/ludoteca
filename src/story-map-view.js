@@ -3,6 +3,8 @@ import {readingSkills} from './learning-catalog.js';
 import {readingLevelBadge,levelLabels,readingLevels} from './reading-level.js';
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {getWorld} from './worlds.js';
+import {storyBackground} from './story-backgrounds.js';
+import {storyBackgroundMarkup} from './story-background-view.js';
 
 const status=(kind,label)=>'<span class="catalog-status status-'+kind+'"><span aria-hidden="true">'+
     ({pending:'○',active:'◐',skipped:'↪',complete:'✓'}[kind])+'</span> '+label+'</span>';
@@ -13,6 +15,7 @@ const list=rows=>'<ul class="catalog-list">'+rows.join('')+'</ul>';
 
 export function storyMapMarkup({entries,readings,recent,open='',name,levelLabel,settings}) {
   const adventures=entries.map(({adventure:a,current,available})=>{
+    const fiche=storyBackground(a);
     const routeCount=a.routes?.filter(r=>recent.routes.has(a.id+'/'+r.id)).length??0;
     const finished=recent.finishes.get(a.id)??0;
     const marker=current?status('active','En curso · capítulo '+(a.story?a.story.nodes[current.node].step+1:current.index+1)+' de '+a.total):
@@ -24,6 +27,7 @@ export function storyMapMarkup({entries,readings,recent,open='',name,levelLabel,
         const plays=recent.routes.get(a.id+'/'+r.id)??0;
         return itemRow(r.label,plays?status('complete','Final alcanzado · '+plays+(plays===1?' vez':' veces')):status('pending','Sin final registrado'),'<button class="'+buttonClass('secondary','compact','nowrap')+'" data-game="'+a.id+'" data-map-route="'+esc(r.id)+'" aria-label="'+(plays?'Repetir ':'Probar ')+esc(r.label)+'"'+(available?'':' disabled')+'>'+(plays?'Repetir':'Probar')+'</button>');
       })):'')+
+      (fiche?'<details><summary>Para familias: trasfondo del cuento</summary>'+storyBackgroundMarkup(fiche)+'</details>':'')+
       '<details><summary>Ver todos los capítulos y su estado</summary>'+list(a.chapters.map(c=>
         itemRow((c.step+1)+'. '+c.title,readingStatus(recent.chapters.get(a.id+'/'+c.id)))
       ))+'</details></details>';
