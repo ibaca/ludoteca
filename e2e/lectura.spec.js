@@ -425,3 +425,40 @@ test('dos frases: volver a jugar abre diez escenas distintas sin borrar el resul
   await page.locator('#speed-history').tap();
   await expect(page.locator('[data-reading-level="4"] [data-delete-reading]')).toHaveCount(2);
 });
+
+test('Mara: lectura en voz alta conserva el arte y vuelve a la pregunta abierta',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#bruja-arcoiris').tap();
+  const bar=page.locator('#illustrated-pages');
+  await bar.tap();
+  await page.getByLabel('Estilo de dibujo').selectOption('carboncillo');
+  await dialog(page).getByRole('button',{name:'Página 5',exact:true}).tap();
+  await expect(page.locator('#illustrated-text')).toContainText('Es el reflejo de su nariz');
+  await reveal(page).tap();
+  const prompt=page.getByRole('heading',{name:'¿De qué color es el punto?'});
+  await expect(prompt).toBeVisible();
+  const readingState=()=>page.evaluate(()=>{
+    const {witchRainbowStory,events}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {witchRainbowStory,events};
+  });
+  const initial=await readingState();
+  await bar.tap();
+  const book=dialog(page);
+  await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
+  await expect(book.getByText('Respuesta: Rojo')).toBeVisible();
+  await book.getByRole('button',{name:'Para leer en voz alta'}).tap();
+  await expect(book.getByText('Lectura en voz alta. Sin preguntas ni tiempo.')).toBeVisible();
+  await expect(book.getByRole('heading',{name:'Mara y los arcoíris escondidos'})).toBeFocused();
+  await expect(book.locator('.ui-page-book section')).toHaveCount(10);
+  const bridge=book.locator('.ui-page-book section').nth(4);
+  await expect(bridge).toContainText('Era el reflejo de su nariz de payasa.');
+  await expect(bridge.locator('img')).toHaveAttribute('src',/carboncillo\/05\.webp$/);
+  await expect(book.getByText('Respuesta:',{exact:false})).toHaveCount(0);
+  expect(await book.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+  await book.getByRole('button',{name:'Ver el texto del juego'}).tap();
+  await expect(book.getByText('Respuesta: Rojo')).toBeVisible();
+  await book.getByRole('button',{name:'Cerrar'}).tap();
+  await expect(bar).toHaveAttribute('aria-label',/Página 5 de 10/);
+  await expect(prompt).toBeVisible();
+  expect(await readingState()).toEqual(initial);
+});

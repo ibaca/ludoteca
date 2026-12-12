@@ -38,18 +38,27 @@ export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,
   const tiles=()=>'<div class="ui-page-grid">'+entry.chapters.map((_,i)=>
     '<button type="button" class="'+buttonClass(!done&&i===index?'primary':'secondary','square')+'" data-story-page="'+i+
     '" aria-label="Página '+(i+1)+(read.includes(i)?', leída':'')+'"'+(!done&&i===index?' aria-current="page"':'')+'>'+(i+1)+'</button>').join('')+'</div>';
-  const fullBook=()=>'<div class="ui-page-book">'+entry.chapters.map((page,i)=>
-    '<section><h3>Página '+(i+1)+'</h3>'+storyImage(entry,page,{lazy:true,style:artStyle})+'<p>'+esc(page.text)+'</p><p><strong>'+
-    esc(page.question)+'</strong><br>Respuesta: '+esc(page.options[page.correct])+'</p></section>').join('')+'</div>';
+  const fullBook=aloud=>'<div class="ui-page-book">'+entry.chapters.map((page,i)=>
+    '<section><h3>Página '+(i+1)+'</h3>'+storyImage(entry,page,{lazy:true,style:artStyle})+
+    '<p>'+esc(aloud?entry.readAloud[page.id]:page.text)+'</p>'+
+    (aloud?'':'<p><strong>'+esc(page.question)+'</strong><br>Respuesta: '+esc(page.options[page.correct])+'</p>')+
+    '</section>').join('')+'</div>';
   const pageFocus=()=>dialog.querySelector('[aria-current="page"]')??dialog.querySelector('[data-story-page]');
-  function draw(review=false) {
+  const familyToggle=(id,label,variant='secondary',...modifiers)=>'<button class="'+
+    buttonClass(variant,'compact',...modifiers)+'" id="'+id+'" type="button">'+label+'</button>';
+  function draw(view='pages') {
+    const review=view!=='pages',aloud=view==='aloud';
     dialog.innerHTML='<div class="ui-page-dialog-heading"><h2 id="story-pages-title" tabindex="-1" class="ui-focus-target">'+
-      (review?esc(entry.title):'Elige una página')+'</h2><button class="'+buttonClass('quiet','compact','nowrap')+'" id="story-pages-close" type="button">Cerrar</button></div>'+
-      (review?'<p class="ui-page-note">Vista para familias. No cambia la partida.</p><button class="'+buttonClass('secondary','compact')+
-        '" id="story-pages-toggle" type="button">Volver a las páginas</button>'+fullBook():
+      (review?esc(entry.title):'Elige una página')+'</h2>'+familyToggle('story-pages-close','Cerrar','quiet','nowrap')+'</div>'+
+      (review?'<p class="ui-page-note">'+(aloud?'Lectura en voz alta. Sin preguntas ni tiempo.':'Vista para familias. No cambia la partida.')+'</p>'+
+        '<div class="row">'+familyToggle('story-pages-toggle','Volver a las páginas')+
+        (entry.readAloud?familyToggle('story-read-aloud',aloud?'Ver el texto del juego':'Para leer en voz alta','primary'):'')+
+        '</div>'+fullBook(aloud):
         tiles()+styles()+'<button class="'+buttonClass('secondary','block')+'" id="story-pages-toggle" type="button">Para familias: ver el cuento entero</button>');
     dialog.querySelector('#story-pages-close').onclick=()=>dialog.close();
-    dialog.querySelector('#story-pages-toggle').onclick=()=>draw(!review);
+    dialog.querySelector('#story-pages-toggle').onclick=()=>draw(review?'pages':'review');
+    const readAloud=dialog.querySelector('#story-read-aloud');
+    if(readAloud)readAloud.onclick=()=>draw(aloud?'review':'aloud');
     dialog.querySelector('#story-art-style')?.addEventListener('change',event=>{
       const next=storyArtStyle(entry,event.target.value)?.id;
       if(next&&next!==artStyle){artStyle=next;onStyle?.(next);}

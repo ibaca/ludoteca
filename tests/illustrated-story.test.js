@@ -130,3 +130,17 @@ test('art styles are descriptor-driven and keep the old path for single-style bo
   assert.equal(storyArtStyle(rainbowStory,'carboncillo'),undefined);
   assert.equal(storyArt(rainbowStory,rainbowStory.chapters[0]).src,'./art/arcoiris/01.webp');
 });
+
+test('the expanded Mara text is tied to the same ten pages and the clues do not contradict the art',()=>{
+  const entry=gameRoute('bruja-arcoiris').game;
+  assert.deepEqual(Object.keys(entry.readAloud),entry.chapters.map(c=>c.id));
+  for(const chapter of entry.chapters)
+    assert.ok(countWords(entry.readAloud[chapter.id])>countWords(chapter.text),chapter.id);
+  const bridge=entry.chapters.find(c=>c.id==='puente');
+  assert.match(bridge.text,/reflejo de su nariz/i);
+  assert.match(entry.readAloud.puente,/reflejo de su nariz de payasa/i);
+  assert.match(entry.readAloud.rocas,/chillido/i);
+  assert.match(entry.readAloud.secreto,/se la colocó otra vez/i);
+  assert.equal(bridge.options[bridge.correct],'Rojo');
+  assert.equal(gameRoute(rainbowStory.screen).game.readAloud,undefined);
+});

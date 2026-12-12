@@ -1,0 +1,13 @@
+// One read-aloud scene per playable page, indexed by its stable narrative ID.
+export const maraReadAloud={
+  lluvia:'Cuando paró de llover, el pueblo olía a piedra mojada. Mara salió con su capa de bruja. Lía, su hija, llevaba su traje de payasa y una nariz roja. En el bolsillo guardaba otra, tan pequeña que le cabía en un dedal. Ñico, su murciélago, las esperaba cerca del camino.',
+  risa:'Mara quiso saltar el último charco. Cayó justo en medio. El agua le entró por las dos botas y, detrás de ella, oyó la risa de Lía. Se le calentaron las orejas. «Se está riendo de mí», pensó. No se dio la vuelta para ver qué estaba mirando su hija.',
+  capa:'Un arcoíris asomó entre los tejados. Mara, que en ese momento no quería que nada pareciera alegre, abrió la capa y lo sacó del cielo de un tirón. Después recogió todos los demás. No los rompió: los dejó apretados en el forro, donde nadie pudiera verlos.',
+  busqueda:'El cielo se volvió gris. A esa hora Ñico siempre regresaba a su casita del árbol, pero la puerta seguía abierta y no se oía ni un aleteo. Lía llamó una vez. Mara llamó otra. Luego bajaron juntas al río, sin saber muy bien qué decirse.',
+  puente:'Desde el puente, Lía vio un puntito rojo temblar en el agua. Se inclinó hacia un lado. El punto fue con ella. Era el reflejo de su nariz de payasa. Lía estaba a punto de levantar la cabeza cuando, por debajo del ruido del río, le pareció oír algo.',
+  rocas:'Mara lo oyó también: un chillido fino, entre dos rocas. Allí estaba Ñico, con las alas bien pegadas al cuerpo. Lía se agachó despacio. Junto a una de sus patas, a salvo del agua, vio la nariz pequeña que le había prestado.',
+  secreto:'Lía recogió la nariz pequeña y se la colocó otra vez. «Antes se la puse y dio tres pasos de un lado y un salto del otro», le contó a Mara. «Eso era lo que me daba risa». Mara miró a su hija. «Yo creía que eran mis botas», dijo. Y se quedó escuchando.',
+  miedo:'Ñico abrió un ala y la cerró enseguida. Desde las rocas no distinguía la orilla. Mara bajó hasta el agua y soltó el broche de la capa. No sabía si con un solo color bastaría, así que abrió los brazos del todo.',
+  luz:'El rojo salió primero, luego los demás. Sobre el río apareció un puente hecho de luz. Ñico no tuvo que pisarlo: le bastó con ver por dónde volar. Movió las alas una vez, luego otra, y cruzó el agua.',
+  todos:'Ñico aterrizó junto a Lía y volvió a hacer su baile: tres pasos de un lado y un salto del otro. Esta vez Mara también se rio. Antes de volver a casa, se agachó ante el charco donde se había mojado las botas. Era pequeño, pero cabía un arcoíris entero.'
+};

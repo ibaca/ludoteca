@@ -3,6 +3,7 @@
 Empieza aquí para retomar el proyecto. El [README principal](../README.md) explica cómo usar e instalar el juego.
 
 - [Biblioteca de componentes](componentes.md): variantes, estados y reglas antes de crear una vista nueva.
+- [Bases de los cuentos](bases-de-cuentos.md): relato maestro, coherencia entre niveles, lectura en familia y arte.
 - [Lectura y experiencia infantil](lectura-y-ux.md): jerarquía, ayudas y accesibilidad.
 - [Diseño de ejercicios de lectura](diseno-lectura.md): pilotos, evidencia, catálogo y plan por fases.
 - [Dictado en papel](dictado.md): escuchar, escribir y revisar con un modelo.

@@ -2,6 +2,8 @@
 
 ## Historias y personajes
 
+Antes de escribir páginas o generar ilustraciones, parte de [la base del cuento](bases-de-cuentos.md). Si es una adaptación, retoma la misma ficha narrativa.
+
 Escribe en castellano, con frases breves, una pregunta con respuesta inequívoca y una pista que indique dónde releer. En una aventura, las decisiones deben cambiar algo comprobable: escena, tarea o final. Los filtros se aplican al texto que se va a mostrar.
 
 Para el nivel 1, usa una o dos frases cortas por texto o capítulo y respuestas que un lector inicial pueda distinguir. Los niveles 2 y 3 pueden añadir frases y vocabulario, sin equiparar el nivel a un curso escolar. Una adaptación de un cuento debe conservar decisiones con consecuencias y tener un ID distinto si se guarda por separado.

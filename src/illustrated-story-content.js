@@ -1,3 +1,5 @@
+import {maraReadAloud} from './mara-read-aloud.js';
+
 export const drumStory={
   id:'tambor-perdido',screen:'tambor-perdido',kind:'illustrated',level:2,
   title:'Rulo y el tambor perdido',icon:'🤖',saveKey:'drumStory',
@@ -65,6 +67,7 @@ export const witchStory={
   description:'Una bruja borra los arcoíris. Su hija payasa y un pequeño murciélago le ayudan a devolverlos.',
   action:'Leer el cuento',artWidth:640,artHeight:427,
   artStyles:[{id:'acuarela',label:'Acuarela de cuaderno'},{id:'carboncillo',label:'Carboncillo expresivo'}],
+  readAloud:maraReadAloud,
   endTitle:'¡Arcoíris para todos!',endText:'Has leído los diez capítulos.',
   chapters:[
     {id:'lluvia',title:'Ya no llueve',image:'01',alt:'Una niña con traje de payasa y una bruja salen a pasear.',
@@ -80,13 +83,13 @@ export const witchStory={
       text:'El cielo se queda gris. Su murciélago Ñico no vuelve a casa. Las dos salen a buscarlo.',
       question:'¿A quién buscan Mara y Lía?',options:['A un sapo','A otra bruja','A Ñico'],correct:2},
     {id:'puente',title:'Algo brilla',image:'05',alt:'Lía y Mara se asoman a un puente de piedra.',
-      text:'Lía se para en el puente. Ve un punto rojo junto al río. El punto va de un lado a otro.',
+      text:'Lía mira el río desde el puente. Ve un punto rojo. Es el reflejo de su nariz.',
       question:'¿De qué color es el punto?',options:['Azul','Rojo','Verde'],correct:1},
     {id:'rocas',title:'Entre las rocas',image:'06',alt:'Las dos se asoman a unas rocas junto al agua.',
-      text:'Mara oye un chillido entre las rocas. Allí está Ñico. Lleva una nariz roja de payaso.',
+      text:'Mara oye un chillido entre las rocas. Allí está Ñico. Lía se agacha para verlo.',
       question:'¿Qué oye Mara?',options:['Una canción','Un golpe','Un chillido'],correct:2},
     {id:'secreto',title:'Lo que vio Lía',image:'07',alt:'Lía le cuenta algo a Mara mientras Ñico las mira.',
-      text:'Lía le puso la nariz a Ñico. Él hizo un baile muy raro. Por eso se reía Lía.',
+      text:'Lía tiene otra nariz roja. Se la puso a Ñico antes. Se reía de su baile.',
       question:'¿Por qué se reía Lía?',options:['Por el baile de Ñico','Por el charco','Por el sombrero'],correct:0},
     {id:'miedo',title:'Al otro lado',image:'08',alt:'Mara y Lía están en la orilla, frente a Ñico.',
       text:'Con tanta sombra, Ñico no ve el camino. Le da miedo volar. Mara abre su capa para ayudarlo.',
