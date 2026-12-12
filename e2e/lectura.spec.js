@@ -18,7 +18,7 @@ test.beforeEach(async({page})=>{
 
 test('cuento ilustrado: pregunta centrada, reintento y avance automático al recargar',async({page})=>{
   await page.locator('#arcoiris').tap();
-  await expect(page.getByRole('heading',{name:'La lluvia',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Alba y el arcoíris perdido'})).toBeVisible();
   const illustration=page.getByRole('img',{name:'Alba y su unicornio miran el arcoíris bajo la lluvia.'});
   await expect(illustration).toBeVisible();
   await expect.poll(()=>illustration.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
@@ -47,7 +47,7 @@ test('cuento ilustrado: pregunta centrada, reintento y avance automático al rec
   await expect(dialog(page).getByRole('button',{name:'Siguiente escena'})).toBeFocused();
   await page.reload();
   await expect(dialog(page).getByRole('heading',{name:'¡Bien hecho!'})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'El charco',exact:true})).toBeVisible({timeout:10_000});
+  await expect(page.getByRole('button',{name:'Página 2 de 8. Elegir página'})).toBeVisible({timeout:10_000});
   await expect(dialog(page)).toBeHidden();
   await expect(reveal(page)).toBeVisible();
 });
@@ -86,8 +86,13 @@ for(const [id,fresh,action] of [
     await expect(card).toHaveText('Continuar');
 
     await card.tap();
-    await page.locator('#game-restart').tap();
-    await dialog(page).getByRole('button',{name:'Empezar de nuevo',exact:true}).tap();
+    if(['arcoiris','tambor-perdido'].includes(id)){
+      await page.locator('#illustrated-pages').tap();
+      await dialog(page).getByRole('button',{name:'Página 1',exact:true}).tap();
+    }else{
+      await page.locator('#game-restart').tap();
+      await dialog(page).getByRole('button',{name:'Empezar de nuevo',exact:true}).tap();
+    }
     await expect(action(page)).toBeVisible();
     await home(page);
     await expect(card).toHaveText(fresh);
@@ -149,7 +154,7 @@ test('Mara: los diez capítulos tienen arte, guardan progreso y vuelven al mapa'
   await page.locator('#bruja-arcoiris').tap();
   const correct=['Mara','Mara','En la capa','A Ñico','Rojo','Un chillido','Por el baile de Ñico','Volar','Para ver el camino','Hasta los charcos'];
   for(const [index,answer] of correct.entries()){
-    await expect(page.getByText('Escena '+(index+1)+' de 10',{exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Página '+(index+1)+' de 10. Elegir página'})).toBeVisible();
     await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.complete&&img.naturalWidth>0&&img.naturalWidth===Number(img.getAttribute("width"))&&img.naturalHeight===Number(img.getAttribute("height")))).toBe(true);
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     await reveal(page).tap();
@@ -165,4 +170,75 @@ test('Mara: los diez capítulos tienen arte, guardan progreso y vuelven al mapa'
   const book=page.locator('#map-bruja-arcoiris');
   await expect(book.locator(':scope > summary')).toBeFocused();
   await expect(book.getByText('Con finales alcanzados')).toBeVisible();
+});
+
+test('Mara: cabecera compacta, selector accesible y lectura familiar sin perder la página',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#bruja-arcoiris').tap();
+  const heading=page.getByRole('heading',{name:'Mara y los arcoíris escondidos'});
+  const progress=page.locator('#illustrated-pages');
+  const current=page.locator('#illustrated-text');
+  await expect(heading).toBeVisible();
+  expect(await heading.evaluate(h=>h.scrollWidth<=h.clientWidth+1&&h.getBoundingClientRect().height<30)).toBe(true);
+  await expect(page.getByText('L2',{exact:true})).toBeVisible();
+  await expect(page.locator('#game-restart')).toHaveCount(0);
+  await expect(page.getByText('Toca una palabra para oírla.',{exact:false})).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Ya no llueve'})).toHaveCount(0);
+  await expect(current.getByRole('button',{name:'Escuchar Mara'})).toBeVisible();
+  await progress.tap();
+  await expect(dialog(page).getByRole('button',{name:'Página 1',exact:true})).toBeFocused();
+  await dialog(page).getByRole('button',{name:'Página 6',exact:true}).tap();
+  await expect(current).toContainText('Mara oye un chillido');
+  await expect(current).toBeFocused();
+  await reveal(page).tap();
+  const savedProgress=()=>page.evaluate(()=>{
+    const {witchRainbowStory,events}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {witchRainbowStory,events};
+  });
+  const beforeReview=await savedProgress();
+  await progress.tap();
+  await dialog(page).getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
+  await expect(dialog(page).getByRole('heading',{name:'Mara y los arcoíris escondidos'})).toBeFocused();
+  await expect(dialog(page).locator('img')).toHaveCount(10);
+  await expect(dialog(page).getByText('Respuesta: Hasta los charcos',{exact:false})).toBeAttached();
+  await dialog(page).getByRole('button',{name:'Volver a las páginas'}).tap();
+  await expect(dialog(page).getByRole('button',{name:'Página 6',exact:true})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(progress).toBeFocused();
+  await expect(question(page)).toBeVisible();
+  expect(await savedProgress()).toEqual(beforeReview);
+  await page.reload();
+  await expect(current).toContainText('Mara oye un chillido');
+  await expect(question(page)).toBeVisible();
+  await progress.tap();
+  await dialog(page).getByRole('button',{name:'Página 1',exact:true}).tap();
+  await expect(reveal(page)).toBeVisible();
+  await expect(current).toContainText('Ya no llueve.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('Mara: ir a la última página no termina el cuento completo',async({page})=>{
+  await page.locator('#bruja-arcoiris').tap();
+  await page.locator('#illustrated-pages').tap();
+  await dialog(page).getByRole('button',{name:'Página 10',exact:true}).tap();
+  await reveal(page).tap();
+  await question(page).getByRole('button',{name:'Hasta los charcos',exact:true}).tap();
+  await dialog(page).getByRole('button',{name:'Terminar el cuento'}).tap();
+  await expect(page.getByRole('heading',{name:'Has llegado a la última página'})).toBeVisible();
+  await page.getByRole('button',{name:'Ver el mapa de historias'}).tap();
+  await expect(page.locator('#map-bruja-arcoiris')).not.toContainText('Con finales alcanzados');
+});
+
+test('Rulo comparte el índice y la vista familiar; Pizza conserva su lector',async({page})=>{
+  await page.locator('#tambor-perdido').tap();
+  await expect(page.getByRole('heading',{name:'Rulo y el tambor perdido'})).toBeVisible();
+  await expect(page.locator('#game-restart')).toHaveCount(0);
+  await page.locator('#illustrated-pages').tap();
+  await dialog(page).getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
+  await expect(dialog(page).locator('img')).toHaveCount(6);
+  await dialog(page).getByRole('button',{name:'Cerrar'}).tap();
+  await home(page);
+  await page.locator('#pizza').tap();
+  await expect(page.locator('#game-restart')).toBeVisible();
+  await expect(page.getByText('Toca una palabra para oírla.',{exact:false})).toBeVisible();
 });

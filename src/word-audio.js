@@ -82,19 +82,21 @@ const reader=createSpeaker(globalThis.speechSynthesis,globalThis.SpeechSynthesis
 export const stopReading=reader.stop;
 export const storyVoice=reader;
 
-export function enableWordAudio(article,text,onHeard,format,privateWords=new Set()) {
+export function enableWordAudio(article,text,onHeard,format,privateWords=new Set(),{showGuide=true}={}) {
   if(!reader.supported){renderReading(article,text,format);return;}
-  const note=document.createElement('p');
-  note.className='word-note';
-  note.textContent='🔊 Toca una palabra para oírla.';
   const status=document.createElement('p');
   status.className='word-status';
   status.setAttribute('role','status');
-  article.before(note);
   article.after(status);
-  if(article.id) {
-    note.id=article.id+'-audio-guide';
-    article.setAttribute('aria-describedby',note.id);
+  if(showGuide){
+    const note=document.createElement('p');
+    note.className='word-note';
+    note.textContent='🔊 Toca una palabra para oírla.';
+    article.before(note);
+    if(article.id){
+      note.id=article.id+'-audio-guide';
+      article.setAttribute('aria-describedby',note.id);
+    }
   }
   const buttons=[];
   renderReading(article,text,format,part=>{

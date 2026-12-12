@@ -1,12 +1,12 @@
 import {practiceEligible} from './catalog.js';
 import {countWords} from './metrics.js';
-import {buttonClass,phaseTrack,escapeHtml as escape} from './ui.js';
-import {readingRunMeta} from './reading-level.js';
+import {buttonClass,escapeHtml as escape} from './ui.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
 import {logReadingTime,visibleReadingClock} from './reading-history.js';
 import {enableWordAudio,stopReading} from './word-audio.js';
 import {effects} from './sounds.js';
 import {answerDialog} from './answer-ui.js';
+import {openStoryPages,storyImage,storyPagesBar} from './story-pages.js';
 
 const fresh=()=>({version:1,index:0,phase:'reading'});
 const button=(id,label,variant='primary')=>'<button type="button" class="'+buttonClass(variant,'large','block')+'" id="'+id+'">'+escape(label)+'</button>';
@@ -15,13 +15,23 @@ export function illustratedState(entry,value) {
   if(value?.version!==1||!Number.isInteger(value.index)||value.index<0||value.index>=entry.chapters.length||
     !['reading','question','correct','done'].includes(value.phase)||
     (value.phase==='done'&&value.index!==entry.chapters.length-1))return fresh();
-  return {version:1,index:value.index,phase:value.phase};
+  const visited=Array.isArray(value.visited)?[...new Set(value.visited.filter(i=>
+    Number.isInteger(i)&&i>=0&&i<entry.chapters.length))]:undefined;
+  return {version:1,index:value.index,phase:value.phase,...(visited?{visited}:{})};
+}
+export const illustratedReadPages=state=>state.visited??Array.from({length:state.index+(state.phase==='done'?1:0)},(_,i)=>i);
+export function illustratedJump(entry,state,index){
+  if(!Number.isInteger(index)||index<0||index>=entry.chapters.length||
+    (index===state.index&&state.phase==='reading'))return state;
+  return {...state,index,phase:'reading',visited:illustratedReadPages(state)};
 }
 export function illustratedAdvance(entry,state,action,answer) {
   if(action==='reveal'&&state.phase==='reading')return {...state,phase:'question'};
   if(action==='answer'&&state.phase==='question'&&answer===entry.chapters[state.index].correct)return {...state,phase:'correct'};
-  if(action==='next'&&state.phase==='correct')return state.index===entry.chapters.length-1?{...state,phase:'done'}:
-    {...state,index:state.index+1,phase:'reading'};
+  if(action==='next'&&state.phase==='correct'){
+    const next=state.visited?{...state,visited:[...new Set([...state.visited,state.index])]}:state;
+    return state.index===entry.chapters.length-1?{...next,phase:'done'}:{...next,index:state.index+1,phase:'reading'};
+  }
   return state;
 }
 export function illustratedActive(entry,profile){
@@ -30,7 +40,7 @@ export function illustratedActive(entry,profile){
   return state.phase!=='done'&&(state.index>0||state.phase!=='reading')&&illustratedAvailable(entry,profile);
 }
 
-export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reopen=false}={}) {
+export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reopen=false,pausePlay=()=>{}}={}) {
   const saved=profile[entry.saveKey];
   let state=illustratedState(entry,saved);
   const find=id=>root.querySelector('#'+id);
@@ -47,27 +57,47 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
   function keep(next){state=next;profile[entry.saveKey]=next;}
   keep(state);save();
 
-  function render() {
+  function render(jumped=false) {
     const chapter=entry.chapters[state.index];
     const done=state.phase==='done';
-    const image='<img class="illustrated-art" src="./art/'+entry.id+'/'+chapter.image+'.webp" width="'+(entry.artWidth??510)+'" height="'+(chapter.artHeight??entry.artHeight??510)+'" alt="'+escape(chapter.alt)+'">';
-    const progress=phaseTrack(entry.chapters.map((_,i)=>String(i+1)),done?-1:state.index,'Escenas');
+    const image=storyImage(entry,chapter);
+    const read=illustratedReadPages(state);
+    const progress=storyPagesBar(entry.title,entry.level,entry.chapters.length,state.index,read,done);
+    let timer,releaseDialog,releasePages,assisted=false,pagesOpen=false;
+    const lifecycle={showRestart:false,onLeave:()=>{timer?.cancel();releaseDialog?.();releasePages?.();}};
+    function bindPages(){
+      bind('illustrated-pages',()=>{
+        if(pagesOpen)return;
+        pagesOpen=true;stopReading();timer?.pause();
+        if(!done)pausePlay(true);
+        releasePages=openStoryPages(root,entry,{index:state.index,done,read,onDismiss:resumeAfterPages,onPage:index=>{
+          const next=illustratedJump(entry,state,index);
+          if(next===state){resumeAfterPages();focus('illustrated-pages');return;}
+          keep(next);save();render(true);window.scrollTo(0,0);
+        }});
+        function resumeAfterPages(){
+          pagesOpen=false;
+          if(!done){timer?.resume();pausePlay(false);}
+        }
+      });
+    }
     if(done){
-      shell(wrap(heading(entry.endTitle??'¡Que siga el baile!')+progress+image+
-        '<p>'+escape(entry.endText??('Has leído las '+entry.chapters.length+' escenas. ¡Un paso, dos pasos!'))+'</p>'+
-        button('illustrated-map','Ver el mapa de historias')),null,true);
-      focus('illustrated-title');bind('illustrated-map',map);return;
+      const full=read.length===entry.chapters.length;
+      const title=full?(entry.endTitle??'¡Que siga el baile!'):'Has llegado a la última página';
+      const text=full?(entry.endText??('Has leído las '+entry.chapters.length+' escenas. ¡Un paso, dos pasos!')):
+        'Toca la barra para volver a las páginas que te faltan.';
+      shell(wrap(progress+heading(title)+image+
+        '<p>'+escape(text)+'</p>'+button('illustrated-map','Ver el mapa de historias')),null,true,lifecycle);
+      focus('illustrated-title');bind('illustrated-map',map);bindPages();return;
     }
     const last=state.index===entry.chapters.length-1;
     const quiz=questionGateMarkup({question:chapter.question,answers:chapter.options,headingId:'illustrated-question',
       after:'<p id="illustrated-feedback" class="word-status" role="status"></p>'});
-    let timer,releaseDialog,assisted=false;
-    shell(wrap('<p class="eyebrow">'+escape(entry.title)+'</p>'+
-      readingRunMeta('<span>Escena '+(state.index+1)+' de '+entry.chapters.length+'</span>',entry.level)+
-      progress+heading(chapter.title)+image+'<article class="story" id="illustrated-text"></article>'+
-      quiz),entry.id,true,{onLeave:()=>{timer?.cancel();releaseDialog?.();}});
+    const text='<article class="story ui-focus-target" tabindex="-1" aria-label="Página '+(state.index+1)+' de '+entry.chapters.length+'" id="illustrated-text"></article>';
+    shell(wrap(progress+image+text+quiz),entry.id,true,lifecycle);
+    bindPages();
     const story=find('illustrated-text');
-    enableWordAudio(story,chapter.text,()=>{assisted=true;},profile.reading);
+    enableWordAudio(story,chapter.text,()=>{assisted=true;},profile.reading,undefined,{showGuide:false});
     const gate=bindQuestionGate(root,{revealed:state.phase!=='reading',onChange:open=>{
       if(!open||state.phase!=='reading')return;
       keep(illustratedAdvance(entry,state,'reveal'));
@@ -96,19 +126,23 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,reop
       if(state.phase!=='correct')return;
       keep(illustratedAdvance(entry,state,'next'));
       log(entry.id+'.chapter',{chapter:chapter.id,words:countWords(chapter.text)});
-      if(state.phase==='done')log(entry.id+'.completed');
+      if(state.phase==='done'&&illustratedReadPages(state).length===entry.chapters.length)log(entry.id+'.completed');
       render();window.scrollTo(0,0);
     }
     if(state.phase==='reading'){
       // Begin after decoding or failure so image loading is not mistaken for reading time.
       const art=root.querySelector('.illustrated-art');
-      const start=()=>{if(story.isConnected&&state.phase==='reading'&&!timer)timer=visibleReadingClock(root.ownerDocument);};
+      const start=()=>{
+        if(!story.isConnected||state.phase!=='reading'||timer)return;
+        timer=visibleReadingClock(root.ownerDocument);
+        if(pagesOpen)timer.pause();
+      };
       if(art.complete)start();
       else{art.addEventListener('load',start,{once:true});art.addEventListener('error',start,{once:true});}
     }
     if(state.phase==='correct')success(true);
     else if(state.phase==='question')gate.showQuestion();
-    else focus('illustrated-title');
+    else focus(jumped?'illustrated-text':'illustrated-book');
   }
   render();
 }

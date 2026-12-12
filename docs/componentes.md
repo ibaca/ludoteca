@@ -43,3 +43,9 @@ La navegación compartida muestra **Empezar de nuevo** dentro de la partida. El 
 ## Mapa de historias
 
 `story-map-view.js` dibuja el mapa a partir del catálogo y el progreso que recibe. Reutiliza una fila para rutas, capítulos y lecturas cortas. El controlador conserva los destinos, el foco al volver y los datos guardados; la vista no inicia partidas ni escribe en el perfil. En las plantillas, usa `escapeHtml` de `ui.js` para interpolar texto o atributos entre comillas, no una copia local.
+
+## Lector compacto de cuentos ilustrados
+
+Alba, Rulo y Mara usan el mismo lector: una fila con título y nivel, una barra pulsable de páginas y la lectura sin subtítulo de escena ni recordatorio visual de voz. Las palabras siguen siendo controles de audio. El selector usa un diálogo nativo y la vista familiar muestra texto, arte y respuestas sin modificar la partida. Ni la revisión ni el selector cuentan en el tiempo de juego o de lectura. Saltar páginas no las marca como leídas: el final completo requiere responder en todas.
+
+Al extender la limpieza, conserva los títulos que sean instrucciones, decisiones o cambios de turno. No conviertas una aventura ramificada en un índice lineal ni quites los controles de pausa durante un reto con reloj. Comprueba en móvil los estados de inicio, progreso, error y final antes de cambiar otro tipo de juego.

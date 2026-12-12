@@ -59,14 +59,14 @@ export function nextReadingLevel(profile,level) {
 // Start on display, stop on the explicit response. Abandoned/reloaded views do not
 // become samples. No text, audio, or personal identifiers are included.
 export function visibleReadingClock(doc,now=()=>performance.now()){
-  let start=doc.hidden?null:now(),total=0,stopped=false;
+  let start=doc.hidden?null:now(),total=0,stopped=false,paused=false;
   const controller=new AbortController();
   const flush=()=>{if(start!==null)total+=Math.max(0,now()-start);start=null;};
-  doc.addEventListener('visibilitychange',()=>{
-    flush();
-    if(!doc.hidden)start=now();
-  },{signal:controller.signal});
+  const resume=()=>{if(!doc.hidden&&!paused&&!stopped&&start===null)start=now();};
+  doc.addEventListener('visibilitychange',()=>{flush();resume();},{signal:controller.signal});
   return {
+    pause(){if(!stopped){flush();paused=true;}},
+    resume(){paused=false;resume();},
     cancel(){stopped=true;controller.abort();},
     finish(){
       if(stopped)return null;

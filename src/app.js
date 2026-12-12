@@ -43,7 +43,7 @@ const formats={
     render:(_entry,options)=>playPizza(root,shell,home,db.settings,log,db.reading,db.cast,{...options,profile:db,save})
   },
   illustrated:{active:illustratedActive,allowed:illustratedAvailable,
-    render:(entry,options)=>playIllustratedStory(root,shell,db,save,log,entry,options)},
+    render:(entry,options)=>playIllustratedStory(root,shell,db,save,log,entry,{...options,pausePlay:paused=>clock.change(db,paused?null:entry.id)})},
   'read-along':{active:hasReadAlongToResume,allowed:(entry,profile)=>readAlongAvailable(entry,profile.settings),
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen,log})},
@@ -150,7 +150,7 @@ function restartReading(kind=db.lastReading){
   const owner=db,from=screen;
   confirmRestart(root,()=>{if(db===owner&&screen===from)startPractice(kind==='single'?saved.reading:undefined,true);});
 }
-function shell(html,mode=null,reader=Boolean(mode),{onLeave,onSuspend}={}) {
+function shell(html,mode=null,reader=Boolean(mode),{onLeave,onSuspend,showRestart=true}={}) {
   disposeView();
   disposeScreen=onLeave;
   suspendScreen=onSuspend;
@@ -165,7 +165,7 @@ function shell(html,mode=null,reader=Boolean(mode),{onLeave,onSuspend}={}) {
   const wordmark='<span aria-hidden="true">✦</span> Ludoteca';
   const route=gameRoute(screen);
   const back=route?.page?.back;
-  const restartable=reader&&db&&(screen==='lectura'?Boolean(readCheckpoint(db.lastReading)):
+  const restartable=showRestart&&reader&&db&&(screen==='lectura'?Boolean(readCheckpoint(db.lastReading)):
     route?.page?.restart!==false&&Boolean(planRestart(route?.game,db,route?restartRoute(route.game,route):{})));
   const localNav=back||restartable?'<nav class="game-local-nav" aria-label="Dentro del juego">'+
     (back?'<button class="'+buttonClass('quiet','compact')+'" id="game-local-back" type="button"><span aria-hidden="true">‹</span> '+esc(back.label)+'</button>':'')+

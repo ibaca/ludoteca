@@ -114,3 +114,20 @@ test('dynamic reading joins the normalized chart before finishing without duplic
   assert.match(invalid,/Sin tiempo válido para el ritmo/);
   assert.doesNotMatch(invalid,/<circle/);
 });
+
+test('an open dialogue suspends reading across visibility changes',()=>{
+  let t=0;
+  const doc=new EventTarget();
+  doc.hidden=false;
+  const timer=visibleReadingClock(doc,()=>t);
+  t=125;
+  timer.pause();
+  t=250;
+  doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));
+  t=500;
+  doc.hidden=false;doc.dispatchEvent(new Event('visibilitychange'));
+  t=900;
+  timer.resume();
+  t=1100;
+  assert.equal(timer.finish(),325);
+});

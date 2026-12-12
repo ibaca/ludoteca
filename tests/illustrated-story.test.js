@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {countWords,dayKey} from '../src/metrics.js';
 import {drumStory,rainbowStory,illustratedStories} from '../src/illustrated-story-content.js';
-import {illustratedState,illustratedAdvance,illustratedActive,illustratedAvailable} from '../src/illustrated-story.js';
+import {illustratedState,illustratedAdvance,illustratedActive,illustratedAvailable,illustratedJump,illustratedReadPages} from '../src/illustrated-story.js';
 import {gameRoute} from '../src/navigation.js';
 import {planRestart} from '../src/session-restart.js';
 import {globalReadingDays,globalReadingSamples,globalReadingModes} from '../src/global-reading.js';
@@ -103,4 +103,20 @@ test('Mara inherits the shared reader and keeps ten easy, independent chapters',
   planRestart(entry,profile)();
   assert.equal(profile.witchRainbowStory,undefined);
   assert.equal(profile.rainbowStory.index,4);
+});
+
+test('jumping can revisit a page but never credits unread pages or destroys earned ones',()=>{
+  const entry=gameRoute('bruja-arcoiris').game;
+  const legacy=illustratedState(entry,{version:1,index:2,phase:'question'});
+  assert.deepEqual(illustratedReadPages(legacy),[0,1]);
+  assert.equal(illustratedJump(entry,legacy,2).phase,'reading');
+  assert.equal(illustratedJump(entry,legacy,-1),legacy);
+  const last=illustratedJump(entry,legacy,9);
+  assert.deepEqual(illustratedReadPages(illustratedState(entry,last)),[0,1]);
+  const done=illustratedAdvance(entry,{...last,phase:'correct'},'next');
+  assert.equal(done.phase,'done');
+  assert.deepEqual(illustratedReadPages(done),[0,1,9]);
+  const again=illustratedJump(entry,done,0);
+  assert.equal(again.phase,'reading');
+  assert.deepEqual(illustratedReadPages(again),[0,1,9]);
 });
