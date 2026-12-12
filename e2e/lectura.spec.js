@@ -605,3 +605,38 @@ test('Isla: se puede pasar antes o después de abrir la pregunta sin puntuarla',
   expect(finished.islandStory.skipped).toEqual([0,1,3,4,5,6,7]);
   expect(finished.events.map(e=>e.type)).toEqual(['reading.timed','isla-huellas.chapter','isla-huellas.completed']);
 });
+
+test('Lector panorámico: imagen completa y texto al lado, sin tapar la página al girar',async({page})=>{
+  await shelf(page);
+  await page.locator('#isla-huellas-adult').tap();
+  const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+  await reader.getByRole('button',{name:'A turnos',exact:true}).tap();
+  await reader.getByRole('button',{name:'Siguiente'}).tap();
+  await expect(reader.getByText('Página 2 de 8')).toBeVisible();
+  const geometry=()=>reader.evaluate(el=>{
+    const rect=selector=>el.querySelector(selector).getBoundingClientRect().toJSON();
+    const picture=rect('.family-book-picture'),caption=rect('.family-book-caption');
+    const nav=rect('.family-book-nav');
+    const img=el.querySelector('.family-book-picture img');
+    return {picture,caption,nav,fit:getComputedStyle(img).objectFit,
+      horizontalOverflow:document.documentElement.scrollWidth>innerWidth+1,height:innerHeight};
+  });
+  const portrait=await geometry();
+  expect(portrait.picture.top).toBeLessThan(portrait.caption.top);
+  expect(portrait.caption.left).toBeLessThan(portrait.picture.right);
+  for(const size of [{width:800,height:360},{width:1024,height:768}]){
+    await page.setViewportSize(size);
+    const wide=await geometry();
+    expect(wide.picture.right).toBeLessThan(wide.caption.left);
+    expect(wide.nav.top).toBeGreaterThanOrEqual(wide.caption.bottom-1);
+    expect(wide.nav.bottom).toBeLessThanOrEqual(wide.height+1);
+    expect(wide.horizontalOverflow).toBe(false);
+    expect(wide.fit).toBe('contain');
+    await expect(reader.getByText('Página 2 de 8')).toBeVisible();
+    await expect(reader.locator('mark')).toContainText('¡Una huella más!');
+    await expect.poll(()=>reader.locator('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.setViewportSize({width:320,height:680});
+  await expect(reader.getByText('Página 2 de 8')).toBeVisible();
+  await expect(reader.locator('mark')).toContainText('¡Una huella más!');
+});

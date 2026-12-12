@@ -47,12 +47,12 @@ export function openFamilyBook(root,shell,entry,profile,{close,preferredRoute}) 
     const page=pages[index];
     const last=index===pages.length-1;
     const art=page.scene?storyImage(entry,page.scene,{style}):familyBookArt(page.art);
-    frame.innerHTML='<header class="family-book-bar"><p>Para leer en voz alta</p>'+control('family-book-close','Volver','quiet')+
+    frame.innerHTML='<div class="family-book-top"><header class="family-book-bar"><p>Para leer en voz alta</p>'+control('family-book-close','Volver','quiet')+
       '<h2 id="family-book-heading" tabindex="-1" aria-describedby="family-book-page">'+bookLabel+'</h2></header>'+
       (routes.length>1||entry.artStyles?.length>1||entry.sharedLines?'<div class="family-book-options">'+routeSelector()+styleSelector()+shareToggle()+'</div>':'')+
       (shared?'<p class="family-book-shared-note">Leed juntos la frase marcada o repartíos las voces.</p>':'')+
-      '<article class="family-book-spread" aria-labelledby="family-book-heading"><div class="family-book-picture">'+art+'</div>'+
-      '<div class="family-book-caption"><p id="family-book-page" class="family-book-page" aria-live="polite">Página '+(index+1)+' de '+pages.length+'</p>'+
+      '</div><article class="family-book-spread" aria-labelledby="family-book-heading"><div class="family-book-picture">'+art+'</div>'+
+      '<div class="family-book-caption" role="region" aria-label="Texto de la página" tabindex="0"><p id="family-book-page" class="family-book-page" aria-live="polite">Página '+(index+1)+' de '+pages.length+'</p>'+
       familyBookCaption(page.text,shared?page.sharedLine:null)+'</div></article>';
     previous.disabled=index===0;
     next.textContent=last?'Terminar':'Siguiente';

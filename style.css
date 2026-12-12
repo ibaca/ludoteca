@@ -505,3 +505,53 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .family-book-options #family-book-shared[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
 .illustrated-story #illustrated-skip{display:block;margin:.45rem auto .65rem}
 .family-book-shared-note{margin:.25rem 0 .65rem;font:600 .85rem/1.35 system-ui;color:var(--accent-deep)}
+
+/* Wide family reading is an open spread, with a separate footer instead of an overlay. */
+@media(orientation:landscape) and (min-width:620px) and (min-height:270px){
+  #app:has(.family-book){
+    --book-inset:clamp(.42rem,1.5vw,.9rem);
+    max-inline-size:76rem;
+    padding:var(--book-inset);
+  }
+  #app:has(.family-book)>.game-toolbar{display:none}
+  .family-book{
+    max-inline-size:none;margin:0;
+    block-size:calc(100dvh - 2 * var(--book-inset));
+    display:grid;grid-template-rows:minmax(0,1fr) auto;gap:.45rem;
+  }
+  .family-book-frame{min-block-size:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:.55rem}
+  .family-book-top{min-inline-size:0;display:flex;flex-wrap:wrap;gap:.12rem .75rem;align-items:center}
+  .family-book-bar{flex:1 1 270px;min-inline-size:0;margin:0;align-items:center}
+  .family-book-bar p{font-size:.64rem;letter-spacing:.045em}
+  .family-book-bar h2{grid-column:1;font-size:clamp(1.05rem,2.4vw,1.75rem);text-wrap:initial}
+  .family-book-bar #family-book-close{grid-row:1/3;grid-column:2}
+  .family-book-options{margin:0;min-inline-size:0;gap:.3rem}
+  .family-book-options label{font-size:.78rem}
+  .family-book-shared-note{flex-basis:100%;margin:0;font-size:.73rem}
+  .family-book-spread{
+    min-block-size:0;min-inline-size:0;display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(.5rem,1.4vw,1.15rem);
+  }
+  .family-book-spread .family-book-picture{
+    min-block-size:0;display:grid;place-items:center;
+    background:#fff9ef;border-radius:.9rem;border:1px solid #e6d9c6;
+  }
+  .family-book-spread .family-book-picture img,.family-book-spread .family-book-picture svg{
+    inline-size:100%;block-size:100%;max-block-size:100%;background:transparent;
+    min-block-size:0;object-fit:contain;object-position:center;
+  }
+  .family-book-spread .family-book-caption{
+    position:static;max-inline-size:none;inline-size:auto;min-block-size:0;margin:0;
+    overflow:auto;overscroll-behavior:contain;
+    border-radius:.6rem 1rem 1rem .6rem;box-shadow:0 3px 12px #44392714;
+    padding:clamp(.65rem,1.9vw,1.6rem);
+    font-size:clamp(1rem,2.15vw,1.56rem);line-height:1.44;
+  }
+  .family-book-nav{
+    position:static;z-index:auto;background:none;
+    padding:0 0 env(safe-area-inset-bottom);
+  }
+}
+@media(orientation:landscape) and (min-width:620px) and (min-height:540px){
+  .family-book-spread .family-book-caption{align-content:safe center}
+}

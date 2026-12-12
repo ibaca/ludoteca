@@ -58,3 +58,7 @@
 ## Cuentos en Inicio
 
 Inicio ofrece una entrada a **Cuentos**, con un único atajo a una historia en curso cuando lo hay. Los cuentos y aventuras viven en una galería de portadas; «Historias de mi mundo» sigue con los juegos porque es una práctica de textos cortos. La portada lleva a la partida infantil, «En voz alta» al lector familiar sin medir el tiempo, y el Mapa conserva el catálogo detallado y sus rutas. Las variantes de una misma obra comparten portada y ficha narrativa.
+
+### Lector familiar panorámico
+
+En horizontal, cuando hay espacio suficiente, el lector se abre en dos páginas: ilustración completa a la izquierda y texto con fondo liso a la derecha. Solo el texto se desplaza si no cabe; el pie de navegación no lo tapa. En vertical o en ventanas demasiado pequeñas se usa la pila de ilustración y texto. El cambio de orientación no altera la página, el dibujo elegido ni el modo a turnos.
