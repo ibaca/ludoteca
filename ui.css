@@ -127,7 +127,11 @@ body[data-world="forest"],.world-forest{--accent:#23694f;--accent-deep:#173e35;-
 .ui-page-dialog-heading .ui-button{flex:none}
 .ui-page-note{font:400 1rem/1.45 system-ui,sans-serif}
 .ui-story-background{font:400 1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
-.ui-story-background h3{margin-block:1.15rem .35rem;font-size:1.05rem}
+.ui-story-background-group{border-block-start:1px solid var(--line);margin-block-start:.8rem;padding-block-start:.65rem}
+.ui-story-background-group h3{margin:0 0 .25rem;font-size:1.18rem}
+.ui-story-background-group h4{margin-block:.95rem .3rem;font-size:1.02rem}
+.ui-story-background-series-title{font-weight:700}
+.ui-story-background-group details{margin-block:.55rem .25rem}
 .ui-story-background p,.ui-story-background dl,.ui-story-background ol{margin-block:.35rem}
 .ui-story-background dd{margin-inline-start:.6rem;margin-block-end:.35rem}
 .ui-story-background li+li{margin-block-start:.35rem}

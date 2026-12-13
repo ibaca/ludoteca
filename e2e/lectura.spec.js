@@ -513,10 +513,13 @@ test('Mara: los tres cuentos muestran la lámina en el trasfondo y permiten ampl
     const book=dialog(page);
     await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
     await book.getByRole('button',{name:'Trasfondo del cuento'}).tap();
-    const sheet=book.getByRole('img',{name:imgName});
+    const series=book.getByRole('region',{name:'La serie',exact:true});
+    const episode=book.getByRole('region',{name:'Este cuento',exact:true});
+    const sheet=series.getByRole('img',{name:imgName});
     await expect(sheet).toBeVisible();
     await expect.poll(()=>sheet.evaluate(img=>img.complete&&img.naturalWidth===1536)).toBe(true);
-    await expect(book.getByRole('heading',{name:'La magia de Mara y Lía',exact:true})).not.toBeVisible();
+    await expect(series.getByRole('heading',{name:'Personajes de la serie'})).not.toBeVisible();
+    await expect(episode.getByRole('img',{name:imgName})).toHaveCount(0);
     if(id==='bruja-arcoiris'){
       const asset='./art/referencias/mara-lia-nico-coleta.webp';
       await expect.poll(()=>page.evaluate(async asset=>Boolean(await caches.match(asset)),asset)).toBe(true);
@@ -750,11 +753,15 @@ test('cinco series: portadas, lectura familiar y un trasfondo compartido por mun
       const book=dialog(page);
       await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
       await book.getByRole('button',{name:'Trasfondo del cuento'}).tap();
-      const world=book.locator('.ui-story-background > details');
+      const series=book.getByRole('region',{name:'La serie',exact:true});
+      const episode=book.getByRole('region',{name:'Este cuento',exact:true});
+      const world=series.locator('details');
+      await expect(series.getByText(name,{exact:true})).toBeVisible();
+      await expect(episode.getByRole('heading',{name:'Guion y giros'})).toBeVisible();
       await expect(world.locator('summary')).toBeVisible();
-      await expect(world.locator('h3').first()).not.toBeVisible();
+      await expect(world.getByRole('heading',{name:'Personajes de la serie'})).not.toBeVisible();
       await world.locator('summary').tap();
-      await expect(world.getByRole('heading',{name,exact:true})).toBeVisible();
+      await expect(world.getByRole('heading',{name:'Personajes de la serie'})).toBeVisible();
       const text=await world.locator(':scope > p').first().textContent();
       if(premise)expect(text).toBe(premise);
       premise=text;

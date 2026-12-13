@@ -47,3 +47,20 @@ test('all three Mara books share one model sheet, outside the collapsed world',(
   for(const entry of adventureCatalog.filter(entry=>entry.series!=='mara'))
     assert.doesNotMatch(storyBackgroundMarkup(storyBackground(entry),entry.series),/ui-story-reference/);
 });
+
+test('series background and episode context are separate, without inventing a world for Classics',()=>{
+  const render=id=>{
+    const entry=adventureCatalog.find(entry=>entry.id===id);
+    return storyBackgroundMarkup(storyBackground(entry),entry.series);
+  };
+  const shared=markup=>markup.slice(0,markup.indexOf('aria-label="Este cuento"'));
+  const mara=render('bruja-arcoiris');
+  assert.equal(shared(mara),shared(render('mara-capa')));
+  assert.equal(shared(mara),shared(render('mara-eco')));
+  assert.match(shared(mara),/Personajes de la serie/);
+  assert.doesNotMatch(shared(mara),/Guion y giros|Qué hacen los personajes aquí/);
+  assert.match(mara,/aria-label="Este cuento".*Qué hacen los personajes aquí.*Guion y giros/);
+  assert.match(shared(render('caperucita')),/Estilo compartido/);
+  assert.doesNotMatch(shared(render('caperucita')),/Personajes de la serie/);
+  assert.doesNotMatch(render('pizza'),/aria-label="La serie"/);
+});

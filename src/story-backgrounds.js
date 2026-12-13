@@ -22,11 +22,11 @@ export const storyBackgrounds={
   'bruja-arcoiris':{
     depth:'Al principio del paseo hay dos escenas a la vez en la misma calle: Mara siente el agua entrar en las botas y Lía mira a Ñico. Mara oye la risa, pero no ve a qué está mirando su hija. De ahí sale una regla para contar el cuento: no mostrar qué mira Lía hasta que ella lo cuente. La broma de sacar la lengua se repite después de que Ñico cruza el río: Mara ve esta vez lo mismo que Lía y entiende su risa.\n\nLa capa puede esconder lo que Mara no quiere ver, pero no puede deshacer ni el chapuzón ni el susto de Ñico. Cuando Mara le dice a Ñico «No quería dejarte a oscuras», reconoce lo que le pasó, aunque no fuera su intención. Abre la capa para remediarlo. En el charco final sigue habiendo agua, y Mara ya no intenta esquivarla.',
     purpose:'Podemos hacer daño sin querer. Mara cree que Lía se ríe de ella y, al esconder los colores, deja a Ñico a oscuras sin darse cuenta. Escucha, le pide perdón a Lía y ayuda a Ñico a volver.',
-    world:'El pueblo queda entre una ladera y un río. Desde la calle mojada se baja al árbol de Ñico, al puente de piedra y a la orilla rocosa. Mara recoge los arcoíris en el forro de su capa sin destruirlos. Al abrirla, los colores dan luz: el puente de luz guía a Ñico, pero no se pisa.',
+    world:'Tras el trueno, Ñico se refugia al otro lado del río. El arcoíris que sale de la capa ilumina dónde aterrizar: es un puente de luz que no se pisa.',
     cast:[
-      ['Mara','Madre de Lía. Quería saltar el charco y sintió vergüenza al caer. Deja de dar por hecho lo que piensa su hija y usa para ayudar la misma magia con la que oscureció el cielo.'],
-      ['Lía','Niña payasa. Lleva una nariz roja. Ante el susto sigue buscando y cuenta lo que vio, sin dejar de ser juguetona.'],
-      ['Ñico','Murciélago y compañero de casa. Imita la mueca de Lía. Se esconde al oír un trueno y, desde las rocas, no se atreve a volar sin ver dónde aterrizar.']
+      ['Mara','Le da vergüenza caer en el charco. Cuando entiende de qué se reía Lía, se disculpa y usa para ayudar la misma magia con la que oscureció el cielo.'],
+      ['Lía','Recuerda que Ñico voló hacia el río, escucha su llanto y le repite la mueca cuando vuelven a estar juntos.'],
+      ['Ñico','Se esconde al oír un trueno y, desde las rocas, no se atreve a volar sin ver dónde aterrizar.']
     ],
     before:'Tras la lluvia, Ñico sale a volar con Mara y Lía. Mara pisa el charco justo cuando Ñico le devuelve a Lía una mueca. Solo Lía ve la mueca y ve a Ñico volar hacia el río.',
     beats:[
@@ -36,7 +36,7 @@ export const storyBackgrounds={
       'Ya juntos, Lía y Ñico repiten la mueca. Mara entiende lo que pasó y le pide perdón. Al volver, Mara se acerca al charco.'
     ],
     after:'Los tres regresan juntos. En otro cuento Lía puede seguir haciendo bromas; Mara puede preguntar de qué se ríe antes de sacar conclusiones.',
-    art:'Ñico vuela con ellas en el paseo y luego queda fuera de cuadro hasta las rocas. Solo Lía lleva nariz de payasa. Lía pide silencio en el puente, sin reflejos que hagan de pista. El cielo se oscurece con el trueno y los colores vuelven al abrirse la capa. El carboncillo expresivo es el estilo de esta serie. Los estudios en acuarela quedan como referencia de otra colección. Sin emojis dentro del dibujo.',
+    art:'Ñico vuela con ellas en el paseo y luego queda fuera de cuadro hasta las rocas. Lía pide silencio en el puente, sin reflejos que hagan de pista. El cielo se oscurece con el trueno y los colores vuelven al abrirse la capa.',
     talk:'¿Qué le pasó a Ñico cuando Mara quitó los colores? ¿Lo hizo a propósito? ¿Qué hizo Mara para ayudarlo?'
   },
   arcoiris:{
@@ -54,7 +54,7 @@ export const storyBackgrounds={
     depth:'El baile se prepara en la plaza, donde se oye bien a quien toca y todo el mundo puede verlo. El tronco hueco es justo lo contrario: protege al robot pequeño de las miradas, pero en el sendero sus golpes, sin rostro ni explicación, asustan a Rulo. En la ida, «Un paso, dos pasos» sirve para seguir andando pese al susto. En la vuelta, la misma frase ya lleva el ritmo de tres.\n\nLa invitación de Rulo importa porque no exige que al músico se le pase la vergüenza para entrar en la plaza. Allí el pequeño lleva el tambor, Rulo marca el compás con los pies y Luma baila. Cada cual hace algo distinto.',
     purpose:'El mismo ruido puede dar miedo a quien lo oye y ser un ensayo para quien lo hace. Tocar acompañado le permite al robot pequeño participar.',
     world:'La plaza iluminada y el bosque oscuro están unidos por un sendero. El sonido del tambor se oye desde la plaza, pero su origen no se descubre hasta mirar dentro del tronco.',
-    cast:[['Rulo','Robot que recupera el tambor. Se sobresalta, sigue y le propone al otro robot tocar juntos.'],['Luma','Unicornio que levanta la rama y empieza el baile.'],['El robot pequeño','Tomó prestado el tambor para ensayar. Le da vergüenza tocar delante de todos.']],
+    cast:[['Rulo','Se sobresalta al oír el tambor, pero sigue y le propone al otro robot tocar juntos.'],['Luma','Levanta la rama y empieza el baile.'],['El robot pequeño','Tomó prestado el tambor para ensayar. Le da vergüenza tocar delante de todos.']],
     before:'Hay baile esa noche y el tambor no está en su sitio. Rulo y Luma quieren llevarlo a la plaza.',
     beats:['El golpe del tambor lleva a los dos al bosque. Luma levanta una rama para que pase Rulo.','En el tronco no se esconde un monstruo, sino el robot que practica.','Vuelven juntos al son de «Un paso, dos pasos». El robot toca con Rulo y todos imitan a Luma.'],
     after:'El músico ya tiene con quién tocar.',

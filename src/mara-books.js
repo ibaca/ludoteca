@@ -87,13 +87,13 @@ export const maraBackgrounds={
   },
   'mara-capa':{
     purpose:'Lía cambia de plan al ver a quién le hace falta la capa. Mara no le dicta su uso: le sostiene un extremo y deja que lleve la idea a cabo.',
-    world:'Las dos están en un claro de la ladera del pueblo. La capa conserva su exterior oscuro y el forro de color. Al darle la vuelta no se borra el cielo ni se invoca otro arcoíris.',
+    world:'Las dos están en un claro de la ladera del pueblo. Al darle la vuelta a la capa no se borra el cielo ni se invoca otro arcoíris.',
     depth:'El largo de la capa estorba al principio, pero es lo que permite cubrir un espacio útil cuando la sostienen entre las dos. Los colores por fuera se ven en el charco: el reflejo no es magia nueva.\n\nEl baile no se cancela para siempre. Cambia quién lo hace. Ñico, ya seco y sin lluvia, vuela alrededor de las gotas que quedan.',
     cast:[['Lía','Al principio solo piensa en girar. Con la capa al revés inventa una forma de ayudar.'],['Mara','Presta la capa y colabora sin dirigir el juego.'],['Ñico','Busca refugio con las primeras gotas y vuelve a volar al escampar.']],
     before:'Lía ensaya un baile al pie de un árbol y pide prestada la capa.',
     beats:['Lía lleva los colores por fuera. La capa es demasiado larga para su baile.','Llueve; las dos usan la capa como techo para Ñico.','Al escampar dejan secar la capa y Ñico termina con su propio baile.'],
     after:'La capa sigue siendo de Mara. Lía sabe que puede pedirla otra vez y probar una idea distinta.',
-    art:'Mantener el color en el forro, por fuera cuando la capa va del revés. Mara no debe llevar otra capa mientras Lía la usa. Sin texto ni emojis en el dibujo.',
+    art:'Mantener el color en el forro, por fuera cuando la capa va del revés. Mara no debe llevar otra capa mientras Lía la usa.',
     talk:'¿Cuándo dejó de estorbar el largo de la capa? ¿Qué acostumbráis a usar de otra manera en casa?'
   }
 };

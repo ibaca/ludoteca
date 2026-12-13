@@ -72,11 +72,11 @@ export const ruloBackgrounds={
     purpose:'La risa sin su contexto deja sitio a suposiciones. Jugar con el eco permite probar hipótesis, equivocarse y reír juntos sin que nadie sea el blanco de una burla.',
     world:'El taller da a la misma plaza de El tambor perdido. La caja de eco, hecha de madera con borde azul, solo guarda el último sonido captado cuando se abre. No guarda imágenes ni explicaciones.',
     depth:'El músico pequeño se ríe de su propio paso de baile antes de que los demás compartan la risa. Rulo podría perderse esta diferencia si adivina la causa sin verlo. Luma no le regaña: señala lo que les falta saber.\n\nLa caja vuelve al taller: es buena para jugar a los ecos. Los amigos se quedan en la plaza para escuchar la próxima historia desde el principio.',
-    cast:[['Rulo','Robot turquesa de manos naranjas y antena roja. Prueba la caja y luego decide quedarse presente.'],['Luma','Unicornio blanco de crin lavanda que distingue oír de saber.'],['El robot pequeño','Robot naranja que ensayaba el tambor. Su salto es voluntario, para no pisar el palo.']],
+    cast:[['Rulo','Prueba la caja y luego decide quedarse a escuchar.'],['Luma','Recuerda que oír una risa no basta para saber de qué se ríen.'],['El robot pequeño','Salta a propósito para no pisar el palo.']],
     before:'A raíz del baile, el robot pequeño suele tocar en la plaza, mientras Rulo pasa por el taller.',
     beats:['Una caja guarda la risa, pero no su causa.','El músico muestra el golpe y el saltito que hicieron reír.','Usan la caja para jugar a los ecos y la devuelven al taller.'],
     after:'La fiesta sigue; el músico y los amigos tienen un juego que pueden compartir cualquier tarde.',
-    art:'Mismo robot pequeño y tambor azul con cuerdas amarillas. Mantener el color azul del canto de la caja; el sonido no se representa como objeto.',
+    art:'Mantener el color azul del canto de la caja; el sonido no se representa como objeto.',
     talk:'¿Qué cosas te ayudan a saber si alguien se ríe contigo o de ti?'
   },
   'rulo-luciernagas':{

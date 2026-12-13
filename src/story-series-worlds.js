@@ -11,13 +11,13 @@ const worlds={
     premise:'En el pueblo de Rulo y Luma, algo conocido cambia según cómo se escuche o desde dónde se mire. Los dos aprenden a dejar sitio a lo que otros hacen a su manera.',
     places:'Los faroles marcan la plaza. Un sendero sale de allí hacia el bosque y sus claros. Los objetos que se arreglan vuelven al pueblo, no aparecen resueltos por sorpresa.',
     rules:'Un ruido dice que algo ha pasado, no quién lo hizo ni por qué. La luz ayuda a ver el camino, pero demasiada puede esconder una señal más pequeña.',
-    cast:[['Rulo','Robot turquesa, con manos naranjas y antena roja. A veces se adelanta a los hechos; le ayuda pararse y seguir paso a paso.'],['Luma','Unicornio blanco de crin lila, cuerno dorado y cascos morados. Combina juego y observación. Puede ayudar con su cuerno, pero no arregla todo con magia.'],['El robot pequeño','Robot naranja y músico del tambor azul. Aprendió a tocar con compañía; sigue teniendo ideas propias.']],
+    cast:[['Rulo','Robot turquesa, con manos naranjas y antena roja. A veces se adelanta a los hechos; le ayuda pararse y seguir paso a paso.'],['Luma','Unicornio blanco de crin lila, cuerno dorado y cascos morados. Combina juego y observación. Puede ayudar con su cuerno, pero no arregla todo con magia.'],['El robot pequeño','Robot naranja y músico del tambor azul de cuerdas amarillas. Aprendió a tocar con compañía; sigue teniendo ideas propias.']],
     art:'Animación de cuento con movimiento dibujado, faroles cálidos y azules de bosque. Mantener el diseño de Rulo, Luma y el pequeño músico de las primeras escenas del tambor.'
   },
   mara:{
     premise:'Mara, Lía y Ñico viven junto al río. Cuando se apresuran a decidir lo que siente alguien, el juego o la magia pueden cambiar de rumbo.',
     places:'Desde la calle del pueblo se baja al árbol donde duerme Ñico, al puente de piedra y a la orilla rocosa. Los sonidos, sombras y reflejos no siempre vienen del lugar que parece.',
-    rules:'La capa de Mara puede guardar color y devolverlo como luz. La magia cambia lo que se ve, no lo que sienten los demás. Cuando una escena cobra otro sentido, debe haber una pista visible o audible desde antes.',
+    rules:'La capa de Mara es oscura por fuera y tiene un forro de color. Puede guardar color y devolverlo como luz. La magia cambia lo que se ve, no lo que sienten los demás. Cuando una escena cobra otro sentido, debe haber una pista visible o audible desde antes.',
     cast:[['Mara','Madre y bruja de silueta espigada. Sabe mucha magia; también se equivoca y puede reparar lo que hace.'],['Lía','Hija y payasa. Lleva una nariz roja y suele hacer reír a Ñico.'],['Ñico','Murciélago pequeño y juguetón que imita las muecas de Lía. Busca un camino seguro cuando no ve bien la orilla.']],
     art:'Carboncillo visible sobre papel, con aguadas de acuarela. La lámina conserva la nariz y la barbilla en punta de Mara, su mirada dulce, la coleta central de Lía y el tamaño de Ñico. Sin emojis dentro del dibujo.',
     modelSheet:{

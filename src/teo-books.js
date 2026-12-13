@@ -74,7 +74,7 @@ export const compassBackground={
   before:'Teo ya hizo el mapa de los dos caminos de su primer viaje y sabe dónde guarda la tripulación sus objetos.',
   beats:['Encuentra una brújula y detecta que no señala el norte.','Vega y la cría encuentran sitios distintos; Teo descubre a la madre detrás de la roca.','Teo reconoce el barco como su sitio y guarda la brújula junto al mapa.'],
   after:'Queda una herramienta fantástica a bordo, junto a cartas normales. No sustituye a la brújula de Vega.',
-  art:'Mantener el pañuelo coral y el chaleco verde azulado de Teo, la casaca azul de Vega y las motas doradas de la cría. La brújula tiene una única aguja roja, sin texto. La madre no asoma antes de la roca.',
+  art:'La brújula tiene una única aguja roja, sin texto. La madre no asoma antes de la roca.',
   talk:'Si la aguja te señalara un sitio distinto del de Teo, ¿cuál crees que sería? ¿Qué hay allí que echas de menos cuando te vas?'
 };
 

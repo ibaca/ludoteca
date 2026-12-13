@@ -46,12 +46,12 @@ export const islandStory={
 
 export const islandBackground={
   purpose:'¿Qué se nos puede pasar por alto cuando creemos saber qué vamos a encontrar? Teo parte en busca de un cofre y termina dejando algo útil para otros.',
-  world:'Una isla fantástica de piratas y dinosaurios. Hay dos sendas que se cruzan en la playa y un paso distinto que une las orillas del canal cuando la marea baja.',
+  world:'Hay dos sendas que se cruzan en la playa y un paso distinto que une las orillas del canal cuando la marea baja.',
   depth:'Teo sabe encontrar pistas, pero al principio solo busca las que encajan con su idea del tesoro. El cambio no consiste en dejar de mirar el mapa: aprende a leerlo como un dibujo de un lugar, no como una promesa de oro. Se prepara ese cambio en la playa, cuando se detiene a comparar las marcas grandes con las pequeñas.\n\nLa capitana deja a Teo tomar la iniciativa cerca de la cría, pero en el mundo del cuento solo toman el paso cuando queda descubierto. No estamos dando instrucciones para cruzar una marea real. Dibujar el paso al final le da a la siguiente tripulación una pista que el primer mapa no tenía.',
-  cast:[['Teo','Niño grumete. Se fija en huellas que otros podrían pisar sin verlas.'],['Vega','Capitana. Acompaña a Teo y le da tiempo para observar.'],['La cría','Triceratops de motas doradas separado de su grupo.']],
+  cast:[['Teo','Se fija en huellas que otros podrían pisar sin verlas.'],['Vega','Acompaña a Teo y le da tiempo para observar.'],['La cría','Se ha separado de su grupo.']],
   before:'A bordo llevan un mapa viejo cuyo cruce Teo confunde con la marca de un tesoro.',
   beats:['Teo encuentra las dos clases de huellas y descubre que la X dibuja un cruce en la playa.','El rastro pequeño lo lleva hasta una cría sola; el agua todavía cubre el paso al otro lado.','Con el paso descubierto, Vega y Teo acompañan a la cría hacia la manada. Teo dibuja lo que faltaba en el mapa.'],
   after:'El mapa nuevo se queda en el barco para la próxima tripulación. Teo vuelve sin cofre y con ganas de volver a dibujar.',
-  art:'3D estilizado con acentos de manga dibujados a mano, sin emojis en la imagen. Mantener el cruce de la X en una sola orilla y el paso de arena aparte. No revelar a la cría antes de la roca ni a la manada antes del reencuentro; sí pueden verse las huellas.',
+  art:'Mantener el cruce de la X en una sola orilla y el paso de arena aparte. No revelar a la cría antes de la roca ni a la manada antes del reencuentro; sí pueden verse las huellas.',
   talk:'¿Qué buscaba Teo al principio? ¿En qué momento cambió su plan? ¿Qué puso en su mapa que no estaba en el primero?'
 };
