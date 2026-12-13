@@ -44,7 +44,14 @@ test('all three Mara books share one art reference, outside the collapsed world'
     if(model)assert.equal(match[0],model);
     model=match[0];
   }
-  for(const entry of adventureCatalog.filter(entry=>entry.series!=='mara'))
+  const alba=adventureCatalog.filter(entry=>entry.series==='alba');
+  assert.equal(alba.length,4);
+  for(const entry of alba){
+    const markup=storyBackgroundMarkup(storyBackground(entry),entry.series);
+    assert.match(markup,/art\/referencias\/alba-acuarela-original\.webp/);
+    assert.doesNotMatch(markup,/mara-carboncillo-original/);
+  }
+  for(const entry of adventureCatalog.filter(entry=>!['mara','alba'].includes(entry.series)))
     assert.doesNotMatch(storyBackgroundMarkup(storyBackground(entry),entry.series),/ui-story-reference/);
 });
 

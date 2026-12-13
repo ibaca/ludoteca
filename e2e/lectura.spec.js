@@ -532,6 +532,23 @@ test('Mara: los tres cuentos muestran el collage en el trasfondo y permiten ampl
   }
 });
 
+test('Alba: los cuatro cuentos muestran la referencia compartida del primer libro',async({page})=>{
+  for(const id of ['arcoiris','alba-jardin','alba-castillo','alba-cielo']){
+    await page.goto('./#'+id);
+    await page.locator('#illustrated-pages').tap();
+    const book=dialog(page);
+    await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
+    await book.getByRole('button',{name:'Trasfondo del cuento'}).tap();
+    const series=book.getByRole('region',{name:'La serie',exact:true});
+    const sheet=series.getByRole('img',{name:/Collage de las primeras cuatro páginas de Alba/});
+    await expect(sheet).toBeVisible();
+    await expect.poll(()=>sheet.evaluate(img=>img.complete&&img.naturalWidth===1024&&img.naturalHeight===1182)).toBe(true);
+    await expect(series.getByRole('link',{name:/Ampliar la referencia visual/})).toHaveAttribute('href','./art/referencias/alba-acuarela-original.webp');
+    await expect(book.getByRole('region',{name:'Este cuento',exact:true}).getByRole('img')).toHaveCount(0);
+    await book.getByRole('button',{name:'Cerrar'}).tap();
+  }
+});
+
 test('el mapa da acceso a las fichas también en las aventuras sin lector ilustrado',async({page})=>{
   await page.locator('#home-map').tap();
   const group=page.locator('#map-lantern');

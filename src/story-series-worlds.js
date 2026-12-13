@@ -5,7 +5,12 @@ const worlds={
     places:'El palacio tiene un patio, una cocina y un jardín tras el muro. Su amiga, la nube blanca, conoce las islas que flotan sobre él.',
     rules:'Cada lugar tiene su propia regla. Alba la descubre al observar: no hace falta que alguien la explique de antemano ni que el unicornio resuelva el problema por arte de magia.',
     cast:[['Alba','Princesa curiosa. Lleva corona dorada, capa amarilla y botas verdes.'],['El unicornio','Blanco, con melena lila. Acompaña a Alba y puede actuar por su cuenta.'],['La nube blanca','Amiga del primer cuento y guía de las islas. No es la nubecita lila.']],
-    art:'Acuarela suave sobre papel con texturas. Bruna pertenece al jardín y Pipo a la cocina; no todos los amigos tienen que salir en todos los cuentos.'
+    art:'Acuarela suave sobre papel con grano visible. Mantener el pelo oscuro, la corona pequeña, la capa amarilla y las botas verdes de Alba; el unicornio blanco tiene melena lila y cuerno dorado. Bruna pertenece al jardín y Pipo a la cocina.',
+    artReference:{
+      src:'./art/referencias/alba-acuarela-original.webp',width:1024,height:1182,
+      alt:'Collage de las primeras cuatro páginas de Alba y el arcoíris perdido: lluvia, charco, nube triste y paraguas.',
+      caption:'Las primeras cuatro ilustraciones de Alba y el arcoíris perdido, sin redibujar.'
+    }
   },
   rulo:{
     premise:'En el pueblo de Rulo y Luma, algo conocido cambia según cómo se escuche o desde dónde se mire. Los dos aprenden a dejar sitio a lo que otros hacen a su manera.',
