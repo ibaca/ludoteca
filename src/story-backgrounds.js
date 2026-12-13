@@ -20,23 +20,23 @@ export const storyBackgrounds={
   caperucita:hoodBackground,
   'isla-huellas':islandBackground,
   'bruja-arcoiris':{
-    depth:'Al principio del paseo hay dos escenas a la vez en la misma calle: Mara siente el agua entrar en las botas y Lía mira a Ñico. Mara oye la risa, pero no ve a qué está mirando su hija. De ahí sale una regla para contar el cuento: no mostrar qué mira Lía hasta que ella lo cuente. El reflejo hace eco de esa confusión sin ser una segunda pista del murciélago.\n\nLa capa puede esconder lo que Mara no quiere ver, pero no puede deshacer ni el chapuzón ni el susto de Ñico. Para iluminar la orilla tiene que abrirla ella misma. En el charco final sigue habiendo agua, y Mara ya no intenta esquivarla.',
-    purpose:'¿Cómo sabemos de qué se ríe otra persona? Mara pasa de la vergüenza al enfado porque cree saberlo. Cuando escucha a Lía, puede reparar lo que hizo. El último charco muestra el cambio: al principio quiere evitarlo; al final se agacha para llenarlo de color.',
+    depth:'Al principio del paseo hay dos escenas a la vez en la misma calle: Mara siente el agua entrar en las botas y Lía mira a Ñico. Mara oye la risa, pero no ve a qué está mirando su hija. De ahí sale una regla para contar el cuento: no mostrar qué mira Lía hasta que ella lo cuente. La broma de sacar la lengua se repite en las rocas: Mara ve esta vez lo mismo que Lía y entiende su risa.\n\nLa capa puede esconder lo que Mara no quiere ver, pero no puede deshacer ni el chapuzón ni el susto de Ñico. Para iluminar la orilla tiene que abrirla ella misma. En el charco final sigue habiendo agua, y Mara ya no intenta esquivarla.',
+    purpose:'¿Cómo sabemos de qué se ríe otra persona? Mara pasa de la vergüenza al enfado porque cree saberlo. Cuando escucha a Lía, puede reparar lo que hizo. El último charco muestra el cambio: al principio quiere evitarlo; al final se acerca aunque pueda mojarse.',
     world:'El pueblo queda entre una ladera y un río. Desde la calle mojada se baja al árbol de Ñico, al puente de piedra y a la orilla rocosa. Mara recoge los arcoíris en el forro de su capa sin destruirlos. Al abrirla, los colores dan luz: el puente de luz guía a Ñico, pero no se pisa.',
     cast:[
       ['Mara','Madre de Lía. Quería saltar el charco y sintió vergüenza al caer. Deja de dar por hecho lo que piensa su hija y usa para ayudar la misma magia con la que oscureció el cielo.'],
       ['Lía','Niña payasa. Lleva una nariz roja y guarda otra, pequeñita, para compartir con Ñico. Ante el susto sigue buscando y cuenta lo que vio, sin dejar de ser juguetona.'],
-      ['Ñico','Murciélago y compañero de casa. Le divierte bailar: tres pasos de un lado y un salto del otro. Desde las rocas no distingue la orilla en ese tramo oscuro y no se atreve a cruzar.']
+      ['Ñico','Murciélago y compañero de casa. Imita la mueca de Lía. Se esconde al oír un trueno y, desde las rocas, no se atreve a volar sin ver dónde aterrizar.']
     ],
-    before:'Después de llover, Lía presta a Ñico su nariz pequeña. El baile y el chapuzón coinciden. Lía ve el baile; Mara ve el charco y oye la risa. El cuento no revela todavía lo que vio Lía.',
+    before:'Tras la lluvia, Lía guarda en el bolsillo una nariz de payaso para Ñico. Mara pisa el charco justo cuando Ñico le devuelve a Lía una mueca. Solo Lía ve la mueca y ve a Ñico volar hacia el río.',
     beats:[
-      'Mara se moja, interpreta la risa como una burla y esconde los arcoíris. Sin su luz, el cielo queda gris.',
-      'Ñico no vuelve a su casita. En el puente, el punto rojo es el reflejo de la nariz de Lía. El chillido, no el reflejo, las guía hasta las rocas.',
-      'En las rocas, Ñico ya no lleva la nariz puesta. Lía se la vuelve a poner y cuenta lo del baile; la nariz grande sigue siendo suya.',
-      'Mara abre la capa para iluminar la ruta. Ñico cruza volando y los tres se ríen. Mara vuelve al charco y devuelve el color.'
+      'Mara se moja, cree que Lía se ríe de ella y esconde los arcoíris. El cielo se oscurece y un trueno asusta a Ñico.',
+      'Ñico no vuelve a su casita. Lía lo había visto volar hacia el río y, desde el puente, oye un llanto que las guía hasta las rocas.',
+      'Lía le saca la lengua a Ñico para animarlo. Él le devuelve la mueca y Lía vuelve a reírse. Mara entiende lo que pasó y le pide perdón.',
+      'Mara abre la capa para iluminar la ruta. Ñico cruza volando y Lía le pone la nariz de payaso. Al volver, Mara se acerca al charco.'
     ],
     after:'Los tres regresan juntos. En otro cuento Lía puede seguir haciendo bromas; Mara puede preguntar de qué se ríe antes de sacar conclusiones.',
-    art:'En ninguna versión se cambia quién tiene cada nariz, de dónde sale la luz ni cuándo se descubre a Ñico. En el puente solo se ve el reflejo; en la siguiente escena se reconoce al murciélago. El carboncillo expresivo es el estilo de esta serie. Los estudios en acuarela quedan como referencia de otra colección. Sin emojis dentro del dibujo.',
+    art:'Ñico no aparece hasta las rocas y solo lleva la nariz roja tras cruzar el río. Lía pide silencio en el puente, sin reflejos que hagan de pista. El cielo se oscurece con el trueno y los colores vuelven al abrirse la capa. El carboncillo expresivo es el estilo de esta serie. Los estudios en acuarela quedan como referencia de otra colección. Sin emojis dentro del dibujo.',
     talk:'¿Qué oyó Mara? ¿Qué pensó que significaba? ¿En qué momento supo lo que de verdad había visto Lía?'
   },
   arcoiris:{

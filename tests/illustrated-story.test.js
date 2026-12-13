@@ -136,11 +136,17 @@ test('the expanded Mara text is tied to the same ten pages and the clues do not 
   assert.deepEqual(Object.keys(entry.readAloud),entry.chapters.map(c=>c.id));
   for(const chapter of entry.chapters)
     assert.ok(countWords(entry.readAloud[chapter.id])>countWords(chapter.text),chapter.id);
-  const bridge=entry.chapters.find(c=>c.id==='puente');
-  assert.match(bridge.text,/reflejo de su nariz/i);
-  assert.match(entry.readAloud.puente,/reflejo de su nariz de payasa/i);
-  assert.match(entry.readAloud.rocas,/chillido/i);
-  assert.match(entry.readAloud.secreto,/se la colocó otra vez/i);
-  assert.equal(bridge.options[bridge.correct],'Rojo');
+  const chapter=Object.fromEntries(entry.chapters.map(page=>[page.id,page]));
+  for(const [id,pattern] of Object.entries({
+    capa:/trueno/i,busqueda:/hacia el río/i,puente:/alguien está llorando/i,
+    rocas:/trueno le dio|trueno le había dado/i,secreto:/sac(?:a|an|ó) la lengua/i,
+    todos:/le pone la nariz roja|le puso la nariz pequeña/i
+  })){
+    assert.match(chapter[id].text,pattern,id);
+    assert.match(entry.readAloud[id],pattern,id);
+  }
+  assert.doesNotMatch(Object.values(entry.readAloud).join(' '),/\b(?:pip|reflejo)\b/i);
+  assert.equal(chapter.puente.options[chapter.puente.correct],'De las rocas');
+  assert.equal(chapter.rocas.options[chapter.rocas.correct],'El trueno');
   assert.equal(Object.keys(gameRoute(rainbowStory.screen).game.readAloud).length,rainbowStory.chapters.length);
 });

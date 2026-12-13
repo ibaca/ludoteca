@@ -30,20 +30,20 @@ Este desglose complementa la ficha, para quien revise una adaptación o prepare 
 
 | Escena | Qué ocurre y qué debe mostrar el arte |
 | --- | --- |
-| `lluvia` | Salen tras llover; presentar a madre e hija. Guardar la explicación del baile para después. |
-| `risa` | Mara se moja; Lía mira y ríe hacia otro lado. El lector puede compartir la duda. |
-| `capa` | Mara recoge los arcoíris. El cielo pierde luz; la capa conserva los colores. |
-| `busqueda` | Ñico no regresa a la casita del árbol. Salen a buscarlo juntas. |
-| `puente` | El punto del agua es el reflejo de la nariz de **Lía**. No ilumina el camino ni es una pista de Ñico. |
-| `rocas` | Lo que guía a Mara es el chillido. Ñico aparece sin la nariz puesta en los dos dibujos actuales. |
-| `secreto` | La nariz pequeña vuelve a Ñico; la grande sigue en Lía. Ella cuenta por qué se reía. |
+| `lluvia` | Salen tras llover; presentar a madre e hija. La nariz pequeña va en el bolsillo. No se ve ni se oye a Ñico. |
+| `risa` | Mara se moja; Lía mira y ríe hacia otro lado. La mueca de Ñico queda fuera de cuadro. |
+| `capa` | Mara, avergonzada y enfadada, guarda los arcoíris en el forro. El cielo se oscurece. Un relámpago precede al trueno que asusta a Ñico. |
+| `busqueda` | La casita está vacía. Lía lo vio volar hacia el río antes del trueno y propone buscarlo allí. |
+| `puente` | Lía pide silencio. El llanto viene de las rocas. No hay un reflejo rojo ni una señal mágica. |
+| `rocas` | Aparece Ñico por primera vez. Se había escondido al oír el trueno. No se atreve a volar sin ver dónde aterrizar. |
+| `secreto` | Lía y Ñico repiten la mueca que Mara no vio. Mara entiende de qué se reía Lía y pide perdón. |
 | `miedo` | Ñico no distingue la orilla; Mara decide abrir la capa. |
 | `luz` | El arco de luz muestra la ruta; Ñico la cruza volando. |
-| `todos` | Vuelven a reír juntos; Mara devuelve el color hasta a los charcos. |
+| `todos` | Lía le pone la nariz de payaso a Ñico. Mara vuelve al charco y esta vez se acerca sin miedo a mojarse. |
 
-**Versiones:** diez escenas de Nivel 2, con 2–3 frases claras; diez escenas de [lectura en voz alta](../src/mara-read-aloud.js), con la misma secuencia y el motivo más visible. Una futura versión inicial puede abreviar el baile y nombrar la pista sin añadir vocabulario difícil; una avanzada puede contar la misma risa desde las dos perspectivas. Ambas deben conservar engaño aparente, hallazgo, escucha y reparación. No hay que meter estas versiones futuras en Inicio antes de escribirlas.
+**Versiones:** diez escenas de Nivel 2, con 2–3 frases claras; diez escenas de [lectura en voz alta](../src/mara-read-aloud.js), con la misma secuencia y más espacio para el malentendido y la disculpa. Una versión más breve debe conservar el susto, el llanto y la mueca repetida. Una avanzada puede contar la misma risa desde las dos perspectivas.
 
-**Arte:** conservar el Carboncillo expresivo sin emojis dentro de la ilustración. La acuarela anterior se guarda como referencia de otra colección. No cambiar quién posee cada nariz, la geografía ni el orden de revelación. Al revisar la doble página puente/rocas, comprobar que el punto quede sobre el agua y que el murciélago no se revele hasta el chillido. El color del papel o del traje no cuenta como color devuelto al cielo. Para conversar después: «¿Qué oyó Mara? ¿Qué creía que significaba? ¿Qué podría preguntar la próxima vez?».
+**Arte:** conservar el Carboncillo expresivo, sin emojis en la ilustración. La acuarela anterior se guarda como referencia de otra colección. No mostrar a Ñico hasta las rocas ni ponerle la nariz de payaso antes del reencuentro. Los colores del papel y del traje no cuentan como color devuelto al cielo. Para conversar después: «¿Qué oyó Mara? ¿Qué creyó que significaba? ¿Qué podría preguntar la próxima vez?».
 
 ## Colecciones y mundos
 

@@ -168,7 +168,7 @@ test('mapa: leer a turnos respeta el filtro de Familia',async({page})=>{
 
 test('Mara: los diez capítulos tienen arte, guardan progreso y vuelven al mapa',async({page})=>{
   await openStory(page,'bruja-arcoiris');
-  const correct=['Mara','Mara','En la capa','A Ñico','Rojo','Un chillido','Por el baile de Ñico','Volar','Para ver el camino','Hasta los charcos'];
+  const correct=['Mara','Mara','En la capa','A Ñico','De las rocas','El trueno','La cara de Ñico','Volar','Para ver el camino','Hasta los charcos'];
   for(const [index,answer] of correct.entries()){
     await expect(page.getByRole('button',{name:'Página '+(index+1)+' de 10. Elegir página'})).toBeVisible();
     await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.complete&&img.naturalWidth>0&&img.naturalWidth===Number(img.getAttribute("width"))&&img.naturalHeight===Number(img.getAttribute("height")))).toBe(true);
@@ -207,7 +207,7 @@ test('Mara: cabecera compacta, selector accesible y lectura familiar sin perder 
   await progress.tap();
   await expect(dialog(page).getByRole('button',{name:'Página 1',exact:true})).toBeFocused();
   await dialog(page).getByRole('button',{name:'Página 6',exact:true}).tap();
-  await expect(current).toContainText('Mara oye un chillido');
+  await expect(current).toContainText('El trueno le dio miedo');
   await expect(current).toBeFocused();
   await reveal(page).tap();
   const savedProgress=()=>page.evaluate(()=>{
@@ -227,7 +227,7 @@ test('Mara: cabecera compacta, selector accesible y lectura familiar sin perder 
   await expect(question(page)).toBeVisible();
   expect(await savedProgress()).toEqual(beforeReview);
   await page.reload();
-  await expect(current).toContainText('Mara oye un chillido');
+  await expect(current).toContainText('El trueno le dio miedo');
   await expect(question(page)).toBeVisible();
   await progress.tap();
   await dialog(page).getByRole('button',{name:'Página 1',exact:true}).tap();
@@ -438,7 +438,7 @@ test('Mara: el lector familiar aparte conserva el arte y la pregunta infantil',a
   await expect(page.getByLabel('Estilo de dibujo')).toHaveCount(0);
   await dialog(page).getByRole('button',{name:'Página 5',exact:true}).tap();
   await reveal(page).tap();
-  const prompt=page.getByRole('heading',{name:'¿De qué color es el punto?'});
+  const prompt=page.getByRole('heading',{name:'¿De dónde viene el llanto?'});
   await expect(prompt).toBeVisible();
   const readingState=()=>page.evaluate(()=>{
     const {witchRainbowStory,events,lastGame}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
@@ -459,7 +459,7 @@ test('Mara: el lector familiar aparte conserva el arte y la pregunta infantil',a
     await page.keyboard.press('ArrowRight');
     await expect(reader.getByText('Página '+i+' de 10')).toBeVisible();
   }
-  await expect(reader).toContainText('Era el reflejo de su nariz de payasa.');
+  await expect(reader).toContainText('Alguien está llorando');
   await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/05\.webp$/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await reader.getByRole('button',{name:'Volver',exact:true}).tap();
@@ -478,7 +478,7 @@ test('trasfondo ilustrado: sigue en el menú, sin convertirlo en lector',async({
   await background.tap();
   await expect(book.getByRole('heading',{name:'Trasfondo del cuento'})).toBeFocused();
   await expect(book.getByRole('heading',{name:'Lo que no se cuenta en la versión corta'})).toBeVisible();
-  await expect(book.getByText(/El chillido, no el reflejo/)).toBeVisible();
+  await expect(book.getByText(/oye un llanto que las guía/)).toBeVisible();
   await book.getByRole('button',{name:'Volver al cuento'}).tap();
   await expect(background).toBeFocused();
   await book.getByRole('button',{name:'Cerrar'}).tap();
