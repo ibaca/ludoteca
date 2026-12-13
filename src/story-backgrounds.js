@@ -20,7 +20,7 @@ export const storyBackgrounds={
   caperucita:hoodBackground,
   'isla-huellas':islandBackground,
   'bruja-arcoiris':{
-    depth:'Al principio del paseo hay dos escenas a la vez en la misma calle: Mara siente el agua entrar en las botas y Lía mira a Ñico. Mara oye la risa, pero no ve a qué está mirando su hija. De ahí sale una regla para contar el cuento: no mostrar qué mira Lía hasta que ella lo cuente. La broma de sacar la lengua se repite en las rocas: Mara ve esta vez lo mismo que Lía y entiende su risa.\n\nLa capa puede esconder lo que Mara no quiere ver, pero no puede deshacer ni el chapuzón ni el susto de Ñico. Cuando Mara le dice a Ñico «No quería dejarte a oscuras», reconoce lo que le pasó, aunque no fuera su intención. Abre la capa para remediarlo. En el charco final sigue habiendo agua, y Mara ya no intenta esquivarla.',
+    depth:'Al principio del paseo hay dos escenas a la vez en la misma calle: Mara siente el agua entrar en las botas y Lía mira a Ñico. Mara oye la risa, pero no ve a qué está mirando su hija. De ahí sale una regla para contar el cuento: no mostrar qué mira Lía hasta que ella lo cuente. La broma de sacar la lengua se repite después de que Ñico cruza el río: Mara ve esta vez lo mismo que Lía y entiende su risa.\n\nLa capa puede esconder lo que Mara no quiere ver, pero no puede deshacer ni el chapuzón ni el susto de Ñico. Cuando Mara le dice a Ñico «No quería dejarte a oscuras», reconoce lo que le pasó, aunque no fuera su intención. Abre la capa para remediarlo. En el charco final sigue habiendo agua, y Mara ya no intenta esquivarla.',
     purpose:'Podemos hacer daño sin querer. Mara cree que Lía se ríe de ella y, al esconder los colores, deja a Ñico a oscuras sin darse cuenta. Escucha, le pide perdón a Lía y ayuda a Ñico a volver.',
     world:'El pueblo queda entre una ladera y un río. Desde la calle mojada se baja al árbol de Ñico, al puente de piedra y a la orilla rocosa. Mara recoge los arcoíris en el forro de su capa sin destruirlos. Al abrirla, los colores dan luz: el puente de luz guía a Ñico, pero no se pisa.',
     cast:[
@@ -32,8 +32,8 @@ export const storyBackgrounds={
     beats:[
       'Mara se moja, cree que Lía se ríe de ella y esconde los arcoíris. El cielo se oscurece y un trueno asusta a Ñico.',
       'Ñico no vuelve a su casita. Lía lo había visto volar hacia el río y, desde el puente, oye un llanto que las guía hasta las rocas.',
-      'Lía le saca la lengua a Ñico para animarlo. Él le devuelve la mueca y Lía vuelve a reírse. Mara entiende lo que pasó y le pide perdón.',
-      'Mara reconoce que dejó a Ñico a oscuras sin querer y abre la capa. Ñico cruza volando. Al volver, Mara se acerca al charco.'
+      'Mara reconoce que dejó a Ñico a oscuras sin querer y abre la capa. Ñico cruza volando.',
+      'Ya juntos, Lía y Ñico repiten la mueca. Mara entiende lo que pasó y le pide perdón. Al volver, Mara se acerca al charco.'
     ],
     after:'Los tres regresan juntos. En otro cuento Lía puede seguir haciendo bromas; Mara puede preguntar de qué se ríe antes de sacar conclusiones.',
     art:'Ñico vuela con ellas en el paseo y luego queda fuera de cuadro hasta las rocas. Solo Lía lleva nariz de payasa. Lía pide silencio en el puente, sin reflejos que hagan de pista. El cielo se oscurece con el trueno y los colores vuelven al abrirse la capa. El carboncillo expresivo es el estilo de esta serie. Los estudios en acuarela quedan como referencia de otra colección. Sin emojis dentro del dibujo.',

@@ -149,5 +149,10 @@ test('the expanded Mara text is tied to the same ten pages and the clues do not 
   for(const text of [chapter.todos.text,entry.readAloud.todos]) assert.doesNotMatch(text,/nariz/i);
   assert.equal(chapter.puente.options[chapter.puente.correct],'De las rocas');
   assert.equal(chapter.rocas.options[chapter.rocas.correct],'El trueno');
+  assert.deepEqual(entry.chapters.slice(5,10).map(({id,image})=>[id,image]),[
+    ['rocas','06'],['miedo','08'],['luz','09'],['secreto','07'],['todos','10']
+  ]);
+  assert.match(chapter.luz.text,/cruza el río/);
+  assert.match(entry.readAloud.secreto,/aterrizó junto a Lía/);
   assert.equal(Object.keys(gameRoute(rainbowStory.screen).game.readAloud).length,rainbowStory.chapters.length);
 });

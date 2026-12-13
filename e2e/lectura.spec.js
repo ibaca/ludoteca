@@ -168,14 +168,19 @@ test('mapa: leer a turnos respeta el filtro de Familia',async({page})=>{
 
 test('Mara: los diez capítulos tienen arte, guardan progreso y vuelven al mapa',async({page})=>{
   await openStory(page,'bruja-arcoiris');
-  const correct=['Mara','Mara','En la capa','A Ñico','De las rocas','El trueno','La cara de Ñico','Volar','Para ver el camino','Hasta los charcos'];
+  const correct=['Mara','Mara','En la capa','A Ñico','De las rocas','El trueno','Volar','Para ver el camino','La cara de Ñico','Hasta los charcos'];
   for(const [index,answer] of correct.entries()){
     await expect(page.getByRole('button',{name:'Página '+(index+1)+' de 10. Elegir página'})).toBeVisible();
     await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.complete&&img.naturalWidth>0&&img.naturalWidth===Number(img.getAttribute("width"))&&img.naturalHeight===Number(img.getAttribute("height")))).toBe(true);
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     const text=page.locator('#illustrated-text');
     if(index===0) await expect(text).toContainText('Ñico, su murciélago, vuela con ellas');
-    if(index===7) await expect(text).toContainText(/No quería dejarte a oscuras, Ñico\.\s*Voy a darte luz/);
+    if(index===6) await expect(text).toContainText(/No quería dejarte a oscuras, Ñico\.\s*Voy a darte luz/);
+    if(index===7) await expect(text).toContainText('cruza el río');
+    if(index===8) {
+      await expect(page.locator('.illustrated-art')).toHaveAttribute('src',/carboncillo\/07\.webp$/);
+      await expect(text).toContainText('Por eso me reí');
+    }
     if(index===9) await expect(text).not.toContainText('nariz');
     await reveal(page).tap();
     if(index===4) {
@@ -466,9 +471,16 @@ test('Mara: el lector familiar aparte conserva el arte y la pregunta infantil',a
   }
   await expect(reader).toContainText('Alguien está llorando');
   await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/05\.webp$/);
-  for(let i=6;i<=8;i++) await page.keyboard.press('ArrowRight');
-  await expect(reader.getByText('Página 8 de 10')).toBeVisible();
+  for(let i=6;i<=7;i++) await page.keyboard.press('ArrowRight');
+  await expect(reader.getByText('Página 7 de 10')).toBeVisible();
+  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/08\.webp$/);
   await expect(reader).toContainText('No quería dejarte a oscuras, Ñico. Voy a darte luz');
+  await page.keyboard.press('ArrowRight');
+  await expect(reader).toContainText('y cruzó');
+  await page.keyboard.press('ArrowRight');
+  await expect(reader.getByText('Página 9 de 10')).toBeVisible();
+  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/07\.webp$/);
+  await expect(reader).toContainText('Ñico aterrizó junto a Lía');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await reader.getByRole('button',{name:'Volver',exact:true}).tap();
   await expect(bar).toHaveAttribute('aria-label',/Página 5 de 10/);

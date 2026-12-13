@@ -36,9 +36,9 @@ Este desglose complementa la ficha, para quien revise una adaptación o prepare 
 | `busqueda` | La casita está vacía. Lía lo vio volar hacia el río antes del trueno y propone buscarlo allí. |
 | `puente` | Lía pide silencio. El llanto viene de las rocas. No hay un reflejo rojo ni una señal mágica. |
 | `rocas` | Vuelven a encontrar a Ñico. Se había escondido al oír el trueno. No se atreve a volar sin ver dónde aterrizar. |
-| `secreto` | Lía y Ñico repiten la mueca que Mara no vio. Mara entiende de qué se reía Lía y pide perdón. |
 | `miedo` | Ñico no distingue la orilla. Mara dice que no quería dejarlo a oscuras y abre la capa para darle luz. |
 | `luz` | El arco de luz muestra la ruta; Ñico la cruza volando. |
+| `secreto` | Ya en la misma orilla, Lía y Ñico repiten la mueca que Mara no vio. Mara entiende de qué se reía Lía y pide perdón. |
 | `todos` | Ñico llega hasta Lía y se ríen juntos. Mara vuelve al charco y esta vez se acerca sin miedo a mojarse. |
 
 **Versiones:** diez escenas de Nivel 2, con 2–3 frases claras; diez escenas de [lectura en voz alta](../src/mara-read-aloud.js), con la misma secuencia y más espacio para el malentendido y la disculpa. Una versión más breve debe conservar el susto, el llanto y la mueca repetida. Una avanzada puede contar la misma risa desde las dos perspectivas.
