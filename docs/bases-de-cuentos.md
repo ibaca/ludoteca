@@ -30,20 +30,20 @@ Este desglose complementa la ficha, para quien revise una adaptación o prepare 
 
 | Escena | Qué ocurre y qué debe mostrar el arte |
 | --- | --- |
-| `lluvia` | Salen tras llover; presentar a madre e hija. La nariz pequeña va en el bolsillo. No se ve ni se oye a Ñico. |
+| `lluvia` | Después de la lluvia, Ñico vuela con Mara y Lía. Se presenta a los tres, sin adelantar la mueca. |
 | `risa` | Mara se moja; Lía mira y ríe hacia otro lado. La mueca de Ñico queda fuera de cuadro. |
 | `capa` | Mara, avergonzada y enfadada, guarda los arcoíris en el forro. El cielo se oscurece. Un relámpago precede al trueno que asusta a Ñico. |
 | `busqueda` | La casita está vacía. Lía lo vio volar hacia el río antes del trueno y propone buscarlo allí. |
 | `puente` | Lía pide silencio. El llanto viene de las rocas. No hay un reflejo rojo ni una señal mágica. |
-| `rocas` | Aparece Ñico por primera vez. Se había escondido al oír el trueno. No se atreve a volar sin ver dónde aterrizar. |
+| `rocas` | Vuelven a encontrar a Ñico. Se había escondido al oír el trueno. No se atreve a volar sin ver dónde aterrizar. |
 | `secreto` | Lía y Ñico repiten la mueca que Mara no vio. Mara entiende de qué se reía Lía y pide perdón. |
-| `miedo` | Ñico no distingue la orilla; Mara decide abrir la capa. |
+| `miedo` | Ñico no distingue la orilla. Mara dice que no quería dejarlo a oscuras y abre la capa para darle luz. |
 | `luz` | El arco de luz muestra la ruta; Ñico la cruza volando. |
-| `todos` | Lía le pone la nariz de payaso a Ñico. Mara vuelve al charco y esta vez se acerca sin miedo a mojarse. |
+| `todos` | Ñico llega hasta Lía y se ríen juntos. Mara vuelve al charco y esta vez se acerca sin miedo a mojarse. |
 
 **Versiones:** diez escenas de Nivel 2, con 2–3 frases claras; diez escenas de [lectura en voz alta](../src/mara-read-aloud.js), con la misma secuencia y más espacio para el malentendido y la disculpa. Una versión más breve debe conservar el susto, el llanto y la mueca repetida. Una avanzada puede contar la misma risa desde las dos perspectivas.
 
-**Arte:** conservar el Carboncillo expresivo, sin emojis en la ilustración. La acuarela anterior se guarda como referencia de otra colección. No mostrar a Ñico hasta las rocas ni ponerle la nariz de payaso antes del reencuentro. Los colores del papel y del traje no cuentan como color devuelto al cielo. Para conversar después: «¿Qué oyó Mara? ¿Qué creyó que significaba? ¿Qué podría preguntar la próxima vez?».
+**Arte:** conservar el Carboncillo expresivo, sin emojis en la ilustración. La acuarela anterior se guarda como referencia de otra colección. Mostrar a Ñico volando en el paseo. Desde el chapuzón hasta que lo encuentran en las rocas no se le ve. Solo Lía lleva nariz de payasa. Los colores del papel y del traje no cuentan como color devuelto al cielo. Para conversar después: «¿Qué oyó Mara? ¿Qué creyó que significaba? ¿Qué podría preguntar la próxima vez?».
 
 ## Colecciones y mundos
 

@@ -78,8 +78,8 @@ export const witchStory={
   readAloud:maraReadAloud,
   endTitle:'¡Arcoíris para todos!',endText:'Has leído los diez capítulos.',
   chapters:[
-    {id:'lluvia',title:'Ya no llueve',image:'01',alt:'Una niña con traje de payasa y una bruja salen a pasear.',
-      text:'Ya no llueve. Lía sale con su madre, la bruja Mara. Lleva dos narices de payasa.',
+    {id:'lluvia',title:'Ya no llueve',image:'01',alt:'Ñico vuela junto a Mara, la bruja, y Lía, vestida de payasa.',
+      text:'Mara es una bruja. Su hija Lía va vestida de payasa. Ñico, su murciélago, vuela con ellas.',
       question:'¿Cómo se llama la bruja?',options:['Lía','Mara','Ñico'],correct:1},
     {id:'risa',title:'Una risa',image:'02',alt:'Mara se vuelve hacia Lía, junto a un charco.',
       text:'Mara cae en un charco. Lía se ríe. Mara cree que Lía se ríe de ella.',
@@ -100,13 +100,13 @@ export const witchStory={
       text:'Lía y Ñico sacan la lengua. «Por eso me reí», dice Lía. Mara le pide perdón.',
       question:'¿Qué hizo reír a Lía?',options:['La cara de Ñico','El charco','El sombrero'],correct:0},
     {id:'miedo',title:'Al otro lado',image:'08',alt:'Mara y Lía están en la orilla, frente a Ñico.',
-      text:'Ñico no ve dónde ir. Le da miedo volar. Mara abre su capa para darle luz.',
+      text:'A Ñico le da miedo volar. «No quería dejarte a oscuras, Ñico. Voy a darte luz», dice Mara.',
       question:'¿Qué le da miedo a Ñico?',options:['Bailar','Volar','Reír'],correct:1},
     {id:'luz',title:'El camino de luz',image:'09',artHeight:640,alt:'La orilla se llena de luz y de color.',
       text:'Los colores salen de la capa. Hacen un puente de luz sobre el agua. Ñico ya ve por dónde volar.',
       question:'¿Para qué le sirve el puente a Ñico?',options:['Para ver el camino','Para dormir','Para guardar su nariz'],correct:0},
-    {id:'todos',title:'Hasta en los charcos',image:'10',artHeight:640,alt:'Ñico, ya con su nariz roja, vuela sobre los charcos llenos de color.',
-      text:'Ñico vuela hasta Lía. Lía le pone la nariz roja. Brillan los arcoíris hasta en los charcos.',
+    {id:'todos',title:'Hasta en los charcos',image:'10',artHeight:640,alt:'Ñico vuela junto a Mara y Lía sobre los charcos llenos de color.',
+      text:'Ñico vuela hasta Lía. Los tres se ríen. Hay arcoíris hasta en los charcos.',
       question:'¿Hasta dónde llegan los arcoíris?',options:['Hasta las cuevas','Hasta los bolsillos','Hasta los charcos'],correct:2}
   ]
 };

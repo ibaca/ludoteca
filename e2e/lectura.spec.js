@@ -173,6 +173,10 @@ test('Mara: los diez capítulos tienen arte, guardan progreso y vuelven al mapa'
     await expect(page.getByRole('button',{name:'Página '+(index+1)+' de 10. Elegir página'})).toBeVisible();
     await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.complete&&img.naturalWidth>0&&img.naturalWidth===Number(img.getAttribute("width"))&&img.naturalHeight===Number(img.getAttribute("height")))).toBe(true);
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    const text=page.locator('#illustrated-text');
+    if(index===0) await expect(text).toContainText('Ñico, su murciélago, vuela con ellas');
+    if(index===7) await expect(text).toContainText(/No quería dejarte a oscuras, Ñico\.\s*Voy a darte luz/);
+    if(index===9) await expect(text).not.toContainText('nariz');
     await reveal(page).tap();
     if(index===4) {
       await page.reload();
@@ -232,7 +236,7 @@ test('Mara: cabecera compacta, selector accesible y lectura familiar sin perder 
   await progress.tap();
   await dialog(page).getByRole('button',{name:'Página 1',exact:true}).tap();
   await expect(reveal(page)).toBeVisible();
-  await expect(current).toContainText('Ya no llueve.');
+  await expect(current).toContainText('Mara es una bruja.');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 
@@ -451,6 +455,7 @@ test('Mara: el lector familiar aparte conserva el arte y la pregunta infantil',a
   await expect(page).toHaveURL(/#leer-en-familia\/bruja-arcoiris$/);
   await expect(dialog(page)).toHaveCount(0);
   await expect(reader.getByText('Página 1 de 10')).toBeVisible();
+  await expect(reader).toContainText('Ñico, su murciélago, volaba con ellas');
   const cdp=await page.context().newCDPSession(page);
   for(const [type,touchPoints] of [['touchStart',[{x:260,y:225}]],['touchMove',[{x:165,y:226}]],['touchEnd',[]]])
     await cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
@@ -461,6 +466,9 @@ test('Mara: el lector familiar aparte conserva el arte y la pregunta infantil',a
   }
   await expect(reader).toContainText('Alguien está llorando');
   await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/05\.webp$/);
+  for(let i=6;i<=8;i++) await page.keyboard.press('ArrowRight');
+  await expect(reader.getByText('Página 8 de 10')).toBeVisible();
+  await expect(reader).toContainText('No quería dejarte a oscuras, Ñico. Voy a darte luz');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await reader.getByRole('button',{name:'Volver',exact:true}).tap();
   await expect(bar).toHaveAttribute('aria-label',/Página 5 de 10/);

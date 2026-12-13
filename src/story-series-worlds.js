@@ -18,7 +18,7 @@ const worlds={
     premise:'Mara, Lía y Ñico viven junto al río. Cuando se apresuran a decidir lo que siente alguien, el juego o la magia pueden cambiar de rumbo.',
     places:'Desde la calle del pueblo se baja al árbol donde duerme Ñico, al puente de piedra y a la orilla rocosa. Los sonidos, sombras y reflejos no siempre vienen del lugar que parece.',
     rules:'La capa de Mara puede guardar color y devolverlo como luz. La magia cambia lo que se ve, no lo que sienten los demás. Cuando una escena cobra otro sentido, debe haber una pista visible o audible desde antes.',
-    cast:[['Mara','Madre y bruja de silueta espigada. Sabe mucha magia; también se equivoca y puede reparar lo que hace.'],['Lía','Hija y payasa. Su nariz roja grande es suya; la pequeña es la que comparte con Ñico.'],['Ñico','Murciélago pequeño que baila y chilla. Busca un camino seguro cuando no ve bien la orilla.']],
+    cast:[['Mara','Madre y bruja de silueta espigada. Sabe mucha magia; también se equivoca y puede reparar lo que hace.'],['Lía','Hija y payasa. Lleva una nariz roja y suele hacer reír a Ñico.'],['Ñico','Murciélago pequeño y juguetón que imita las muecas de Lía. Busca un camino seguro cuando no ve bien la orilla.']],
     art:'Carboncillo visible sobre papel, con aguadas de acuarela que ganan color cuando importa. Conservar las siluetas angulosas, las dos narices y la capa. Sin emojis dentro del dibujo.'
   },
   teo:{

@@ -8,6 +8,10 @@ La versión en voz alta es para quien cuenta y para quien escucha. No es una ver
 - **Dejar que el diálogo descubra lo raro.** En [Caperucita Roja, de los Grimm](https://en.wikisource.org/wiki/Household_stories_from_the_collection_of_the_Bros_Grimm_%28L_%26_W_Crane%29/Little_Red-cap), la niña pregunta y cada respuesta confirma que algo no encaja. Una pregunta breve de un personaje puede hacer más que una frase del narrador que diga «se sorprendió». En el castillo, la sombrilla en la despensa cumple ese papel.
 - **Devolver un detalle.** En [La princesa y el guisante, de Andersen](https://en.wikisource.org/wiki/Fairy_tales_and_stories_%28Andersen%2C_Tegner%29/The_Princess_and_the_Pea), un objeto pequeño pasa casi inadvertido y vuelve al final con otra importancia. El primer y el último charco de Mara muestran el cambio sin explicarlo. No hace falta acabar con una moraleja.
 
+## Cuándo decirlo claro
+
+Si el sentido depende de entender lo que un personaje hizo sin querer, no dejar esa relación solo en el dibujo o en una metáfora. Hacer que el personaje nombre lo que pasó y lo que va a hacer para ayudar. En Mara: «No quería dejarte a oscuras, Ñico. Voy a darte luz». Después, la acción completa la idea; el final puede seguir siendo una imagen.
+
 ## Dos pasadas
 
 1. **Como oyente.** ¿Quién habla? ¿Qué quiere hacer? ¿Qué cambia en esta página? Al alternar personajes, nombrar a quien actúa antes de que el oyente tenga que adivinarlo. Si la solución es ingeniosa, preparar antes una pista y dejar que alguien la pruebe. La ilustración la puede reforzar, pero la voz sola tiene que bastar.

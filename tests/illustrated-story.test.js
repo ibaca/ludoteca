@@ -138,14 +138,15 @@ test('the expanded Mara text is tied to the same ten pages and the clues do not 
     assert.ok(countWords(entry.readAloud[chapter.id])>countWords(chapter.text),chapter.id);
   const chapter=Object.fromEntries(entry.chapters.map(page=>[page.id,page]));
   for(const [id,pattern] of Object.entries({
-    capa:/trueno/i,busqueda:/hacia el río/i,puente:/alguien está llorando/i,
+    lluvia:/Ñico.*vol(?:aba|ó)|Ñico.*vuela/i,capa:/trueno/i,busqueda:/hacia el río/i,puente:/alguien está llorando/i,
     rocas:/trueno le dio|trueno le había dado/i,secreto:/sac(?:a|an|ó) la lengua/i,
-    todos:/le pone la nariz roja|le puso la nariz pequeña/i
+    miedo:/no quería dejarte a oscuras, Ñico\. Voy a darte luz/i,todos:/charco/i
   })){
     assert.match(chapter[id].text,pattern,id);
     assert.match(entry.readAloud[id],pattern,id);
   }
   assert.doesNotMatch(Object.values(entry.readAloud).join(' '),/\b(?:pip|reflejo)\b/i);
+  for(const text of [chapter.todos.text,entry.readAloud.todos]) assert.doesNotMatch(text,/nariz/i);
   assert.equal(chapter.puente.options[chapter.puente.correct],'De las rocas');
   assert.equal(chapter.rocas.options[chapter.rocas.correct],'El trueno');
   assert.equal(Object.keys(gameRoute(rainbowStory.screen).game.readAloud).length,rainbowStory.chapters.length);
