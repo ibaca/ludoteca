@@ -8,13 +8,13 @@ const cast=(label,list)=>section(label,'<dl>'+list.map(([name,role])=>'<dt><stro
   '</strong></dt><dd>'+esc(role)+'</dd>').join('')+'</dl>');
 const group=(label,content)=>'<section class="ui-story-background-group" aria-label="'+label+'"><h3>'+
   label+'</h3>'+content+'</section>';
-function modelSheetMarkup(sheet){
+function artReferenceMarkup(sheet){
   if(!sheet)return '';
   const src=esc(sheet.src);
-  return section('Referencia de personajes','<figure class="ui-story-reference"><a href="'+src+
-    '" target="_blank" rel="noopener" aria-label="Ampliar la lámina de personajes (se abre en otra pestaña)">'+
+  return section('Referencia de personajes y estilo','<figure class="ui-story-reference"><a href="'+src+
+    '" target="_blank" rel="noopener" aria-label="Ampliar la referencia visual (se abre en otra pestaña)">'+
     '<img src="'+src+'" alt="'+esc(sheet.alt)+'" width="'+sheet.width+'" height="'+sheet.height+'" loading="lazy" decoding="async">'+
-    '<span>Ampliar lámina</span></a><figcaption>Vistas de frente y de perfil, a la misma escala.</figcaption></figure>');
+    '<span>Ampliar collage</span></a><figcaption>'+esc(sheet.caption)+'</figcaption></figure>');
 }
 function seriesMarkup(series){
   const collection=storyCollections.find(({id})=>id===series);
@@ -22,7 +22,7 @@ function seriesMarkup(series){
   const world=storySeriesWorld(series);
   const title='<p class="ui-story-background-series-title">'+esc(collection.title)+'</p>';
   if(!world)return group('La serie',title+paragraph('Estilo compartido',collection.style)+'<p>'+esc(collection.blurb)+'</p>');
-  return group('La serie',title+modelSheetMarkup(world.modelSheet)+
+  return group('La serie',title+artReferenceMarkup(world.artReference)+
     '<details><summary>Personajes, mundo y estilo</summary><p>'+esc(world.premise)+'</p>'+
     cast('Personajes de la serie',world.cast)+paragraph('Lugares que se repiten',world.places)+
     paragraph('Reglas que comparten los cuentos',world.rules)+paragraph('Estilo de dibujo',world.art)+'</details>');

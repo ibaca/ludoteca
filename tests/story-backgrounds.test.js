@@ -31,7 +31,7 @@ test('the shared family view labels spoilers and escapes the whole canon',()=>{
   assert.ok(!markup.includes(content));
 });
 
-test('all three Mara books share one model sheet, outside the collapsed world',()=>{
+test('all three Mara books share one art reference, outside the collapsed world',()=>{
   let model;
   const mara=adventureCatalog.filter(entry=>entry.series==='mara');
   assert.equal(mara.length,3);
@@ -40,7 +40,7 @@ test('all three Mara books share one model sheet, outside the collapsed world',(
     const match=markup.match(/<figure class="ui-story-reference">.*?<\/figure>/);
     assert.ok(match,entry.id);
     assert.ok(markup.indexOf(match[0])<markup.indexOf('<details>'),entry.id);
-    assert.match(match[0],/art\/referencias\/mara-lia-nico-coleta\.webp/);
+    assert.match(match[0],/art\/referencias\/mara-carboncillo-original\.webp/);
     if(model)assert.equal(match[0],model);
     model=match[0];
   }

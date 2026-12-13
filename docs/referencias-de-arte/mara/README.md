@@ -1,16 +1,22 @@
-# Mara, Lía y Ñico: ficha de personajes
+# Mara, Lía y Ñico: referencia de personajes y estilo
 
-Referencia visual de **La magia de Mara y Lía**, basada en *Mara y los arcoíris escondidos*. Si un episodio posterior se aparta de estas siluetas o suaviza el trazo, se vuelve al diseño del primer cuento.
+Guía visual de **La magia de Mara y Lía**, basada en *Mara y los arcoíris escondidos*. El collage sustituye a la lámina de poses como referencia de generación: el carboncillo y las expresiones se juzgan contra escenas del primer cuento, no contra un redibujo.
 
-[![Mara, Lía y Ñico de frente y de perfil, con la misma línea de suelo](../../../art/referencias/mara-lia-nico-coleta.webp)](../../../art/referencias/mara-lia-nico-coleta.webp)
+[![Collage de las páginas 1, 2, 3, 4, 8 y 10 del primer cuento](../../../art/referencias/mara-carboncillo-original.webp)](../../../art/referencias/mara-carboncillo-original.webp)
 
-La lámina revisada está también en **Trasfondo del cuento** de cada libro de la serie. Las ilustraciones de las historias todavía conservan el diseño con el que se publicaron. [Primer boceto de la lámina](mara-lia-nico-modelo.webp).
+Las seis escenas se muestran también en **Trasfondo del cuento → La serie**. En las copias del paseo y del chapuzón se ha unificado la coleta de Lía. No se han modificado los archivos de las páginas publicadas. El [primer boceto de poses](mara-lia-nico-modelo.webp) queda archivado, no se usa como referencia de estilo.
 
 ## Qué conservar
 
-- **Mara.** Alta y espigada, cara larga. De perfil, la nariz se proyecta en punta y la barbilla termina también en punta: no redondear el mentón, la mejilla ni la nariz. Mirada dulce y un poco despistada, sin gesto severo. Sombrero negro quebrado con la punta en gancho, trenza larga con gajos, capa vino desgarrada y broche redondo.
-- **Lía.** Aproximadamente dos tercios de la altura de Mara, sin contar el sombrero ni la coleta. Una sola coleta alta y centrada, con mechones en picos y una goma roja; sonrisa abierta y postura llena de movimiento. Conserva la nariz roja de payasa, cuello de puntas, pantalón abombado en verde azulado y rosa, medias a rayas. Es la única que lleva nariz de payasa.
-- **Ñico.** De pie, hasta las puntas de las orejas, ronda un tercio de la altura de Lía, sin contar la coleta. Orejas grandes por proporción, alas grises de membrana, pelo visible y nariz pequeña oscura. Cuando vuela, la altura a la que aparece en el encuadre no indica cuánto mide.
-- **Trazo.** Carboncillo seco: se ve el grano del papel, la presión irregular, el contorno quebrado y el rayado de sombra. Acuarela transparente en manchas puntuales, con bordes visibles. Evitar contornos uniformes, volúmenes pulidos y caras que se vuelven redondas al sonreír.
+- **Mara.** Alta y espigada, cara larga. De perfil, nariz y barbilla terminan en punta. Cuando está tranquila, mirada dulce y un poco despistada, no severa por defecto. Sombrero negro quebrado con la punta en gancho, trenza con gajos, capa vino desgarrada y broche redondo.
+- **Lía.** Aproximadamente dos tercios de la altura de Mara, sin contar sombrero ni coleta. Una sola coleta alta centrada con una goma, mechones en picos, nariz roja de payasa y energía alegre. Cuello dentado, pantalón abombado en verde azulado y rosa y medias a rayas. Es la única que lleva nariz de payasa.
+- **Ñico.** Murciélago pequeño, de pie aproximadamente un tercio de la altura de Lía, sin contar la coleta. Orejas grandes, membranas grises, pelo visible y nariz pequeña oscura. Al volar, su altura en el encuadre no indica cuánto mide.
+- **Trazo.** Carboncillo seco: grano del papel, presión irregular, contorno quebrado y sombras rayadas. Aguadas de acuarela transparentes con bordes visibles. No suavizar las líneas, redondear las caras ni darles un acabado pulido.
 
-Las alturas son orientativas para posar juntos y comprobar continuidad, no un sistema de medidas. Antes de cerrar una ilustración, comparar la silueta y el tamaño con los dos puntos de vista de esta ficha. Para el acabado, cotejar además [el paseo](../../../art/bruja-arcoiris/carboncillo/01.webp), [el perfil de Mara en el trueno](../../../art/bruja-arcoiris/carboncillo/03.webp) y [el reencuentro](../../../art/bruja-arcoiris/carboncillo/07.webp).
+## Cómo usarlo al generar
+
+1. Adjuntar el collage a **cada** nueva escena. Añadir, si hace falta, la página del primer cuento que más se acerca al encuadre o a la expresión buscada. Especificar que dirige el trazo y la identidad, no la pose ni la composición.
+2. Describir aparte la acción y el encuadre de la escena. Repetir los rasgos que tienden a cambiar: punta de nariz y barbilla de Mara, su mirada cuando está tranquila, una coleta alta de Lía y el tamaño y la nariz oscura de Ñico.
+3. Cotejar el resultado con el collage antes de usarlo, también a tamaño de móvil. Comparar primero silueta y proporciones, después caras y coleta, y por último textura y color. Si se redondeó la cara o se alisó el trazo, corregirlo; no convertir la versión divergente en referencia de la siguiente.
+
+Originales: [1, Paseo](../../../art/bruja-arcoiris/carboncillo/01.webp) · [2, Chapuzón](../../../art/bruja-arcoiris/carboncillo/02.webp) · [3, Trueno](../../../art/bruja-arcoiris/carboncillo/03.webp) · [4, Casita](../../../art/bruja-arcoiris/carboncillo/04.webp) · [8, Camino de luz](../../../art/bruja-arcoiris/carboncillo/09.webp) · [10, Charcos](../../../art/bruja-arcoiris/carboncillo/10.webp).

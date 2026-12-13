@@ -20,9 +20,10 @@ const worlds={
     rules:'La capa de Mara es oscura por fuera y tiene un forro de color. Puede guardar color y devolverlo como luz. La magia cambia lo que se ve, no lo que sienten los demás. Cuando una escena cobra otro sentido, debe haber una pista visible o audible desde antes.',
     cast:[['Mara','Madre y bruja de silueta espigada. Sabe mucha magia; también se equivoca y puede reparar lo que hace.'],['Lía','Hija y payasa. Lleva una nariz roja y suele hacer reír a Ñico.'],['Ñico','Murciélago pequeño y juguetón que imita las muecas de Lía. Busca un camino seguro cuando no ve bien la orilla.']],
     art:'Carboncillo visible sobre papel, con aguadas de acuarela. La lámina conserva la nariz y la barbilla en punta de Mara, su mirada dulce, la coleta central de Lía y el tamaño de Ñico. Sin emojis dentro del dibujo.',
-    modelSheet:{
-      src:'./art/referencias/mara-lia-nico-coleta.webp',width:1536,height:1024,
-      alt:'Mara, Lía y Ñico de frente y de perfil, sobre la misma línea de suelo. Mara tiene un rostro anguloso, Lía lleva una coleta central y Ñico es el más pequeño.'
+    artReference:{
+      src:'./art/referencias/mara-carboncillo-original.webp',width:1920,height:1074,
+      alt:'Collage de las páginas 1, 2, 3, 4, 8 y 10 del primer cuento de Mara: paseo, chapuzón, trueno, casita, puente de luz y charcos.',
+      caption:'Seis escenas del primer cuento. La coleta de Lía se ha unificado solo en la referencia, no en las páginas del cuento.'
     }
   },
   teo:{

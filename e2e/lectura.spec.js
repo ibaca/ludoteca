@@ -505,8 +505,8 @@ test('trasfondo ilustrado: sigue en el menú, sin convertirlo en lector',async({
   await expect(bar).toHaveAttribute('aria-label',/Página 1 de 10/);
 });
 
-test('Mara: los tres cuentos muestran la lámina en el trasfondo y permiten ampliarla',async({page,context})=>{
-  const imgName=/Mara, Lía y Ñico de frente y de perfil/;
+test('Mara: los tres cuentos muestran el collage en el trasfondo y permiten ampliarlo',async({page,context})=>{
+  const imgName=/Collage de las páginas 1, 2, 3, 4, 8 y 10/;
   for(const id of ['bruja-arcoiris','mara-eco','mara-capa']){
     await page.goto('./#'+id);
     await page.locator('#illustrated-pages').tap();
@@ -517,15 +517,15 @@ test('Mara: los tres cuentos muestran la lámina en el trasfondo y permiten ampl
     const episode=book.getByRole('region',{name:'Este cuento',exact:true});
     const sheet=series.getByRole('img',{name:imgName});
     await expect(sheet).toBeVisible();
-    await expect.poll(()=>sheet.evaluate(img=>img.complete&&img.naturalWidth===1536)).toBe(true);
+    await expect.poll(()=>sheet.evaluate(img=>img.complete&&img.naturalWidth===1920)).toBe(true);
     await expect(series.getByRole('heading',{name:'Personajes de la serie'})).not.toBeVisible();
     await expect(episode.getByRole('img',{name:imgName})).toHaveCount(0);
     if(id==='bruja-arcoiris'){
-      const asset='./art/referencias/mara-lia-nico-coleta.webp';
+      const asset='./art/referencias/mara-carboncillo-original.webp';
       await expect.poll(()=>page.evaluate(async asset=>Boolean(await caches.match(asset)),asset)).toBe(true);
-      const link=book.getByRole('link',{name:/Ampliar la lámina/});
+      const link=book.getByRole('link',{name:/Ampliar la referencia visual/});
       const [large]=await Promise.all([context.waitForEvent('page'),link.tap()]);
-      await expect(large).toHaveURL(/art\/referencias\/mara-lia-nico-coleta\.webp$/);
+      await expect(large).toHaveURL(/art\/referencias\/mara-carboncillo-original\.webp$/);
       await large.close();
     }
     await book.getByRole('button',{name:'Cerrar'}).tap();
