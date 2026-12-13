@@ -66,39 +66,6 @@ export const castleStory=illustratedBook({id:'alba-castillo',series:'alba',saveK
     'Sirvió tres trozos.']
 ]);
 
-export const skyStory=illustratedBook({id:'alba-cielo',series:'alba',saveKey:'albaSkyStory',title:'Alba y las islas del cielo',icon:'☁️',description:'En las islas flotantes el viento mezcla las voces, y Alba tiene que averiguar quién llama.',endTitle:'¡Cada voz en su sitio!'},[
-  ['nube','Un viaje al cielo','Alba y su unicornio vuelan sobre una nube blanca hacia una isla flotante.',
-    'La nube amiga llega al palacio. Alba y su unicornio suben. Los lleva a las islas del cielo.',
-    '¿Quién lleva a Alba a las islas?',['El viento','Una nube','Una rana'],1,
-    'La nube blanca que Alba había conocido bajo la lluvia bajó al patio. Esta vez no traía agua. Venía a buscarla. Alba subió a la nube. El unicornio dio un saltito y se sentó a su lado. Allá arriba, entre las nubes, asomaban unas islas verdes que flotaban sin tocar el suelo.',
-    'Alba subió a la nube.'],
-  ['ranas','El trueno','El viento agita la hierba de la isla. Alba se sorprende al oír a una rana.',
-    'Una rana abre la boca y suena un trueno. El viento mezcla las voces. Alba oye un croac bajito.',
-    '¿Quién suena como un trueno?',['Una rana','Alba','El unicornio'],0,
-    'Nada más llegar, el viento tiró de la capa de Alba. Una rana abrió la boca. Sonó un trueno. Del susto, la rana se quedó sentada. Alba se tapó los oídos. Y cuando apartó las manos, oyó otro ruido, tan bajito que casi parecía el roce de la hierba. Croac. Pero ¿de dónde venía?',
-    'Sonó un trueno.'],
-  ['ayuda','¿Quién llama?','Alba escucha una nubecita lila enganchada en una rama baja.',
-    'Alba sigue el sonido hasta el árbol. Hay una nube lila en una rama. Es ella quien pide ayuda.',
-    '¿Quién pide ayuda?',['La rana','La nube blanca','La nube lila'],2,
-    'La rana seguía allí, con la boca cerrada. El croac venía de la izquierda, de debajo de un árbol. Alba apartó unas hojas. Vio una nube lila. Era del tamaño de un cojín y tenía una punta enganchada en una rama baja. Croac, volvió a decir la nube. «Ya te he oído», dijo Alba.',
-    'Vio una nube lila.'],
-  ['rama','Ya puedes salir','Alba libera la nubecita lila con el unicornio justo a su lado.',
-    'El unicornio se acerca al árbol. Alba aparta la rama con cuidado. La nube lila queda libre.',
-    '¿Qué aparta Alba?',['Una rama','Una roca','Una hoja'],0,
-    'El unicornio se puso al lado de Alba. Alba apartó la ramita con cuidado, sin tirar de la nube. La nube quedó libre. Se alisó la punta y se acercó a Alba. Abrió la boca para decir gracias. Le salió un croac, muy suave. Al fondo, la rana seguía mirando sin atreverse a abrir la boca.',
-    'La nube quedó libre.'],
-  ['silencio','Vuelven las voces','Bajo el árbol, Alba y el unicornio escuchan a la rana y a la nubecita.',
-    'Todos callan un momento. El viento se calma. Cada voz vuelve a su sitio.',
-    '¿Qué se calma cuando todos callan?',['La piedra','La hierba','El viento'],2,
-    'Se sentaron bajo el árbol. Por un momento, no llamó nadie, ni la rana ni la nube. El viento se calmó. Se oyó el roce de las hojas. Entonces la rana abrió la boca muy despacito. Croac. ¡Ya tenía su voz! La nube lila probó la suya. Salió un trueno tan pequeño que no asustó a nadie.',
-    'El viento se calmó.'],
-  ['vuelta','Hasta otra isla','Alba y su unicornio se despiden desde la nube blanca, con el palacio al fondo.',
-    'La rana dice «croac» para despedirse. Alba y su unicornio vuelven al palacio en la nube amiga.',
-    '¿Adónde vuelven Alba y su unicornio?',['Al río','Al palacio','A otra isla'],1,
-    'La rana se despidió con un croac y la nubecita lila contestó con un trueno suave. Alba y el unicornio volvieron a subir a la nube blanca. Alba dijo adiós. Desde lo alto, el palacio parecía caber en una mano. Cuando llegaron, la nube blanca se quedó un rato más flotando sobre el patio.',
-    'Alba dijo adiós.']
-]);
-
 export const gardenBackground={
   purpose:'Alba descubre cuándo conviene dejar de intentar cambiar algo y observar. Bruna aprende a sentarse al lado de una tarea en vez de ocupar siempre las manos.',
   world:'Una puerta baja se abre al agacharse y deja un arco amplio desde el interior. El jardín linda con el palacio y una flor plateada se abre de noche.',
@@ -121,14 +88,5 @@ export const castleBackground={
   art:'Mismos dos colores de puertas, misma tarta y dragón verde menta con delantal claro. El tejado es una terraza segura.',
   talk:'¿Cómo supieron qué dos puertas tenían que cerrar? ¿Quién ayudó y de qué manera?'
 };
-export const skyBackground={
-  purpose:'Oír una voz inesperada invita a mirar y escuchar antes de decidir quién habla. La historia permite encontrar una petición incluso cuando suena como otra cosa.',
-  world:'La nube blanca amiga conoce las islas flotantes. Cuando sopla con fuerza, el viento de las islas intercambia voces, no cuerpos. Cuando baja el ruido, el aire se calma y las voces vuelven.',
-  depth:'La pista no es que la ranita haya desaparecido: está a la vista. El croac lejano y la nube atrapada enseñan a Alba que quien necesita ayuda no tiene por qué sonar como ella esperaba.\n\nLiberar la nube y devolver las voces son acciones distintas. Primero se atiende a quien llama. Después todos prueban a dejar espacio para escuchar.',
-  cast:[['Alba y el unicornio','Encuentran la voz pequeña y liberan a la nubecita.'],['Nube blanca','Amiga del arcoíris y guía del viaje.'],['Nube lila y rana','Intercambian voces sin querer y luego se despiden cada una con la suya.']],
-  before:'Alba ya conoce a la nube blanca del primer cuento.',
-  beats:['La nube blanca lleva a los amigos a las islas; una rana truena.','Una nube lila atrapada pide ayuda con un croac. Alba la libera.','Todos paran un momento; vuelven las voces y se despiden.'],
-  after:'Los amigos vuelven al patio del palacio y recuerdan cómo sonaba la isla.',
-  art:'Distinguir siempre la nube blanca, grande y sonriente, de la pequeña nubecita lila. No mostrar a la nubecita antes del árbol. El trueno es sonido, no peligro.',
-  talk:'¿Qué hizo que Alba mirara el árbol en lugar de buscar otra rana?'
-};
+
+export {skyStory,skyBackground} from './alba-sky-story.js';

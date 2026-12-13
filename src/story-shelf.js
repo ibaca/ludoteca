@@ -1,7 +1,7 @@
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {storyArt} from './story-pages.js';
 import {familyBookArt} from './family-book-art.js';
-import {storyCollectionGroups} from './story-collections.js';
+import {storyCollectionGroups,storyReviewedInFamily} from './story-collections.js';
 
 const motifs={'bosque-cancion':'forest-moon',elves:'elf-tree','elves-short':'elf-tree',lantern:'lantern-workshop',pizza:'pizza-6'};
 function art(entry,style){
@@ -21,11 +21,13 @@ export function homeStoryShelf({covers,count,resume}){
 }
 
 function storyCover({entry,id,variants,action,style,active,available}){
+  const reviewId=storyReviewedInFamily(entry.id)?esc(id)+'-family-review':'';
   const variant=variants.length>1?'<label class="story-cover-picker">Versión <select id="level-for-'+esc(id)+'">'+variants.map(option=>
         '<option value="'+esc(option.id)+'"'+(option.id===entry.id?' selected':'')+'>Nivel '+option.level+'</option>').join('')+'</select></label>':'';
   return '<article class="story-shelf-item"><a class="story-cover" href="#'+esc(entry.screen)+'" id="'+esc(id)+'"'+
-        (!available?' aria-disabled="true" tabindex="-1"':'')+' aria-label="'+esc(action+': '+entry.title)+'">'+
+        (!available?' aria-disabled="true" tabindex="-1"':'')+' aria-label="'+esc(action+': '+entry.title)+'"'+(reviewId?' aria-describedby="'+reviewId+'"':'')+'>'+
         '<div class="story-cover-art" aria-hidden="true">'+art(entry,style)+'</div>'+
+        (reviewId?'<span class="story-cover-review" id="'+reviewId+'"><span aria-hidden="true">✓</span> Revisado en familia</span>':'')+
         '<div class="story-cover-copy"><span class="story-cover-level">Nivel '+entry.level+'</span>'+
         '<strong>'+esc(entry.title)+'</strong><span class="story-cover-action">'+esc(action)+'</span></div></a>'+
         '<div class="story-cover-tools">'+variant+'<button type="button" class="'+buttonClass('secondary','compact','block')+

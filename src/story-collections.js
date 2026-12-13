@@ -8,6 +8,10 @@ export const storyCollections=[
   {id:'teo',title:'Los mapas imposibles de Teo',style:'3D con trazos de manga',blurb:'Un grumete dibuja un mar de islas con piratas y dinosaurios.',target:3}
 ];
 
+// Independent of the reader and its saved state: these editions were revised in family conversations.
+const familyReviewedStories=new Set(['bruja-arcoiris','alba-cielo']);
+export const storyReviewedInFamily=id=>familyReviewedStories.has(id);
+
 export function storyCollectionGroups(cards){
   const sections=storyCollections.map(collection=>({...collection,cards:cards.filter(({entry})=>entry.series===collection.id)}));
   const other=cards.filter(({entry})=>!storyCollections.some(collection=>collection.id===entry.series));

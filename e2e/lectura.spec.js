@@ -722,7 +722,7 @@ test('El mundo de Alba: cuatro portadas y tres nuevos cuentos con su lector fami
     await expect.poll(()=>cover.evaluate(async img=>{await img.decode();return img.naturalWidth})).toBe(512);
     await group.locator('#'+id+'-adult').tap();
     const reader=page.getByRole('region',{name:'Lectura en voz alta'});
-    await expect(reader.getByText('Página 1 de 6')).toBeVisible();
+    await expect(reader.getByText('Página 1 de '+(id==='alba-cielo'?15:6))).toBeVisible();
     await reader.getByRole('button',{name:'A turnos'}).tap();
     await expect(reader.locator('mark')).toHaveCount(1);
     await reader.getByRole('button',{name:'Volver',exact:true}).tap();
@@ -730,6 +730,34 @@ test('El mundo de Alba: cuatro portadas y tres nuevos cuentos con su lector fami
   await group.locator('#alba-jardin').tap();
   await expect(page.getByRole('button',{name:'Seguir sin responder'})).toBeVisible();
   await expect(page.locator('#illustrated-text')).toContainText('puerta');
+});
+
+test('Alba y las islas: el camino queda abierto hasta la sorpresa de la página quince',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await openStory(page,'alba-cielo');
+  const bar=page.locator('#illustrated-pages');
+  const text=page.locator('#illustrated-text');
+  await expect(bar).toHaveAttribute('aria-label',/Página 1 de 15/);
+  await bar.tap();
+  await dialog(page).getByRole('button',{name:'Página 14',exact:true}).tap();
+  await expect(text).toContainText('detrás de unas rocas');
+  await expect(text).not.toContainText(/drag[oó]|nido/i);
+  await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.complete&&img.naturalWidth===512)).toBe(true);
+  await page.getByRole('button',{name:'Seguir sin responder'}).tap();
+  await expect(bar).toHaveAttribute('aria-label',/Página 15 de 15/);
+  await expect(text).toContainText('¡Es un nido de dragoncitos!');
+  await expect(text).toContainText('¡Ayudarnos nos ha hecho felices!');
+  await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.complete&&img.naturalWidth===512)).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+
+  await page.goto('./#leer-en-familia/alba-cielo');
+  const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+  for(let i=1;i<14;i++) await page.keyboard.press('ArrowRight');
+  await expect(reader).toContainText('Página 14 de 15');
+  await expect(reader).not.toContainText(/drag[oó]|nido/i);
+  await page.keyboard.press('ArrowRight');
+  await expect(reader).toContainText('¡Es un nido de dragoncitos!');
+  await expect(reader).toContainText('¡Ayudarnos nos ha hecho felices!');
 });
 
 test('cinco series: portadas, lectura familiar y un trasfondo compartido por mundo',async({page})=>{

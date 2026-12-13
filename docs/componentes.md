@@ -34,6 +34,8 @@ Si una pantalla mantiene un reloj o registra listeners fuera de su DOM, pasa `{o
 
 `home-view.js` dibuja la portada a partir de descriptores de tarjetas: título, acción, nivel o variantes y reinicio opcional. Reutiliza `homeGameCard` antes de copiar una ficha. La vista no lee el perfil ni calcula la reanudación; el controlador solo le pasa los datos y conserva navegación y guardado.
 
+En **Cuentos**, la estantería añade el sello «Revisado en familia» solo a los títulos registrados en `story-collections.js`. Es una nota editorial sobre el cuento, no una valoración ni un resultado de lectura. Solo aparece sobre la portada; el enlace conserva su acción y anuncia el sello como descripción accesible.
+
 ## Continuar o empezar de nuevo
 
 En **Inicio**, el juego ofrece **Continuar** si hay una partida que se pueda retomar. En lectura, abrir la primera página sin responder, ver la pregunta ni avanzar no cuenta como partida en curso. Recargar conserva la página; volver a Inicio muestra la acción de empezar. El historial de lecturas y los finales ya alcanzados no cambian. En los selectores de nivel o tanda, continuar y empezar son botones distintos; no uses «Ver resultado» en lugar de la acción principal. Mantén una columna de tarjetas en selectores estrechos y usa las acciones de `sessionActions` para el mismo tamaño y orden de botones.

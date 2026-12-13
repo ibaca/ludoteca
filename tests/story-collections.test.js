@@ -34,7 +34,7 @@ test('the gallery has five distinct series, with every adventure exactly once',(
   }
 });
 
-test('Alba groups the untouched first story with three new six-page editions',()=>{
+test('Alba groups the unchanged first story with three adaptations',()=>{
   const cards=adventureCards().map(({entries,id})=>({id,entry:entries[0]}));
   const alba=storyCollectionGroups(cards).find(group=>group.id==='alba');
   assert.equal(alba.target,4);
@@ -42,7 +42,7 @@ test('Alba groups the untouched first story with three new six-page editions',()
   assert.equal(alba.cards[0].entry.saveKey,'rainbowStory');
   assert.equal(alba.cards[0].entry.chapters.length,8);
   for(const {entry} of alba.cards.slice(1)){
-    assert.equal(entry.chapters.length,6);
+    assert.equal(entry.chapters.length,entry.id==='alba-cielo'?15:6);
     assert.ok(entry.optionalQuestions);
     const pages=familyBookPages(entry);
     for(const [index,page] of pages.entries()){
