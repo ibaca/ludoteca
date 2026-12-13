@@ -505,6 +505,30 @@ test('trasfondo ilustrado: sigue en el menú, sin convertirlo en lector',async({
   await expect(bar).toHaveAttribute('aria-label',/Página 1 de 10/);
 });
 
+test('Mara: los tres cuentos muestran la lámina en el trasfondo y permiten ampliarla',async({page,context})=>{
+  const imgName=/Mara, Lía y Ñico de frente y de perfil/;
+  for(const id of ['bruja-arcoiris','mara-eco','mara-capa']){
+    await page.goto('./#'+id);
+    await page.locator('#illustrated-pages').tap();
+    const book=dialog(page);
+    await book.getByRole('button',{name:'Para familias: ver el cuento entero'}).tap();
+    await book.getByRole('button',{name:'Trasfondo del cuento'}).tap();
+    const sheet=book.getByRole('img',{name:imgName});
+    await expect(sheet).toBeVisible();
+    await expect.poll(()=>sheet.evaluate(img=>img.complete&&img.naturalWidth===1536)).toBe(true);
+    await expect(book.getByRole('heading',{name:'La magia de Mara y Lía',exact:true})).not.toBeVisible();
+    if(id==='bruja-arcoiris'){
+      const asset='./art/referencias/mara-lia-nico-coleta.webp';
+      await expect.poll(()=>page.evaluate(async asset=>Boolean(await caches.match(asset)),asset)).toBe(true);
+      const link=book.getByRole('link',{name:/Ampliar la lámina/});
+      const [large]=await Promise.all([context.waitForEvent('page'),link.tap()]);
+      await expect(large).toHaveURL(/art\/referencias\/mara-lia-nico-coleta\.webp$/);
+      await large.close();
+    }
+    await book.getByRole('button',{name:'Cerrar'}).tap();
+  }
+});
+
 test('el mapa da acceso a las fichas también en las aventuras sin lector ilustrado',async({page})=>{
   await page.locator('#home-map').tap();
   const group=page.locator('#map-lantern');

@@ -42,7 +42,7 @@ La navegación compartida muestra **Empezar de nuevo** dentro de la partida. El 
 
 ## Mapa de historias
 
-`story-map-view.js` dibuja el mapa a partir del catálogo y el progreso que recibe. Reutiliza una fila para rutas, capítulos y lecturas cortas. El controlador conserva los destinos, el foco al volver y los datos guardados; la vista no inicia partidas ni escribe en el perfil. En las plantillas, usa `escapeHtml` de `ui.js` para interpolar texto o atributos entre comillas, no una copia local.
+`story-map-view.js` dibuja el mapa a partir del catálogo y el progreso que recibe. Reutiliza una fila para rutas, capítulos y lecturas cortas. El controlador conserva los destinos, el foco al volver y los datos guardados; la vista no inicia partidas ni escribe en el perfil. El trasfondo del mapa y el del selector del cuento comparten `storyBackgroundMarkup`. Si el mundo de la serie aporta una lámina, se muestra sin desplegar otra sección y se puede abrir a tamaño completo; su archivo se guarda en `art/` para que entre en el paquete sin conexión. En las plantillas, usa `escapeHtml` de `ui.js` para interpolar texto o atributos entre comillas, no una copia local.
 
 ## Lector compacto de cuentos ilustrados
 

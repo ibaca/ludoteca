@@ -19,7 +19,11 @@ const worlds={
     places:'Desde la calle del pueblo se baja al árbol donde duerme Ñico, al puente de piedra y a la orilla rocosa. Los sonidos, sombras y reflejos no siempre vienen del lugar que parece.',
     rules:'La capa de Mara puede guardar color y devolverlo como luz. La magia cambia lo que se ve, no lo que sienten los demás. Cuando una escena cobra otro sentido, debe haber una pista visible o audible desde antes.',
     cast:[['Mara','Madre y bruja de silueta espigada. Sabe mucha magia; también se equivoca y puede reparar lo que hace.'],['Lía','Hija y payasa. Lleva una nariz roja y suele hacer reír a Ñico.'],['Ñico','Murciélago pequeño y juguetón que imita las muecas de Lía. Busca un camino seguro cuando no ve bien la orilla.']],
-    art:'Carboncillo visible sobre papel, con aguadas de acuarela que ganan color cuando importa. Conservar las siluetas angulosas, las dos narices y la capa. Sin emojis dentro del dibujo.'
+    art:'Carboncillo visible sobre papel, con aguadas de acuarela. La lámina conserva la nariz y la barbilla en punta de Mara, su mirada dulce, la coleta central de Lía y el tamaño de Ñico. Sin emojis dentro del dibujo.',
+    modelSheet:{
+      src:'./art/referencias/mara-lia-nico-coleta.webp',width:1536,height:1024,
+      alt:'Mara, Lía y Ñico de frente y de perfil, sobre la misma línea de suelo. Mara tiene un rostro anguloso, Lía lleva una coleta central y Ñico es el más pequeño.'
+    }
   },
   teo:{
     premise:'Teo recorre un mar de islas con la capitana Vega. En sus mapas caben los caminos nuevos y también las cosas que no se podían ver al pasar deprisa.',

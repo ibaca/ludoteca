@@ -131,6 +131,11 @@ body[data-world="forest"],.world-forest{--accent:#23694f;--accent-deep:#173e35;-
 .ui-story-background p,.ui-story-background dl,.ui-story-background ol{margin-block:.35rem}
 .ui-story-background dd{margin-inline-start:.6rem;margin-block-end:.35rem}
 .ui-story-background li+li{margin-block-start:.35rem}
+.ui-story-reference{margin:.45rem 0 1rem}
+.ui-story-reference a{display:block;color:inherit;width:fit-content;max-width:100%;border-radius:.5rem}
+.ui-story-reference img{display:block;max-width:100%;height:auto;border-radius:.5rem}
+.ui-story-reference a span{display:inline-block;margin-block:.3rem .1rem;text-decoration:underline}
+.ui-story-reference figcaption{font-size:.875rem}
 @media(max-width:360px){
   .ui-reading-heading{gap:.3rem}
   .ui-reading-heading h2{font-size:.82rem;letter-spacing:-.018em}
