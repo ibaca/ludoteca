@@ -21,7 +21,17 @@ export function applyReadingStyle(target,value) {
 }
 export function sentences(text) {
   const source=String(text??'');
-  if(typeof Intl.Segmenter==='function')return [...new Intl.Segmenter('es',{granularity:'sentence'}).segment(source)].map(part=>part.segment);
+  if(typeof Intl.Segmenter==='function') {
+    const lines=[];
+    let leading='';
+    for(const {segment} of new Intl.Segmenter('es',{granularity:'sentence'}).segment(source)) {
+      // A blank line can be its own segment, but never its own sentence.
+      if(segment.trim()) {lines.push(leading+segment);leading='';}
+      else if(lines.length) lines[lines.length-1]+=segment;
+      else leading+=segment;
+    }
+    return leading?[leading]:lines;
+  }
   let start=0;
   const lines=[];
   for(const end of source.matchAll(/[.!?…]+(?:[»”"')\]]*)(?=\s|$)\s*/gu)) {

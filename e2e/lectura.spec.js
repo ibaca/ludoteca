@@ -904,3 +904,27 @@ test('Castillo: el lector familiar prepara el giro y deja intacta la página inf
   await expect(bar).toHaveAttribute('aria-label',/Página 3 de 6/);
   expect(await state()).toEqual(saved);
 });
+
+test('párrafos infantiles: se organizan por sentido y conservan la frase de la pista',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await openStory(page,'alba-castillo');
+  await page.locator('#illustrated-pages').tap();
+  await dialog(page).getByRole('button',{name:'Página 3',exact:true}).tap();
+  const blocks=page.locator('#illustrated-text > p.reading-paragraph');
+  await expect(blocks).toHaveText([
+    'Alba abre la puerta roja. Busca la despensa.','¡Al otro lado está el tejado!'
+  ]);
+  const gap=await blocks.evaluateAll(([a,b])=>b.getBoundingClientRect().top-a.getBoundingClientRect().bottom);
+  expect(gap).toBeGreaterThan(0);
+
+  await page.goto('./#farol');
+  const passage=page.locator('#branch-story');
+  await expect(passage.locator('p.reading-paragraph')).toHaveCount(2);
+  await reveal(page).tap();
+  await page.locator('#branch-show-hint').tap();
+  await expect(passage.locator('.reading-evidence')).toHaveAttribute('data-sentence-index','1');
+  await expect(passage.locator('.reading-evidence')).toHaveText(/falta el farol grande/);
+  await page.goto('./#elfos-breve');
+  await expect(passage).toHaveText('Es Navidad. Noa busca a los elfos.');
+  await expect(passage.locator('p.reading-paragraph')).toHaveCount(0);
+});

@@ -6,6 +6,10 @@ import {elfStory,elfShortStory} from '../src/elves.js';
 import {lanternStory,personalizeStory} from '../src/lantern.js';
 import {chapter,pizzaRoutes,total} from '../src/pizza.js';
 
+function* descendants(element) {
+  for(const node of element.children??[]) {yield node;yield* descendants(node);}
+}
+
 function documentStub() {
   const doc={
     createDocumentFragment:()=>doc.createElement('#fragment'),
@@ -21,11 +25,11 @@ function documentStub() {
         replaceChildren(...nodes){this.children=[];this.append(...nodes);},
         querySelectorAll(selector){
           if(selector!=='.reading-evidence')throw new Error('Unsupported selector: '+selector);
-          return this.children.filter(node=>node.classList?.contains('reading-evidence'));
+          return [...descendants(this)].filter(node=>node.classList?.contains('reading-evidence'));
         },
         querySelector(selector){
           const index=selector.match(/^\[data-sentence-index="(\d+)"\]$/)?.[1];
-          return index===undefined?null:this.children.find(node=>node.dataset?.sentenceIndex===index);
+          return index===undefined?null:[...descendants(this)].find(node=>node.dataset?.sentenceIndex===index);
         },
         focus(){this.focused=true;},
         scrollIntoView(){this.scrolled=true;}
@@ -89,4 +93,22 @@ test('each authored adventure clue marks a relevant sentence with and without th
       }
     }
   } finally {Intl.Segmenter=segmenter;}
+});
+
+test('paragraph breaks preserve text and do not increment the sentence index of a clue',()=>{
+  const text='Mía llega con Luz. Dejan el farol.\n\nLa plaza se ilumina.';
+  assert.equal(sentences(text).length,3);
+  assert.equal(sentences(text).join(''),text);
+  for(const punctuation of ['natural','marked','lines']) {
+    const doc=documentStub();
+    const article=doc.createElement('article');
+    const words=[];
+    renderReading(article,text,{punctuation},word=>{words.push(word);return doc.createElement('button');});
+    assert.equal(article.textContent,text);
+    assert.deepEqual(words,['Mía','llega','con','Luz','Dejan','el','farol','La','plaza','se','ilumina']);
+    assert.equal(article.children.filter(p=>p.tag==='p').length,2);
+    const cue=doc.createElement('p');
+    showReadingHint(cue,'Lee lo que pasa en la plaza.',{article,evidence:2,focus:false});
+    assert.deepEqual(article.querySelectorAll('.reading-evidence').map(n=>n.textContent),['La plaza se ilumina.']);
+  }
 });

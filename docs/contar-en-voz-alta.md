@@ -24,3 +24,9 @@ El criterio es editorial, no una adaptación de los argumentos de los clásicos 
 Escribe primero el cuento seguido, sin contar pantallas ni mirar cuántos dibujos hay. Decide después dónde una pista, una decisión o un silencio piden pasar de página. Para la lectura autónoma, conserva esos cambios con frases breves y párrafos que se puedan respirar. Para la narración en voz alta, aprovecha el diálogo y los detalles que regresan en vez de añadir longitud por igual. Lee las dos versiones sin imágenes antes de cerrar las preguntas y encargar el arte.
 
 Si el descubrimiento importa, un personaje lo puede decir en una frase que el niño pueda repetir. En [el jardín de Alba](alba-jardin-secreto.md), Bruna dice que a la flor no le faltaba agua y que solo había que esperar a la noche. El último diálogo queda libre para despedirse y mostrar qué ha cambiado.
+
+## Párrafos en la lectura infantil
+
+Aunque una página tenga solo dos o tres frases, puede tener dos párrafos. Junta las frases de la misma acción o idea. Abre otro bloque cuando aparezca una pista, cambie la voz o la reacción merezca una pausa. Dos frases juntas y una aparte suelen bastar; si las frases cuentan un solo momento, déjalas juntas. No cortes a mitad de una frase ni de un diálogo breve que deba leerse seguido.
+
+En la Ludoteca se escribe una línea en blanco entre bloques. Comprueba en móvil que se nota el salto, que la frase de la pista sigue siendo la correcta y que no cambian las palabras ni el orden. La versión en voz alta tiene su propio ritmo y no hereda estos cortes.
