@@ -18,3 +18,9 @@ Si el sentido depende de entender lo que un personaje hizo sin querer, no dejar 
 2. **Como narrador.** Buscar respiraciones y golpes de voz. Leer seguido, con cambios de página, y recortar lo que repite la ilustración o explica el final. Añadir solo lo que ayuda a escuchar o anticipar. Dejar las frases de «A turnos» literales; al revisar, comprobar que el turno encaje de forma natural con la frase siguiente.
 
 El criterio es editorial, no una adaptación de los argumentos de los clásicos ni una escala de dificultad. No cambiar las versiones infantiles, la continuidad de las ilustraciones o las reglas del mundo solo para alargar un párrafo.
+
+## Del guion a las páginas
+
+Escribe primero el cuento seguido, sin contar pantallas ni mirar cuántos dibujos hay. Decide después dónde una pista, una decisión o un silencio piden pasar de página. Para la lectura autónoma, conserva esos cambios con frases breves y párrafos que se puedan respirar. Para la narración en voz alta, aprovecha el diálogo y los detalles que regresan en vez de añadir longitud por igual. Lee las dos versiones sin imágenes antes de cerrar las preguntas y encargar el arte.
+
+Si el descubrimiento importa, un personaje lo puede decir en una frase que el niño pueda repetir. En [el jardín de Alba](alba-jardin-secreto.md), Bruna dice que a la flor no le faltaba agua y que solo había que esperar a la noche. El último diálogo queda libre para despedirse y mostrar qué ha cambiado.

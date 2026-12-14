@@ -61,29 +61,37 @@ export function renderReading(article,text,format,makeWord) {
   article.dataset.punctuation=mode;
   const doc=article.ownerDocument;
   const fragment=doc.createDocumentFragment();
-  for(const [index,tokens] of readingTokens(text,mode!=='natural',true).entries()) {
-    const sentence=doc.createElement('span');
-    sentence.className='reading-sentence';
-    sentence.dataset.sentenceIndex=String(index);
-    for(const token of tokens) {
-      const button=token.word&&makeWord?.(token.text);
-      if(button||token.start||token.end) {
-        const node=button||doc.createElement('span');
-        node.textContent=token.text;
-        if(token.start) {
-          const first=token.text.match(/^\p{L}\p{M}*/u)?.[0];
-          if(first) {
-            const initial=doc.createElement('span');
-            initial.className='sentence-start';
-            initial.textContent=first;
-            node.replaceChildren(initial,doc.createTextNode(token.text.slice(first.length)));
+  const parts=String(text??'').split(/(\r?\n[ \t]*\r?\n+)/u);
+  let index=0;
+  for(const [i,part] of parts.entries()) {
+    if(i%2){fragment.append(doc.createTextNode(part));continue;}
+    const target=parts.length===1?fragment:doc.createElement('p');
+    if(target!==fragment)target.className='reading-paragraph';
+    for(const tokens of readingTokens(part,mode!=='natural',true)) {
+      const sentence=doc.createElement('span');
+      sentence.className='reading-sentence';
+      sentence.dataset.sentenceIndex=String(index++);
+      for(const token of tokens) {
+        const button=token.word&&makeWord?.(token.text);
+        if(button||token.start||token.end) {
+          const node=button||doc.createElement('span');
+          node.textContent=token.text;
+          if(token.start) {
+            const first=token.text.match(/^\p{L}\p{M}*/u)?.[0];
+            if(first) {
+              const initial=doc.createElement('span');
+              initial.className='sentence-start';
+              initial.textContent=first;
+              node.replaceChildren(initial,doc.createTextNode(token.text.slice(first.length)));
+            }
           }
-        }
-        if(token.end)node.classList.add('sentence-end');
-        sentence.append(node);
-      } else sentence.append(doc.createTextNode(token.text));
+          if(token.end)node.classList.add('sentence-end');
+          sentence.append(node);
+        } else sentence.append(doc.createTextNode(token.text));
+      }
+      target.append(sentence);
     }
-    fragment.append(sentence);
+    if(target!==fragment)fragment.append(target);
   }
   article.replaceChildren(fragment);
 }

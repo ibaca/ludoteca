@@ -722,7 +722,7 @@ test('El mundo de Alba: cuatro portadas y tres nuevos cuentos con su lector fami
     await expect.poll(()=>cover.evaluate(async img=>{await img.decode();return img.naturalWidth})).toBe(512);
     await group.locator('#'+id+'-adult').tap();
     const reader=page.getByRole('region',{name:'Lectura en voz alta'});
-    await expect(reader.getByText('Página 1 de '+(id==='alba-cielo'?15:6))).toBeVisible();
+    await expect(reader.getByText('Página 1 de '+({ 'alba-jardin':9,'alba-castillo':6,'alba-cielo':15 }[id]))).toBeVisible();
     await reader.getByRole('button',{name:'A turnos'}).tap();
     await expect(reader.locator('mark')).toHaveCount(1);
     await reader.getByRole('button',{name:'Volver',exact:true}).tap();
@@ -730,6 +730,37 @@ test('El mundo de Alba: cuatro portadas y tres nuevos cuentos con su lector fami
   await group.locator('#alba-jardin').tap();
   await expect(page.getByRole('button',{name:'Seguir sin responder'})).toBeVisible();
   await expect(page.locator('#illustrated-text')).toContainText('puerta');
+});
+
+test('Alba y el jardín: lectura con párrafos, pista, descubrimiento y despedida',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await openStory(page,'alba-jardin');
+  const bar=page.locator('#illustrated-pages');
+  const text=page.locator('#illustrated-text');
+  await expect(bar).toHaveAttribute('aria-label',/Página 1 de 9/);
+  const pictures=new Set();
+  for(let i=1;i<=9;i++){
+    const art=page.locator('.illustrated-art');
+    await expect.poll(()=>art.evaluate(async img=>{await img.decode();return img.naturalWidth})).toBe(512);
+    pictures.add(await art.getAttribute('src'));
+    await expect(text.locator('p.reading-paragraph')).toHaveCount(2);
+    if(i===4) await expect(text).toContainText('La tierra está mojada');
+    if(i===8) await expect(text).toContainText('Solo había que esperar a la noche');
+    if(i<9) await page.getByRole('button',{name:'Seguir sin responder'}).tap();
+  }
+  expect(pictures.size).toBe(9);
+  await expect(text).toContainText('Te guardo sitio');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.goto('./#leer-en-familia/alba-jardin');
+  const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+  await reader.getByRole('button',{name:'A turnos'}).tap();
+  for(let i=1;i<=9;i++){
+    await expect(reader.locator('mark')).toHaveCount(1);
+    await expect(reader.getByRole('region',{name:'Texto de la página'}).locator('p')).not.toHaveCount(1);
+    if(i===8) await expect(reader).toContainText('No le faltaba agua');
+    if(i<9) await page.keyboard.press('ArrowRight');
+  }
+  await expect(reader).toContainText('Te guardo sitio');
 });
 
 test('Alba y las islas: el camino queda abierto hasta la sorpresa de la página quince',async({page})=>{

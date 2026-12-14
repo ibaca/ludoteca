@@ -42,7 +42,7 @@ test('Alba groups the unchanged first story with three adaptations',()=>{
   assert.equal(alba.cards[0].entry.saveKey,'rainbowStory');
   assert.equal(alba.cards[0].entry.chapters.length,8);
   for(const {entry} of alba.cards.slice(1)){
-    assert.equal(entry.chapters.length,entry.id==='alba-cielo'?15:6);
+    assert.equal(entry.chapters.length,({'alba-jardin':9,'alba-castillo':6,'alba-cielo':15}[entry.id]));
     assert.ok(entry.optionalQuestions);
     const pages=familyBookPages(entry);
     for(const [index,page] of pages.entries()){

@@ -1,36 +1,15 @@
 import {illustratedBook} from './illustrated-book.js';
 
-export const gardenStory=illustratedBook({id:'alba-jardin',series:'alba',saveKey:'albaGardenStory',title:'Alba y el jardín secreto',icon:'🌙',description:'Una puerta pequeña, una jardinera diminuta y una flor que tarda en abrirse.',endTitle:'¡Una flor de noche!'},[
-  ['puerta','La puerta pequeña','Alba y el unicornio se agachan frente a una puerta pequeña entre las hojas del muro.',
-    'Alba ve una puerta pequeña. Se agacha con su unicornio. La puerta se abre.',
-    '¿Qué hace Alba al ver la puerta?',['Se agacha','Da un salto','Sube al muro'],0,
-    'Junto al palacio, el unicornio metió el hocico entre las hojas del muro. Asomaba una puerta no mucho mayor que una bota. Alba se agachó. La puerta se abrió sin que nadie llamara. Lo más raro vino después: por aquel hueco tan pequeño cabía hasta el unicornio. Pasaron los dos.',
-    'Alba se agachó.'],
-  ['bruna','La jardinera','La pequeña Bruna señala un capullo de plata cerrado ante Alba y el unicornio.',
-    'Bruna es una jardinera muy pequeña. Les enseña una flor de plata. Aún está cerrada.',
-    '¿Cómo está la flor?',['Abierta','Cerrada','Seca'],1,
-    'De debajo de una hoja salió una jardinera con una regadera. Se llamaba Bruna y era tan pequeña que llevaba por gorro el sombrerito de una bellota. Bruna señaló la flor. Cerrada, parecía una cuchara de plata boca abajo. «Llevo días esperando a que se abra. ¿Y si le falta agua?».',
-    'Bruna señaló la flor.'],
-  ['riego','Un poco de agua','Bruna riega la tierra junto a la flor. Alba y el unicornio miran.',
-    'Bruna riega la tierra. La flor no se abre. Alba mira sin tocarla.',
-    '¿Quién riega la tierra?',['Alba','El unicornio','Bruna'],2,
-    'Bruna inclinó la regadera. Las gotas cayeron en la tierra. Una se quedó en el borde de una hoja. Alba miró la flor. No pasó nada. Bruna iba a por más agua, pero la tierra estaba tan mojada que brillaba. Alba dio unas palmaditas en la hierba, a su lado. «¿Nos sentamos un poquito?».',
-    'No pasó nada.'],
-  ['espera','La visita','Al atardecer, una polilla clara vuela cerca de la flor cerrada.',
-    'Se va el sol. Las dos se sientan junto a la flor. Llega una polilla.',
-    '¿Qué llega cuando se va el sol?',['Una abeja','Una polilla','Una nube'],1,
-    'El sol se escondió tras el muro y el jardín se puso violeta. Alba y Bruna se sentaron en la hierba. El unicornio dobló las patas y apoyó en ellas el hocico. Llegó una polilla. Dio una vuelta sobre la flor cerrada. Luego otra. Parecía que ella también estaba esperando algo.',
-    'Llegó una polilla.'],
-  ['flor','Sale la luna','Bajo la luna, la flor de plata se abre y una polilla se acerca.',
-    'Sale la luna. La flor se abre al fin. Es una flor de noche.',
-    '¿Cuándo se abre la flor?',['Al salir el sol','Al llover','Al salir la luna'],2,
-    'La luna asomó por encima del muro. En la punta del tallo se movió algo. Alba se inclinó para ver mejor. La flor se abrió. La polilla se posó en un pétalo. Bruna miró la regadera y se echó a reír. «Y yo todo el día con la regadera en la mano».',
-    'La flor se abrió.'],
-  ['regreso','Hasta mañana','Alba y el unicornio saludan desde la puerta. Bruna se queda con la flor en el jardín.',
-    'Alba y su unicornio vuelven por la puerta. Bruna se despide. La flor se queda en el jardín.',
-    '¿Dónde se queda la flor?',['En el jardín','En el palacio','En una maceta'],0,
-    'Por un momento, Alba pensó que le gustaría llevarse la flor. Pero la polilla seguía allí, en su pétalo, y Alba la dejó donde estaba. Bruna alzó una mano. «Mañana puedes venir antes», dijo. «O justo a tiempo», contestó Alba. El unicornio salió primero y la esperó al pie del muro.',
-    'Bruna alzó una mano.']
+export const gardenStory=illustratedBook({id:'alba-jardin',series:'alba',saveKey:'albaGardenNightStory',title:'Alba y el jardín secreto',icon:'🌙',description:'Tras una puerta diminuta, Alba y Bruna esperan a que se abra una flor de plata.',endTitle:'¡Una flor de noche!'},[
+  ["ruido","Tras el muro","El unicornio aparta las hojas del muro y Alba descubre una puerta diminuta.","Alba oye caer agua. Su unicornio aparta las hojas.\n\n¡Hay una puerta!","¿Qué hay tras las hojas?",["Una ventana","Una puerta","Un árbol"],1,"Alba y su unicornio volvían al palacio cuando oyeron caer agua detrás de un muro. El unicornio metió el hocico entre las hojas y apartó un buen manojo.\n\n«¡Hay una puerta!», dijo Alba. Era tan baja que Alba tuvo que ponerse de rodillas para abrirla.","¡Hay una puerta!"],
+  ["cruce","Un jardín enorme","Alba y su unicornio, diminutos entre las briznas, ven a Bruna junto a una gota grande.","Alba y su unicornio cruzan la puerta. Se hacen muy pequeños.\n\n«¡Qué alta es la hierba!», dice Alba.","¿Qué les pasa al cruzar?",["Se hacen pequeños","Se quedan dormidos","Salen volando"],0,"Nada más cruzar, los dos se hicieron pequeños. «¡Qué alta es la hierba!», dijo Alba. De una hoja colgaba una gota redonda, casi tan grande como el hocico del unicornio.\n\n«¡Cuidado!», dijo una voz. Una jardinera con gorro de bellota apartó al unicornio de un empujoncito. La gota cayó justo donde había estado su nariz.","¡Qué alta es la hierba!"],
+  ["bruna","La flor de plata","Bruna, con su gorro de bellota y su regadera, señala la flor de plata cerrada.","La jardinera se llama Bruna. Les muestra su flor.\n\nEstá cerrada.","¿Cómo está la flor?",["Seca","Abierta","Cerrada"],2,"La jardinera se llamaba Bruna. Llevaba una pequeña regadera. Los llevó hasta una flor de plata que había plantado ella misma.\n\n«Está cerrada. Así la encuentro cada mañana. Hoy he vuelto por la tarde y sigue igual. ¿La estaré cuidando mal?»","Está cerrada."],
+  ["charco","La tierra mojada","Alba y Bruna miran el charquito al pie del tallo; Bruna baja la regadera.","Bruna va a regar otra vez. Alba ve un charco.\n\n«La tierra está mojada», dice Bruna.","¿Qué ve Alba junto al tallo?",["Una piedra","Un charco","Una hormiga"],1,"«Acabo de regarla. ¿Y si le echo un poco más?», dijo Bruna, levantando la regadera. Alba vio un charco al pie del tallo. Era tan pequeño que desde el otro lado del muro ni se habría fijado. Desde allí podía ver un pedacito de cielo dentro.\n\nBruna bajó la regadera y se agachó. «La tierra está mojada. No voy a echarle más».","La tierra está mojada"],
+  ["polilla","Dos vueltas","Al caer el sol, una polilla da vueltas junto a la flor, que sigue cerrada.","Se va el sol. Llega una polilla.\n\nDa una vuelta. Luego otra.","¿Quién da vueltas junto a la flor?",["El unicornio","Una abeja","Una polilla"],2,"El sol se escondió tras el muro. Bruna se disponía a guardar la regadera cuando llegó una polilla. Dio una vuelta. Luego otra. El unicornio quiso seguirla con la mirada y acabó con una brizna de hierba en la oreja.\n\n«¿A qué habrá venido?», susurró Alba.","Luego otra."],
+  ["espera","Un poquito más","Alba y Bruna se sientan junto a la flor; el unicornio se tumba entre ellas al anochecer.","«Vamos a esperar», dice Bruna.\n\nSe sientan. El unicornio mastica un poco de hierba.","¿Qué propone Bruna?",["Esperar","Regar más","Irse a casa"],0,"«Vamos a esperar», dijo Bruna. Dejó la regadera en el suelo y se sentó al lado de Alba. El unicornio dobló las patas y se tumbó entre las dos.\n\nDurante un buen rato solo se oyó al unicornio masticar. Poco a poco, en la penumbra empezó a costar distinguir el gorro de bellota.","Vamos a esperar"],
+  ["petalos","Algo se mueve","Un pétalo plateado empieza a separarse del capullo en el jardín oscuro.","Algo se mueve en la flor.\n\nSe abre un pétalo. Luego otro.","¿Qué se abre primero?",["La puerta","Un pétalo","Una hoja"],1,"El unicornio dejó de masticar. Algo se movió en la flor. Alba se inclinó un poquito para verlo mejor. Se abrió un pétalo. Luego otro.\n\nNadie dijo nada hasta que la flor quedó abierta del todo.","Luego otro."],
+  ["descubrimiento","Una flor de noche","La flor de plata ya está abierta; la polilla se posa en un pétalo mientras Bruna sonríe.","La polilla se posa en la flor.\n\n«No le faltaba agua», dice Bruna. «¡Solo había que esperar a la noche!»","¿Cuándo se abre la flor?",["Por la mañana","De noche","A la hora de comer"],1,"La polilla se posó en la flor como si conociera el sitio. Bruna se acercó hasta casi rozar los pétalos con la nariz.\n\n«No le faltaba agua. ¡Solo había que esperar a que se hiciera de noche!» Y miró un momento la regadera, olvidada en la hierba.","No le faltaba agua"],
+  ["regreso","Te guardo sitio","Alba y su unicornio se despiden en la puerta; Bruna se queda junto a su flor.","«Mañana vuelvo», dice Alba.\n\n«Ven después de cenar. Te guardo sitio», dice Bruna.","¿Cuándo invita Bruna a Alba a volver?",["Antes del desayuno","A la hora de comer","Después de cenar"],2,"Cuando llegaron a la puerta, el unicornio salió primero. Al otro lado, la hierba le volvía a rozar los cascos. Alba se volvió antes de cruzar.\n\n«Mañana vuelvo».\n\nBruna miró la flor y sonrió. «Ven después de cenar. Te guardo sitio».","Te guardo sitio"]
 ]);
 
 export const castleStory=illustratedBook({id:'alba-castillo',series:'alba',saveKey:'albaCastleStory',title:'Alba y el castillo al revés',icon:'🐉',description:'La tarta está lista, pero las puertas llevan a sitios que no tocan.',endTitle:'¡A merendar!'},[
@@ -67,15 +46,32 @@ export const castleStory=illustratedBook({id:'alba-castillo',series:'alba',saveK
 ]);
 
 export const gardenBackground={
-  purpose:'Alba descubre cuándo conviene dejar de intentar cambiar algo y observar. Bruna aprende a sentarse al lado de una tarea en vez de ocupar siempre las manos.',
-  world:'Una puerta baja se abre al agacharse y deja un arco amplio desde el interior. El jardín linda con el palacio y una flor plateada se abre de noche.',
-  depth:'La flor no está enferma: está a su hora. La tierra mojada le da a Alba una pista para no añadir otra regadera.\n\nLa polilla aparece antes de la flor abierta. No se la presenta como quien provoca el cambio: sabe esperar porque vive de noche.',
-  cast:[['Alba y su unicornio','Observan con calma sin tocar la flor.'],['Bruna','Jardinera diminuta. Al principio cree que falta agua y se sorprende con lo que pasa al esperar.']],
-  before:'Bruna ha cuidado la flor durante varios días sin verla abrir.',
-  beats:['Los dos amigos encuentran la puerta.','Bruna les enseña la flor y la riega.','Al anochecer llega la polilla y la flor se abre con la luna.'],
-  after:'Alba y su unicornio regresan. Bruna deja la flor en su sitio.',
-  art:'Mantener el gorro de bellota, el capullo plateado, la misma polilla y el cambio gradual de luz. La flor nunca se corta.',
-  talk:'¿Qué vio Alba que le indicó que no hacía falta más agua? ¿Qué habría pasado si se hubiesen marchado antes?'
+  "purpose": "La flor estaba bien cuidada. Bruna aprende a mirar qué necesita antes de seguir regando y descubre que a veces cuidar también es esperar.",
+  "world": "Una puerta diminuta comunica el muro del palacio con un jardín en miniatura. Quien cruza hacia el jardín se hace pequeño; al salir recobra su tamaño. La flor de plata abre al anochecer. La polilla llega antes: anuncia el cambio a quien mira, pero no lo provoca.",
+  "depth": "Bruna no ha fallado. Ya ha regado y la tierra tiene agua. Alba ve el charco y Bruna decide no echar más. Luego es Bruna quien propone esperar y pone el descubrimiento en palabras.\n\nLa flor abre después de que oscurece. Bruna comparte el hallazgo en voz alta y el cierre muestra que ya ha elegido otra hora para venir.",
+  "cast": [
+    [
+      "Alba y su unicornio",
+      "Se atreven a cruzar y miran de cerca. El unicornio acompaña la espera con su curiosidad y su ruido al masticar."
+    ],
+    [
+      "Bruna",
+      "Jardinera diminuta con un gorro de bellota. Ha plantado y cuidado la flor. Cuando ve el charco y se fija en la polilla, cambia lo que hace."
+    ],
+    [
+      "La polilla",
+      "Da vueltas cerca del capullo y se posa al abrirse. No hace falta que hable ni que tenga nombre."
+    ]
+  ],
+  "before": "Bruna ha visitado la flor de día cada vez. Al ver el capullo cerrado, empieza a preguntarse si no la está cuidando bien.",
+  "beats": [
+    "Un ruido de agua conduce a una puerta pequeña y al cambio de tamaño.",
+    "El charco lleva a Bruna a bajar la regadera; la polilla le da un motivo para quedarse.",
+    "De noche se abre la flor; Bruna explica lo que ha aprendido e invita a Alba a verla otra vez."
+  ],
+  "after": "La flor se queda en el jardín. La próxima visita ya tiene una hora y un sitio para Alba.",
+  "art": "Gorro de bellota, flor de plata y polilla clara. Usar briznas y gotas para mostrar el cambio de tamaño. Bajar la luz poco a poco; no hacer que un rayo de luna abra el capullo.",
+  "talk": "¿Qué les hizo pensar que la flor no necesitaba más agua? ¿Qué ayudó a Bruna a quedarse? ¿Qué podríamos ver en un sitio conocido si fuéramos a otra hora?"
 };
 export const castleBackground={
   purpose:'Un contratiempo cómico permite que alguien pida ayuda sin sentirse culpable. La solución usa una cosa que sabe hacer cada amigo.',

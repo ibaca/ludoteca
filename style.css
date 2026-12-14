@@ -50,6 +50,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 [data-read-spacing="normal"]{--read-letter:.01em;--read-word:normal}
 [data-read-spacing="roomy"]{--read-letter:.055em;--read-word:.12em}
 .story{font-family:var(--read-font,system-ui),sans-serif;font-size:var(--read-size);letter-spacing:var(--read-letter);word-spacing:var(--read-word);line-height:1.57;overflow-wrap:anywhere}
+.reading-paragraph{margin:0}.reading-paragraph+.reading-paragraph{margin-block-start:.62em}
 .reading-sentence .sentence-start,.reading-sentence .sentence-end{color:#603016;background:#ffedc8;border-radius:.16em}
 .reading-sentence .sentence-start{font-weight:750}.reading-sentence .sentence-end{font-weight:900;font-size:1.16em;margin-inline-end:.06em}
 [data-punctuation="lines"] .reading-sentence{display:block}[data-punctuation="lines"] .reading-sentence+.reading-sentence{border-block-start:1px solid var(--line);margin-block-start:.38em;padding-block-start:.36em}

@@ -156,3 +156,20 @@ test('the expanded Mara text is tied to the same ten pages and the clues do not 
   assert.match(entry.readAloud.secreto,/aterrizó junto a Lía/);
   assert.equal(Object.keys(gameRoute(rainbowStory.screen).game.readAloud).length,rainbowStory.chapters.length);
 });
+
+test('Alba’s garden shares nine story beats, readable paragraphs and an independent checkpoint',()=>{
+  const entry=gameRoute('alba-jardin').game;
+  assert.equal(entry.chapters.length,9);
+  assert.equal(illustratedActive(entry,{albaGardenStory:{version:1,index:3,phase:'reading'}}),false);
+  for(const chapter of entry.chapters){
+    const adult=entry.readAloud[chapter.id], cue=entry.sharedLines[chapter.id];
+    assert.equal(chapter.text.split('\n\n').length,2,chapter.id);
+    assert.ok(countWords(chapter.text)<=26,chapter.id);
+    assert.ok(countWords(adult)>countWords(chapter.text),chapter.id);
+    assert.ok(chapter.text.includes(cue)&&adult.includes(cue),chapter.id);
+    assert.equal(chapter.options.length,3,chapter.id);
+  }
+  assert.match(entry.chapters[7].text,/No le faltaba agua.*Solo había que esperar/s);
+  assert.match(entry.chapters[8].text,/Te guardo sitio/);
+  assert.equal(globalReadingModes[entry.id],entry.title);
+});
