@@ -13,3 +13,9 @@ Tras un cambio de contenido, comprueba los IDs existentes y los perfiles guardad
 Ejecuta `npm ci`, `npx playwright install --only-shell chromium`, `npm run build` y `npm run test:e2e`. La prueba abre el mismo artefacto que se publica, bajo `/ludoteca/`, en Chromium con la pantalla y el toque de un Pixel 7 emulado. Comprueba el foco y la visibilidad de las preguntas, que un acierto avance sin releer y que Inicio distinga entre una primera página intacta y progreso real. Usa perfiles ficticios. Playwright es solo una dependencia de desarrollo y no se incluye en el sitio.
 
 GitHub Actions ejecuta estas pruebas antes de subir el artefacto a Pages. Si fallan, se conserva la publicación vigente y se adjuntan las trazas disponibles para investigar. No sustituye una prueba de voz o accesibilidad en un dispositivo real.
+
+## Ilustraciones y caché
+
+Cada WebP publicado tiene una URL con hash de su contenido. El build genera el mapa de URLs que usan portadas, cuentos y referencias de arte. Si una ilustración cambia de página o se retoca, no puede confundirse con otra que tuviera el mismo nombre en una edición anterior. Se conservan las URLs antiguas para enlaces directos; la app usa solo las nuevas. Pages controla la caducidad HTTP: la reutilización entre versiones no depende de configurar sus cabeceras.
+
+Al instalar otra versión, el service worker recupera de la caché anterior solo los WebP con la misma URL inmutable. Descarga los que faltan, y activa la versión cuando todo el conjunto está disponible sin conexión. No se toca el progreso guardado.

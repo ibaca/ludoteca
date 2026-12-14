@@ -4,9 +4,32 @@ const files = /* @precache */ [];
 const root = new URL('./', self.location);
 const urls = new Set(files.map(path => new URL(path, root).href));
 
+function immutableArt(path) {
+  return path.startsWith('./art/')&&/\.[a-f0-9]{20}\.webp$/.test(path);
+}
+
+async function prepareRelease() {
+  const cache=await caches.open(cacheName);
+  const oldNames=(await caches.keys()).filter(key=>key.startsWith('ludoteca-')&&key!==cacheName);
+  const oldCaches=await Promise.all(oldNames.map(key=>caches.open(key)));
+  const requests=await Promise.all(files.map(async path=>{
+    const url=new URL(path,root);
+    if(immutableArt(path)) {
+      for(const old of oldCaches) {
+        const previous=await old.match(url.href);
+        if(previous) {
+          await cache.put(url.href,previous);
+          return null;
+        }
+      }
+    }
+    return new Request(url,{cache:'reload'});
+  }));
+  await cache.addAll(requests.filter(Boolean));
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(files.map(path=>new Request(new URL(path,root),{cache:'reload'})))));
+  event.waitUntil(prepareRelease());
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys=>Promise.all(

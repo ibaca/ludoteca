@@ -9,14 +9,20 @@ const styles=['ui.css','style.css'];
 const pilotFiles=['index.html','drive.css','drive.js'].map(file=>'copia-drive/'+file);
 const files=['index.html','manifest.webmanifest',...styles,'sw.js',...js,...icons,...fonts,...art,...pilotFiles];
 const assets=new Map(await Promise.all(files.map(async file=>[file,await readFile(file)])));
-const hash=createHash('sha256');
+const publishedArt=Object.fromEntries(art.map(file=>{
+  const digest=createHash('sha256').update(assets.get(file)).digest('hex').slice(0,20);
+  return ['./'+file,'./'+file.replace(/\.webp$/,'.'+digest+'.webp')];
+}));
+const hash=createHash('sha256').update(await readFile(new URL(import.meta.url)));
 for(const [file,body] of assets)hash.update(file+'\0').update(body);
 const tag=hash.digest('hex').slice(0,12);
 const version='?v='+tag;
-const precache=['./','./manifest.webmanifest',...art.map(file=>'./'+file),...icons.map(file=>'./'+file),...fonts.filter(file=>file.endsWith('.woff2')).map(file=>'./'+file),...[...styles,...js].map(file=>'./'+file+version)];
+const precache=['./','./manifest.webmanifest',...Object.values(publishedArt),...icons.map(file=>'./'+file),...fonts.filter(file=>file.endsWith('.woff2')).map(file=>'./'+file),...[...styles,...js].map(file=>'./'+file+version)];
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist/src',{recursive:true});
+// Preserve old direct links, but only fingerprinted images are used by the app.
 await cp('art','dist/art',{recursive:true});
+await Promise.all(art.map(file=>writeFile('dist/'+publishedArt['./'+file].slice(2),assets.get(file))));
 await cp('icons','dist/icons',{recursive:true});
 await cp('fonts','dist/fonts',{recursive:true});
 // The isolated WebRTC lab is intentionally not precached with the game.
@@ -27,6 +33,7 @@ for(const [file,body] of assets) {
   let content=body.toString();
   if(file==='index.html')for(const asset of [...styles,'src/app.js'])content=content.replace(asset+'"',asset+version+'"');
   if(js.includes(file))content=content.replace(/(from ['"]\.\/[^'"?]+\.js)(?:\?[^'"]*)?(['"])/g,'$1'+version+'$2');
+  if(file==='src/art-assets.js')content=content.replace('/* @art-paths */ {}',JSON.stringify(publishedArt));
   if(file==='sw.js')content=content.replace('__BUILD_ID__',tag).replace('/* @precache */ []',JSON.stringify(precache));
   await writeFile('dist/'+file,content);
 }

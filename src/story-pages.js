@@ -1,3 +1,4 @@
+import {artAsset} from './art-assets.js';
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {readingRunHeader} from './reading-level.js';
 import {storyBackground} from './story-backgrounds.js';
@@ -9,7 +10,7 @@ export function storyArtStyle(entry,id) {
 
 export function storyArt(entry,page,styleId) {
   const style=storyArtStyle(entry,styleId);
-  return {src:'./art/'+entry.id+'/'+(style?style.id+'/':'')+page.image+'.webp',width:entry.artWidth??510,
+  return {src:artAsset('./art/'+entry.id+'/'+(style?style.id+'/':'')+page.image+'.webp'),width:entry.artWidth??510,
     height:style?.heights?.[page.image]??page.artHeight??entry.artHeight??510};
 }
 

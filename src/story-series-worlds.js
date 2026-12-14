@@ -1,3 +1,5 @@
+import {artAsset} from './art-assets.js';
+
 // Canon común. Las fichas de cada cuento cuentan qué cambia en ese episodio.
 const worlds={
   alba:{
@@ -7,7 +9,7 @@ const worlds={
     cast:[['Alba','Princesa curiosa. Lleva corona dorada, capa amarilla y botas verdes.'],['El unicornio','Blanco, con melena lila. Acompaña a Alba y puede actuar por su cuenta.'],['La nube blanca','Amiga del primer cuento y guía de las islas. No es la nubecita lila.']],
     art:'Acuarela suave sobre papel con grano visible. Mantener el pelo oscuro, la corona pequeña, la capa amarilla y las botas verdes de Alba; el unicornio blanco tiene melena lila y cuerno dorado. Bruna pertenece al jardín y Pipo a la cocina.',
     artReference:{
-      src:'./art/referencias/alba-acuarela-original.webp',width:1024,height:1182,
+      src:artAsset('./art/referencias/alba-acuarela-original.webp'),width:1024,height:1182,
       alt:'Collage de las primeras cuatro páginas de Alba y el arcoíris perdido: lluvia, charco, nube triste y paraguas.',
       caption:'Las primeras cuatro ilustraciones de Alba y el arcoíris perdido, sin redibujar.'
     }
@@ -26,7 +28,7 @@ const worlds={
     cast:[['Mara','Madre y bruja de silueta espigada. Sabe mucha magia; también se equivoca y puede reparar lo que hace.'],['Lía','Hija y payasa. Lleva una nariz roja y suele hacer reír a Ñico.'],['Ñico','Murciélago pequeño y juguetón que imita las muecas de Lía. Busca un camino seguro cuando no ve bien la orilla.']],
     art:'Carboncillo visible sobre papel, con aguadas de acuarela. La lámina conserva la nariz y la barbilla en punta de Mara, su mirada dulce, la coleta central de Lía y el tamaño de Ñico. Sin emojis dentro del dibujo.',
     artReference:{
-      src:'./art/referencias/mara-carboncillo-original.webp',width:1920,height:1074,
+      src:artAsset('./art/referencias/mara-carboncillo-original.webp'),width:1920,height:1074,
       alt:'Collage de las páginas 1, 2, 3, 4, 8 y 10 del primer cuento de Mara: paseo, chapuzón, trueno, casita, puente de luz y charcos.',
       caption:'Seis escenas del primer cuento. La coleta de Lía se ha unificado solo en la referencia, no en las páginas del cuento.'
     }

@@ -1,4 +1,11 @@
 import {expect,test} from '@playwright/test';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+
+function publishedImage(path) {
+  const digest=createHash('sha256').update(readFileSync(new URL('../'+path.slice(2),import.meta.url))).digest('hex');
+  return path.replace(/\.webp$/,'.'+digest.slice(0,20)+'.webp');
+}
 
 const reveal=page=>page.getByRole('button',{name:'Ver pregunta',exact:true});
 const question=page=>page.locator('#question-panel');
@@ -178,7 +185,7 @@ test('Mara: los diez capítulos tienen arte, guardan progreso y vuelven al mapa'
     if(index===6) await expect(text).toContainText(/No quería dejarte a oscuras, Ñico\.\s*Voy a darte luz/);
     if(index===7) await expect(text).toContainText('cruza el río');
     if(index===8) {
-      await expect(page.locator('.illustrated-art')).toHaveAttribute('src',/carboncillo\/07\.webp$/);
+      await expect(page.locator('.illustrated-art')).toHaveAttribute('src',/carboncillo\/07\.[a-f0-9]{20}\.webp$/);
       await expect(text).toContainText('Por eso me reí');
     }
     if(index===9) await expect(text).not.toContainText('nariz');
@@ -380,7 +387,7 @@ test('Mara: una preferencia antigua de acuarela abre el carboncillo sin perder l
   await openStory(page,'bruja-arcoiris');
   const picture=page.locator('.illustrated-story .illustrated-art');
   const picker=page.locator('#illustrated-pages');
-  await expect(picture).toHaveAttribute('src',/carboncillo\/01\.webp$/);
+  await expect(picture).toHaveAttribute('src',/carboncillo\/01\.[a-f0-9]{20}\.webp$/);
   await picker.tap();
   await expect(page.getByLabel('Estilo de dibujo')).toHaveCount(0);
   await dialog(page).getByRole('button',{name:'Página 6',exact:true}).tap();
@@ -396,12 +403,13 @@ test('Mara: una preferencia antigua de acuarela abre el carboncillo sin perder l
     localStorage.setItem(key,JSON.stringify(data));
   });
   await page.reload();
-  await expect(picture).toHaveAttribute('src',/carboncillo\/06\.webp$/);
+  await expect(picture).toHaveAttribute('src',/carboncillo\/06\.[a-f0-9]{20}\.webp$/);
   expect(await savedProgress()).toEqual(before);
   await expect(question(page)).toBeVisible();
   await page.evaluate(()=>navigator.serviceWorker.ready);
-  const cached=await page.evaluate(async()=>Promise.all(Array.from({length:10},(_,i)=>
-    caches.match('./art/bruja-arcoiris/carboncillo/'+String(i+1).padStart(2,'0')+'.webp').then(Boolean))));
+  const maraPages=Array.from({length:10},(_,i)=>
+    publishedImage('./art/bruja-arcoiris/carboncillo/'+String(i+1).padStart(2,'0')+'.webp'));
+  const cached=await page.evaluate(paths=>Promise.all(paths.map(path=>caches.match(path).then(Boolean))),maraPages);
   expect(cached.every(Boolean)).toBe(true);
   await context.setOffline(true);
   await expect.poll(()=>picture.evaluate(img=>img.complete&&img.naturalWidth===Number(img.getAttribute('width')))).toBe(true);
@@ -470,16 +478,16 @@ test('Mara: el lector familiar aparte conserva el arte y la pregunta infantil',a
     await expect(reader.getByText('Página '+i+' de 10')).toBeVisible();
   }
   await expect(reader).toContainText('Alguien está llorando');
-  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/05\.webp$/);
+  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/05\.[a-f0-9]{20}\.webp$/);
   for(let i=6;i<=7;i++) await page.keyboard.press('ArrowRight');
   await expect(reader.getByText('Página 7 de 10')).toBeVisible();
-  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/08\.webp$/);
+  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/08\.[a-f0-9]{20}\.webp$/);
   await expect(reader).toContainText('No quería dejarte a oscuras, Ñico. Voy a darte luz');
   await page.keyboard.press('ArrowRight');
   await expect(reader).toContainText('y cruzó');
   await page.keyboard.press('ArrowRight');
   await expect(reader.getByText('Página 9 de 10')).toBeVisible();
-  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/07\.webp$/);
+  await expect(reader.locator('img')).toHaveAttribute('src',/carboncillo\/07\.[a-f0-9]{20}\.webp$/);
   await expect(reader).toContainText('Ñico aterrizó junto a Lía');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await reader.getByRole('button',{name:'Volver',exact:true}).tap();
@@ -521,11 +529,11 @@ test('Mara: los tres cuentos muestran el collage en el trasfondo y permiten ampl
     await expect(series.getByRole('heading',{name:'Personajes de la serie'})).not.toBeVisible();
     await expect(episode.getByRole('img',{name:imgName})).toHaveCount(0);
     if(id==='bruja-arcoiris'){
-      const asset='./art/referencias/mara-carboncillo-original.webp';
+      const asset=publishedImage('./art/referencias/mara-carboncillo-original.webp');
       await expect.poll(()=>page.evaluate(async asset=>Boolean(await caches.match(asset)),asset)).toBe(true);
       const link=book.getByRole('link',{name:/Ampliar la referencia visual/});
       const [large]=await Promise.all([context.waitForEvent('page'),link.tap()]);
-      await expect(large).toHaveURL(/art\/referencias\/mara-carboncillo-original\.webp$/);
+      await expect(large).toHaveURL(/art\/referencias\/mara-carboncillo-original\.[a-f0-9]{20}\.webp$/);
       await large.close();
     }
     await book.getByRole('button',{name:'Cerrar'}).tap();
@@ -543,7 +551,7 @@ test('Alba: los cuatro cuentos muestran la referencia compartida del primer libr
     const sheet=series.getByRole('img',{name:/Collage de las primeras cuatro páginas de Alba/});
     await expect(sheet).toBeVisible();
     await expect.poll(()=>sheet.evaluate(img=>img.complete&&img.naturalWidth===1024&&img.naturalHeight===1182)).toBe(true);
-    await expect(series.getByRole('link',{name:/Ampliar la referencia visual/})).toHaveAttribute('href','./art/referencias/alba-acuarela-original.webp');
+    await expect(series.getByRole('link',{name:/Ampliar la referencia visual/})).toHaveAttribute('href',publishedImage('./art/referencias/alba-acuarela-original.webp'));
     await expect(book.getByRole('region',{name:'Este cuento',exact:true}).getByRole('img')).toHaveCount(0);
     await book.getByRole('button',{name:'Cerrar'}).tap();
   }
@@ -585,7 +593,7 @@ test('Cuentos: portadas separadas, variante infantil y lector adulto',async({pag
   await shelf(page);
   await expect(page).toHaveURL(/#cuentos$/);
   await expect(page.locator('.story-cover')).toHaveCount(20);
-  await expect(page.locator('#bruja-arcoiris img')).toHaveAttribute('src',/carboncillo\/01\.webp$/);
+  await expect(page.locator('#bruja-arcoiris img')).toHaveAttribute('src',/carboncillo\/01\.[a-f0-9]{20}\.webp$/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.locator('#level-for-elves').selectOption({label:'Nivel 1'});
   await expect(page.locator('#elves .story-cover-level')).toHaveText('Nivel 1');
@@ -732,19 +740,31 @@ test('El mundo de Alba: cuatro portadas y tres nuevos cuentos con su lector fami
   await expect(page.locator('#illustrated-text')).toContainText('puerta');
 });
 
-test('Alba y el jardín: lectura con párrafos, pista, descubrimiento y despedida',async({page})=>{
+test('Alba y el jardín: lectura con párrafos, pista, descubrimiento y despedida',async({page,context})=>{
   await page.setViewportSize({width:320,height:680});
   await openStory(page,'alba-jardin');
   const bar=page.locator('#illustrated-pages');
   const text=page.locator('#illustrated-text');
   await expect(bar).toHaveAttribute('aria-label',/Página 1 de 9/);
+  // Keep the entire walk offline, including scenes not yet opened on this profile.
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
   const pictures=new Set();
+  const sceneArt=i=>publishedImage('./art/alba-jardin/'+String(i).padStart(2,'0')+'.webp');
   for(let i=1;i<=9;i++){
     const art=page.locator('.illustrated-art');
     await expect.poll(()=>art.evaluate(async img=>{await img.decode();return img.naturalWidth})).toBe(512);
+    await expect(art).toHaveAttribute('src',sceneArt(i));
     pictures.add(await art.getAttribute('src'));
     await expect(text.locator('p.reading-paragraph')).toHaveCount(2);
-    if(i===4) await expect(text).toContainText('La tierra está mojada');
+    if(i===4){
+      await expect(text).toContainText('La tierra está mojada');
+      const actual=await art.evaluate(async img=>
+        Array.from(new Uint8Array(await (await fetch(img.currentSrc)).arrayBuffer())));
+      expect(createHash('sha256').update(Buffer.from(actual)).digest('hex'))
+        .toBe(createHash('sha256').update(readFileSync(new URL('../art/alba-jardin/04.webp',import.meta.url))).digest('hex'));
+    }
+    if(i===5) await expect(text).toContainText('Llega una polilla');
     if(i===8) await expect(text).toContainText('Solo había que esperar a la noche');
     if(i<9) await page.getByRole('button',{name:'Seguir sin responder'}).tap();
   }
@@ -756,6 +776,8 @@ test('Alba y el jardín: lectura con párrafos, pista, descubrimiento y despedid
   await reader.getByRole('button',{name:'A turnos'}).tap();
   for(let i=1;i<=9;i++){
     await expect(reader.locator('mark')).toHaveCount(1);
+    await expect(reader.locator('img')).toHaveAttribute('src',sceneArt(i));
+    await expect.poll(()=>reader.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth})).toBe(512);
     await expect(reader.getByRole('region',{name:'Texto de la página'}).locator('p')).not.toHaveCount(1);
     if(i===8) await expect(reader).toContainText('No le faltaba agua');
     if(i<9) await page.keyboard.press('ArrowRight');
