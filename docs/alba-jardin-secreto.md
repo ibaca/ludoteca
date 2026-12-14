@@ -23,6 +23,14 @@ No cerrar con la explicación. Bruna la dice ante la flor abierta y el cuento te
 - **Relectura cruzada.** Primero, guion seguido sin imágenes ni cupo de páginas. Segundo, comprobar lógica y agencia de Bruna con una mirada editorial independiente. Tercero, revisar cada versión al oído; devolver al guion lo que no se entiende (riego ya hecho, escala al salir, hora de regreso). Cuarto, adaptar las preguntas sin que revelen nada antes de tiempo. Solo después, decidir qué imágenes se pueden conservar.
 - **Traducción a páginas, no al revés.** Nueve escenas: cada una contiene un hallazgo, una elección o un silencio significativo. El lector infantil y la voz alta recorren los mismos sucesos. En «A turnos», una frase literal de cada página de ambas ediciones.
 
+## Continuidad visual del jardín
+
+La [página 2, al cruzar la puerta](../art/alba-jardin/02.webp), fija la escala una vez dentro: las briznas sobrepasan a los personajes y una sola hoja puede hacer de techo. Mantener esa misma relación en los planos cercanos, con alguna brizna nacida a su altura y una hoja ancha junto a ellos; no basta con que las plantas de fondo se vean grandes.
+
+Desde su primera aparición, la flor de plata tiene un tallo alto y hojas anchas. El capullo queda por encima de los personajes; abrirse no equivale a crecer. Mantener la misma planta cuando se separan los primeros pétalos y cuando se abre del todo. Que ni sus hojas ni la hierba oculten el charco, la polilla o los pétalos.
+
+La escala exterior es normal en la primera página. Al despedirse, el marco de la puerta separa la vegetación alta junto a Bruna de la hierba que solo roza los cascos del unicornio al otro lado.
+
 ## Versiones en la Ludoteca
 
 El guion narrativo se conserva arriba; las dos ediciones publicadas y los turnos viven en [alba-books.js](../src/alba-books.js), junto al trasfondo que ve cada familia. Las preguntas nombran lo que se acaba de leer, no lo que solo se adivina mirando el dibujo.
