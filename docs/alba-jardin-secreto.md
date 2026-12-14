@@ -31,6 +31,8 @@ Desde su primera aparición, la flor de plata tiene un tallo alto y hojas anchas
 
 La escala exterior es normal en la primera página. Al despedirse, el marco de la puerta separa la vegetación alta junto a Bruna de la hierba que solo roza los cascos del unicornio al otro lado.
 
+En la revisión final, mira las manos y el apoyo de brazos y patas al tamaño de publicación. La mano de Alba tiene que señalar el charco sin confundirse con la otra rodilla. Al esperar, los brazos pueden quedar parcialmente bajo la capa y el unicornio se tumba con las patas recogidas y el cuello relajado.
+
 ## Versiones en la Ludoteca
 
 El guion narrativo se conserva arriba; las dos ediciones publicadas y los turnos viven en [alba-books.js](../src/alba-books.js), junto al trasfondo que ve cada familia. Las preguntas nombran lo que se acaba de leer, no lo que solo se adivina mirando el dibujo.
