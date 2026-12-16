@@ -992,9 +992,10 @@ test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin mé
   const turn=page.locator('#theater-text');
   const next=page.getByRole('button',{name:'Siguiente',exact:true});
   await expect(page.getByRole('img',{name:'Búho',exact:true})).toBeVisible();
-  await expect(turn).toHaveAttribute('data-punctuation','lines');
+  await expect(turn).toHaveAttribute('data-punctuation','natural');
   await expect(turn.locator('.reading-sentence')).toHaveCount(2);
-  await expect(turn.locator('.sentence-end')).toHaveCount(2);
+  await expect(turn.locator('.sentence-end')).toHaveCount(0);
+  await expect(turn.locator('.reading-paragraph')).toHaveCount(0);
   await expect(page.locator('#theater-speaker')).toBeFocused();
   await next.tap();
   await expect(page.getByRole('img',{name:'Rana',exact:true})).toBeVisible();
@@ -1025,7 +1026,7 @@ test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin mé
   await next.tap();
   await expect(page.getByText('Escena 2 de 10')).toBeVisible();
   await expect(page.getByRole('img',{name:'Búho',exact:true})).toBeVisible();
-  await expect(turn).toContainText('Mara saltó, pero cayó en medio.');
+  await expect(turn.locator('.reading-paragraph')).toHaveText(['Mara saltó, pero cayó en medio. ¡Chof!','Lía se echó a reír.']);
   await expect(page.locator('.theater-art img')).toHaveAttribute('src',/carboncillo\/02\.[a-f0-9]{20}\.webp$/);
   for(let i=0;i<40&&await next.isVisible();i++)await next.tap();
   await page.getByRole('button',{name:'Terminar',exact:true}).tap();
@@ -1040,4 +1041,22 @@ test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin mé
   await reader.getByRole('button',{name:'Teatro',exact:true}).tap();
   await expect(page.getByRole('heading',{name:'Repartid los papeles'})).toBeVisible();
   expect(await snapshot()).toEqual(before);
+});
+
+test('Teatro deja el marcado y la línea por frase en manos del perfil',async({page})=>{
+  for(const mode of ['marked','lines']){
+    await page.evaluate(punctuation=>{
+      const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+      const profile=data.profiles[0];
+      profile.reading={...profile.reading,punctuation};
+      localStorage.setItem(key,JSON.stringify(data));
+    },mode);
+    await page.goto('#teatro/bruja-arcoiris');
+    await page.reload();
+    await page.getByRole('button',{name:'Empezar teatro'}).tap();
+    const turn=page.locator('#theater-text');
+    await expect(turn).toHaveAttribute('data-punctuation',mode);
+    await expect(turn.locator('.sentence-end')).toHaveCount(2);
+    await expect(turn.locator('.reading-sentence').first()).toHaveCSS('display',mode==='lines'?'block':'inline');
+  }
 });

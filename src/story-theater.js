@@ -55,7 +55,7 @@ export function openStoryTheater(root,shell,entry,profile,close) {
       '<nav class="theater-nav" aria-label="Turnos del teatro">'+
       (index?button('theater-prev','Anterior','quiet'):'')+
       button('theater-next',last?'Terminar':'Siguiente','primary')+'</nav>';
-    renderReading(find('theater-text'),turn.text,{...profile.reading,punctuation:'lines'});
+    renderReading(find('theater-text'),turn.text,profile.reading);
     const speaker=find('theater-speaker');
     speaker.focus({preventScroll:true});
     root.querySelector('.theater').scrollIntoView({block:'start'});

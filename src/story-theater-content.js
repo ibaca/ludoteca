@@ -13,7 +13,7 @@ const mara={
       ['mara','Ese charco lo salto yo.']
     ]],
     ['risa',[
-      ['narrador','Mara saltó, pero cayó en medio. ¡Chof! Lía se echó a reír.'],
+      ['narrador','Mara saltó, pero cayó en medio. ¡Chof!\n\nLía se echó a reír.'],
       ['mara','¿Te ríes de mí?'],
       ['lia','¡No, es que…!'],
       ['narrador','Mara se alejó sin oír el resto. Las botas le hacían chof, chof.']
@@ -30,7 +30,7 @@ const mara={
     ]],
     ['puente',[
       ['lia','Espera. ¿Oyes eso?'],
-      ['narrador','Las dos se quedaron quietas. Entre las rocas se oía un llanto.'],
+      ['narrador','Las dos se quedaron quietas.\n\nEntre las rocas se oía un llanto.'],
       ['lia','¿Ñico? ¿Estás ahí?']
     ]],
     ['rocas',[
