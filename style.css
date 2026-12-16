@@ -575,6 +575,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .theater{max-inline-size:52rem;margin:0 auto 1.4rem;scroll-margin-block-start:3.6rem}
 .theater-header,.theater-progress{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
 .theater-header{flex-wrap:nowrap}
+.theater-header #theater-close{flex:none;white-space:nowrap}
 #app:has(.theater) .game-toolbar #parents{white-space:nowrap}
 .theater-header>div{min-inline-size:0}
 .theater-header p,.theater-progress>span{margin:0;color:var(--accent-deep);font-weight:700;font-size:.82rem}
