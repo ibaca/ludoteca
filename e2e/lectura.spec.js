@@ -968,3 +968,76 @@ test('reto dinámico: acaba al acertar el último y muestra tiempos y media',asy
   await expect(page.getByRole('heading',{name:'¡Meta conseguida!'})).toBeVisible();
   await expect(page.locator('.speed-chart li')).toHaveCount(1);
 });
+
+test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin métricas',async({page})=>{
+  test.setTimeout(60_000);
+  await page.setViewportSize({width:320,height:680});
+  await shelf(page);
+  const title='Mara y los arcoíris escondidos';
+  const launch=page.getByRole('button',{name:'Teatro: '+title});
+  await expect(page.getByRole('button',{name:/^Teatro:/})).toHaveCount(1);
+  const snapshot=()=>page.evaluate(()=>{
+    const {events,witchRainbowStory,lastGame}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {events,witchRainbowStory,lastGame};
+  });
+  const before=await snapshot();
+  await launch.tap();
+  await expect(page).toHaveURL(/#teatro\/bruja-arcoiris$/);
+  await expect(page.getByRole('heading',{name:'Repartid los papeles'})).toBeFocused();
+  await page.getByLabel('Narrador',{exact:true}).selectOption('buho');
+  await page.getByLabel('Mara',{exact:true}).selectOption('buho');
+  await page.getByLabel('Lía',{exact:true}).selectOption('gato');
+  await page.getByLabel('Ñico',{exact:true}).selectOption('rana');
+  await page.getByRole('button',{name:'Empezar teatro'}).tap();
+  const turn=page.locator('#theater-text');
+  const next=page.getByRole('button',{name:'Siguiente',exact:true});
+  await expect(page.getByRole('img',{name:'Búho',exact:true})).toBeVisible();
+  await expect(turn).toHaveAttribute('data-punctuation','lines');
+  await expect(turn.locator('.reading-sentence')).toHaveCount(2);
+  await expect(turn.locator('.sentence-end')).toHaveCount(2);
+  await expect(page.locator('#theater-speaker')).toBeFocused();
+  await next.tap();
+  await expect(page.getByRole('img',{name:'Rana',exact:true})).toBeVisible();
+  await expect(turn).toHaveText('¡Mirad! ¡Hay un arcoíris sobre el puente!');
+  await expect(page.getByText('Ese charco lo salto yo', {exact:false})).toHaveCount(0);
+  await next.tap();
+  await expect(page.getByRole('img',{name:'Gato',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Cambiar reparto'}).tap();
+  await page.getByLabel('Lía',{exact:true}).selectOption('panda');
+  await page.getByRole('button',{name:'Volver a la escena'}).tap();
+  await expect(page.getByRole('img',{name:'Panda',exact:true})).toBeVisible();
+  await expect(turn).toHaveText('¡Y hay colores en los charcos!');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  for(const [width,height] of [[760,360],[320,680]]){
+    await page.setViewportSize({width,height});
+    await expect(turn).toHaveText('¡Y hay colores en los charcos!');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+    if(width>620){
+      const panel=await page.getByRole('region',{name:'Texto del turno'}).boundingBox();
+      const nav=await page.getByRole('navigation',{name:'Turnos del teatro'}).boundingBox();
+      expect(panel.y+panel.height).toBeLessThan(nav.y);
+      expect(nav.y+nav.height).toBeLessThanOrEqual(height);
+    }
+  }
+  await next.tap();
+  await expect(page.getByRole('img',{name:'Búho',exact:true})).toBeVisible();
+  await expect(turn).toHaveText('Ese charco lo salto yo.');
+  await next.tap();
+  await expect(page.getByText('Escena 2 de 10')).toBeVisible();
+  await expect(page.getByRole('img',{name:'Búho',exact:true})).toBeVisible();
+  await expect(turn).toContainText('Mara saltó, pero cayó en medio.');
+  await expect(page.locator('.theater-art img')).toHaveAttribute('src',/carboncillo\/02\.[a-f0-9]{20}\.webp$/);
+  for(let i=0;i<40&&await next.isVisible();i++)await next.tap();
+  await page.getByRole('button',{name:'Terminar',exact:true}).tap();
+  await expect(page.getByRole('heading',{name:'¡Fin de la función!'})).toBeFocused();
+  expect(await snapshot()).toEqual(before);
+  await page.getByRole('button',{name:'Volver a Cuentos'}).tap();
+  await expect(launch).toBeFocused();
+  await page.getByRole('button',{name:'En voz alta: '+title,exact:true}).tap();
+  const reader=page.getByRole('region',{name:'Lectura en voz alta'});
+  await expect(reader.getByText('Página 1 de 10')).toBeVisible();
+  await expect(reader.getByRole('button',{name:'A turnos',exact:true})).toHaveCount(0);
+  await reader.getByRole('button',{name:'Teatro',exact:true}).tap();
+  await expect(page.getByRole('heading',{name:'Repartid los papeles'})).toBeVisible();
+  expect(await snapshot()).toEqual(before);
+});

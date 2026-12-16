@@ -570,3 +570,48 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 @media(min-width:900px){
   .story-shelf-grid:has(>.story-shelf-item:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Teatro shares the normal controls and the customizable reading type. */
+.theater{max-inline-size:52rem;margin:0 auto 1.4rem;scroll-margin-block-start:3.6rem}
+.theater-header,.theater-progress{display:flex;align-items:center;justify-content:space-between;gap:.45rem}
+.theater-header{flex-wrap:nowrap}
+#app:has(.theater) .game-toolbar #parents{white-space:nowrap}
+.theater-header>div{min-inline-size:0}
+.theater-header p,.theater-progress>span{margin:0;color:var(--accent-deep);font-weight:700;font-size:.82rem}
+.theater-header h2{margin:.1rem 0;font-size:clamp(1.05rem,4.7vw,1.55rem);overflow-wrap:anywhere;line-height:1.2}
+.theater-progress{margin-block:.45rem}
+.theater-cast{display:grid;gap:.8rem;margin-block:.75rem}
+.theater-cast :is(h3,p){margin:0}
+.theater-roles{display:grid;gap:.45rem}
+.theater-role{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.5rem;align-items:center;font-weight:650}
+.theater-role label{margin:0}
+.theater-role select{font:inherit;min-inline-size:0;max-inline-size:100%;padding:.4rem;font-weight:400}
+.theater-stage{display:grid;gap:.55rem;align-items:center}
+.theater-art{min-inline-size:0}
+.theater-art img{display:block;width:100%;height:auto;max-block-size:clamp(7rem,24dvh,12rem);object-fit:contain;margin:0 auto}
+.theater-line{min-inline-size:0;margin:0}
+.theater-line .story{margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+.theater-line h3{display:flex;gap:.6rem;align-items:center;margin:0 0 .4rem;color:var(--accent-deep);font-size:.98rem}
+.theater-avatar{font-size:clamp(2.4rem,10vw,3.8rem);line-height:1.12}
+.theater-nav{position:sticky;z-index:2;inset-block-end:0;display:flex;justify-content:flex-end;gap:.4rem;
+  padding:.55rem 0 max(.45rem,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--mist),#f8f6f0 70%)}
+.theater-nav #theater-next{flex:1}
+@media(orientation:landscape) and (min-width:620px) and (min-height:270px){
+  #app:has(.theater-stage){max-inline-size:76rem;padding:.5rem}
+  #app:has(.theater-stage)>.game-toolbar{display:none}
+  .theater:has(.theater-stage){
+    max-inline-size:none;margin:0;block-size:calc(100dvh - 1rem);
+    display:grid;grid-template-rows:auto minmax(0,1fr);gap:.25rem;
+  }
+  #theater-body:has(.theater-stage){display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.35rem;min-block-size:0}
+  .theater-header>div{display:flex;align-items:baseline;gap:.55rem}
+  .theater-progress{margin:0}
+  .theater-stage{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch;min-block-size:0}
+  .theater-art{min-block-size:0}
+  .theater-art img{block-size:100%;max-block-size:100%;object-fit:contain}
+  .theater-line{min-block-size:0;overflow:auto;overscroll-behavior:contain;padding:clamp(.65rem,1.6vw,1.25rem)}
+  .theater-line .story{font-size:calc(var(--read-size) * .78);line-height:1.36}
+  .theater-line .reading-sentence+.reading-sentence{margin-block-start:.22em;padding-block-start:.2em}
+  .theater-avatar{font-size:clamp(2rem,7.5dvh,3.8rem)}
+  .theater-nav{position:static;background:none;padding:0 0 env(safe-area-inset-bottom)}
+}

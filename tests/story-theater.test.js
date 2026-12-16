@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {illustratedStories,witchStory} from '../src/illustrated-story-content.js';
+import {theaterAvatars,theaterScript,theaterTurns} from '../src/story-theater-content.js';
+import {gameScreen,screenFromHash,theaterEntry,theaterPath} from '../src/navigation.js';
+
+test('theater is limited to Mara and follows the original art and plot order',()=>{
+  assert.deepEqual(illustratedStories.filter(theaterScript).map(entry=>entry.id),['bruja-arcoiris']);
+  const script=theaterScript(witchStory),turns=theaterTurns(witchStory);
+  assert.deepEqual(script.scenes.map(([id])=>id),witchStory.chapters.map(scene=>scene.id));
+  const roles=new Set(script.roles.map(role=>role.id));
+  assert.deepEqual(new Set(turns.map(turn=>turn.role)),roles);
+  assert.ok(script.roles.every(role=>theaterAvatars.some(([id])=>id===role.avatar)));
+  assert.ok(script.scenes.every(([,lines])=>lines.length>1&&lines.every(([,line])=>line.trim()===line&&line.length>0)));
+  assert.ok(turns.every((turn,i)=>!i||turn.role!==turns[i-1].role));
+  const beats=['cayó','trueno','llanto','dar','puente sobre el agua','Lo siento','¡Chof!'];
+  let from=-1;
+  for(const beat of beats){
+    from=turns.findIndex((turn,i)=>i>from&&turn.text.includes(beat));
+    assert.notEqual(from,-1,beat);
+  }
+  const route=theaterPath(witchStory);
+  assert.equal(theaterEntry(route).id,witchStory.id);
+  assert.equal(screenFromHash('#'+route),route);
+  assert.equal(gameScreen(route),false);
+  assert.equal(theaterEntry('teatro/alba-cielo'),null);
+});

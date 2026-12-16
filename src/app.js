@@ -6,7 +6,7 @@ import {buttonClass,confirmRestart,escapeHtml as esc} from './ui.js';
 import {planRestart} from './session-restart.js';
 import {readingLevelBadge,readingRunHeader,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
-import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,familyBookEntry,familyBookPath,practiceCheckpoint,practiceInProgress} from './navigation.js';
+import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,familyBookEntry,familyBookPath,theaterEntry,theaterPath,practiceCheckpoint,practiceInProgress} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {illustratedActive,illustratedAvailable,playIllustratedStory} from './illustrated-story.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
@@ -32,6 +32,7 @@ import {homeViewMarkup} from './home-view.js';
 import {storyMapMarkup} from './story-map-view.js';
 import {storyShelfMarkup} from './story-shelf.js';
 import {openFamilyBook} from './family-book.js';
+import {openStoryTheater} from './story-theater.js';
 
 const formats={
   branch:{
@@ -88,6 +89,8 @@ function renderScreen(name,id=household.activeProfile) {
   if(name==='lectura'){resumePractice(true);return;}
   const familyEntry=familyBookEntry(name);
   if(familyEntry){familyBook(familyEntry);return;}
+  const theater=theaterEntry(name);
+  if(theater){storyTheater(theater);return;}
   const page=gameRoute(name);
   if(page){launchEntry(page.game,undefined,true,page);return;}
   if(name==='familia'){panel();return;}
@@ -330,6 +333,7 @@ function storyShelf({focus}={}) {
       if(card.available)launchEntry(entry);
     };
     bind(id+'-adult',()=>familyBook(entry,()=>storyShelf({focus:id+'-adult'})));
+    bind(id+'-theater',()=>storyTheater(entry,()=>storyShelf({focus:id+'-theater'})));
     bind(id+'-new',()=>restartGame(entry,{},true));
   }
   const target=root.querySelector('#'+(focus??'story-shelf-title'));
@@ -571,7 +575,11 @@ function renderReadingEnd(currentLevel) {
 }
 function familyBook(entry,close=()=>storyMap(entry.id)) {
   setScreen(familyBookPath(entry));
-  openFamilyBook(root,shell,entry,db,{close,preferredRoute:db.openRoute?.[entry.id]});
+  openFamilyBook(root,shell,entry,db,{close,preferredRoute:db.openRoute?.[entry.id],openTheater:()=>storyTheater(entry)});
+}
+function storyTheater(entry,close=()=>storyShelf({focus:entry.id+'-theater'})) {
+  setScreen(theaterPath(entry));
+  openStoryTheater(root,shell,entry,db,close);
 }
 function storyMap(open='') {
   db.mapSection=open??'';

@@ -41,7 +41,7 @@ Este desglose complementa la ficha, para quien revise una adaptación o prepare 
 | `secreto` | Ya en la misma orilla, Lía y Ñico repiten la mueca que Mara no vio. Mara entiende de qué se reía Lía y pide perdón. |
 | `todos` | Ñico llega hasta Lía y se ríen juntos. Mara vuelve al charco y esta vez se acerca sin miedo a mojarse. |
 
-**Versiones:** diez escenas de Nivel 2, con 2–3 frases claras; diez escenas de [lectura en voz alta](../src/mara-read-aloud.js), con la misma secuencia y más espacio para el malentendido y la disculpa. Una versión más breve debe conservar el susto, el llanto y la mueca repetida. Una avanzada puede contar la misma risa desde las dos perspectivas.
+**Versiones:** diez escenas de Nivel 2, con 2–3 frases claras; diez escenas de [lectura en voz alta](../src/mara-read-aloud.js), con la misma secuencia y más espacio para el malentendido y la disculpa. El [guion teatral](../src/story-theater-content.js) conserva estos hechos, pero da la acción y las reacciones a las voces de los personajes; emplea las mismas diez ilustraciones. Una versión más breve debe conservar el susto, el llanto y la mueca repetida. Una avanzada puede contar la misma risa desde las dos perspectivas.
 
 **Arte:** conservar el Carboncillo expresivo, sin emojis en la ilustración. La acuarela anterior se guarda como referencia de otra colección. Mostrar a Ñico volando en el paseo. Desde el chapuzón hasta que lo encuentran en las rocas no se le ve. Solo Lía lleva nariz de payasa. Los colores del papel y del traje no cuentan como color devuelto al cielo. Para conversar después: «¿Qué oyó Mara? ¿Qué creyó que significaba? ¿Qué podría preguntar la próxima vez?».
 

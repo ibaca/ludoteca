@@ -21,3 +21,12 @@ La [guía del IES para familias](https://ies.ed.gov/use-work/resource-library/re
 ### Mara, Lía y el eco que no volvía (idea de segunda parte)
 
 La víspera de la fiesta, el eco del puente deja de contestar. Lía quiere recuperarlo con un número a voces; Ñico descubre que cuando todos gritan a la vez nadie oye el hilo de agua que sigue sonando abajo. Prueban por turnos y dejan el puente listo para contar cuentos en voz baja. Explorar el silencio y el ritmo sin repetir el malentendido del charco ni cambiar la magia de los arcoíris. Antes de escribir las páginas, fijar por qué cambia el eco y qué puede oír cada personaje en cada escena.
+
+## Piloto Teatro: Mara y los arcoíris escondidos
+
+En este título, **Teatro** sustituye a la frase resaltada de «A turnos». Se puede abrir desde la portada del cuento o desde «En voz alta». El resto mantiene su modo anterior. Las versiones infantil y en voz alta conservan texto, ilustraciones y funcionamiento.
+
+- Un [guion aparte](../src/story-theater-content.js) asigna cada intervención a una de cuatro voces: narrador, Mara, Lía o Ñico. Las escenas se enlazan a las ilustraciones por su ID; el guion no depende del texto de las otras ediciones. El narrador da contexto, pero el susto, la ayuda y la disculpa se oyen en las voces.
+- El reparto no presupone dos lectores: cada papel admite un emoji, y compartir un emoji es cómo una misma persona toma varios papeles. Se puede ajustar sin perder la intervención actual. Se muestra solo la voz activa; **Siguiente** cambia de intervención incluso si la persona o la ilustración no cambian.
+- Las intervenciones usan la fuente, el tamaño y el espaciado del perfil, con la presentación de una frase por línea y principio y fin señalados. Sin cronómetro, notas ni cambios en la lectura infantil. El cierre deja una pregunta para conversar, sin exigir respuesta.
+- El [teatro leído de segundo de primaria con trabajo de comprensión](https://doi.org/10.1080/00220671.2019.1649240) inspira el piloto, pero no evalúa esta interfaz ni demuestra una mejora por usarla. Para ver si funciona, observar si las personas se dan el turno sin ayuda y si, en otra escena no ensayada, reconocen el papel y comprenden lo que pasa.

@@ -3,6 +3,8 @@ import {storyArt} from './story-pages.js';
 import {familyBookArt} from './family-book-art.js';
 import {storyCollectionGroups,storyReviewedInFamily} from './story-collections.js';
 
+import {theaterScript} from './story-theater-content.js';
+
 const motifs={'bosque-cancion':'forest-moon',elves:'elf-tree','elves-short':'elf-tree',lantern:'lantern-workshop',pizza:'pizza-6'};
 function art(entry,style){
   if(entry.kind!=='illustrated')return familyBookArt(motifs[entry.id]??'forest-moon');
@@ -32,6 +34,8 @@ function storyCover({entry,id,variants,action,style,active,available}){
         '<strong>'+esc(entry.title)+'</strong><span class="story-cover-action">'+esc(action)+'</span></div></a>'+
         '<div class="story-cover-tools">'+variant+'<button type="button" class="'+buttonClass('secondary','compact','block')+
         '" id="'+esc(id)+'-adult" aria-label="'+esc('En voz alta: '+entry.title)+'">En voz alta</button>'+
+        (theaterScript(entry)?'<button type="button" class="'+buttonClass('secondary','compact','block')+
+        '" id="'+esc(id)+'-theater" aria-label="'+esc('Teatro: '+entry.title)+'">Teatro</button>':'')+
         '<button type="button" class="'+buttonClass('quiet','compact','block')+'" id="'+esc(id)+'-new"'+
         (active&&available?'':' hidden')+' aria-label="'+esc('Empezar de nuevo: '+entry.title)+'">Empezar de nuevo</button></div></article>';
 }
