@@ -4,7 +4,7 @@ import {speedGame as game} from '../src/speed-content.js';
 import {answerSpeed,canRunSpeed,pauseSpeed,penaltyMs,speedLength,speedEdition,speedState,speedSummary,startSpeed,upgradeSpeedRound,hasRetiredTurns} from '../src/speed-engine.js';
 import {speedChart,speedRoute} from '../src/speed-game.js';
 import {screenFromHash} from '../src/navigation.js';
-import {countWords} from '../src/metrics.js';
+import {countWords,readingTextSize} from '../src/metrics.js';
 
 test('banks provide short, single sentences and four visually distinct, labelled options',()=>{
   const questions=game.levels.flatMap(level=>level.items);
@@ -56,7 +56,8 @@ test('penalties escalate, duplicate picks are ignored, and time is kept separate
   const paused=pauseSpeed(third.state,730);
   const pass=answerSpeed(level,paused,0,500);
   assert.equal(pass.kind,'correct');
-  assert.deepEqual(pass.state.results,[{ms:2500,misses:3}]);
+  const text=level.items.find(item=>item.id===state.round[0].id).text;
+  assert.deepEqual(pass.state.results,[{ms:2500,misses:3,...readingTextSize(text)}]);
   assert.equal(pass.state.carry,0);
   assert.deepEqual(pass.state.misses,[]);
   assert.equal(penaltyMs(3),12000);

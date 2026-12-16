@@ -92,3 +92,15 @@ test('legacy chapter credits add volume only until direct reading records exist 
   assert.equal(day.timedWords,3);
   assert.equal(dayPace(day,'words'),2/3);
 });
+
+test('fixed reading uses stored turn sizes without recovering lengths from a changed catalog',()=>{
+  const sizes=[{ms:900,misses:0,words:2,letters:8},
+    ...Array.from({length:9},()=>({ms:2400,misses:0,words:4,letters:14}))];
+  const events=[{...turn('edit',1,2,8,900),level:'1'},
+    complete('1','edit',{turns:sizes,words:38,letters:134,readingVersion:1}),
+    complete('1','no-size',{turns:sizes.map(({ms,misses})=>({ms,misses}))})];
+  const samples=globalReadingSamples({events});
+  assert.equal(samples.length,10);
+  assert.equal(samples.reduce((sum,row)=>sum+row.words,0),38);
+  assert.equal(samples.reduce((sum,row)=>sum+row.letters,0),134);
+});

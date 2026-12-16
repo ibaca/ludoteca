@@ -1,13 +1,14 @@
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {storyArtStyle,storyImage} from './story-pages.js';
-import {theaterAvatars,theaterScript,theaterTurns} from './story-theater-content.js';
+import {theaterAvatars,theaterReadingLoads,theaterScript,theaterTurns} from './story-theater-content.js';
 
 const button=(id,label,variant='secondary',size='large')=>'<button type="button" class="'+buttonClass(variant,size)+
   '" id="'+id+'">'+label+'</button>';
 
 export function openStoryTheater(root,shell,entry,profile,close) {
   const script=theaterScript(entry),turns=theaterTurns(entry);
+  const loads=theaterReadingLoads(turns);
   const roles=new Map(script.roles.map(role=>[role.id,role]));
   const scenes=new Map(entry.chapters.map(scene=>[scene.id,scene]));
   const avatars=new Map(theaterAvatars.map(([id,emoji,label])=>[id,{emoji,label}]));
@@ -29,10 +30,16 @@ export function openStoryTheater(root,shell,entry,profile,close) {
   function cast(){
     show('<section class="panel theater-cast"><h3 id="theater-cast-title" class="ui-focus-target" tabindex="-1">Repartid los papeles</h3>'+
       '<p>Poned un emoji en cada papel. Si lee la misma persona, repetid el emoji.</p>'+
-      '<div class="theater-roles">'+script.roles.map(role=>'<div class="theater-role"><label for="theater-role-'+role.id+'">'+esc(role.label)+'</label>'+
-        '<select id="theater-role-'+role.id+'" data-theater-role="'+role.id+'">'+theaterAvatars.map(([id,emoji,label])=>
-          '<option value="'+id+'"'+(id===casting.get(role.id)?' selected':'')+'>'+emoji+' '+label+'</option>').join('')+
-        '</select></div>').join('')+'</div>'+
+      '<div class="theater-roles">'+script.roles.map(role=>{
+        const {turns,words}=loads.get(role.id)??{turns:0,words:0};
+        const id='theater-role-'+role.id;
+        return '<div class="theater-role"><div><label for="'+id+'">'+esc(role.label)+'</label>'+
+          '<small id="'+id+'-load" class="theater-role-load">'+turns+(turns===1?' turno':' turnos')+' · '+
+          words+(words===1?' palabra':' palabras')+'</small></div>'+
+          '<select id="'+id+'" aria-describedby="'+id+'-load" data-theater-role="'+role.id+'">'+theaterAvatars.map(([id,emoji,label])=>
+            '<option value="'+id+'"'+(id===casting.get(role.id)?' selected':'')+'>'+emoji+' '+label+'</option>').join('')+
+          '</select></div>';
+      }).join('')+'</div>'+
       button('theater-start',started?'Volver a la escena':'Empezar teatro','primary')+'</section>','theater-cast-title');
     for(const control of view.querySelectorAll('[data-theater-role]'))control.onchange=()=>{
       if(avatars.has(control.value))casting.set(control.dataset.theaterRole,control.value);

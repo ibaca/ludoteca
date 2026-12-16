@@ -1,3 +1,5 @@
+import {countWords} from './metrics.js';
+
 export function branchRoutes(story) {
   const routes=[];
   function walk(id,trail=[],decisions=[]) {
@@ -30,4 +32,4 @@ export function catalogProgress(events,adventureIds=['lantern','elves','elves-sh
 }
 
 export const practiceEligible=(item,{maxWords=100,avoid=''}={})=>
-  item.text.split(/\s+/).length<=maxWords&&(!avoid||!item.text.toLowerCase().includes(avoid.toLowerCase()));
+  countWords(item.text)<=maxWords&&(!avoid||!item.text.toLowerCase().includes(avoid.toLowerCase()));

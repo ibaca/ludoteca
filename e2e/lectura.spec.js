@@ -984,6 +984,10 @@ test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin mé
   await launch.tap();
   await expect(page).toHaveURL(/#teatro\/bruja-arcoiris$/);
   await expect(page.getByRole('heading',{name:'Repartid los papeles'})).toBeFocused();
+  await expect(page.locator('.theater-role-load')).toHaveCount(4);
+  const workload=(await page.locator('#theater-role-lia-load').textContent());
+  expect(workload).toMatch(/^[1-9]\d* turnos · [1-9]\d* palabras$/);
+  await expect(page.getByLabel('Lía',{exact:true})).toHaveAccessibleDescription(workload);
   await page.getByLabel('Narrador',{exact:true}).selectOption('buho');
   await page.getByLabel('Mara',{exact:true}).selectOption('buho');
   await page.getByLabel('Lía',{exact:true}).selectOption('gato');

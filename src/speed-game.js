@@ -1,11 +1,10 @@
-import {readingTextSize} from './metrics.js';
 import {buttonClass,confirmAction,sessionActions,escapeHtml as esc} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {emojiArt} from './speed-figures.js';
 import {adaptiveState} from './adaptive-reading.js';
 import {playAdaptiveReading} from './adaptive-reading-game.js';
-import {bindRoundHistoryChart,nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRoundTextSize} from './reading-history.js';
+import {bindRoundHistoryChart,nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRecordedSizes,speedRoundTextSize} from './reading-history.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {speedChart} from './speed-chart.js';
 import {playCelebration} from './celebration.js';
@@ -118,7 +117,8 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     if(eligibleBest()&&summary.first===speedLength&&(!Number.isFinite(previous?.mean)||summary.mean<previous.mean)){
       profile.speedBests={...profile.speedBests,[bestKey()]:{mean:summary.mean,run:state.run}};
     }
-    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,...speedRoundTextSize(level,state),turns:state.results,readingVersion:1,edition:speedEdition(level,state),run:state.run});
+    const sizes=speedRoundTextSize(level,state.results,speedRecordedSizes(profile.events,key).get(state.run));
+    log('speed.completed',{level:key,first:summary.first,mean:summary.mean,adjusted:summary.adjusted,total:summary.total,...sizes,turns:state.results,readingVersion:1,edition:speedEdition(level,state),run:state.run});
   }
   function results() {
     const summary=speedSummary(state.results);
@@ -200,8 +200,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       since=null;
       keep(next.state);
       if(next.kind!=='retry'){
-        const {ms,misses}=state.results.at(-1);
-        log('speed.reading',{level:key,run:state.run,turn:state.results.length,ms,misses,...readingTextSize(item.text)});
+        log('speed.reading',{level:key,run:state.run,turn:state.results.length,...state.results.at(-1)});
       }
       if(next.kind==='done')finish();
       else if(next.kind==='retry')save();

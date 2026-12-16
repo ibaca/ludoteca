@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nextReadingLevel,roundHistory,roundHistoryMarkup,readingSamples,speedRoundTextSize,visibleReadingClock} from '../src/reading-history.js';
+import {nextReadingLevel,roundHistory,roundHistoryMarkup,readingSamples,speedRecordedSizes,speedRoundTextSize,visibleReadingClock} from '../src/reading-history.js';
 import {speedLevels} from '../src/speed-content.js';
 import {countWords} from '../src/metrics.js';
-import {startSpeed} from '../src/speed-engine.js';
+import {answerSpeed,startSpeed} from '../src/speed-engine.js';
 
 const at=new Date(2026,11,8,15,0).getTime();
 const round=(level,run,mean,first,fields={})=>({type:'speed.completed',at,level,run,mean,first,...fields});
@@ -51,12 +51,12 @@ test('reading timer excludes hidden intervals, is one-shot and lets abandoned re
 
 test('one chronological chart divides round time by actual words across levels',()=>{
   const [shapes,scenes,,,paragraphs,words]=speedLevels;
-  const snapshot=startSpeed(shapes,{maxWords:100,avoid:''},'saved',()=>0.5);
-  snapshot.results=Array.from({length:10},()=>({ms:2000,misses:0}));
+  let snapshot=startSpeed(shapes,{maxWords:100,avoid:''},'saved',()=>0.5);
+  for(const {id} of snapshot.round) snapshot=answerSpeed(shapes,snapshot,shapes.items.find(item=>item.id===id).correct,2000).state;
   const sum=snapshot.round.reduce((n,{id})=>n+countWords(shapes.items.find(i=>i.id===id).text),0);
   const letters=snapshot.round.reduce((n,{id})=>n+
     shapes.items.find(i=>i.id===id).text.match(/\p{L}/gu).length,0);
-  assert.deepEqual(speedRoundTextSize(shapes,snapshot),{words:sum,letters});
+  assert.deepEqual(speedRoundTextSize(shapes,snapshot.results),{words:sum,letters});
   assert.deepEqual(speedRoundTextSize(words,null),{words:10,letters:null});
   const profile={speedResults:{1:snapshot},events:[
     round('5','latest',10000,10,{at:at+86400000,total:100000,words:100,letters:350,adjusted:25000}),
@@ -130,4 +130,32 @@ test('an open dialogue suspends reading across visibility changes',()=>{
   timer.resume();
   t=1100;
   assert.equal(timer.finish(),325);
+});
+
+test('speed keeps the length of the words actually answered after text edits',()=>{
+  const level=speedLevels[0];
+  const start=startSpeed(level,{},'edits',()=>0.5);
+  const items=level.items.map(item=>({...item,text:'Luz.'}));
+  items.find(item=>item.id===start.round[0].id).text='Dos luces.';
+  const original={...level,items};
+  const first=answerSpeed(original,start,items.find(item=>item.id===start.round[0].id).correct,1000).state;
+  const [record]=first.results;
+  assert.deepEqual({words:record.words,letters:record.letters},{words:2,letters:8});
+
+  const edited={...original,items:items.map(item=>({...item,text:'Una luz muy clara.'}))};
+  const legacy={...first,results:[{ms:1000,misses:0}]};
+  const savedCounts={type:'speed.reading',at,level:level.id,run:start.run,turn:1,...record};
+  const rest=initial=>start.round.slice(1).reduce((state,{id})=>
+    answerSpeed(edited,state,edited.items.find(item=>item.id===id).correct,1000).state,initial);
+  const played=rest(first),resumed=rest(legacy);
+  const counts=speedRecordedSizes([savedCounts],level.id).get(start.run);
+  assert.deepEqual(speedRoundTextSize(edited,played.results),{words:38,letters:134});
+  assert.deepEqual(speedRoundTextSize(edited,resumed.results,counts),{words:38,letters:134});
+  assert.deepEqual(speedRoundTextSize(edited,resumed.results),{words:null,letters:null});
+
+  const unknown=round(level.id,'unknown',1000,10,{turns:resumed.results.map(({ms,misses})=>({ms,misses}))});
+  assert.equal(roundHistory({events:[unknown]},edited)[0].words,null);
+  assert.equal(roundHistory({events:[unknown]},edited)[0].total,10000);
+  const profile={events:[savedCounts,round(level.id,start.run,1000,10,{turns:resumed.results})]};
+  assert.equal(roundHistory(profile,edited)[0].words,38);
 });

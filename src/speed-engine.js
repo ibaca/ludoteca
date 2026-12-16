@@ -1,4 +1,5 @@
 import {practiceEligible} from './catalog.js';
+import {readingTextSize} from './metrics.js';
 export const speedLength=10;
 const maxMs=60*60*1000;
 const cap=value=>Math.min(maxMs,Math.round(Number.isFinite(value)?Math.max(0,value):0));
@@ -38,7 +39,7 @@ function pickRound(items,random,length=speedLength) {
 function pickLengthMix(items,mix,random) {
   const pools=mix.map(({max})=>({max,items:[]}));
   for(const item of items){
-    const length=item.text.normalize('NFC').match(/\p{L}/gu)?.length??0;
+    const {letters:length}=readingTextSize(item.text);
     pools.find(pool=>length<=pool.max)?.items.push(item);
   }
   if(pools.some((pool,i)=>pool.items.length<mix[i].count))return null;
@@ -108,7 +109,7 @@ export function answerSpeed(level,state,index,visibleMs) {
   const ms=cap(state.carry+visibleMs);
   if(index!==item.correct)return {state:{...state,misses:[...state.misses,index],carry:ms},kind:'retry',
     penalty:penaltyMs(state.misses.length+1)-penaltyMs(state.misses.length)};
-  const results=[...state.results,{ms,misses:state.misses.length}];
+  const results=[...state.results,{ms,misses:state.misses.length,...readingTextSize(item.text)}];
   return {state:{...state,results,misses:[],carry:0},kind:results.length===speedLength?'done':'correct'};
 }
 export const pauseSpeed=(state,visibleMs)=>({...state,carry:cap(state.carry+visibleMs)});

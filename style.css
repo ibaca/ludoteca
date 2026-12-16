@@ -584,7 +584,8 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .theater-cast :is(h3,p){margin:0}
 .theater-roles{display:grid;gap:.45rem}
 .theater-role{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.5rem;align-items:center;font-weight:650}
-.theater-role label{margin:0}
+.theater-role label{margin:0;line-height:1.15}
+.theater-role-load{display:block;color:var(--accent-deep);font-size:.72rem;font-weight:450;line-height:1.25;margin-block-start:.2rem}
 .theater-role select{font:inherit;min-inline-size:0;max-inline-size:100%;padding:.4rem;font-weight:400}
 .theater-stage{display:grid;gap:.55rem;align-items:center}
 .theater-art{min-inline-size:0}

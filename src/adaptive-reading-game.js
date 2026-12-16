@@ -4,7 +4,7 @@ import {buttonClass,escapeHtml as esc} from './ui.js';
 import {effects} from './sounds.js';
 import {celebrationTheme,playCelebration} from './celebration.js';
 import {renderReading} from './reading-format.js';
-import {duration,readingTextSize,validReadingPace} from './metrics.js';
+import {duration,validReadingPace} from './metrics.js';
 import {dynamicReadingEvents,readingSeconds as sec} from './reading-history.js';
 import {speedChart} from './speed-chart.js';
 
@@ -139,7 +139,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
         since=performance.now();unlock=since+180;
         return;
       }
-      log('reading.timed',{mode:'dynamic',run:state.run,turn:state.solved,ms:result.ms,misses:result.misses,...readingTextSize(item.text)});
+      log('reading.timed',{mode:'dynamic',run:state.run,turn:state.solved,ms:result.ms,misses:result.misses,words:item.words,letters:item.letters});
       if(result.kind==='done'){
         effects.play('correct');summary();playCelebration(find('adaptive-title'));return;
       }

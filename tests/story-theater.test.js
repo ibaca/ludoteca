@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {illustratedStories,witchStory} from '../src/illustrated-story-content.js';
-import {theaterAvatars,theaterScript,theaterTurns} from '../src/story-theater-content.js';
+import {theaterAvatars,theaterReadingLoads,theaterScript,theaterTurns} from '../src/story-theater-content.js';
 import {gameScreen,screenFromHash,theaterEntry,theaterPath} from '../src/navigation.js';
 
 test('theater is limited to Mara and follows the original art and plot order',()=>{
@@ -24,4 +24,17 @@ test('theater is limited to Mara and follows the original art and plot order',()
   assert.equal(screenFromHash('#'+route),route);
   assert.equal(gameScreen(route),false);
   assert.equal(theaterEntry('teatro/alba-cielo'),null);
+});
+
+test('cast reading loads are calculated afresh from role and dialogue',()=>{
+  const turns=[
+    {role:'narrador',text:'¿Qué pasó?\n\nLuego salió.'},
+    {role:'lia',text:'¡Ven!'},
+    {role:'lia',text:'¡Qué alegría!'}
+  ];
+  assert.deepEqual([...theaterReadingLoads(turns)],[['narrador',{turns:1,words:4}],['lia',{turns:2,words:3}]]);
+  turns[1].text='¡Ven conmigo!';
+  assert.deepEqual(theaterReadingLoads(turns).get('lia'),{turns:2,words:4});
+  turns.push({role:'lia',text:'Vale.'});
+  assert.deepEqual(theaterReadingLoads(turns).get('lia'),{turns:3,words:5});
 });

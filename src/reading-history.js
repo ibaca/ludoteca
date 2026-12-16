@@ -1,5 +1,5 @@
 import {readingTextSize,validReadingPace} from './metrics.js';
-import {hasRetiredTurns,speedEdition,speedItem,speedLength,speedState} from './speed-engine.js';
+import {speedEdition,speedLength,speedState} from './speed-engine.js';
 
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {illustratedStories} from './illustrated-story-content.js';
@@ -17,20 +17,43 @@ function inPeriod(at,period,now) {
 const dynamicLevel={id:'dynamic',title:'Lectura dinámica'};
 const levelLabel=level=>level===dynamicLevel?level.title:level.unit?'Palabras':'Nivel '+level.id;
 const validWordTotal=words=>Number.isSafeInteger(words)&&words>=speedLength;
-export function speedRoundTextSize(level,state) {
-  if(!state||hasRetiredTurns(level,state)||state.round.length!==speedLength)
-    return {words:level.unit==='palabra'?speedLength:null,letters:null};
-  const texts=state.round.map(({id})=>speedItem(level,id)?.text);
-  const sizes=texts.map(readingTextSize);
-  if(!sizes.every(size=>size.words>0))return {words:level.unit==='palabra'?speedLength:null,letters:null};
-  return sizes.reduce((sum,size)=>({words:sum.words+size.words,letters:sum.letters+size.letters}),{words:0,letters:0});
+const storedTextSize=row=>Number.isSafeInteger(row?.words)&&row.words>0?
+  {words:row.words,letters:Number.isSafeInteger(row.letters)&&row.letters>=0?row.letters:null}:null;
+
+// Editions before the result stored a size may have logged it when the
+// answer was given. Never fetch the current text to reconstruct the past.
+export function speedRecordedSizes(events,level) {
+  const runs=new Map();
+  for(const event of events??[]){
+    if(event?.type!=='speed.reading'||event.level!==level||typeof event.run!=='string'||
+      !Number.isInteger(event.turn)||event.turn<1||event.turn>speedLength)continue;
+    const size=storedTextSize(event);
+    if(!size)continue;
+    if(!runs.has(event.run))runs.set(event.run,new Map());
+    const sizes=runs.get(event.run);
+    if(!sizes.has(event.turn))sizes.set(event.turn,size);
+  }
+  return runs;
+}
+function sizeSpeedTurns(level,turns,recorded){
+  return turns.map((turn,i)=>({...turn,...(storedTextSize(turn)??recorded?.get(i+1)??
+    // Historical rounds explicitly marked Palabras consisted of single words.
+    (level.unit==='palabra'?{words:1,letters:null}:{words:null,letters:null}))}));
+}
+export function speedRoundTextSize(level,turns,recorded) {
+  if(turns?.length!==speedLength)return {words:level.unit==='palabra'?speedLength:null,letters:null};
+  const sizes=sizeSpeedTurns(level,turns,recorded);
+  return {
+    words:sizes.every(size=>size.words!==null)?sizes.reduce((n,size)=>n+size.words,0):null,
+    letters:sizes.every(size=>size.letters!==null)?sizes.reduce((n,size)=>n+size.letters,0):null
+  };
 }
 export function roundHistory(profile,level,period='all',now=new Date()) {
   const snapshots=[profile.speedResults?.[level.id],profile.speedRuns?.[level.id]]
     .map(state=>speedState(level,state)).filter(state=>state?.results.length===speedLength);
   const byRun=new Map(snapshots.map(state=>[state.run,state]));
   const known=new Map(snapshots.map(state=>[state.run,speedEdition(level,state)]));
-  const unique=new Map();
+  const unique=new Map(), sizes=speedRecordedSizes(profile.events,level.id);
   for(const event of profile.events??[]){
     if(event?.type!=='speed.completed'||event.level!==level.id||typeof event.run!=='string'||!event.run||
       !Number.isFinite(event.mean)||event.mean<0||event.mean>3600000||
@@ -40,13 +63,14 @@ export function roundHistory(profile,level,period='all',now=new Date()) {
     const total=Number.isFinite(event.total)&&event.total>=0?event.total:event.mean*speedLength;
     const snapshot=byRun.get(event.run);
     const turns=event.turns??snapshot?.results;
-    const recovered=speedRoundTextSize(level,snapshot);
+    const recorded=sizes.get(event.run);
+    const recovered=speedRoundTextSize(level,Array.isArray(turns)?turns:null,recorded);
     const words=validWordTotal(event.words)?event.words:recovered.words;
     const letterTotal=Number.isSafeInteger(event.letters)&&event.letters>=words?event.letters:recovered.letters;
     const meanLetters=words&&letterTotal>=words?letterTotal/words:null;
     const validTurns=Array.isArray(turns)&&turns.length===speedLength&&turns.every(turn=>Number.isInteger(turn?.ms)&&turn.ms>=0&&turn.ms<=3600000&&Number.isInteger(turn.misses)&&turn.misses>=0&&turn.misses<=3);
     if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,first:event.first,comparable,edition,words,letters:meanLetters?letterTotal:null,meanLetters,
-      ...(validTurns?{turns}:{})});
+      ...(validTurns?{turns:sizeSpeedTurns(level,turns,recorded)}:{})});
   }
   return [...unique.values()].sort((a,b)=>a.at-b.at);
 }

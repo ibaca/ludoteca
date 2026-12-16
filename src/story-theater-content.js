@@ -1,3 +1,5 @@
+import {countWords} from './metrics.js';
+
 const mara={
   roles:[
     {id:'narrador',label:'Narrador',avatar:'buho'},
@@ -72,4 +74,15 @@ export function theaterTurns(entry) {
   const script=theaterScript(entry);
   if(!script)return [];
   return script.scenes.flatMap(([scene,lines])=>lines.map(([role,text])=>({scene,role,text})));
+}
+
+export function theaterReadingLoads(turns) {
+  const loads=new Map();
+  for(const {role,text} of turns){
+    const load=loads.get(role)??{turns:0,words:0};
+    load.turns++;
+    load.words+=countWords(text);
+    loads.set(role,load);
+  }
+  return loads;
 }

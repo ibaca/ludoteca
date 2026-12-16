@@ -1,6 +1,6 @@
-import {dayKey,readingTextSize,validReadingPace} from './metrics.js';
+import {dayKey,validReadingPace} from './metrics.js';
 import {dynamicReadingEvents,readingModeLabels,roundHistory} from './reading-history.js';
-import {speedItem,speedLength,speedState} from './speed-engine.js';
+import {speedLength} from './speed-engine.js';
 import {speedLevels} from './speed-content.js';
 
 export const globalReadingModes={speed:'Reto de lectura',...readingModeLabels,dictation:'Dictado: revisión'};
@@ -47,18 +47,14 @@ export function globalReadingSamples(profile) {
   }
   if(!oldRounds.size)return samples;
   for(const level of speedLevels){
-    const snapshots=[profile.speedResults?.[level.id],profile.speedRuns?.[level.id]].map(saved=>speedState(level,saved));
     for(const row of roundHistory(profile,level)){
       const key=readingKey(level.id,row.run);
       if(profile.speedRemoved?.[key])continue;
       const seen=liveRuns.get(key)??new Set();
       if(seen.size===speedLength)continue;
-      const snapshot=snapshots.find(saved=>saved?.run===row.run);
-      if(row.turns&&(snapshot||level.unit==='palabra')){
+      if(row.turns?.some(turn=>validWords(turn.words))){
         row.turns.forEach((turn,index)=>{
-          if(seen.has(index+1))return;
-          const size=readingTextSize(speedItem(level,snapshot?.round[index]?.id)?.text);
-          add({at:row.at,...turn,...size,words:size.words||(level.unit==='palabra'?1:0)},'speed','choice');
+          if(!seen.has(index+1))add({at:row.at,...turn},'speed','choice');
         });
       }else if(row.words&&!seen.size&&!oldRounds.get(key)?.readingVersion){
         // The total is known, but without the per-item length/time pair we

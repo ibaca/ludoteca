@@ -1,5 +1,5 @@
 import {practiceEligible} from './catalog.js';
-import {countWords,validReadingPace} from './metrics.js';
+import {readingTextSize,validReadingPace} from './metrics.js';
 import {adaptiveLongTexts,speedLevels} from './speed-content.js';
 import {shuffled} from './speed-engine.js';
 
@@ -9,8 +9,8 @@ const maxTurnMs=3600000;
 const boundedMs=n=>Math.min(maxTurnMs,Math.max(0,Number.isFinite(n)?Math.round(n):0));
 const bandLimits=[1,5,7,9,12,Infinity];
 const bank=new Map([...speedLevels.flatMap(level=>level.items),...adaptiveLongTexts].map(item=>{
-  const words=countWords(item.text);
-  return [item.id,{...item,words,band:bandLimits.findIndex(max=>words<=max)}];
+  const size=readingTextSize(item.text);
+  return [item.id,{...item,...size,band:bandLimits.findIndex(max=>size.words<=max)}];
 }));
 export const adaptiveItem=id=>bank.get(id);
 

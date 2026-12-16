@@ -48,7 +48,7 @@ export function allowed(settings,cast) {
   return ['round','heart'].every(shape => ['olive','mushroom'].every(topping =>
     steps.every((_, index) => {
       const body = chapter(index, {shape,topping},cast).body;
-      return body.trim().split(/\s+/).length <= settings.maxWords &&
+      return countWords(body) <= settings.maxWords &&
         (!avoid || !body.toLocaleLowerCase('es').includes(avoid));
     })
   ));
