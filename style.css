@@ -383,7 +383,8 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .speed-chart li>span:not(.speed-bar-track) {align-self:center}
 .speed-bar-track {display:flex;align-items:center;position:relative}
 .speed-bar {width:var(--bar);min-width:2px;height:.8rem;border-radius:.2rem;background:var(--accent)}
-.speed-bar-track::after {content:"";position:absolute;inset-block:0;inset-inline-start:var(--mean);border-inline-start:2px dashed var(--accent-deep)}
+.speed-time-excluded .speed-bar {opacity:.4}
+.speed-chart[style] .speed-bar-track::after {content:"";position:absolute;inset-block:0;inset-inline-start:var(--mean);border-inline-start:2px dashed var(--accent-deep)}
 .speed-miss {color:var(--accent-deep)}
 .speed-figure-icon {display:block;width:clamp(2.5rem,10vw,3.2rem);height:auto;flex:none}
 

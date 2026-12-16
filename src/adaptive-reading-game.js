@@ -1,10 +1,12 @@
-import {adaptiveGoal,adaptiveItem,adaptiveRewardEvery,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive} from './adaptive-reading.js';
+import {adaptiveElapsed,adaptiveGoal,adaptiveItem,adaptiveRewardEvery,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive} from './adaptive-reading.js';
 import {emojiArt} from './speed-figures.js';
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {effects} from './sounds.js';
 import {celebrationTheme,playCelebration} from './celebration.js';
 import {renderReading} from './reading-format.js';
-import {readingTextSize} from './metrics.js';
+import {duration,readingTextSize,validReadingPace} from './metrics.js';
+import {dynamicReadingEvents,readingSeconds as sec} from './reading-history.js';
+import {speedChart} from './speed-chart.js';
 
 const button=(id,label,variant='secondary',size='large')=>'<button type="button" class="'+buttonClass(variant,size)+
   '" id="'+id+'">'+label+'</button>';
@@ -27,14 +29,15 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     const earned=Math.floor((state?.solved??0)/adaptiveRewardEvery);
     const collection=celebrationTheme(root.ownerDocument.body.dataset.world).emoji;
     const chips=Array.from({length:Math.min(earned,8)},(_,i)=>collection[(Math.max(0,earned-8)+i)%collection.length]).join(' ');
-    const goal=(state?.activeMs??0)>=adaptiveGoal;
+    const elapsed=state?adaptiveElapsed(state):0;
+    const goal=elapsed>=adaptiveGoal;
     const label=goal?'🏅 5 min completados':'Meta: 5 min';
     return '<div class="adaptive-hud"><div class="adaptive-goal">'+
       '<div class="adaptive-tools">'+(finished&&goal?'':'<span>'+label+'</span>')+
       '<p class="adaptive-rewards" aria-label="'+earned+(earned===1?' premio':' premios')+'">'+
       '<span aria-hidden="true">'+(chips||'✨')+'</span> <strong>'+earned+'</strong></p></div>'+
       '<progress id="adaptive-progress" aria-label="Meta de práctica, 5 minutos" max="'+adaptiveGoal+
-      '" value="'+Math.min(state?.activeMs??0,adaptiveGoal)+'"></progress></div></div>';
+      '" value="'+Math.min(elapsed,adaptiveGoal)+'"></progress></div></div>';
   }
   function nextSession(band){
     const fresh=startAdaptive(profile.settings,crypto.randomUUID(),band);
@@ -49,11 +52,24 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
   }
   function summary(){
     const goal=state.activeMs>=adaptiveGoal;
+    const turns=dynamicReadingEvents(profile).filter(row=>row.run===state.run&&
+      Number.isFinite(row.ms)&&row.ms>0&&row.ms<=3600000).sort((a,b)=>a.turn-b.turn)
+      .map(row=>({...row,excluded:Boolean(row.assisted||row.misses||!validReadingPace(row.ms,row.words))}));
+    const valid=turns.filter(row=>!row.excluded);
+    const total=turns.reduce((sum,row)=>sum+row.ms,0);
+    const validMs=valid.reduce((sum,row)=>sum+row.ms,0);
+    const validWords=valid.reduce((sum,row)=>sum+row.words,0);
+    const stats='<dl class="metrics-grid"><div class="metric-card"><dt>Tiempo en retos resueltos</dt><dd>'+duration(total)+'</dd></div>'+
+      (valid.length?'<div class="metric-card"><dt>Tiempo medio por reto</dt><dd>'+sec(validMs/valid.length)+'</dd></div>'+
+      '<div class="metric-card"><dt>Tiempo medio por palabra</dt><dd>'+sec(validMs/validWords)+'</dd></div>':'')+'</dl>';
     show(heading(goal?'¡Meta conseguida!':'¡Buena lectura!')+hud(true)+
       '<p>Has resuelto <strong>'+state.solved+'</strong> '+(state.solved===1?'reto':'retos')+
       ' y practicado <strong>'+state.words+'</strong> '+(state.words===1?'palabra':'palabras')+'.</p>'+
-      '<div class="ui-session-actions">'+button('adaptive-again','Volver a jugar','primary')+
-      button('adaptive-history','Ver mi evolución','quiet')+'</div>');
+      (turns.length?stats:'')+'<div class="ui-session-actions">'+button('adaptive-again','Volver a jugar','primary')+
+      button('adaptive-history','Ver mi evolución','quiet')+'</div>'+
+      (turns.length?speedChart(turns)+
+        (turns.some(row=>row.excluded)?'<p class="session-progress">Las barras tenues no cuentan para la media: incluyen reintentos o tiempos fuera del rango.</p>':'')+
+        '<details><summary>Cómo se cuenta el tiempo</summary><p>Incluye leer y elegir el dibujo. No cuenta en pausa ni con la pantalla oculta.</p></details>':''));
     bind('adaptive-history',()=>openView('historial'));
     bind('adaptive-again',()=>nextSession(adaptiveItem(state.prompt.id).band));
   }
@@ -63,7 +79,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
         '<p>Lee el texto y toca el dibujo. La dificultad se adapta a ti.</p>'+
         '<div class="ui-session-actions">'+button('adaptive-start','Empezar con palabras','primary')+
         button('adaptive-phrase-start','Empezar con frases cortas')+'</div>'+
-        '<details><summary>Meta y premios</summary><p>La meta es leer 5 minutos. Ganas un emoji cada tres aciertos. No hay cuenta atrás y puedes parar cuando quieras.</p></details>');
+        '<details><summary>Meta y premios</summary><p>La meta es leer 5 minutos. Ganas un emoji cada tres aciertos. Cuando se llene la barra, acaba el reto que estés haciendo. También puedes parar antes.</p></details>');
       bind('adaptive-start',()=>nextSession(0));
       bind('adaptive-phrase-start',()=>nextSession(1));
       return;
@@ -85,7 +101,13 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
       if(since!==null){keep(pauseAdaptive(state,performance.now()-since));since=null;save();}
       return ()=>{if(!lifecycle.signal.aborted&&!document.hidden&&since===null)since=performance.now();};
     }
-    function close(){lifecycle.abort();hold();}
+    function tick(){
+      const progress=find('adaptive-progress');
+      const elapsed=adaptiveElapsed(state,since===null?0:performance.now()-since);
+      if(progress)progress.value=Math.min(elapsed,adaptiveGoal);
+    }
+    const timer=setInterval(tick,250);
+    function close(){clearInterval(timer);lifecycle.abort();hold();}
     function pause(){close();ready(true);}
     show(hud()+'<div class="adaptive-tools">'+button('adaptive-pause','Pausa','quiet','compact')+
       button('adaptive-finish','Terminar','quiet','compact')+'</div>'+
@@ -105,7 +127,6 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     for(const choice of root.querySelectorAll('[data-adaptive-choice]'))choice.addEventListener('click',()=>{
       const now=performance.now();
       if(since===null||now<unlock||document.hidden)return;
-      const before=state;
       const result=answerAdaptive(state,Number(choice.dataset.adaptiveChoice),now-since,profile.settings);
       if(result.kind==='ignore')return;
       since=null;
@@ -119,12 +140,14 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
         return;
       }
       log('reading.timed',{mode:'dynamic',run:state.run,turn:state.solved,ms:result.ms,misses:result.misses,...readingTextSize(item.text)});
-      const reached=state.activeMs>=adaptiveGoal&&before.activeMs<adaptiveGoal;
+      if(result.kind==='done'){
+        effects.play('correct');summary();playCelebration(find('adaptive-title'));return;
+      }
       const reward=state.solved%adaptiveRewardEvery===0;
-      const nice=reached?'¡Meta conseguida! Puedes parar o seguir.':reward?'¡Genial! Has ganado otro emoji.':
+      const nice=reward?'¡Genial! Has ganado otro emoji.':
         result.shift>0?'¡Genial! Ahora un texto un poco más largo.':result.shift<0?'¡Bien! Vamos con uno más cortito.':
         ['¡Bien!','¡Genial!','¡Lo encontraste!'][state.solved%3];
-      effects.play('correct');draw(nice,reward||reached);
+      effects.play('correct');draw(nice,reward);
     });
     since=performance.now();unlock=since+180;
   }

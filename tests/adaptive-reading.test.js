@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {adaptiveGoal,adaptiveItem,adaptivePool,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive} from '../src/adaptive-reading.js';
+import {adaptiveElapsed,adaptiveGoal,adaptiveItem,adaptivePool,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive} from '../src/adaptive-reading.js';
 import {adaptiveLongTexts,speedGame} from '../src/speed-content.js';
 import {speedRoute} from '../src/speed-game.js';
 import {gameRoute} from '../src/navigation.js';
@@ -35,7 +35,7 @@ test('one lapse does not change level; two slow or retry prompts do',()=>{
   assert.equal(solve(firstSlow.state,14000).shift,-1);
   const distracted=solve(firstSlow.state,90000);
   assert.equal(distracted.shift,0);
-  assert.equal(distracted.state.activeMs,firstSlow.state.activeMs);
+  assert.equal(distracted.state.activeMs,firstSlow.state.activeMs+90000);
   const retry=answerAdaptive(state,(item(state).correct+1)%4,1400,settings,random);
   assert.equal(retry.kind,'retry');
   assert.equal(answerAdaptive(retry.state,retry.state.misses[0],2500,settings).kind,'ignore');
@@ -46,7 +46,7 @@ test('one lapse does not change level; two slow or retry prompts do',()=>{
   assert.equal(solve(secondWrong.state).shift,-1);
 });
 
-test('preserves prompt, shuffle and pause duration, respects filters and continues past the goal',()=>{
+test('preserves prompt, shuffle and pause duration, respects filters and ends on the last answer',()=>{
   let state=start(5);
   const saved=pauseAdaptive(state,1300);
   assert.equal(adaptiveState(JSON.parse(JSON.stringify(saved))).carry,1300);
@@ -58,17 +58,35 @@ test('preserves prompt, shuffle and pause duration, respects filters and continu
   assert.equal(filtered.carry,0);
   assert.equal(readyAdaptive(saved,{maxWords:0}),null);
   const played=new Set();
-  for(let i=0;i<36;i++){
+  for(let i=0;i<30;i++){
     if(i<adaptiveLongTexts.length)assert.ok(!played.has(state.prompt.id));
     played.add(state.prompt.id);
     state=solve(state,10000).state;
   }
-  assert.equal(state.solved,36);
-  assert.ok(state.activeMs>adaptiveGoal);
-  assert.equal(state.finished,false);
-  assert.equal(speedRoute(speedGame,{adaptiveReading:state,lastGame:'reto-lectura/dinamico'}).view,'dinamico');
+  assert.equal(state.solved,30);
+  assert.equal(state.activeMs,adaptiveGoal);
+  assert.equal(state.finished,true);
+  assert.equal(solve(state).kind,'ignore');
   assert.equal(gameRoute('reto-lectura/dinamico').page.restart,false);
   assert.equal(speedRoute(speedGame,{adaptiveReading:{...state,finished:true}}).view,'niveles');
+});
+
+test('the last prompt stays in place after five active minutes, across retries and resume',()=>{
+  const state={...start(1),activeMs:adaptiveGoal-500};
+  const retry=answerAdaptive(state,(item(state).correct+1)%4,600,settings,random);
+  assert.equal(retry.kind,'retry');
+  assert.equal(retry.state.finished,false);
+  assert.equal(adaptiveElapsed(retry.state),adaptiveGoal+100);
+  const resumed=adaptiveState(JSON.parse(JSON.stringify(pauseAdaptive(retry.state,200))));
+  assert.equal(speedRoute(speedGame,{adaptiveReading:resumed,lastGame:'reto-lectura/dinamico'}).view,'dinamico');
+  const done=solve(resumed,500);
+  assert.equal(done.kind,'done');
+  assert.equal(done.ms,1300);
+  assert.equal(done.misses,1);
+  assert.equal(done.state.activeMs,adaptiveGoal+800);
+  assert.equal(done.state.solved,1);
+  assert.deepEqual(done.state.prompt,state.prompt);
+  assert.deepEqual(done.state.recent,state.recent);
 });
 
 test('stats keep dynamic volume, deduplicate a retried save and optionally exclude choosing a drawing',()=>{

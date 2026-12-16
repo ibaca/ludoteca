@@ -928,3 +928,43 @@ test('párrafos infantiles: se organizan por sentido y conservan la frase de la 
   await expect(passage).toHaveText('Es Navidad. Noa busca a los elfos.');
   await expect(passage.locator('p.reading-paragraph')).toHaveCount(0);
 });
+
+test('reto dinámico: acaba al acertar el último y muestra tiempos y media',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-dynamic').tap();
+  await page.locator('#adaptive-phrase-start').tap();
+  await page.locator('#adaptive-pause').tap();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    data.profiles[0].adaptiveReading.activeMs=294000;
+    data.profiles[0].adaptiveReading.carry=0;
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.clock.install();
+  await page.locator('#adaptive-resume').tap();
+  const correct=await page.evaluate(async()=>{
+    const script=document.querySelector('script[type="module"]').src;
+    const url=new URL('adaptive-reading.js',script);
+    url.search=new URL(script).search;
+    const {adaptiveItem}=await import(url.href);
+    const {adaptiveReading}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return adaptiveItem(adaptiveReading.prompt.id).correct;
+  });
+  const choice=index=>page.locator('[data-adaptive-choice="'+index+'"]');
+  await page.clock.fastForward(7000);
+  await expect(page.locator('#adaptive-progress')).toHaveAttribute('value','300000');
+  await expect(choice(correct)).toBeVisible();
+  await choice(correct).tap();
+  await expect(page.getByRole('heading',{name:'¡Meta conseguida!'})).toBeVisible();
+  await expect(page.locator('[data-adaptive-choice]')).toHaveCount(0);
+  await expect(page.getByText('Tiempo medio por palabra')).toBeVisible();
+  await expect(page.getByText('Tiempo medio por reto')).toBeVisible();
+  await expect(page.locator('.speed-chart')).toHaveAttribute('style',/--mean:/);
+  await expect(page.locator('.speed-chart li')).toHaveCount(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'¡Meta conseguida!'})).toBeVisible();
+  await expect(page.locator('.speed-chart li')).toHaveCount(1);
+});

@@ -65,12 +65,19 @@ export function readyAdaptive(state,settings,random=Math.random) {
 }
 export const pauseAdaptive=(state,delta)=>({...state,carry:boundedMs(state.carry+delta)});
 
+export const adaptiveElapsed=(state,delta=0)=>state.activeMs+boundedMs(state.carry+delta);
+
 export function answerAdaptive(state,index,delta,settings,random=Math.random) {
   if(state.finished||!integer(index,0,3)||state.misses.includes(index))return {state,kind:'ignore'};
   const item=adaptiveItem(state.prompt.id),ms=boundedMs(state.carry+delta);
   if(!practiceEligible(item,settings))return {state,kind:'ignore'};
   if(index!==item.correct)return {state:{...state,carry:ms,misses:[...state.misses,index]},kind:'retry'};
-  const misses=state.misses.length, usable=validReadingPace(ms,item.words);
+  const misses=state.misses.length;
+  const completed={...state,solved:state.solved+1,words:state.words+item.words,activeMs:state.activeMs+ms};
+  if(completed.activeMs>=adaptiveGoal)return {
+    state:{...completed,finished:true,carry:0,misses:[]},kind:'done',ms,misses
+  };
+  const usable=validReadingPace(ms,item.words);
   const signal=misses?-1:!usable?0:ms<9500?1:ms>11500?-1:0;
   let streak=signal&&Math.sign(state.streak)===signal?state.streak+signal:signal;
   const groups=adaptivePool(settings),bands=availableBands(groups),at=bands.indexOf(item.band);
@@ -78,9 +85,6 @@ export function answerAdaptive(state,index,delta,settings,random=Math.random) {
   if(Math.abs(streak)>=2)streak=0;
   const prompt=pick(groups,target,state.recent,random);
   if(!prompt)return {state,kind:'ignore'};
-  // Very long times count as a solved exercise, not toward the five-minute
-  // activity goal. The bar is motivational, never a clock or a deadline.
-  const credit=usable?Math.min(ms,20000):0;
-  const next=enterPrompt({...state,streak,solved:state.solved+1,words:state.words+item.words,activeMs:state.activeMs+credit},prompt);
+  const next=enterPrompt({...completed,streak},prompt);
   return {state:next,kind:'correct',ms,misses,shift:Math.sign(target-item.band)};
 }

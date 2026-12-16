@@ -7,8 +7,11 @@ import {adaptiveState} from './adaptive-reading.js';
 import {playAdaptiveReading} from './adaptive-reading-game.js';
 import {bindRoundHistoryChart,nextReadingLevel,readingSeconds as sec,roundHistoryMarkup,speedRoundTextSize} from './reading-history.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
+import {speedChart} from './speed-chart.js';
 import {playCelebration} from './celebration.js';
 import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
+
+export {speedChart};
 
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
 const badge=level=>'<span class="reading-level-badge">'+esc(level.unit?'Palabras':'Nivel '+level.id)+'</span>';
@@ -46,17 +49,6 @@ export function speedRoute(entry,profile,reopen=false) {
 }
 export const hasSpeedToResume=(entry,profile)=>speedRoute(entry,profile).view!=='niveles';
 
-export function speedChart(results,unit='reto') {
-  const {mean}=speedSummary(results);
-  const max=Math.max(1000,...results.map(row=>row.ms))*1.07;
-  const pos=ms=>(100*ms/max).toFixed(3)+'%';
-  return '<figure class="speed-figure"><figcaption>Tiempos por '+unit+' <span>│ Media: '+sec(mean)+'</span></figcaption>'+
-    '<ol class="speed-chart" style="--mean:'+pos(mean)+'" aria-label="Tiempos sin penalizaciones">'+results.map((row,i)=>
-      '<li><span><span class="sr-only">Reto </span>'+(i+1)+'</span><span class="speed-bar-track" aria-hidden="true">'+
-      '<span class="speed-bar" style="--bar:'+pos(row.ms)+'"></span></span><span>'+sec(row.ms)+
-      (row.misses?'<span class="speed-miss" aria-label=" con reintento" title="Con reintento"> ↻</span>':'')+'</span></li>'
-    ).join('')+'</ol></figure>';
-}
 export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,restart}) {
   if(view==='dinamico')return playAdaptiveReading(root,shell,profile,save,log,entry,openView);
   const level=entry.levels.find(l=>l.id===key);
