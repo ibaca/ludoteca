@@ -1115,3 +1115,26 @@ test('dinámico: el camaleón se dibuja y se puede acertar como una palabra',asy
   await expect(page.locator('#adaptive-title')).not.toHaveText('Camaleón');
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].adaptiveReading.words)).toBe(1);
 });
+
+test('vocabulario: enfadado se distingue entre cuatro caras en una pantalla estrecha',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-level-vocabulario').tap();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    const {round}=data.profiles[0].speedRuns.vocabulario;
+    const id='vocabulario-enfadado';
+    round.splice(0,round.length,{id,order:[2,0,1,3]},...round.filter(turn=>turn.id!==id).slice(0,9));
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.clock.install();
+  await page.locator('#speed-continue').tap();
+  await expect(page.locator('#speed-title')).toHaveText('Enfadado');
+  const choices=page.getByRole('group',{name:'Elige el dibujo'});
+  await expect(choices.getByRole('button')).toHaveText(['😌','😠','😨','😢']);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.clock.fastForward(800);
+  await choices.getByRole('button',{name:'Enfadado',exact:true}).tap();
+  await expect(page.getByText('Reto 2 de 10')).toBeVisible();
+});

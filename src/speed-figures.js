@@ -21,7 +21,13 @@ const chameleon='<svg viewBox="0 0 48 48" width="1.25em" height="1.25em" aria-hi
   '<path d="M14 24 6 23 5 19l9-10 5 5-1 8Z" fill="#86c665" stroke="#286246" stroke-width="1.6" stroke-linejoin="round"/>'+
   '<path d="M18 28l-3 6-4 3m16-9 4 5-4 3" fill="none" stroke="#286246" stroke-width="2.2" stroke-linecap="round"/>'+
   '<circle cx="13" cy="17" r="3.5" fill="#ffd95e" stroke="#286246"/><circle cx="12" cy="17" r="1.4" fill="#162927"/></svg>';
-const draw=icon=>icon==='camaleón'?chameleon:icon;
+// Emoji U+1FACD, drawn inline so older system emoji fonts still show an orca.
+const orca='<svg viewBox="0 0 48 48" width="1.25em" height="1.25em" aria-hidden="true" focusable="false" style="vertical-align:middle">'+
+  '<path d="M4 28c1-5 8-8 15-8 3-4 4-9 4-14 3 2 6 8 6 14 4 2 7 3 9 2l1-7c2 2 3 5 3 7l5 2c-2 2-5 3-8 3-4 8-15 12-25 11-7-1-11-4-10-10Z" fill="#192a38" stroke="#132332" stroke-width="1.3"/>'+
+  '<path d="M7 32c5 2 9 2 15 0 4 0 8-1 13-4-4 5-11 9-21 8-4 0-5-1-7-4Z" fill="#fff"/>'+
+  '<ellipse cx="16" cy="25" rx="4" ry="2.6" transform="rotate(-18 16 25)" fill="#fff"/>'+
+  '<circle cx="10" cy="27" r="0.8" fill="#b9dbe9"/><path d="M20 30c2 1 5 5 4 9-4-1-7-5-7-7" fill="#192a38"/></svg>';
+const draw=icon=>icon==='camaleón'?chameleon:icon==='🫍'?orca:icon;
 
 export function emojiArt({art,layout,shape,color}) {
   if(layout==='figure')return speedFigure(shape,color);

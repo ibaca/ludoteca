@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {speedGame as game} from '../src/speed-content.js';
 import {answerSpeed,canRunSpeed,pauseSpeed,penaltyMs,speedLength,speedEdition,speedState,speedSummary,startSpeed,upgradeSpeedRound,hasRetiredTurns} from '../src/speed-engine.js';
+import {pictogramKey} from '../src/speed-word-content.js';
 import {emojiArt} from '../src/speed-figures.js';
 import {speedChart,speedRoute} from '../src/speed-game.js';
 import {screenFromHash} from '../src/navigation.js';
@@ -218,7 +219,7 @@ test('advanced vocabulary rotates all themes and records the real length of each
   const ids=round=>round.round.map(({id})=>id);
   const first=startSpeed(level,{},'uno',()=>.4);
   const second=startSpeed(level,{},'dos',()=>.4,first.round);
-  assert.equal(level.items.length,78);
+  assert.equal(level.items.length,114);
   assert.equal(new Set(first.round.map(({id})=>level.items.find(item=>item.id===id).group)).size,10);
   assert.ok(ids(second).every(id=>!ids(first).includes(id)));
   for(const text of ['Zombi','Mago','Ninja','Astronauta','Nido con huevos','Galleta','Yoyó'])
@@ -234,4 +235,19 @@ test('advanced vocabulary rotates all themes and records the real length of each
   for(const item of level.items)assert.equal(item.choices[item.correct].label,item.text);
   const camel=level.items.find(item=>item.text==='Camaleón');
   assert.match(emojiArt(camel.choices[camel.correct]),/<svg/);
+});
+
+test('advanced vocabulary has one clue per Unicode pictogram, with feelings grouped together',()=>{
+  const level=game.levels.find(x=>x.id==='vocabulario');
+  const keys=level.items.map(item=>pictogramKey(item.choices[item.correct].art[0]));
+  assert.equal(pictogramKey('☀️'),pictogramKey('☀︎'));
+  assert.equal(new Set(keys).size,keys.length);
+  assert.deepEqual(keys,[...keys].sort());
+  assert.equal(new Set(level.items.map(item=>item.text.toLocaleLowerCase('es'))).size,level.items.length);
+  const feelings=level.items.filter(item=>item.group==='emociones');
+  const labels=feelings.map(item=>item.text).sort();
+  assert.deepEqual(labels,['Asustado','Enfadado','Feliz','Sorprendido','Tranquilo','Triste']);
+  assert.ok(feelings.every(item=>item.choices.every(choice=>labels.includes(choice.label))));
+  const orca=level.items.find(item=>item.text==='Orca');
+  assert.match(emojiArt(orca.choices[orca.correct]),/<svg/);
 });

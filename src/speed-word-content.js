@@ -53,11 +53,44 @@ const groups=[
   ['aventura',[
     ['avión','Avión','✈️'],['paracaídas','Paracaídas','🪂'],['botas','Botas de montaña','🥾'],
     ['equipobuceo','Equipo de buceo','🤿'],['canoa','Canoa','🛶'],['tiendacampana','Tienda de campaña','⛺']
+  ]],
+  ['emociones',[
+    ['feliz','Feliz','😄'],['triste','Triste','😢'],['enfadado','Enfadado','😠'],
+    ['asustado','Asustado','😨'],['sorprendido','Sorprendido','😮'],['tranquilo','Tranquilo','😌']
+  ]],
+  ['espacio',[
+    ['sol','Sol','☀️'],['luna','Luna','🌙'],['estrella','Estrella','⭐'],
+    ['saturno','Saturno','🪐'],['alienígena','Alienígena','👽'],['ovni','Ovni','🛸']
+  ]],
+  ['misterio',[
+    ['calavera','Calavera','💀'],['fantasma','Fantasma','👻'],['vela','Vela','🕯️'],
+    ['candado','Candado','🔒'],['lupa','Lupa','🔍'],['linterna','Linterna','🔦']
+  ]],
+  ['aves',[
+    ['gallina','Gallina','🐔'],['cisne','Cisne','🦢'],['pavoreal','Pavo real','🦚'],
+    ['flamenco','Flamenco','🦩'],['búho','Búho','🦉'],['loro','Loro','🦜']
+  ]],
+  ['océano',[
+    ['orca','Orca','🫍'],['foca','Foca','🦭'],['nutria','Nutria','🦦'],
+    ['pingüino','Pingüino','🐧'],['calamar','Calamar','🦑'],['coral','Coral','🪸']
+  ]],
+  ['bichos',[
+    ['hormiga','Hormiga','🐜'],['araña','Araña','🕷️'],['caracol','Caracol','🐌'],
+    ['abeja','Abeja','🐝'],['grillo','Grillo','🦗'],['escarabajo','Escarabajo','🪲']
   ]]
 ];
+
+// Compare Unicode code-point sequences, ignoring text/emoji presentation selectors.
+export function pictogramKey(icon) {
+  if(icon==='camaleón')return '~'+icon;
+  return Array.from(icon.replace(/[\uFE0E\uFE0F]/g,''),char=>char.codePointAt(0).toString(16).padStart(6,'0')).join('-');
+}
 
 export const advancedWords=groups.flatMap(([group,items])=>items.map(([id,text],index)=>({
   id:'vocabulario-'+id,text,correct:0,group,
   choices:[0,1,3,5].map(offset=>items[(index+offset)%items.length])
     .map(([,label,icon])=>({label,art:[icon],layout:'pair'}))
-})));
+}))).sort((a,b)=>{
+  const left=pictogramKey(a.choices[a.correct].art[0]),right=pictogramKey(b.choices[b.correct].art[0]);
+  return left<right?-1:left>right?1:0;
+});
