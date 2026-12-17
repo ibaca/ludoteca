@@ -12,7 +12,7 @@ const now=Date.now();
 const random=()=>.31;
 
 test('new round lengths finish exactly, preserve historical volume and delete every recorded turn',()=>{
-  for(const count of [5,10,15,20]){
+  for(const count of [5,6,10,12,15,17,20]){
     let state=startSpeed(basic,{},'run-'+count,random,[],count);
     assert.equal(state.round.length,count);
     assert.equal(new Set(state.round.map(item=>item.id)).size,count);

@@ -1161,7 +1161,11 @@ test('reto fijo: cada tarjeta recuerda su duración y no cambia una ronda ya ini
   const slider=page.getByRole('slider',{name:/Palabras sueltas/});
   const vocabulary=page.getByRole('slider',{name:/Palabras y expresiones/});
   const last=page.getByRole('slider',{name:/Tres frases/});
-  await expect(last).toHaveAttribute('max','10');
+  await expect(last).toHaveAttribute('max','12');
+  await last.press('ArrowRight');
+  await expect(last).toHaveValue('11');
+  await last.press('End');
+  await expect(last).toHaveValue('12');
   const menu=page.locator('.speed-menu');
   await expect(menu).not.toHaveClass(/(?:^| )panel(?: |$)/);
   await expect(menu.locator('.speed-levels > article').first()).toHaveClass(/dynamic-entry/);
@@ -1195,9 +1199,10 @@ test('reto fijo: cada tarjeta recuerda su duración y no cambia una ronda ya ini
   await page.getByRole('button',{name:'Elegir nivel'}).tap();
   await vocabulary.press('Home');
   await slider.press('ArrowRight');
-  await expect(slider).toHaveValue('10');
+  await expect(slider).toHaveValue('6');
   await page.reload();
-  await expect(slider).toHaveValue('10');
+  await expect(slider).toHaveValue('6');
+  await expect(last).toHaveValue('12');
   await expect(vocabulary).toHaveValue('5');
   await page.locator('#speed-level-vocabulario').tap();
   await expect(page.getByText('Reto 1 de 5')).toBeVisible();

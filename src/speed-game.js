@@ -8,21 +8,19 @@ import {bindRoundHistoryChart,estimateSpeedRound,nextReadingLevel,speedPaceRefer
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {speedChart} from './speed-chart.js';
 import {playCelebration} from './celebration.js';
-import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedComplete,speedLength,speedLengths,validSpeedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
+import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedComplete,speedLength,speedMinLength,speedMaxLength,validSpeedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
 
 export {speedChart};
 
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
 const badge=level=>'<span class="reading-level-badge">'+esc(level.unit==='palabra'?'Palabras':level.unit?'Vocabulario':'Nivel '+level.id)+'</span>';
 const savedFor=(entry,profile,id)=>{const level=entry.levels.find(l=>l.id===id);return level?speedState(level,profile.speedRuns?.[id]):null;};
-const lengthChoices=(level,settings)=>{
-  const available=availableSpeed(level,settings).length;
-  return speedLengths.filter(length=>length<=available);
-};
-const requestedLength=(profile,level,choices=lengthChoices(level,profile.settings))=>{
+const maxRoundLength=(level,settings)=>Math.min(speedMaxLength,availableSpeed(level,settings).length);
+const requestedLength=(profile,level,max=maxRoundLength(level,profile.settings))=>{
+  if(max<speedMinLength)return null;
   const selected=profile.speedRoundLengths?.[level.id];
   const preferred=validSpeedLength(selected)?selected:validSpeedLength(profile.speedRoundLength)?profile.speedRoundLength:speedLength;
-  return choices.findLast(length=>length<=preferred)??null;
+  return Math.min(preferred,max);
 };
 const estimateLabel=seconds=>{
   if(seconds===null)return 'Aún no hay ritmo por letras para estimar la duración.';
@@ -91,8 +89,8 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
   function menu() {
     const paces=speedPaceReferences(profile,entry.levels);
     const cards=[...entry.levels].sort((a,b)=>Number(Boolean(b.unit))-Number(Boolean(a.unit))).map(item=>{
-      const choices=lengthChoices(item,profile.settings),saved=savedFor(entry,profile,item.id);
-      return {item,choices,length:requestedLength(profile,item,choices),saved,
+      const max=maxRoundLength(item,profile.settings),saved=savedFor(entry,profile,item.id);
+      return {item,max,length:requestedLength(profile,item,max),saved,
         resume:saved&&!speedComplete(saved),previous:completedFor(entry,profile,item.id),plans:new Map()};
     });
     function plan(card){
@@ -103,16 +101,16 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     }
     const estimate=card=>estimateLabel(estimateSpeedRound(card.item,plan(card)?.round,paces.get(card.item.id)));
     function lengthControl(card){
-      const {item,choices,length,resume}=card,id=esc(item.id);
+      const {item,max,length,resume}=card,id=esc(item.id);
+      const adjustable=max>speedMinLength;
       if(!length)return '<p class="session-progress">No hay cinco retos distintos disponibles.</p>';
       const label=resume?'Retos al empezar de nuevo':'Retos por ronda';
-      const select=choices.length===1
+      const select=!adjustable
         ?'<span>'+label+'</span>'
         :'<label for="speed-length-'+id+'">'+label+'<span class="sr-only">: '+esc(item.title)+'</span></label>';
       return '<div class="speed-length">'+select+
-        (choices.length>1?'<input id="speed-length-'+id+'" type="range" min="'+choices[0]+'" max="'+choices.at(-1)+'" step="'+
-          (choices[1]-choices[0])+'" value="'+length+'" aria-valuetext="'+length+' retos" aria-describedby="speed-estimate-'+id+'">':'')+
-        '<output id="speed-length-value-'+id+'"'+(choices.length>1?' for="speed-length-'+id+'"':'')+'>'+length+'</output></div>'+
+        (adjustable?'<input id="speed-length-'+id+'" type="range" min="'+speedMinLength+'" max="'+max+'" step="1" value="'+length+'" aria-valuetext="'+length+' retos" aria-describedby="speed-estimate-'+id+'">':'')+
+        '<output id="speed-length-value-'+id+'"'+(adjustable?' for="speed-length-'+id+'"':'')+'>'+length+'</output></div>'+
         '<p class="session-progress" id="speed-estimate-'+id+'">'+esc(estimate(card))+'</p>';
     }
     function renderCard(card){
@@ -142,10 +140,10 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     bind('speed-dynamic',()=>openView('dinamico'));
     bind('speed-history',()=>openView('historial'));
     for(const card of cards){
-      const {item,choices}=card,id=item.id,slider=find('speed-length-'+id);
+      const {item,max}=card,id=item.id,slider=find('speed-length-'+id);
       slider?.addEventListener('input',()=>{
         const length=Number(slider.value);
-        if(!choices.includes(length))return;
+        if(!validSpeedLength(length)||length>max)return;
         card.length=length;
         profile.speedRoundLengths={...profile.speedRoundLengths,[id]:length};
         slider.setAttribute('aria-valuetext',length+' retos');

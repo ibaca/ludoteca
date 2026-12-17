@@ -1,9 +1,9 @@
 import {practiceEligible} from './catalog.js';
 import {readingTextSize} from './metrics.js';
 export const speedLength=10;
-export const speedLengths=[5,10,15,20];
-export const validSpeedLength=n=>speedLengths.includes(n);
-export const speedMaxLength=speedLengths.at(-1);
+export const speedMinLength=5;
+export const speedMaxLength=20;
+export const validSpeedLength=n=>Number.isInteger(n)&&n>=speedMinLength&&n<=speedMaxLength;
 export const speedComplete=state=>Boolean(Array.isArray(state?.round)&&Array.isArray(state.results)&&state.results.length===state.round.length);
 const maxMs=60*60*1000;
 const cap=value=>Math.min(maxMs,Math.round(Number.isFinite(value)?Math.max(0,value):0));
