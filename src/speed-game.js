@@ -13,7 +13,7 @@ import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedE
 export {speedChart};
 
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
-const badge=level=>'<span class="reading-level-badge">'+esc(level.unit?'Palabras':'Nivel '+level.id)+'</span>';
+const badge=level=>'<span class="reading-level-badge">'+esc(level.unit==='palabra'?'Palabras':level.unit?'Vocabulario':'Nivel '+level.id)+'</span>';
 const savedFor=(entry,profile,id)=>{const level=entry.levels.find(l=>l.id===id);return level?speedState(level,profile.speedRuns?.[id]):null;};
 const canPlay=(level,settings)=>availableSpeed(level,settings).length>=speedLength;
 const completedFor=(entry,profile,id)=>{

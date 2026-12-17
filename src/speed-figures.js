@@ -13,8 +13,18 @@ export function speedFigure(shape,color) {
     '" stroke="#303044" stroke-width="1.7" stroke-linejoin="round">'+shapes[shape]+'</svg>';
 }
 
+// The generic lizard emoji lacks the chameleon's telltale curled tail and raised eye.
+const chameleon='<svg viewBox="0 0 48 48" width="1.25em" height="1.25em" aria-hidden="true" focusable="false" style="vertical-align:middle">'+
+  '<path d="M3 39q19 1 43-6" fill="none" stroke="#805733" stroke-width="2.8" stroke-linecap="round"/>'+
+  '<path d="M32 25c15-8 17 12 7 11-5-.5-5-7 0-7" fill="none" stroke="#31704c" stroke-width="4" stroke-linecap="round"/>'+
+  '<path d="M10 25c0-6 7-14 16-14 6 0 10 5 10 13-7 6-16 7-24 4Z" fill="#6ab754" stroke="#286246" stroke-width="1.6"/>'+
+  '<path d="M14 24 6 23 5 19l9-10 5 5-1 8Z" fill="#86c665" stroke="#286246" stroke-width="1.6" stroke-linejoin="round"/>'+
+  '<path d="M18 28l-3 6-4 3m16-9 4 5-4 3" fill="none" stroke="#286246" stroke-width="2.2" stroke-linecap="round"/>'+
+  '<circle cx="13" cy="17" r="3.5" fill="#ffd95e" stroke="#286246"/><circle cx="12" cy="17" r="1.4" fill="#162927"/></svg>';
+const draw=icon=>icon==='camaleón'?chameleon:icon;
+
 export function emojiArt({art,layout,shape,color}) {
   if(layout==='figure')return speedFigure(shape,color);
   return '<span class="speed-art speed-art--'+layout+'" aria-hidden="true">'+
-    art.map((icon,index)=>(index&&layout==='chain'?'<span class="speed-arrow">→</span>':'')+'<span>'+icon+'</span>').join('')+'</span>';
+    art.map((icon,index)=>(index&&layout==='chain'?'<span class="speed-arrow">→</span>':'')+'<span>'+draw(icon)+'</span>').join('')+'</span>';
 }

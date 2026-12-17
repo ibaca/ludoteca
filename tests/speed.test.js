@@ -2,20 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {speedGame as game} from '../src/speed-content.js';
 import {answerSpeed,canRunSpeed,pauseSpeed,penaltyMs,speedLength,speedEdition,speedState,speedSummary,startSpeed,upgradeSpeedRound,hasRetiredTurns} from '../src/speed-engine.js';
+import {emojiArt} from '../src/speed-figures.js';
 import {speedChart,speedRoute} from '../src/speed-game.js';
 import {screenFromHash} from '../src/navigation.js';
 import {countWords,readingTextSize} from '../src/metrics.js';
 
 test('banks provide short, single sentences and four visually distinct, labelled options',()=>{
   const questions=game.levels.flatMap(level=>level.items);
-  assert.equal(questions.length,112);
+  assert.equal(game.levels.filter(level=>level.id!=='vocabulario').flatMap(level=>level.items).length,112);
   assert.equal(new Set(questions.map(x=>x.id)).size,questions.length);
   for(const level of game.levels){
     assert.ok(level.items.length>=10);
     for(const row of level.items){
       assert.match(row.text,/^[A-ZÁÉÍÓÚ]/);
       assert.equal(row.text.match(/[.!?]/g)?.length??0,level.unit?0:level.id==='4'?2:level.id==='5'?3:1);
-      assert.ok(countWords(row.text)<=(level.unit?1:Number(level.id)>3?15:12),row.text);
+      assert.ok(countWords(row.text)<=(level.unit==='palabra'?1:level.unit?3:Number(level.id)>3?15:12),row.text);
       assert.equal(row.choices.length,4);
       assert.equal(new Set(row.choices.map(ch=>ch.art.join('|'))).size,4,row.id);
       assert.equal(new Set(row.choices.map(ch=>ch.label)).size,4);
@@ -167,7 +168,7 @@ test('two and three sentence riddles have an unambiguous three-clue scene',()=>{
 
 
 test('word rounds repeat the same length mix without removing past or filtered play',()=>{
-  const level=game.levels.at(-1);
+  const level=game.levels.find(x=>x.id==='palabras');
   function seed(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/2**32);}
   const signatures=new Set();
   for(let n=1;n<=64;n++){
@@ -210,4 +211,25 @@ test('two-sentence rounds do not overlap; smaller banks repeat only what is need
     assert.equal(new Set(ids(next)).size,10);
     assert.equal(ids(next).filter(id=>ids(first).includes(id)).length,20-eligible.length);
   }
+});
+
+test('advanced vocabulary rotates all themes and records the real length of each expression',()=>{
+  const level=game.levels.find(x=>x.id==='vocabulario');
+  const ids=round=>round.round.map(({id})=>id);
+  const first=startSpeed(level,{},'uno',()=>.4);
+  const second=startSpeed(level,{},'dos',()=>.4,first.round);
+  assert.equal(level.items.length,42);
+  assert.equal(new Set(first.round.map(({id})=>level.items.find(item=>item.id===id).group)).size,7);
+  assert.ok(ids(second).every(id=>!ids(first).includes(id)));
+  const wordsOnly=startSpeed(level,{maxWords:1},'una-palabra',()=>.4);
+  assert.ok(ids(wordsOnly).every(id=>countWords(level.items.find(item=>item.id===id).text)===1));
+  assert.equal(screenFromHash('#reto-lectura/jugar/vocabulario'),'reto-lectura/jugar/vocabulario');
+  const clock=level.items.find(item=>item.text==='Reloj de arena');
+  const state={...first,round:[{id:clock.id,order:[0,1,2,3]},...first.round.filter(turn=>turn.id!==clock.id).slice(0,9)]};
+  assert.deepEqual(speedState(level,structuredClone(state)),state);
+  const result=answerSpeed(level,state,clock.correct,2500).state.results[0];
+  assert.deepEqual(result,{ms:2500,misses:0,words:3,letters:12});
+  for(const item of level.items)assert.equal(item.choices[item.correct].label,item.text);
+  const camel=level.items.find(item=>item.text==='Camaleón');
+  assert.match(emojiArt(camel.choices[camel.correct]),/<svg/);
 });

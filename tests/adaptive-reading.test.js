@@ -101,3 +101,16 @@ test('stats keep dynamic volume, deduplicate a retried save and optionally exclu
   assert.equal(excluded.words,10);
   assert.equal(dayPace(excluded,'words'),null);
 });
+
+test('dynamic mode shares advanced prompts and places expressions by their actual word count',()=>{
+  const pool=adaptivePool({});
+  for(const word of ['Pirata','Genio','Unicornio','Arcoíris','Camaleón'])
+    assert.ok(pool[0].some(item=>item.text===word&&item.words===1),word);
+  const clock=pool[1].find(item=>item.text==='Reloj de arena');
+  assert.equal(clock.words,3);
+  assert.equal(clock.letters,12);
+  assert.ok(!adaptivePool({maxWords:1}).flat().some(item=>item.id===clock.id));
+  const resumed={...start(1),prompt:{id:clock.id,order:[0,1,2,3]},recent:[clock.id]};
+  assert.deepEqual(adaptiveState(structuredClone(resumed)),resumed);
+  assert.equal(solve(resumed,10000).state.words,3);
+});

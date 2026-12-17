@@ -1,3 +1,5 @@
+import {advancedWords} from './speed-word-content.js';
+
 // Templates keep all four distractors parallel: each dimension must be read.
 const shapeNames=['Círculo','Cuadrado','Triángulo','Estrella'];
 const shapes=[
@@ -148,7 +150,9 @@ export const speedLevels=[
   {id:'4',title:'Dos frases',blurb:'Junta las pistas de dos frases cortas.',next:'5',goal:10000,items:paragraphs(2),rotate:true},
   {id:'5',title:'Tres frases',blurb:'Lee el mini texto para elegir el dibujo.',goal:10000,items:paragraphs(3),rotate:true},
   {id:'palabras',title:'Palabras sueltas',blurb:'Lee una palabra y toca su dibujo.',unit:'palabra',next:'1',items:singleWords,edition:'longitud-equilibrada',
-    lengthMix:[{max:4,count:5},{max:5,count:4},{max:Infinity,count:1}]}
+    lengthMix:[{max:4,count:5},{max:5,count:4},{max:Infinity,count:1}]},
+  {id:'vocabulario',title:'Palabras y expresiones',blurb:'Descubre palabras más largas y pequeños grupos de palabras.',
+    unit:'expresión',next:'1',items:advancedWords,rotate:true}
 ];
 const scenicEnding={
   rana:'Se para junto al estanque.',pirata:'Camina hacia el barco.',pato:'Vuelve a su charca.',oso:'Se sienta bajo un árbol.',

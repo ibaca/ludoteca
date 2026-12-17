@@ -50,7 +50,7 @@ test('partial rounds are dated per turn, history is not double counted, deleted 
   assert.equal(days[0].words,1);
   assert.equal(days[1].words,52);
   assert.equal(days[1].timedWords,10);
-  const updated=withoutSpeedRound(profile,speedLevels.at(-1),'test');
+  const updated=withoutSpeedRound(profile,speedLevels.find(level=>level.id==='palabras'),'test');
   const after=globalReadingDays(globalReadingSamples(updated),{now,days:2});
   assert.equal(after[0].words,0);
   assert.equal(after[1].words,43);

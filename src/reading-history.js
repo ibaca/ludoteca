@@ -15,7 +15,7 @@ function inPeriod(at,period,now) {
 }
 
 const dynamicLevel={id:'dynamic',title:'Lectura dinámica'};
-const levelLabel=level=>level===dynamicLevel?level.title:level.unit?'Palabras':'Nivel '+level.id;
+const levelLabel=level=>level===dynamicLevel?level.title:level.unit==='palabra'?'Palabras':level.unit?level.title:'Nivel '+level.id;
 const validWordTotal=words=>Number.isSafeInteger(words)&&words>=speedLength;
 const storedTextSize=row=>Number.isSafeInteger(row?.words)&&row.words>0?
   {words:row.words,letters:Number.isSafeInteger(row.letters)&&row.letters>=0?row.letters:null}:null;

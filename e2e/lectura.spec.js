@@ -1064,3 +1064,54 @@ test('Teatro deja el marcado y la línea por frase en manos del perfil',async({p
     await expect(turn.locator('.reading-sentence').first()).toHaveCSS('display',mode==='lines'?'block':'inline');
   }
 });
+
+test('vocabulario: el nivel básico sigue aparte y las expresiones conservan sus recuentos en móvil',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#reto-lectura').tap();
+  await expect(page.getByRole('heading',{name:'Palabras sueltas'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Palabras y expresiones'})).toBeVisible();
+  await page.locator('#speed-level-vocabulario').tap();
+  await expect(page).toHaveURL(/#reto-lectura\/jugar\/vocabulario$/);
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    const {round}=data.profiles[0].speedRuns.vocabulario;
+    const clock='vocabulario-relojarena';
+    round.splice(0,round.length,{id:clock,order:[2,0,1,3]},...round.filter(turn=>turn.id!==clock).slice(0,9));
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.clock.install();
+  await page.locator('#speed-continue').tap();
+  await expect(page.locator('#speed-title')).toHaveText('Reloj de arena');
+  await expect(page.locator('[data-speed-choice]')).toHaveCount(4);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.clock.fastForward(800);
+  await page.getByRole('button',{name:'Reloj de arena',exact:true}).tap();
+  await expect(page.getByText('Reto 2 de 10')).toBeVisible();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].speedRuns.vocabulario.results[0]))
+    .toMatchObject({words:3,letters:12,misses:0});
+});
+
+test('dinámico: el camaleón se dibuja y se puede acertar como una palabra',async({page})=>{
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-dynamic').tap();
+  await page.locator('#adaptive-start').tap();
+  await page.locator('#adaptive-pause').tap();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    const state=data.profiles[0].adaptiveReading;
+    state.prompt={id:'vocabulario-camaleón',order:[1,3,0,2]};
+    state.recent=[state.prompt.id];
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.clock.install();
+  await page.locator('#adaptive-resume').tap();
+  await expect(page.locator('#adaptive-title')).toHaveText('Camaleón');
+  const answer=page.getByRole('button',{name:'Camaleón',exact:true});
+  await expect(answer.locator('svg')).toBeVisible();
+  await page.clock.fastForward(800);
+  await answer.tap();
+  await expect(page.locator('#adaptive-title')).not.toHaveText('Camaleón');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].adaptiveReading.words)).toBe(1);
+});

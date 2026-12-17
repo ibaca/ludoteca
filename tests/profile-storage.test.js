@@ -186,7 +186,7 @@ test('a late scroll update from another tab does not roll back a newer reading s
 });
 
 test('removing a test round updates history and best without touching a newer or other profile',()=>{
-  const level=speedLevels.at(-1), id=level.id;
+  const level=speedLevels.find(level=>level.id==='palabras'), id=level.id;
   const run=(run,ms)=>({...startSpeed(level,{maxWords:100,avoid:''},run,()=>0.5),
     results:Array.from({length:10},()=>({ms,misses:0}))});
   const event=(run,mean)=>({type:'speed.completed',at:stamp,level:id,run,mean,first:10});
