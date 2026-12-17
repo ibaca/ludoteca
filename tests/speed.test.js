@@ -249,5 +249,5 @@ test('advanced vocabulary has one clue per Unicode pictogram, with feelings grou
   assert.deepEqual(labels,['Asustado','Enfadado','Feliz','Sorprendido','Tranquilo','Triste']);
   assert.ok(feelings.every(item=>item.choices.every(choice=>labels.includes(choice.label))));
   const orca=level.items.find(item=>item.text==='Orca');
-  assert.match(emojiArt(orca.choices[orca.correct]),/<svg/);
+  assert.match(emojiArt(orca.choices[orca.correct]),/🫍/u);
 });
