@@ -218,9 +218,11 @@ test('advanced vocabulary rotates all themes and records the real length of each
   const ids=round=>round.round.map(({id})=>id);
   const first=startSpeed(level,{},'uno',()=>.4);
   const second=startSpeed(level,{},'dos',()=>.4,first.round);
-  assert.equal(level.items.length,42);
-  assert.equal(new Set(first.round.map(({id})=>level.items.find(item=>item.id===id).group)).size,7);
+  assert.equal(level.items.length,78);
+  assert.equal(new Set(first.round.map(({id})=>level.items.find(item=>item.id===id).group)).size,10);
   assert.ok(ids(second).every(id=>!ids(first).includes(id)));
+  for(const text of ['Zombi','Mago','Ninja','Astronauta','Nido con huevos','Galleta','Yoyó'])
+    assert.ok(level.items.some(item=>item.text===text),text);
   const wordsOnly=startSpeed(level,{maxWords:1},'una-palabra',()=>.4);
   assert.ok(ids(wordsOnly).every(id=>countWords(level.items.find(item=>item.id===id).text)===1));
   assert.equal(screenFromHash('#reto-lectura/jugar/vocabulario'),'reto-lectura/jugar/vocabulario');

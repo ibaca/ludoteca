@@ -29,6 +29,30 @@ const groups=[
     ['relojarena','Reloj de arena','⌛'],['arbolnavidad','Árbol de Navidad','🎄'],
     ['muneconieve','Muñeco de nieve','⛄'],['bolacristal','Bola de cristal','🔮'],
     ['montanarusa','Montaña rusa','🎢'],['varitamagica','Varita mágica','🪄']
+  ]],
+  ['personajes',[
+    ['zombi','Zombi','🧟'],['mago','Mago','🧙'],['ninja','Ninja','🥷'],
+    ['detective','Detective','🕵️'],['astronauta','Astronauta','🧑‍🚀'],['papanoel','Papá Noel','🎅']
+  ]],
+  ['exploración',[
+    ['nidohuevos','Nido con huevos','🪺'],['desierto','Desierto','🏜️'],['planetatierra','Planeta Tierra','🌍'],
+    ['cometa','Cometa','☄️'],['isladesierta','Isla desierta','🏝️'],['esquiador','Esquiador','⛷️']
+  ]],
+  ['animales',[
+    ['lobo','Lobo','🐺'],['leopardo','Leopardo','🐆'],['león','León','🦁'],
+    ['cocodrilo','Cocodrilo','🐊'],['tiranosaurio','Tiranosaurio','🦖'],['mosquito','Mosquito','🦟']
+  ]],
+  ['merienda',[
+    ['cacahuetes','Cacahuetes','🥜'],['hamburguesa','Hamburguesa','🍔'],['rosquilla','Rosquilla','🍩'],
+    ['galleta','Galleta','🍪'],['tarromiel','Tarro de miel','🍯'],['sandía','Sandía','🍉']
+  ]],
+  ['juguetes',[
+    ['medalla','Medalla','🏅'],['pelotafutbol','Pelota de fútbol','⚽'],['yoyó','Yoyó','🪀'],
+    ['maracas','Maracas','🪇'],['pompas','Pompas de jabón','🫧'],['peluche','Oso de peluche','🧸']
+  ]],
+  ['aventura',[
+    ['avión','Avión','✈️'],['paracaídas','Paracaídas','🪂'],['botas','Botas de montaña','🥾'],
+    ['equipobuceo','Equipo de buceo','🤿'],['canoa','Canoa','🛶'],['tiendacampana','Tienda de campaña','⛺']
   ]]
 ];
 
