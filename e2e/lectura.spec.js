@@ -1110,6 +1110,7 @@ test('dinámico: el camaleón se dibuja y se puede acertar como una palabra',asy
   await expect(page.locator('#adaptive-title')).toHaveText('Camaleón');
   const answer=page.getByRole('button',{name:'Camaleón',exact:true});
   await expect(answer.locator('svg')).toBeVisible();
+  expect(await answer.locator('.speed-art--single').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(44);
   await page.clock.fastForward(800);
   await answer.tap();
   await expect(page.locator('#adaptive-title')).not.toHaveText('Camaleón');
@@ -1133,6 +1134,11 @@ test('vocabulario: enfadado se distingue entre cuatro caras en una pantalla estr
   await expect(page.locator('#speed-title')).toHaveText('Enfadado');
   const choices=page.getByRole('group',{name:'Elige el dibujo'});
   await expect(choices.getByRole('button')).toHaveText(['😌','😠','😨','😢']);
+  const icons=choices.locator('.speed-art--single');
+  expect(await icons.evaluateAll(list=>list.every(icon=>{
+    const picture=icon.firstElementChild.getBoundingClientRect(),card=icon.closest('button').getBoundingClientRect();
+    return picture.width>=42&&picture.width<card.width-8&&picture.height<card.height-8;
+  }))).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.clock.fastForward(800);
   await choices.getByRole('button',{name:'Enfadado',exact:true}).tap();

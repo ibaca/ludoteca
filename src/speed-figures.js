@@ -25,6 +25,7 @@ const draw=icon=>icon==='camaleón'?chameleon:icon;
 
 export function emojiArt({art,layout,shape,color}) {
   if(layout==='figure')return speedFigure(shape,color);
-  return '<span class="speed-art speed-art--'+layout+'" aria-hidden="true">'+
+  const arrangement=art.length===1?'single':layout;
+  return '<span class="speed-art speed-art--'+arrangement+'" aria-hidden="true">'+
     art.map((icon,index)=>(index&&layout==='chain'?'<span class="speed-arrow">→</span>':'')+'<span>'+draw(icon)+'</span>').join('')+'</span>';
 }

@@ -363,9 +363,9 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .speed-top {display:flex;align-items:center;gap:.45rem;margin-block:.1rem .5rem}.speed-top .reading-run-meta{margin:0}
 .speed-panel .story.speed-text {margin:.4rem 0 .85rem}
 .speed-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
-.speed-art {display:flex;align-items:center;justify-content:center;gap:.12em;min-block-size:3.1rem;font:normal clamp(1.09rem,7vw,2.1rem)/1.12 system-ui,sans-serif}
-.speed-art--single {font-size:clamp(1.6rem,8vw,2.7rem)}
-.speed-art--stack {flex-direction:column;gap:0;min-block-size:3.1rem;font-size:clamp(1.04rem,5vw,1.56rem)}
+.speed-art {display:flex;align-items:center;justify-content:center;gap:.12em;block-size:3.1rem;font:normal clamp(1.25rem,8.8vw,2.65rem)/1 system-ui,sans-serif}
+.speed-art--single {font-size:clamp(2rem,14vw,3.35rem)}
+.speed-art--stack {flex-direction:column;gap:0;font-size:clamp(1.04rem,5.7vw,1.65rem)}
 .speed-arrow {font-size:.64em}
 .speed-status {min-block-size:1.5em;margin-block:.65rem 0}
 .dynamic-entry{margin:.75rem 0;border:1px solid var(--line);background:var(--mist)}
@@ -398,8 +398,8 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .session-progress{font:650 .9rem/1.35 system-ui,sans-serif;color:var(--accent-deep)}
 .game-local-nav{gap:.5rem;flex-wrap:wrap}
 .game-local-nav .ui-button:last-child:not(:first-child){margin-inline-start:auto}
-.speed-art--triple{font-size:clamp(1.05rem,5.9vw,1.9rem)}
-.speed-art--chain{font-size:clamp(1rem,5.2vw,1.7rem);gap:.08em}
+.speed-art--triple{font-size:clamp(1.16rem,7.3vw,2.3rem)}
+.speed-art--chain{font-size:clamp(1.08rem,6.15vw,2rem);gap:.08em}
 
 .home-reading-stats{margin:.65rem 0 1.15rem;max-width:19rem}
 .global-reading-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.6rem}
