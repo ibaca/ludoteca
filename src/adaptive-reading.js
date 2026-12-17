@@ -1,6 +1,7 @@
 import {practiceEligible} from './catalog.js';
 import {readingTextSize,validReadingPace} from './metrics.js';
 import {adaptiveLongTexts,speedLevels} from './speed-content.js';
+import {retiredOrca} from './speed-word-content.js';
 import {shuffled} from './speed-engine.js';
 
 export const adaptiveGoal=300000;
@@ -8,7 +9,7 @@ export const adaptiveRewardEvery=3;
 const maxTurnMs=3600000;
 const boundedMs=n=>Math.min(maxTurnMs,Math.max(0,Number.isFinite(n)?Math.round(n):0));
 const bandLimits=[1,5,7,9,12,Infinity];
-const bank=new Map([...speedLevels.flatMap(level=>level.items),...adaptiveLongTexts].map(item=>{
+const bank=new Map([...speedLevels.flatMap(level=>level.items),...adaptiveLongTexts,retiredOrca].map(item=>{
   const size=readingTextSize(item.text);
   return [item.id,{...item,...size,band:bandLimits.findIndex(max=>size.words<=max)}];
 }));
@@ -16,7 +17,7 @@ export const adaptiveItem=id=>bank.get(id);
 
 export function adaptivePool(settings) {
   const groups=bandLimits.map(()=>[]);
-  for(const item of bank.values())if(practiceEligible(item,settings))groups[item.band].push(item);
+  for(const item of bank.values())if(!item.retired&&practiceEligible(item,settings))groups[item.band].push(item);
   return groups;
 }
 const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -58,7 +59,7 @@ export function startAdaptive(settings,run,startBand=0,random=Math.random) {
 }
 export function readyAdaptive(state,settings,random=Math.random) {
   const item=adaptiveItem(state.prompt.id);
-  if(practiceEligible(item,settings))return state;
+  if(!item.retired&&practiceEligible(item,settings))return state;
   const groups=adaptivePool(settings);
   const prompt=pick(groups,nearestBand(groups,item.band),state.recent,random);
   return prompt?enterPrompt({...state,streak:0},prompt):null;
@@ -70,7 +71,7 @@ export const adaptiveElapsed=(state,delta=0)=>state.activeMs+boundedMs(state.car
 export function answerAdaptive(state,index,delta,settings,random=Math.random) {
   if(state.finished||!integer(index,0,3)||state.misses.includes(index))return {state,kind:'ignore'};
   const item=adaptiveItem(state.prompt.id),ms=boundedMs(state.carry+delta);
-  if(!practiceEligible(item,settings))return {state,kind:'ignore'};
+  if(item.retired||!practiceEligible(item,settings))return {state,kind:'ignore'};
   if(index!==item.correct)return {state:{...state,carry:ms,misses:[...state.misses,index]},kind:'retry'};
   const misses=state.misses.length;
   const completed={...state,solved:state.solved+1,words:state.words+item.words,activeMs:state.activeMs+ms};

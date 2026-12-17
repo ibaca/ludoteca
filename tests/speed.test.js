@@ -248,6 +248,19 @@ test('advanced vocabulary has one clue per Unicode pictogram, with feelings grou
   const labels=feelings.map(item=>item.text).sort();
   assert.deepEqual(labels,['Asustado','Enfadado','Feliz','Sorprendido','Tranquilo','Triste']);
   assert.ok(feelings.every(item=>item.choices.every(choice=>labels.includes(choice.label))));
-  const orca=level.items.find(item=>item.text==='Orca');
-  assert.match(emojiArt(orca.choices[orca.correct]),/🫍/u);
+  assert.ok(level.items.every(item=>item.choices.every(choice=>!choice.art.includes('🫍'))));
+  assert.ok(level.items.some(item=>item.text==='Pez globo'));
+});
+
+test('a saved vocabulary round keeps its times when a pictogram is retired',()=>{
+  const level=game.levels.find(x=>x.id==='vocabulario');
+  const round=startSpeed(level,{},'old-orca',()=>.4);
+  round.round[1].id='vocabulario-orca';
+  round.results=[{ms:2400,misses:0,words:1,letters:5}];
+  round.carry=1000;
+  assert.ok(speedState(level,structuredClone(round)));
+  const resumed=upgradeSpeedRound(level,round,{},()=>.4);
+  assert.deepEqual(resumed.results,round.results);
+  assert.equal(resumed.carry,0);
+  assert.notEqual(resumed.round[1].id,'vocabulario-orca');
 });

@@ -114,3 +114,16 @@ test('dynamic mode shares advanced prompts and places expressions by their actua
   assert.deepEqual(adaptiveState(structuredClone(resumed)),resumed);
   assert.equal(solve(resumed,10000).state.words,3);
 });
+
+test('a saved dynamic session skips a retired pictogram without losing completed readings',()=>{
+  const state={...start(0),prompt:{id:'vocabulario-orca',order:[0,1,2,3]},recent:['vocabulario-orca'],
+    solved:3,words:4,activeMs:12000,carry:1000,misses:[1]};
+  assert.deepEqual(adaptiveState(structuredClone(state)),state);
+  const resumed=readyAdaptive(state,settings,random);
+  assert.notEqual(resumed.prompt.id,state.prompt.id);
+  assert.equal(resumed.activeMs,state.activeMs);
+  assert.equal(resumed.words,state.words);
+  assert.equal(resumed.carry,0);
+  assert.deepEqual(resumed.misses,[]);
+  assert.equal(solve(state).kind,'ignore');
+});

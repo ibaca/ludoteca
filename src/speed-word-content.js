@@ -71,7 +71,7 @@ const groups=[
     ['flamenco','Flamenco','🦩'],['búho','Búho','🦉'],['loro','Loro','🦜']
   ]],
   ['océano',[
-    ['orca','Orca','🫍'],['foca','Foca','🦭'],['nutria','Nutria','🦦'],
+    ['pezglobo','Pez globo','🐡'],['foca','Foca','🦭'],['nutria','Nutria','🦦'],
     ['pingüino','Pingüino','🐧'],['calamar','Calamar','🦑'],['coral','Coral','🪸']
   ]],
   ['bichos',[
@@ -79,6 +79,9 @@ const groups=[
     ['abeja','Abeja','🐝'],['grillo','Grillo','🦗'],['escarabajo','Escarabajo','🪲']
   ]]
 ];
+
+// Preserve checkpoints from the release that briefly included this Emoji 17.0 item.
+export const retiredOrca={id:'vocabulario-orca',text:'Orca',correct:0,retired:true};
 
 // Compare Unicode code-point sequences, ignoring text/emoji presentation selectors.
 export function pictogramKey(icon) {

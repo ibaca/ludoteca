@@ -1,4 +1,4 @@
-import {advancedWords} from './speed-word-content.js';
+import {advancedWords,retiredOrca} from './speed-word-content.js';
 
 // Templates keep all four distractors parallel: each dimension must be read.
 const shapeNames=['Círculo','Cuadrado','Triángulo','Estrella'];
@@ -152,7 +152,7 @@ export const speedLevels=[
   {id:'palabras',title:'Palabras sueltas',blurb:'Lee una palabra y toca su dibujo.',unit:'palabra',next:'1',items:singleWords,edition:'longitud-equilibrada',
     lengthMix:[{max:4,count:5},{max:5,count:4},{max:Infinity,count:1}]},
   {id:'vocabulario',title:'Palabras y expresiones',blurb:'Descubre palabras más largas y pequeños grupos de palabras.',
-    unit:'expresión',next:'1',items:advancedWords,rotate:true}
+    unit:'expresión',next:'1',items:advancedWords,retired:[retiredOrca.id],rotate:true}
 ];
 const scenicEnding={
   rana:'Se para junto al estanque.',pirata:'Camina hacia el barco.',pato:'Vuelve a su charca.',oso:'Se sienta bajo un árbol.',
