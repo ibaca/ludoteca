@@ -1138,3 +1138,47 @@ test('vocabulario: enfadado se distingue entre cuatro caras en una pantalla estr
   await choices.getByRole('button',{name:'Enfadado',exact:true}).tap();
   await expect(page.getByText('Reto 2 de 10')).toBeVisible();
 });
+
+test('reto fijo: el selector estima por letras y no cambia una ronda de veinte ya iniciada',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    data.profiles[0].events.push({type:'speed.completed',level:'palabras',run:'demo-pace',
+      at:Date.now(),first:10,mean:6000,total:60000,words:10,letters:40});
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.locator('#reto-lectura').tap();
+  const slider=page.getByRole('slider',{name:'Retos por ronda'});
+  const estimate=page.locator('#speed-estimate-palabras');
+  await expect(slider).toHaveValue('10');
+  await expect(estimate).toHaveText(/^Unos .* según tu ritmo$/);
+  const short=await estimate.textContent();
+  await slider.press('End');
+  await expect(slider).toHaveValue('20');
+  await expect(estimate).not.toHaveText(short);
+  await page.locator('#speed-level-palabras').tap();
+  await expect(page.getByText('Reto 1 de 20')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.reload();
+  await expect(page.getByText('Reto 1 de 20')).toBeVisible();
+  await page.getByRole('button',{name:'Elegir nivel'}).tap();
+  await slider.press('Home');
+  await expect(slider).toHaveValue('5');
+  await expect(estimate).toContainText('0 de 20 resueltos');
+  await page.locator('#speed-level-palabras').tap();
+  await expect(page.getByText('Reto 1 de 20')).toBeVisible();
+  await page.getByRole('button',{name:'Elegir nivel'}).tap();
+  await page.locator('#speed-level-vocabulario').tap();
+  await expect(page.getByText('Reto 1 de 5')).toBeVisible();
+  await page.clock.install();
+  await page.locator('#speed-continue').tap();
+  for(let i=0;i<5;i++){
+    await page.clock.fastForward(800);
+    await page.locator('[data-speed-choice="0"]').tap();
+  }
+  await expect(page.getByText('5 de 5')).toBeVisible();
+  await page.locator('#speed-history').tap();
+  await page.locator('[data-reading-level="vocabulario"] > summary').tap();
+  await expect(page.getByText(/5 de 5 a la primera/)).toBeVisible();
+});

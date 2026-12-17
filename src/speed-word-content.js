@@ -1,6 +1,17 @@
 // Each group offers recognizable alternatives without another valid reading of the clue.
 // The text is the source of truth for words, letters, filters and dynamic bands.
 const groups=[
+  ['básico',[
+    ['rana','Rana','🐸'],['gato','Gato','🐱'],['perro','Perro','🐶'],['robot','Robot','🤖'],
+    ['pato','Pato','🦆'],['oso','Oso','🐻'],['zorro','Zorro','🦊'],['mono','Mono','🐵'],
+    ['pizza','pizza','🍕'],['pera','pera','🍐'],['libro','libro','📕'],['llave','llave','🔑'],
+    ['pelota','pelota','⚽'],['globo','globo','🎈'],['fresa','fresa','🍓'],['caja','caja','📦'],
+    ['dado','dado','🎲'],['silla','silla','🪑'],['flor','flor','🌸'],['regalo','regalo','🎁']
+  ]],
+  ['escenas',[
+    ['conejo','Conejo','🐰'],['tortuga','Tortuga','🐢'],
+    ['manzana','manzana','🍎'],['plátano','plátano','🍌']
+  ]],
   ['fantasía',[
     ['pirata','Pirata','🏴‍☠️'],['genio','Genio','🧞'],['unicornio','Unicornio','🦄'],
     ['dragón','Dragón','🐉'],['sirena','Sirena','🧜‍♀️'],['dinosaurio','Dinosaurio','🦕']
@@ -47,7 +58,7 @@ const groups=[
     ['galleta','Galleta','🍪'],['tarromiel','Tarro de miel','🍯'],['sandía','Sandía','🍉']
   ]],
   ['juguetes',[
-    ['medalla','Medalla','🏅'],['pelotafutbol','Pelota de fútbol','⚽'],['yoyó','Yoyó','🪀'],
+    ['medalla','Medalla','🏅'],['pelotafutbol','Pelota de fútbol',null,'pelota'],['yoyó','Yoyó','🪀'],
     ['maracas','Maracas','🪇'],['pompas','Pompas de jabón','🫧'],['peluche','Oso de peluche','🧸']
   ]],
   ['aventura',[
@@ -89,11 +100,25 @@ export function pictogramKey(icon) {
   return Array.from(icon.replace(/[\uFE0E\uFE0F]/g,''),char=>char.codePointAt(0).toString(16).padStart(6,'0')).join('-');
 }
 
-export const advancedWords=groups.flatMap(([group,items])=>items.map(([id,text],index)=>({
-  id:'vocabulario-'+id,text,correct:0,group,
-  choices:[0,1,3,5].map(offset=>items[(index+offset)%items.length])
-    .map(([,label,icon])=>({label,art:[icon],layout:'pair'}))
-}))).sort((a,b)=>{
-  const left=pictogramKey(a.choices[a.correct].art[0]),right=pictogramKey(b.choices[b.correct].art[0]);
-  return left<right?-1:left>right?1:0;
-});
+// A pictogram is declared once. Another reading of the same symbol refers to it by ID.
+const lexicon=groups.flatMap(([group,items])=>items.map(([id,text,icon,ref])=>({id,text,icon,ref,group})));
+export const vocabularyPictograms=Object.fromEntries(lexicon.filter(entry=>!entry.ref).map(({id,icon})=>[id,icon]));
+export const vocabularyFigures=Object.fromEntries(lexicon.map(({id,text,ref})=>[id,[vocabularyPictograms[ref??id],text]]));
+
+function wordItems(group,items) {
+  const basic=group==='básico';
+  const offsets=basic?[0,1,6,13]:[0,1,3,5];
+  const label=item=>basic?item.text[0].toLocaleUpperCase('es')+item.text.slice(1):item.text;
+  return items.map((item,index)=>({
+    id:(basic?'palabra-':'vocabulario-')+item.id,text:label(item),correct:0,...(basic?{}:{group}),
+    choices:offsets.map(offset=>items[(index+offset)%items.length])
+      .map(other=>({label:label(other),art:[vocabularyFigures[other.id][0]],layout:'pair'}))
+  }));
+}
+
+export const singleWords=wordItems('básico',lexicon.filter(entry=>entry.group==='básico'));
+export const advancedWords=groups.filter(([group])=>group!=='básico'&&group!=='escenas')
+  .flatMap(([group])=>wordItems(group,lexicon.filter(entry=>entry.group===group))).sort((a,b)=>{
+    const left=pictogramKey(a.choices[a.correct].art[0]),right=pictogramKey(b.choices[b.correct].art[0]);
+    return left<right?-1:left>right?1:0;
+  });

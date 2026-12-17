@@ -1,6 +1,10 @@
 import {practiceEligible} from './catalog.js';
 import {readingTextSize} from './metrics.js';
 export const speedLength=10;
+export const speedLengths=[5,10,15,20];
+export const validSpeedLength=n=>speedLengths.includes(n);
+export const speedMaxLength=speedLengths.at(-1);
+export const speedComplete=state=>Boolean(Array.isArray(state?.round)&&Array.isArray(state.results)&&state.results.length===state.round.length);
 const maxMs=60*60*1000;
 const cap=value=>Math.min(maxMs,Math.round(Number.isFinite(value)?Math.max(0,value):0));
 const choice=i=>Number.isInteger(i)&&i>=0&&i<4;
@@ -46,30 +50,31 @@ function pickLengthMix(items,mix,random) {
   return shuffled(pools.flatMap((pool,i)=>shuffled(pool.items,random).slice(0,mix[i].count)),random);
 }
 export function speedEdition(level,state) {
+  if(state?.round&&state.round.length!==speedLength)return 'duracion-variable';
   if(level.lengthMix)return state?.format==='equilibrado'?level.edition:state?.format==='filtros'?'filtros':'anterior';
   return hasRetiredTurns(level,state)?'anterior':level.edition??'actual';
 }
-function rotateRound(items,previousRound,random) {
+function rotateRound(items,previousRound,random,length) {
   const seen=new Set(previousRound.map(({id})=>id));
   const fresh=items.filter(item=>!seen.has(item.id));
-  const count=Math.min(fresh.length,speedLength);
-  if(count===speedLength)return pickRound(fresh,random);
+  const count=Math.min(fresh.length,length);
+  if(count===length)return pickRound(fresh,random,length);
   const repeats=items.filter(item=>seen.has(item.id));
-  return shuffled([...pickRound(fresh,random,count),...pickRound(repeats,random,speedLength-count)],random);
+  return shuffled([...pickRound(fresh,random,count),...pickRound(repeats,random,length-count)],random);
 }
-export function startSpeed(level,settings,run,random=Math.random,previousRound=[]) {
+export function startSpeed(level,settings,run,random=Math.random,previousRound=[],length=speedLength) {
   const items=availableSpeed(level,settings);
-  if(items.length<speedLength)return null;
-  const balanced=level.lengthMix?pickLengthMix(items,level.lengthMix,random):null;
-  const picked=balanced??(level.rotate&&previousRound.length?rotateRound(items,previousRound,random):pickRound(items,random));
-  return {version:1,run,level:level.id,...(level.lengthMix?{format:balanced?'equilibrado':'filtros'}:{}),round:picked.map(item=>({
+  if(!validSpeedLength(length)||items.length<length)return null;
+  const balanced=length===speedLength&&level.lengthMix?pickLengthMix(items,level.lengthMix,random):null;
+  const picked=balanced??(level.rotate&&previousRound.length?rotateRound(items,previousRound,random,length):pickRound(items,random,length));
+  return {version:1,run,level:level.id,...(length===speedLength&&level.lengthMix?{format:balanced?'equilibrado':'filtros'}:{}),round:picked.map(item=>({
     id:item.id,order:shuffled([0,1,2,3],random)
   })),results:[],misses:[],carry:0};
 }
 export function speedState(level,saved) {
   if(saved?.version!==1||saved.level!==level.id||typeof saved.run!=='string'||!saved.run||
-     !Array.isArray(saved.round)||saved.round.length!==speedLength||!unique(saved.round.map(x=>x?.id))||
-     !Array.isArray(saved.results)||saved.results.length>speedLength||!unique(saved.misses)||
+     !Array.isArray(saved.round)||!validSpeedLength(saved.round.length)||!unique(saved.round.map(x=>x?.id))||
+     !Array.isArray(saved.results)||saved.results.length>saved.round.length||!unique(saved.misses)||
      !Number.isInteger(saved.carry)||saved.carry<0||saved.carry>maxMs)return null;
   if(saved.round.some(entry=>!unique(entry.order)||entry.order.length!==4||!entry.order.every(choice)||
     !(speedItem(level,entry.id)||retired(level,entry.id))))return null;
@@ -103,14 +108,14 @@ export function upgradeSpeedRound(level,state,settings,random=Math.random) {
 }
 export const penaltyMs=misses=>1000*misses*(misses+1);
 export function answerSpeed(level,state,index,visibleMs) {
-  if(!choice(index)||state.results.length===speedLength||state.misses.includes(index))return {state,kind:'ignore'};
+  if(!choice(index)||speedComplete(state)||state.misses.includes(index))return {state,kind:'ignore'};
   const item=speedItem(level,state.round[state.results.length].id);
   if(!item)return {state,kind:'ignore'};
   const ms=cap(state.carry+visibleMs);
   if(index!==item.correct)return {state:{...state,misses:[...state.misses,index],carry:ms},kind:'retry',
     penalty:penaltyMs(state.misses.length+1)-penaltyMs(state.misses.length)};
   const results=[...state.results,{ms,misses:state.misses.length,...readingTextSize(item.text)}];
-  return {state:{...state,results,misses:[],carry:0},kind:results.length===speedLength?'done':'correct'};
+  return {state:{...state,results,misses:[],carry:0},kind:results.length===state.round.length?'done':'correct'};
 }
 export const pauseSpeed=(state,visibleMs)=>({...state,carry:cap(state.carry+visibleMs)});
 
@@ -119,5 +124,5 @@ export function speedSummary(results) {
   const average=fn=>results.length?sum(fn)/results.length:0;
   const first=sum(row=>row.misses===0?1:0);
   const mean=average(row=>row.ms),adjusted=average(row=>row.ms+penaltyMs(row.misses));
-  return {first,mean,adjusted,total:sum(row=>row.ms),stars:first===speedLength?3:first>=speedLength-2?2:1,errors:sum(row=>row.misses)};
+  return {first,mean,adjusted,total:sum(row=>row.ms),stars:results.length&&first===results.length?3:first>=Math.ceil(results.length*.8)&&results.length?2:1,errors:sum(row=>row.misses)};
 }

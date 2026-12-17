@@ -1,5 +1,5 @@
 import {readingTextSize,validReadingPace} from './metrics.js';
-import {speedEdition,speedLength,speedState} from './speed-engine.js';
+import {speedComplete,speedEdition,speedItem,speedLength,speedMaxLength,speedState,validSpeedLength} from './speed-engine.js';
 
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {illustratedStories} from './illustrated-story-content.js';
@@ -16,7 +16,7 @@ function inPeriod(at,period,now) {
 
 const dynamicLevel={id:'dynamic',title:'Lectura dinámica'};
 const levelLabel=level=>level===dynamicLevel?level.title:level.unit==='palabra'?'Palabras':level.unit?level.title:'Nivel '+level.id;
-const validWordTotal=words=>Number.isSafeInteger(words)&&words>=speedLength;
+const validWordTotal=(words,count)=>Number.isSafeInteger(words)&&words>=count;
 const storedTextSize=row=>Number.isSafeInteger(row?.words)&&row.words>0?
   {words:row.words,letters:Number.isSafeInteger(row.letters)&&row.letters>=0?row.letters:null}:null;
 
@@ -26,7 +26,7 @@ export function speedRecordedSizes(events,level) {
   const runs=new Map();
   for(const event of events??[]){
     if(event?.type!=='speed.reading'||event.level!==level||typeof event.run!=='string'||
-      !Number.isInteger(event.turn)||event.turn<1||event.turn>speedLength)continue;
+      !Number.isInteger(event.turn)||event.turn<1||event.turn>speedMaxLength)continue;
     const size=storedTextSize(event);
     if(!size)continue;
     if(!runs.has(event.run))runs.set(event.run,new Map());
@@ -40,8 +40,8 @@ function sizeSpeedTurns(level,turns,recorded){
     // Historical rounds explicitly marked Palabras consisted of single words.
     (level.unit==='palabra'?{words:1,letters:null}:{words:null,letters:null}))}));
 }
-export function speedRoundTextSize(level,turns,recorded) {
-  if(turns?.length!==speedLength)return {words:level.unit==='palabra'?speedLength:null,letters:null};
+export function speedRoundTextSize(level,turns,recorded,count=speedLength) {
+  if(turns?.length!==count)return {words:level.unit==='palabra'?count:null,letters:null};
   const sizes=sizeSpeedTurns(level,turns,recorded);
   return {
     words:sizes.every(size=>size.words!==null)?sizes.reduce((n,size)=>n+size.words,0):null,
@@ -50,26 +50,27 @@ export function speedRoundTextSize(level,turns,recorded) {
 }
 export function roundHistory(profile,level,period='all',now=new Date()) {
   const snapshots=[profile.speedResults?.[level.id],profile.speedRuns?.[level.id]]
-    .map(state=>speedState(level,state)).filter(state=>state?.results.length===speedLength);
+    .map(state=>speedState(level,state)).filter(speedComplete);
   const byRun=new Map(snapshots.map(state=>[state.run,state]));
   const known=new Map(snapshots.map(state=>[state.run,speedEdition(level,state)]));
   const unique=new Map(), sizes=speedRecordedSizes(profile.events,level.id);
   for(const event of profile.events??[]){
+    const count=event?.count??speedLength;
     if(event?.type!=='speed.completed'||event.level!==level.id||typeof event.run!=='string'||!event.run||
       !Number.isFinite(event.mean)||event.mean<0||event.mean>3600000||
-      !Number.isInteger(event.first)||event.first<0||event.first>speedLength||!inPeriod(event.at,period,now))continue;
+      !Number.isInteger(event.first)||event.first<0||!validSpeedLength(count)||event.first>count||!inPeriod(event.at,period,now))continue;
     const edition=event.edition??known.get(event.run)??(level.edition?'anterior':'actual');
     const comparable=edition===(level.edition??'actual');
-    const total=Number.isFinite(event.total)&&event.total>=0?event.total:event.mean*speedLength;
+    const total=Number.isFinite(event.total)&&event.total>=0?event.total:event.mean*count;
     const snapshot=byRun.get(event.run);
     const turns=event.turns??snapshot?.results;
     const recorded=sizes.get(event.run);
-    const recovered=speedRoundTextSize(level,Array.isArray(turns)?turns:null,recorded);
-    const words=validWordTotal(event.words)?event.words:recovered.words;
+    const recovered=speedRoundTextSize(level,Array.isArray(turns)?turns:null,recorded,count);
+    const words=validWordTotal(event.words,count)?event.words:recovered.words;
     const letterTotal=Number.isSafeInteger(event.letters)&&event.letters>=words?event.letters:recovered.letters;
     const meanLetters=words&&letterTotal>=words?letterTotal/words:null;
-    const validTurns=Array.isArray(turns)&&turns.length===speedLength&&turns.every(turn=>Number.isInteger(turn?.ms)&&turn.ms>=0&&turn.ms<=3600000&&Number.isInteger(turn.misses)&&turn.misses>=0&&turn.misses<=3);
-    if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,first:event.first,comparable,edition,words,letters:meanLetters?letterTotal:null,meanLetters,
+    const validTurns=Array.isArray(turns)&&turns.length===count&&turns.every(turn=>Number.isInteger(turn?.ms)&&turn.ms>=0&&turn.ms<=3600000&&Number.isInteger(turn.misses)&&turn.misses>=0&&turn.misses<=3);
+    if(!unique.has(event.run))unique.set(event.run,{run:event.run,at:event.at,mean:event.mean,total,count,first:event.first,comparable,edition,words,letters:meanLetters?letterTotal:null,meanLetters,
       ...(validTurns?{turns:sizeSpeedTurns(level,turns,recorded)}:{})});
   }
   return [...unique.values()].sort((a,b)=>a.at-b.at);
@@ -160,6 +161,21 @@ const readingUnits={
   letters:{label:'Segundos por 10 letras',suffix:'s/10 letras',amount:row=>row.letters?row.letters/10:null}
 };
 const readingPace=(row,unit)=>(unit==='letters'?(row.letterMs??row.total):row.total)/readingUnits[unit].amount(row)/1000;
+
+// Take the exact pace of a history point, not a second speed metric.
+export function speedPaceReferences(profile,levels) {
+  const latest=rows=>rows.findLast(row=>row.letters>0&&readingPace(row,'letters')>0);
+  const own=levels.map(level=>[level.id,latest(roundHistory(profile,level))]);
+  const recent=own.reduce((newest,[,row])=>row&&(!newest||row.at>newest.at)?row:newest,
+    latest(dynamicHistory(profile,'all')));
+  return new Map(own.map(([id,row])=>[id,row||recent?readingPace(row??recent,'letters'):null]));
+}
+export function estimateSpeedRound(level,round,secondsPer10Letters) {
+  if(!(secondsPer10Letters>0)||!round?.length)return null;
+  const items=round.map(turn=>speedItem(level,turn.id));
+  if(items.some(item=>!item))return null;
+  return items.reduce((letters,item)=>letters+readingTextSize(item.text).letters,0)*secondsPer10Letters/10;
+}
 
 function timeline(groups,unit,active) {
   const {label,suffix,amount}=readingUnits[unit];
@@ -267,13 +283,13 @@ export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=fals
     '<ol class="reading-entries">'+[...rows].reverse().map(row=>
       '<li><div class="reading-entry"><div><time datetime="'+new Date(row.at).toISOString()+'">'+esc(dateLabel.format(row.at))+'</time>'+
       '<span>Media: <strong>'+readingSeconds(row.mean)+'</strong> · Total: '+readingSeconds(row.total)+
-      ' · '+row.first+' de 10 a la primera'+(row.comparable?'':row.edition==='filtros'?' · Mezcla de longitudes distinta':' · Formato anterior o mixto')+'</span>'+
+      ' · '+row.first+' de '+row.count+' a la primera'+(row.comparable?'':row.edition==='filtros'?' · Mezcla de longitudes distinta':row.edition==='duracion-variable'?'':' · Formato anterior o mixto')+'</span>'+
       '<small class="reading-pace">'+(row.words?chartSeconds.format(readingPace(row,'words'))+' s/palabra · '+row.words+' palabras'+
         (row.meanLetters?' · '+chartSeconds.format(readingPace(row,'letters'))+' s/10 letras · '+chartSeconds.format(row.meanLetters)+' letras por palabra de media':''):
         'Sin recuento de palabras')+'</small></div>'+
       (allowDelete?'<button type="button" class="'+buttonClass('quiet')+'" data-delete-reading="'+esc(row.run)+'" aria-label="'+
         esc('Borrar ronda de '+levelLabel(level).toLowerCase()+' del '+dateLabel.format(row.at))+'">Borrar</button>':'')+'</div>'+
-      (row.turns?'<details><summary>Ver los diez tiempos</summary><ol>'+row.turns.map(turn=>
+      (row.turns?'<details><summary>Ver los tiempos</summary><ol>'+row.turns.map(turn=>
         '<li>'+readingSeconds(turn.ms)+(turn.misses?' · '+turn.misses+(turn.misses===1?' reintento':' reintentos'):'')+'</li>').join('')+'</ol></details>':'')+
       '</li>').join('')+'</ol></details>').join('');
 }

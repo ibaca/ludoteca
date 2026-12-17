@@ -1,4 +1,4 @@
-import {advancedWords,retiredOrca} from './speed-word-content.js';
+import {advancedWords,retiredOrca,singleWords,vocabularyFigures} from './speed-word-content.js';
 
 // Templates keep all four distractors parallel: each dimension must be read.
 const shapeNames=['Círculo','Cuadrado','Triángulo','Estrella'];
@@ -33,15 +33,7 @@ const shapes=[
   };
 });
 
-const figures={
-  rana:['🐸','Rana'],gato:['🐱','Gato'],perro:['🐶','Perro'],pirata:['🏴‍☠️','Pirata'],
-  unicornio:['🦄','Unicornio'],robot:['🤖','Robot'],pato:['🦆','Pato'],oso:['🐻','Oso'],
-  conejo:['🐰','Conejo'],zorro:['🦊','Zorro'],tortuga:['🐢','Tortuga'],mono:['🐵','Mono'],
-  pizza:['🍕','pizza'],pera:['🍐','pera'],manzana:['🍎','manzana'],libro:['📕','libro'],
-  llave:['🔑','llave'],pelota:['⚽','pelota'],plátano:['🍌','plátano'],globo:['🎈','globo'],
-  fresa:['🍓','fresa'],caja:['📦','caja'],dado:['🎲','dado'],silla:['🪑','silla'],
-  flor:['🌸','flor'],regalo:['🎁','regalo']
-};
+const figures=vocabularyFigures;
 const art=(...ids)=>ids.map(id=>figures[id][0]);
 const name=id=>figures[id][1].toLocaleLowerCase('es');
 function pair([id,text,a,b,c,d]){
@@ -135,12 +127,6 @@ const paragraphs=n=>(n===2?[...scenePrompts,...extraTwoSentenceScenes]:sceneProm
     :'Mira '+(subject.startsWith('el ')?'al '+subject.slice(3):'a '+subject)+'. Tiene '+a+'. También lleva '+b+'.',
   [actor,alt],[one,altOne],[two,altTwo]
 ],'escena'));
-const wordKeys=['rana','gato','perro','robot','pato','oso','zorro','mono','pizza','pera','libro','llave','pelota','globo','fresa','caja','dado','silla','flor','regalo'];
-const singleWords=wordKeys.map((word,i)=>({
-  id:'palabra-'+word,text:capital(name(word)),correct:0,
-  choices:[0,1,6,13].map(offset=>wordKeys[(i+offset)%wordKeys.length])
-    .map(id=>({art:art(id),label:capital(name(id)),layout:'pair'}))
-}));
 const retiredThree=['orden-rana','orden-pato','orden-tortuga','orden-oso','orden-robot','orden-unicornio',
   'orden-perro','orden-pirata','no-pera','no-gato','no-globo','no-pizza','no-zorro','no-regalo','no-fresa','no-subida'];
 export const speedLevels=[
@@ -165,7 +151,7 @@ export const adaptiveLongTexts=scenePrompts.map(([actor,subject,alt,a,one,altOne
 ],'escena'));
 export const speedGame={
   kind:'speed-read',id:'reto-lectura',screen:'reto-lectura',title:'Reto de lectura',icon:'⏱️',
-  description:'Lee palabras, frases y textos cortos. Diez retos contra tu propia marca.',
+  description:'Lee palabras, frases y textos cortos. Elige la duración de tu ronda.',
   action:'Jugar al reto',resume:'Retomar el reto',
   views:{niveles:{},dinamico:{restart:false,back:{view:'niveles',label:'Elegir modo'}},historial:{restart:false,back:{view:'niveles',label:'Elegir nivel'}},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}},resultado:{restart:false,keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
   levels:speedLevels

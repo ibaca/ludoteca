@@ -1,6 +1,6 @@
 import {roundHistory} from './reading-history.js';
 import {speedLevels} from './speed-content.js';
-import {speedLength} from './speed-engine.js';
+import {speedComplete,speedLength} from './speed-engine.js';
 
 export const speedRemovalKey=(level,run)=>JSON.stringify([level,run]);
 
@@ -13,7 +13,7 @@ export function applySpeedRemovals(profile) {
     !['speed.completed','speed.reading'].includes(event?.type)||!has(event.level,event.run))};
   for(const field of ['speedRuns','speedResults']){
     if(profile[field])out[field]=Object.fromEntries(Object.entries(profile[field]).filter(([level,state])=>
-      state?.results?.length!==speedLength||!has(level,state.run)));
+      !state?.round||!speedComplete(state)||!has(level,state.run)));
   }
   if(profile.speedBests){
     out.speedBests={...profile.speedBests};
@@ -23,7 +23,7 @@ export function applySpeedRemovals(profile) {
         const best=out.speedBests[key];
         if(!best||!has(level.id,best.run))continue;
         delete out.speedBests[key];
-        const rows=roundHistory(out,level).filter(row=>row.first===speedLength&&row.edition!=='filtros'&&row.comparable===(key===currentKey));
+        const rows=roundHistory(out,level).filter(row=>row.count===speedLength&&row.first===speedLength&&row.edition!=='filtros'&&row.comparable===(key===currentKey));
         const replacement=rows.reduce((best,row)=>!best||row.mean<best.mean?row:best,null);
         if(replacement)out.speedBests[key]={mean:replacement.mean,run:replacement.run};
       }

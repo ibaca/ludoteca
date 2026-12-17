@@ -1,6 +1,6 @@
 import {dayKey,validReadingPace} from './metrics.js';
 import {dynamicReadingEvents,readingModeLabels,roundHistory} from './reading-history.js';
-import {speedLength} from './speed-engine.js';
+import {speedMaxLength} from './speed-engine.js';
 import {speedLevels} from './speed-content.js';
 
 export const globalReadingModes={speed:'Reto de lectura',...readingModeLabels,dictation:'Dictado: revisión'};
@@ -20,7 +20,7 @@ export function globalReadingSamples(profile) {
   for(const event of profile.events??[]){
     if(event?.type==='speed.reading'){
       if(!validAt(event.at)||!validWords(event.words)||typeof event.run!=='string'||
-        !Number.isInteger(event.turn)||event.turn<1||event.turn>speedLength||!speedLevels.some(level=>level.id===event.level))continue;
+        !Number.isInteger(event.turn)||event.turn<1||event.turn>speedMaxLength||!speedLevels.some(level=>level.id===event.level))continue;
       const key=readingKey(event.level,event.run);
       if(profile.speedRemoved?.[key])continue;
       if(!liveRuns.has(key))liveRuns.set(key,new Set());
@@ -51,7 +51,7 @@ export function globalReadingSamples(profile) {
       const key=readingKey(level.id,row.run);
       if(profile.speedRemoved?.[key])continue;
       const seen=liveRuns.get(key)??new Set();
-      if(seen.size===speedLength)continue;
+      if(seen.size===row.count)continue;
       if(row.turns?.some(turn=>validWords(turn.words))){
         row.turns.forEach((turn,index)=>{
           if(!seen.has(index+1))add({at:row.at,...turn},'speed','choice');
