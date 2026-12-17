@@ -41,7 +41,7 @@ function storyCover({entry,id,variants,action,style,active,available}){
 }
 
 export function storyShelfMarkup(cards){
-  return '<section class="story-shelf"><div class="story-shelf-header"><h2 class="ui-focus-target" tabindex="-1" id="story-shelf-title">Cuentos</h2>'+
+  return '<section class="selection-page story-shelf"><div class="selection-page-header story-shelf-header"><h2 class="ui-focus-target" tabindex="-1" id="story-shelf-title">Cuentos</h2>'+
     '<button type="button" id="story-shelf-map" class="'+buttonClass('quiet','compact')+'">Mapa de historias</button></div>'+
     '<p class="story-shelf-intro">Toca una portada para leer. Para contar el cuento, elige «En voz alta».</p>'+
     storyCollectionGroups(cards).map(({id,title,blurb,style,cards})=>'<section class="story-collection" aria-labelledby="collection-'+id+'">'+

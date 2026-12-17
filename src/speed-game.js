@@ -15,8 +15,15 @@ export {speedChart};
 const button=(id,label,variant='secondary',extra='')=>'<button class="'+buttonClass(variant,'large')+'" type="button" id="'+id+'" '+extra+'>'+label+'</button>';
 const badge=level=>'<span class="reading-level-badge">'+esc(level.unit==='palabra'?'Palabras':level.unit?'Vocabulario':'Nivel '+level.id)+'</span>';
 const savedFor=(entry,profile,id)=>{const level=entry.levels.find(l=>l.id===id);return level?speedState(level,profile.speedRuns?.[id]):null;};
-const canPlay=(level,settings,length=speedLength)=>availableSpeed(level,settings).length>=length;
-const requestedLength=profile=>validSpeedLength(profile.speedRoundLength)?profile.speedRoundLength:speedLength;
+const lengthChoices=(level,settings)=>{
+  const available=availableSpeed(level,settings).length;
+  return speedLengths.filter(length=>length<=available);
+};
+const requestedLength=(profile,level,choices=lengthChoices(level,profile.settings))=>{
+  const selected=profile.speedRoundLengths?.[level.id];
+  const preferred=validSpeedLength(selected)?selected:validSpeedLength(profile.speedRoundLength)?profile.speedRoundLength:speedLength;
+  return choices.findLast(length=>length<=preferred)??null;
+};
 const estimateLabel=seconds=>{
   if(seconds===null)return 'Aún no hay ritmo por letras para estimar la duración.';
   const approx=Math.max(5,Math.round(seconds/5)*5);
@@ -32,14 +39,14 @@ const completedFor=(entry,profile,id)=>{
 export function canRestartSpeed(entry,profile,id){
   const level=entry.levels.find(l=>l.id===id);
   const saved=savedFor(entry,profile,id);
-  return Boolean(level&&saved&&canPlay(level,profile.settings,requestedLength(profile)));
+  return Boolean(level&&saved&&requestedLength(profile,level));
 }
 export function resetSpeed(entry,profile,id,run=crypto.randomUUID()){
   if(!canRestartSpeed(entry,profile,id))return false;
   const level=entry.levels.find(l=>l.id===id);
   const completed=completedFor(entry,profile,id);
   if(completed)profile.speedResults={...profile.speedResults,[id]:completed};
-  profile.speedRuns={...profile.speedRuns,[id]:startSpeed(level,profile.settings,run,Math.random,savedFor(entry,profile,id).round,requestedLength(profile))};
+  profile.speedRuns={...profile.speedRuns,[id]:startSpeed(level,profile.settings,run,Math.random,savedFor(entry,profile,id).round,requestedLength(profile,level))};
   profile.speedLastLevel=id;
   return true;
 }
@@ -63,8 +70,8 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
   const find=id=>root.querySelector('#'+id);
   const bind=(id,fn)=>find(id)?.addEventListener('click',fn);
   const heading=text=>'<h2 id="speed-title" class="ui-focus-target" tabindex="-1">'+text+'</h2>';
-  function show(content,{timed=false,onLeave,onSuspend,focus=true}={}) {
-    shell('<section class="panel speed-panel">'+content+'</section>',timed?entry.id:null,true,{onLeave,onSuspend});
+  function show(content,{timed=false,onLeave,onSuspend,focus=true,flat=false}={}) {
+    shell('<section class="'+(flat?'selection-page speed-menu':'panel')+' speed-panel">'+content+'</section>',timed?entry.id:null,true,{onLeave,onSuspend});
     if(focus)find('speed-title')?.focus({preventScroll:true});
   }
   function keep(next) {
@@ -74,7 +81,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
   }
   function start(item,planned) {
     const previous=completedFor(entry,profile,item.id);
-    const next=planned?{...planned,run:crypto.randomUUID()}:startSpeed(item,profile.settings,crypto.randomUUID(),Math.random,previous?.round,requestedLength(profile));
+    const next=planned?{...planned,run:crypto.randomUUID()}:startSpeed(item,profile.settings,crypto.randomUUID(),Math.random,previous?.round,requestedLength(profile,item));
     if(!next)return;
     if(previous)profile.speedResults={...profile.speedResults,[item.id]:previous};
     keep(next);
@@ -82,74 +89,76 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     openView('jugar',item.id);
   }
   function menu() {
-    let length=requestedLength(profile);
-    const plans=new Map(), paces=speedPaceReferences(profile,entry.levels);
-    function plan(item){
-      const planKey=item.id+'/'+length;
-      if(!plans.has(planKey))plans.set(planKey,startSpeed(item,profile.settings,'preview',Math.random,
-        completedFor(entry,profile,item.id)?.round,length));
-      return plans.get(planKey);
+    const paces=speedPaceReferences(profile,entry.levels);
+    const cards=[...entry.levels].sort((a,b)=>Number(Boolean(b.unit))-Number(Boolean(a.unit))).map(item=>{
+      const choices=lengthChoices(item,profile.settings),saved=savedFor(entry,profile,item.id);
+      return {item,choices,length:requestedLength(profile,item,choices),saved,
+        resume:saved&&!speedComplete(saved),previous:completedFor(entry,profile,item.id),plans:new Map()};
+    });
+    function plan(card){
+      const {item,length,previous,plans}=card;
+      if(!length)return null;
+      if(!plans.has(length))plans.set(length,startSpeed(item,profile.settings,'preview',Math.random,previous?.round,length));
+      return plans.get(length);
     }
-    const estimate=(item,saved)=>estimateLabel(estimateSpeedRound(item,
-      saved?saved.round.slice(saved.results.length):plan(item)?.round,paces.get(item.id)));
-    const copy=(item,saved,resume)=>resume
-      ?saved.results.length+' de '+saved.round.length+' resueltos · '+(canRunSpeed(item,saved,profile.settings)?estimate(item,saved):'En pausa por los filtros de Familia')
-      :plan(item)?estimate(item):'No hay '+length+' retos distintos disponibles.';
-    show(heading('Reto de lectura')+'<p>Lee el texto entero y elige el dibujo. No hay cuenta atrás.</p>'+
-      '<article class="speed-level dynamic-entry"><h3>🌟 Lectura dinámica</h3><p>El texto cambia contigo. Colecciona emojis mientras lees.</p>'+
-      button('speed-dynamic',adaptiveState(profile.adaptiveReading)?.finished===false?'Continuar lectura dinámica':'Jugar a lectura dinámica','primary')+'</article>'+
-      '<div class="row">'+button('speed-history','Ver mi evolución')+'</div>'+
-      '<div class="speed-length"><label for="speed-length">Retos por ronda</label>'+
-      '<output id="speed-length-value" for="speed-length">'+length+'</output>'+
-      '<input id="speed-length" type="range" min="'+speedLengths[0]+'" max="'+speedLengths.at(-1)+'" step="'+(speedLengths[1]-speedLengths[0])+'" value="'+length+'" aria-valuetext="'+length+' retos" aria-describedby="speed-length-help">'+
-      '<small id="speed-length-help">Cambia la duración de las rondas nuevas. Las que ya has empezado no cambian.</small></div>'+
-      '<div class="speed-levels">'+[...entry.levels].sort((a,b)=>Number(Boolean(b.unit))-Number(Boolean(a.unit))).map(item=>{
-        const saved=savedFor(entry,profile,item.id),resume=saved&&!speedComplete(saved);
-        const previous=completedFor(entry,profile,item.id);
-        const supported=!(Number(profile.speedRuns?.[item.id]?.version)>1);
-        const canStart=supported&&Boolean(plan(item));
-        const canResume=resume&&canRunSpeed(item,saved,profile.settings);
-        const actions=[
-          {id:'speed-level-'+item.id,label:resume?'Continuar':'Empezar',name:(resume?'Continuar nivel ':'Empezar nivel ')+item.id,variant:'primary',disabled:resume?!canResume:!canStart},
-          ...(resume&&supported?[{id:'speed-reset-'+item.id,label:'Empezar de nuevo',name:'Empezar de nuevo: nivel '+item.id,disabled:!canStart}]:[]),
-          ...(previous?[{id:'speed-results-'+item.id,label:'Último resultado',name:'Último resultado del nivel '+item.id,variant:'quiet'}]:[])
-        ];
-        return '<article class="speed-level">'+(item.unit?'':badge(item))+'<h3>'+esc(item.title)+'</h3><p>'+esc(item.blurb)+'</p>'+
-          '<p class="session-progress" id="speed-estimate-'+esc(item.id)+'">'+esc(supported?copy(item,saved,resume):'Actualiza Ludoteca para abrir esta ronda guardada.')+'</p>'+
-          sessionActions(actions)+'</article>';
-      }).join('')+'</div><details><summary>Cómo se cuenta la marca</summary><p>Un fallo añade 2 s, el segundo 4 s más y el tercero 6 s más. Las estrellas premian acertar a la primera.</p>'+
-      '<p>La media combina lectura, mirar los dibujos y responder; no mide por separado la velocidad lectora.</p></details>');
+    const estimate=card=>estimateLabel(estimateSpeedRound(card.item,plan(card)?.round,paces.get(card.item.id)));
+    function lengthControl(card){
+      const {item,choices,length,resume}=card,id=esc(item.id);
+      if(!length)return '<p class="session-progress">No hay cinco retos distintos disponibles.</p>';
+      const label=resume?'Retos al empezar de nuevo':'Retos por ronda';
+      const select=choices.length===1
+        ?'<span>'+label+'</span>'
+        :'<label for="speed-length-'+id+'">'+label+'<span class="sr-only">: '+esc(item.title)+'</span></label>';
+      return '<div class="speed-length">'+select+
+        (choices.length>1?'<input id="speed-length-'+id+'" type="range" min="'+choices[0]+'" max="'+choices.at(-1)+'" step="'+
+          (choices[1]-choices[0])+'" value="'+length+'" aria-valuetext="'+length+' retos" aria-describedby="speed-estimate-'+id+'">':'')+
+        '<output id="speed-length-value-'+id+'"'+(choices.length>1?' for="speed-length-'+id+'"':'')+'>'+length+'</output></div>'+
+        '<p class="session-progress" id="speed-estimate-'+id+'">'+esc(estimate(card))+'</p>';
+    }
+    function renderCard(card){
+      const {item,saved,resume,previous,length}=card;
+      const supported=!(Number(profile.speedRuns?.[item.id]?.version)>1);
+      const canResume=resume&&canRunSpeed(item,saved,profile.settings);
+      const actions=[
+        {id:'speed-level-'+item.id,label:resume?'Continuar':'Empezar',name:(resume?'Continuar nivel ':'Empezar nivel ')+item.id,variant:'primary',disabled:resume?!canResume:!supported||!length},
+        ...(resume&&supported&&length?[{id:'speed-reset-'+item.id,label:'Empezar de nuevo',name:'Empezar de nuevo: nivel '+item.id}]:[]),
+        ...(previous?[{id:'speed-results-'+item.id,label:'Último resultado',name:'Último resultado del nivel '+item.id,variant:'quiet'}]:[])
+      ];
+      return '<article class="speed-level">'+(item.unit?'':badge(item))+'<h3>'+esc(item.title)+'</h3><p>'+esc(item.blurb)+'</p>'+
+        (resume?'<p class="session-progress">'+saved.results.length+' de '+saved.round.length+' resueltos'+
+          (canResume?'':' · En pausa por los filtros de Familia')+'</p>':'')+
+        (supported?lengthControl(card):'<p class="session-progress">Actualiza Ludoteca para abrir esta ronda guardada.</p>')+
+        sessionActions(actions)+'</article>';
+    }
+    show('<header class="selection-page-header speed-menu-header">'+heading('Reto de lectura')+
+      '<p>Lee el texto entero y elige el dibujo. No hay cuenta atrás.</p>'+
+      '<div class="row">'+button('speed-history','Ver mi evolución')+'</div></header>'+
+      '<div class="speed-levels"><article class="speed-level dynamic-entry"><h3>🌟 Lectura dinámica</h3>'+
+      '<p>El texto cambia contigo. Colecciona emojis mientras lees.</p><p class="session-progress">5 min de juego activo</p>'+
+      sessionActions([{id:'speed-dynamic',variant:'primary',label:adaptiveState(profile.adaptiveReading)?.finished===false?'Continuar lectura dinámica':'Jugar a lectura dinámica'}])+
+      '</article>'+cards.map(renderCard).join('')+'</div>'+
+      '<details><summary>Cómo se cuenta la marca</summary><p>Un fallo añade 2 s, el segundo 4 s más y el tercero 6 s más. Las estrellas premian acertar a la primera.</p>'+
+      '<p>La media combina lectura, mirar los dibujos y responder; no mide por separado la velocidad lectora.</p></details>',{flat:true});
     bind('speed-dynamic',()=>openView('dinamico'));
     bind('speed-history',()=>openView('historial'));
-    const slider=find('speed-length');
-    slider.addEventListener('input',()=>{
-      length=Number(slider.value);
-      if(!validSpeedLength(length))return;
-      profile.speedRoundLength=length;
-      slider.setAttribute('aria-valuetext',length+' retos');
-      find('speed-length-value').value=length;
-      for(const item of entry.levels){
-        const saved=savedFor(entry,profile,item.id);
-        const supported=!(Number(profile.speedRuns?.[item.id]?.version)>1);
-        if(!supported)continue;
-        if(saved&&!speedComplete(saved)){
-          const reset=find('speed-reset-'+item.id);
-          if(reset)reset.disabled=!plan(item);
-        }else{
-          find('speed-estimate-'+item.id).textContent=copy(item,null,false);
-          find('speed-level-'+item.id).disabled=!plan(item);
-        }
-      }
-    });
-    slider.addEventListener('change',()=>save());
-    for(const item of entry.levels){
-      bind('speed-level-'+item.id,()=>{
-        const saved=savedFor(entry,profile,item.id);
-        if(saved&&!speedComplete(saved))openView('jugar',item.id);
-        else if(plan(item))start(item,plan(item));
+    for(const card of cards){
+      const {item,choices}=card,id=item.id,slider=find('speed-length-'+id);
+      slider?.addEventListener('input',()=>{
+        const length=Number(slider.value);
+        if(!choices.includes(length))return;
+        card.length=length;
+        profile.speedRoundLengths={...profile.speedRoundLengths,[id]:length};
+        slider.setAttribute('aria-valuetext',length+' retos');
+        find('speed-length-value-'+id).value=length;
+        find('speed-estimate-'+id).textContent=estimate(card);
       });
-      bind('speed-reset-'+item.id,()=>restart('jugar',item.id));
-      bind('speed-results-'+item.id,()=>openView('resultado',item.id));
+      slider?.addEventListener('change',()=>save());
+      bind('speed-level-'+id,()=>{
+        if(card.resume)openView('jugar',id);
+        else if(plan(card))start(item,plan(card));
+      });
+      bind('speed-reset-'+id,()=>restart('jugar',id));
+      bind('speed-results-'+id,()=>openView('resultado',id));
     }
   }
   const bestKey=()=>speedEdition(level,state)===level.edition?key+'-'+level.edition:key;
@@ -169,7 +178,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     const mixed=hasRetiredTurns(level,state);
     const best=eligibleBest()?profile.speedBests?.[bestKey()]:null;
     const next=entry.levels.find(candidate=>candidate.id===nextReadingLevel(profile,level));
-    const invite=next&&canPlay(next,profile.settings,requestedLength(profile));
+    const invite=next&&requestedLength(profile,next);
     show(badge(level)+heading('¡Ronda completa!')+
       '<p class="speed-stars" aria-label="'+summary.stars+' de 3 estrellas">'+ '⭐'.repeat(summary.stars)+'</p>'+
       '<p><strong>'+summary.first+' de '+state.round.length+'</strong> a la primera</p>'+
@@ -177,7 +186,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       '<div class="metric-card"><dt>Tiempo total de la ronda</dt><dd>'+sec(summary.total)+'</dd></div>'+
       '<div class="metric-card"><dt>Media con penalizaciones</dt><dd>'+sec(summary.adjusted)+'</dd></div></dl>'+
       (Number.isFinite(best?.mean)?'<p><strong>'+(best.run===state.run?'🏅 Tu mejor marca sin fallos: ':'Tu mejor marca sin fallos: ')+'</strong>'+sec(best.mean)+'</p>':'')+
-      '<div class="row">'+button('speed-again',view==='resultado'&&savedFor(entry,profile,key)&&!speedComplete(savedFor(entry,profile,key))?'Continuar partida':'Volver a jugar','primary',canPlay(level,profile.settings,requestedLength(profile))?'':'disabled')+'</div>'+
+      '<div class="row">'+button('speed-again',view==='resultado'&&savedFor(entry,profile,key)&&!speedComplete(savedFor(entry,profile,key))?'Continuar partida':'Volver a jugar','primary',requestedLength(profile,level)?'':'disabled')+'</div>'+
       (invite?'<p>Ya tienes dos buenas rondas a este ritmo. ¿Probamos el siguiente nivel?</p><div class="row">'+button('speed-next','Probar nivel '+esc(next.id))+'</div>':'')+
       '<div class="row">'+button('speed-history','Ver mi evolución','quiet')+'</div>'+
       speedChart(state.results)+

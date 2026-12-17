@@ -21,8 +21,8 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     state=next;
     profile.adaptiveReading=next;
   }
-  function show(markup,{onLeave,onSuspend,playing=false,focus=true}={}){
-    shell('<section class="panel speed-panel adaptive-panel">'+markup+'</section>',playing?entry.id:null,true,{onLeave,onSuspend});
+  function show(markup,{onLeave,onSuspend,playing=false,focus=true,flat=false}={}){
+    shell('<section class="'+(flat?'selection-page':'panel')+' speed-panel adaptive-panel">'+markup+'</section>',playing?entry.id:null,true,{onLeave,onSuspend});
     if(focus)find('adaptive-title')?.focus({preventScroll:true});
   }
   function hud(finished=false){
@@ -79,7 +79,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
         '<p>Lee el texto y toca el dibujo. La dificultad se adapta a ti.</p>'+
         '<div class="ui-session-actions">'+button('adaptive-start','Empezar con palabras','primary')+
         button('adaptive-phrase-start','Empezar con frases cortas')+'</div>'+
-        '<details><summary>Meta y premios</summary><p>La meta es leer 5 minutos. Ganas un emoji cada tres aciertos. Cuando se llene la barra, acaba el reto que estés haciendo. También puedes parar antes.</p></details>');
+        '<details><summary>Meta y premios</summary><p>La meta es leer 5 minutos. Ganas un emoji cada tres aciertos. Cuando se llene la barra, acaba el reto que estés haciendo. También puedes parar antes.</p></details>',{flat:true});
       bind('adaptive-start',()=>nextSession(0));
       bind('adaptive-phrase-start',()=>nextSession(1));
       return;

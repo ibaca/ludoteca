@@ -72,8 +72,8 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
   const find=id=>root.querySelector('#'+id);
   const bind=(id,fn)=>find(id)?.addEventListener('click',fn);
   const heading=text=>'<h2 id="dictation-title" class="ui-focus-target" tabindex="-1">'+text+'</h2>';
-  function show(content,playing=false,focus='dictation-title') {
-    shell('<section class="panel dictation-panel">'+(playing?'':'<p class="eyebrow">📝 Dictado con lápiz</p>')+content+'</section>',playing?entry.id:null,true);
+  function show(content,playing=false,focus='dictation-title',flat=false) {
+    shell('<section class="'+(flat?'selection-page':'panel')+' dictation-panel">'+(playing||flat?'':'<p class="eyebrow">📝 Dictado con lápiz</p>')+content+'</section>',playing?entry.id:null,true);
     find(focus)?.focus({preventScroll:true});
   }
   function keep(next) {
@@ -112,7 +112,7 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
         (level.id===0?button('dictation-mastered',mastered?'Quitar marca de dominio':'Marcar nivel 0 como dominado','quiet',
          'aria-pressed="'+mastered+'"')+'<p class="muted">La marca no cuenta como dictado revisado ni bloquea la práctica.</p>':'')+
         '<ul class="dictation-packs">'+entry.packs.filter(pack=>pack.level===level.id).map(option).join('')+'</ul></details>').join('')+'</div>'+
-      '<details><summary>Para quien acompaña</summary><p>Deja que compare primero. Si necesita ayuda, usa la pista y elegid solo un detalle para corregir. Puede volver a escribir esa palabra una vez, sin borrar el primer intento.</p></details>',false,focus);
+      '<details><summary>Para quien acompaña</summary><p>Deja que compare primero. Si necesita ayuda, usa la pista y elegid solo un detalle para corregir. Puede volver a escribir esa palabra una vez, sin borrar el primer intento.</p></details>',false,focus,true);
     const writeOptions=update=>{profile.dictationOptions={...profile.dictationOptions,...update};save();};
     find('dictation-length').addEventListener('change',event=>{
       const size=Number(event.target.value);

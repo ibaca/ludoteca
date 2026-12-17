@@ -298,6 +298,8 @@ test('lecturas cortas: cabecera simple, pregunta, pista y audio de palabras',asy
 
 test('dictado: una consigna escrita y acceso a la comparación en papel',async({page})=>{
   await page.locator('#dictado').tap();
+  await expect(page.locator('.dictation-panel')).toHaveClass(/selection-page/);
+  await expect(page.locator('.dictation-panel')).not.toHaveClass(/(?:^| )panel(?: |$)/);
   const firstPack=page.locator('#dictation-level-1 button[id^="dictation-pack-"]').first();
   await firstPack.tap();
   await expect(page.getByRole('heading',{name:'Escucha y escribe',exact:true})).toBeVisible();
@@ -355,6 +357,7 @@ test('reto fijo: contador, nivel y pausa juntos; reanudar mantiene el reto',asyn
 test('reto dinámico: conserva barra, premios, pausa y resumen',async({page})=>{
   await page.locator('#reto-lectura').tap();
   await page.locator('#speed-dynamic').tap();
+  await expect(page.locator('.adaptive-panel')).toHaveClass(/selection-page/);
   await page.getByText('Meta y premios',{exact:true}).tap();
   await expect(page.getByText(/Ganas un emoji cada tres aciertos/)).toBeVisible();
   await page.locator('#adaptive-start').tap();
@@ -1145,7 +1148,7 @@ test('vocabulario: enfadado se distingue entre cuatro caras en una pantalla estr
   await expect(page.getByText('Reto 2 de 10')).toBeVisible();
 });
 
-test('reto fijo: el selector estima por letras y no cambia una ronda de veinte ya iniciada',async({page})=>{
+test('reto fijo: cada tarjeta recuerda su duración y no cambia una ronda ya iniciada',async({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.evaluate(()=>{
     const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
@@ -1155,7 +1158,20 @@ test('reto fijo: el selector estima por letras y no cambia una ronda de veinte y
   });
   await page.reload();
   await page.locator('#reto-lectura').tap();
-  const slider=page.getByRole('slider',{name:'Retos por ronda'});
+  const slider=page.getByRole('slider',{name:/Palabras sueltas/});
+  const vocabulary=page.getByRole('slider',{name:/Palabras y expresiones/});
+  const last=page.getByRole('slider',{name:/Tres frases/});
+  await expect(last).toHaveAttribute('max','10');
+  const menu=page.locator('.speed-menu');
+  await expect(menu).not.toHaveClass(/(?:^| )panel(?: |$)/);
+  await expect(menu.locator('.speed-levels > article').first()).toHaveClass(/dynamic-entry/);
+  const alignment=await page.evaluate(()=>{
+    const card=document.querySelector('.dynamic-entry').getBoundingClientRect();
+    const button=document.querySelector('#speed-dynamic').getBoundingClientRect();
+    const history=document.querySelector('#speed-history').getBoundingClientRect();
+    return history.bottom<card.top&&button.left-card.left>=12&&card.right-button.right>=12&&card.bottom-button.bottom>=12;
+  });
+  expect(alignment).toBe(true);
   const estimate=page.locator('#speed-estimate-palabras');
   await expect(slider).toHaveValue('10');
   await expect(estimate).toHaveText(/^Unos .* según tu ritmo$/);
@@ -1163,6 +1179,7 @@ test('reto fijo: el selector estima por letras y no cambia una ronda de veinte y
   await slider.press('End');
   await expect(slider).toHaveValue('20');
   await expect(estimate).not.toHaveText(short);
+  await expect(vocabulary).toHaveValue('10');
   await page.locator('#speed-level-palabras').tap();
   await expect(page.getByText('Reto 1 de 20')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -1171,10 +1188,17 @@ test('reto fijo: el selector estima por letras y no cambia una ronda de veinte y
   await page.getByRole('button',{name:'Elegir nivel'}).tap();
   await slider.press('Home');
   await expect(slider).toHaveValue('5');
-  await expect(estimate).toContainText('0 de 20 resueltos');
+  await expect(page.getByText('0 de 20 resueltos',{exact:true})).toBeVisible();
+  await expect(vocabulary).toHaveValue('10');
   await page.locator('#speed-level-palabras').tap();
   await expect(page.getByText('Reto 1 de 20')).toBeVisible();
   await page.getByRole('button',{name:'Elegir nivel'}).tap();
+  await vocabulary.press('Home');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('10');
+  await page.reload();
+  await expect(slider).toHaveValue('10');
+  await expect(vocabulary).toHaveValue('5');
   await page.locator('#speed-level-vocabulario').tap();
   await expect(page.getByText('Reto 1 de 5')).toBeVisible();
   await page.clock.install();
