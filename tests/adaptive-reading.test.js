@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {adaptiveElapsed,adaptiveGoal,adaptiveItem,adaptivePool,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive} from '../src/adaptive-reading.js';
+import {adaptiveElapsed,adaptiveGoal,adaptiveGoalFor,adaptiveItem,adaptivePool,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive} from '../src/adaptive-reading.js';
 import {adaptiveLongTexts,speedGame} from '../src/speed-content.js';
 import {speedRoute} from '../src/speed-game.js';
 import {gameRoute} from '../src/navigation.js';
@@ -126,4 +126,23 @@ test('a saved dynamic session skips a retired pictogram without losing completed
   assert.equal(resumed.carry,0);
   assert.deepEqual(resumed.misses,[]);
   assert.equal(solve(state).kind,'ignore');
+});
+
+test('the chosen minute goal is fixed per session; older sessions still use five',()=>{
+  const {minutes:_unused,...legacy}=start(0);
+  assert.deepEqual(adaptiveState(structuredClone(legacy)),legacy);
+  assert.equal(adaptiveGoalFor(legacy),300000);
+  for(const minutes of [1,6,10]){
+    const initial=startAdaptive(settings,'duration-'+minutes,0,random,minutes);
+    const goal=minutes*60000;
+    assert.equal(adaptiveGoalFor(initial),goal);
+    assert.deepEqual(adaptiveState(structuredClone(initial)),initial);
+    const ongoing={...initial,activeMs:goal-2000};
+    const near=solve(ongoing,1500);
+    assert.equal(near.kind,'correct');
+    assert.equal(solve(near.state,1200).kind,'done');
+    assert.equal(adaptiveGoalFor(near.state),goal);
+  }
+  assert.equal(startAdaptive(settings,'bad',0,random,0),null);
+  assert.equal(adaptiveState({...legacy,minutes:11}),null);
 });

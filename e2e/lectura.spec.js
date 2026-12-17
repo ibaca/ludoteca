@@ -1217,3 +1217,36 @@ test('reto fijo: cada tarjeta recuerda su duración y no cambia una ronda ya ini
   await page.locator('[data-reading-level="vocabulario"] > summary').tap();
   await expect(page.getByText(/5 de 5 a la primera/)).toBeVisible();
 });
+
+test('dinámico: elige minutos en su tarjeta y conserva la meta de la sesión en curso',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#reto-lectura').tap();
+  const field=page.locator('#adaptive-minutes');
+  await expect(field).toHaveValue('5');
+  await expect(field).toHaveAttribute('min','1');
+  await expect(field).toHaveAttribute('max','10');
+  await field.press('Home');
+  await expect(field).toHaveValue('1');
+  await page.reload();
+  await expect(field).toHaveValue('1');
+  await page.locator('#speed-dynamic').tap();
+  await expect(field).toHaveValue('1');
+  await page.locator('#adaptive-start').tap();
+  const bar=page.getByRole('progressbar',{name:'Meta de práctica, 1 minuto'});
+  await expect(bar).toHaveAttribute('max','60000');
+  await page.locator('#adaptive-pause').tap();
+  await page.getByRole('button',{name:'Elegir modo'}).tap();
+  await field.press('End');
+  await expect(field).toHaveValue('10');
+  await page.locator('#speed-dynamic').tap();
+  await expect(bar).toHaveAttribute('max','60000');
+  await page.clock.install();
+  await page.locator('#adaptive-resume').tap();
+  await page.clock.fastForward(61000);
+  await expect(bar).toHaveAttribute('value','60000');
+  await page.locator('[data-adaptive-choice="0"]').tap();
+  await expect(page.getByRole('heading',{name:'¡Meta conseguida!'})).toBeVisible();
+  await expect(field).toHaveValue('10');
+  await page.locator('#adaptive-again').tap();
+  await expect(page.getByRole('progressbar',{name:'Meta de práctica, 10 minutos'})).toHaveAttribute('max','600000');
+});

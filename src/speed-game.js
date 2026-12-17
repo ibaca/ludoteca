@@ -2,8 +2,8 @@ import {buttonClass,confirmAction,sessionActions,escapeHtml as esc} from './ui.j
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {emojiArt} from './speed-figures.js';
-import {adaptiveState} from './adaptive-reading.js';
-import {playAdaptiveReading} from './adaptive-reading-game.js';
+import {adaptiveMinutesFor,adaptiveState} from './adaptive-reading.js';
+import {adaptiveMinutesControl,bindAdaptiveMinutes,playAdaptiveReading} from './adaptive-reading-game.js';
 import {bindRoundHistoryChart,estimateSpeedRound,nextReadingLevel,speedPaceReferences,readingSeconds as sec,roundHistoryMarkup,speedRecordedSizes,speedRoundTextSize} from './reading-history.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {speedChart} from './speed-chart.js';
@@ -87,6 +87,8 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     openView('jugar',item.id);
   }
   function menu() {
+    const dynamic=adaptiveState(profile.adaptiveReading);
+    const dynamicActive=dynamic&&!dynamic.finished;
     const paces=speedPaceReferences(profile,entry.levels);
     const cards=[...entry.levels].sort((a,b)=>Number(Boolean(b.unit))-Number(Boolean(a.unit))).map(item=>{
       const max=maxRoundLength(item,profile.settings),saved=savedFor(entry,profile,item.id);
@@ -132,11 +134,14 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       '<p>Lee el texto entero y elige el dibujo. No hay cuenta atrás.</p>'+
       '<div class="row">'+button('speed-history','Ver mi evolución')+'</div></header>'+
       '<div class="speed-levels"><article class="speed-level dynamic-entry"><h3>🌟 Lectura dinámica</h3>'+
-      '<p>El texto cambia contigo. Colecciona emojis mientras lees.</p><p class="session-progress">5 min de juego activo</p>'+
-      sessionActions([{id:'speed-dynamic',variant:'primary',label:adaptiveState(profile.adaptiveReading)?.finished===false?'Continuar lectura dinámica':'Jugar a lectura dinámica'}])+
+      '<p>El texto cambia contigo. Colecciona emojis mientras lees.</p>'+
+      (dynamicActive?'<p class="session-progress">Sesión en curso: '+adaptiveMinutesFor(dynamic)+' min</p>':'')+
+      adaptiveMinutesControl(profile,dynamicActive?'Minutos de la próxima sesión':'Minutos de práctica')+
+      sessionActions([{id:'speed-dynamic',variant:'primary',label:dynamicActive?'Continuar lectura dinámica':'Jugar a lectura dinámica'}])+
       '</article>'+cards.map(renderCard).join('')+'</div>'+
       '<details><summary>Cómo se cuenta la marca</summary><p>Un fallo añade 2 s, el segundo 4 s más y el tercero 6 s más. Las estrellas premian acertar a la primera.</p>'+
       '<p>La media combina lectura, mirar los dibujos y responder; no mide por separado la velocidad lectora.</p></details>',{flat:true});
+    bindAdaptiveMinutes(root,profile,save);
     bind('speed-dynamic',()=>openView('dinamico'));
     bind('speed-history',()=>openView('historial'));
     for(const card of cards){

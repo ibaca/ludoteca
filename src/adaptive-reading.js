@@ -4,7 +4,14 @@ import {adaptiveLongTexts,speedLevels} from './speed-content.js';
 import {retiredOrca} from './speed-word-content.js';
 import {shuffled} from './speed-engine.js';
 
-export const adaptiveGoal=300000;
+export const adaptiveMinMinutes=1;
+export const adaptiveMaxMinutes=10;
+export const adaptiveDefaultMinutes=5;
+const minuteMs=60000;
+export const adaptiveGoal=adaptiveDefaultMinutes*minuteMs;
+export const validAdaptiveMinutes=n=>Number.isInteger(n)&&n>=adaptiveMinMinutes&&n<=adaptiveMaxMinutes;
+export const adaptiveMinutesFor=state=>state?.minutes??adaptiveDefaultMinutes;
+export const adaptiveGoalFor=state=>adaptiveMinutesFor(state)*minuteMs;
 export const adaptiveRewardEvery=3;
 const maxTurnMs=3600000;
 const boundedMs=n=>Math.min(maxTurnMs,Math.max(0,Number.isFinite(n)?Math.round(n):0));
@@ -24,7 +31,7 @@ const integer=(n,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=m
 
 export function adaptiveState(value) {
   if(value?.version!==1||typeof value.run!=='string'||!value.run||
-    typeof value.finished!=='boolean'||!integer(value.solved,0)||!integer(value.words,0)||
+    typeof value.finished!=='boolean'||(value.minutes!==undefined&&!validAdaptiveMinutes(value.minutes))||!integer(value.solved,0)||!integer(value.words,0)||
     !integer(value.activeMs,0)||!integer(value.streak,-1,1)||!integer(value.carry,0,maxTurnMs)||
     !Array.isArray(value.recent)||value.recent.length>bank.size||new Set(value.recent).size!==value.recent.length||
     value.recent.some(id=>!bank.has(id))||!bank.has(value.prompt?.id)||
@@ -52,10 +59,11 @@ function enterPrompt(state,prompt) {
   return {...state,prompt,carry:0,misses:[],recent:[...state.recent.filter(id=>id!==prompt.id),prompt.id]};
 }
 
-export function startAdaptive(settings,run,startBand=0,random=Math.random) {
+export function startAdaptive(settings,run,startBand=0,random=Math.random,minutes=adaptiveDefaultMinutes) {
+  if(!validAdaptiveMinutes(minutes))return null;
   const groups=adaptivePool(settings),band=nearestBand(groups,startBand);
   const prompt=pick(groups,band,[],random);
-  return prompt?enterPrompt({version:1,run,finished:false,solved:0,words:0,activeMs:0,streak:0,recent:[]},prompt):null;
+  return prompt?enterPrompt({version:1,run,finished:false,minutes,solved:0,words:0,activeMs:0,streak:0,recent:[]},prompt):null;
 }
 export function readyAdaptive(state,settings,random=Math.random) {
   const item=adaptiveItem(state.prompt.id);
@@ -75,7 +83,7 @@ export function answerAdaptive(state,index,delta,settings,random=Math.random) {
   if(index!==item.correct)return {state:{...state,carry:ms,misses:[...state.misses,index]},kind:'retry'};
   const misses=state.misses.length;
   const completed={...state,solved:state.solved+1,words:state.words+item.words,activeMs:state.activeMs+ms};
-  if(completed.activeMs>=adaptiveGoal)return {
+  if(completed.activeMs>=adaptiveGoalFor(completed))return {
     state:{...completed,finished:true,carry:0,misses:[]},kind:'done',ms,misses
   };
   const usable=validReadingPace(ms,item.words);

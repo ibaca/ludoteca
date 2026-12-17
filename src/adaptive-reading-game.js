@@ -1,4 +1,4 @@
-import {adaptiveElapsed,adaptiveGoal,adaptiveItem,adaptiveRewardEvery,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive} from './adaptive-reading.js';
+import {adaptiveDefaultMinutes,adaptiveElapsed,adaptiveGoalFor,adaptiveItem,adaptiveMaxMinutes,adaptiveMinMinutes,adaptiveMinutesFor,adaptiveRewardEvery,adaptiveState,answerAdaptive,pauseAdaptive,readyAdaptive,startAdaptive,validAdaptiveMinutes} from './adaptive-reading.js';
 import {emojiArt} from './speed-figures.js';
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {effects} from './sounds.js';
@@ -10,6 +10,28 @@ import {speedChart} from './speed-chart.js';
 
 const button=(id,label,variant='secondary',size='large')=>'<button type="button" class="'+buttonClass(variant,size)+
   '" id="'+id+'">'+label+'</button>';
+
+const chosenMinutes=profile=>validAdaptiveMinutes(profile.adaptiveMinutes)?profile.adaptiveMinutes:adaptiveDefaultMinutes;
+const minuteLabel=minutes=>minutes===1?'1 minuto':minutes+' minutos';
+
+export function adaptiveMinutesControl(profile,label='Minutos de práctica') {
+  const minutes=chosenMinutes(profile);
+  return '<div class="speed-length"><label for="adaptive-minutes">'+esc(label)+'</label>'+
+    '<input type="range" id="adaptive-minutes" min="'+adaptiveMinMinutes+'" max="'+adaptiveMaxMinutes+
+    '" step="1" value="'+minutes+'" aria-valuetext="'+minuteLabel(minutes)+'">'+
+    '<output id="adaptive-minutes-value" for="adaptive-minutes">'+minutes+'</output></div>';
+}
+export function bindAdaptiveMinutes(root,profile,save) {
+  const slider=root.querySelector('#adaptive-minutes');
+  slider?.addEventListener('input',()=>{
+    const minutes=Number(slider.value);
+    if(!validAdaptiveMinutes(minutes))return;
+    profile.adaptiveMinutes=minutes;
+    slider.setAttribute('aria-valuetext',minuteLabel(minutes));
+    root.querySelector('#adaptive-minutes-value').value=minutes;
+  });
+  slider?.addEventListener('change',()=>save());
+}
 
 export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) {
   let state=adaptiveState(profile.adaptiveReading);
@@ -30,17 +52,18 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     const collection=celebrationTheme(root.ownerDocument.body.dataset.world).emoji;
     const chips=Array.from({length:Math.min(earned,8)},(_,i)=>collection[(Math.max(0,earned-8)+i)%collection.length]).join(' ');
     const elapsed=state?adaptiveElapsed(state):0;
-    const goal=elapsed>=adaptiveGoal;
-    const label=goal?'🏅 5 min completados':'Meta: 5 min';
+    const limit=adaptiveGoalFor(state),minutes=adaptiveMinutesFor(state);
+    const goal=elapsed>=limit;
+    const label=goal?'🏅 '+minuteLabel(minutes)+' de práctica':'Meta: '+minutes+' min';
     return '<div class="adaptive-hud"><div class="adaptive-goal">'+
       '<div class="adaptive-tools">'+(finished&&goal?'':'<span>'+label+'</span>')+
       '<p class="adaptive-rewards" aria-label="'+earned+(earned===1?' premio':' premios')+'">'+
       '<span aria-hidden="true">'+(chips||'✨')+'</span> <strong>'+earned+'</strong></p></div>'+
-      '<progress id="adaptive-progress" aria-label="Meta de práctica, 5 minutos" max="'+adaptiveGoal+
-      '" value="'+Math.min(elapsed,adaptiveGoal)+'"></progress></div></div>';
+      '<progress id="adaptive-progress" aria-label="Meta de práctica, '+minuteLabel(minutes)+'" max="'+limit+
+      '" value="'+Math.min(elapsed,limit)+'"></progress></div></div>';
   }
   function nextSession(band){
-    const fresh=startAdaptive(profile.settings,crypto.randomUUID(),band);
+    const fresh=startAdaptive(profile.settings,crypto.randomUUID(),band,Math.random,chosenMinutes(profile));
     if(fresh){keep(fresh);save();draw();}
     else unavailable('No hay textos disponibles con los filtros de Familia.');
   }
@@ -51,7 +74,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     show(heading('Lectura dinámica')+'<p>'+esc(message)+'</p>');
   }
   function summary(){
-    const goal=state.activeMs>=adaptiveGoal;
+    const goal=state.activeMs>=adaptiveGoalFor(state);
     const turns=dynamicReadingEvents(profile).filter(row=>row.run===state.run&&
       Number.isFinite(row.ms)&&row.ms>0&&row.ms<=3600000).sort((a,b)=>a.turn-b.turn)
       .map(row=>({...row,excluded:Boolean(row.assisted||row.misses||!validReadingPace(row.ms,row.words))}));
@@ -65,21 +88,23 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     show(heading(goal?'¡Meta conseguida!':'¡Buena lectura!')+hud(true)+
       '<p>Has resuelto <strong>'+state.solved+'</strong> '+(state.solved===1?'reto':'retos')+
       ' y practicado <strong>'+state.words+'</strong> '+(state.words===1?'palabra':'palabras')+'.</p>'+
-      (turns.length?stats:'')+'<div class="ui-session-actions">'+button('adaptive-again','Volver a jugar','primary')+
+      (turns.length?stats:'')+adaptiveMinutesControl(profile,'Minutos de la próxima sesión')+'<div class="ui-session-actions">'+button('adaptive-again','Volver a jugar','primary')+
       button('adaptive-history','Ver mi evolución','quiet')+'</div>'+
       (turns.length?speedChart(turns)+
         (turns.some(row=>row.excluded)?'<p class="session-progress">Las barras tenues no cuentan para la media: incluyen reintentos o tiempos fuera del rango.</p>':'')+
         '<details><summary>Cómo se cuenta el tiempo</summary><p>Incluye leer y elegir el dibujo. No cuenta en pausa ni con la pantalla oculta.</p></details>':''));
+    bindAdaptiveMinutes(root,profile,save);
     bind('adaptive-history',()=>openView('historial'));
     bind('adaptive-again',()=>nextSession(adaptiveItem(state.prompt.id).band));
   }
   function ready(started=false){
     if(!state){
       show(heading('Lectura dinámica')+
-        '<p>Lee el texto y toca el dibujo. La dificultad se adapta a ti.</p>'+
+        '<p>Lee el texto y toca el dibujo. La dificultad se adapta a ti.</p>'+adaptiveMinutesControl(profile)+
         '<div class="ui-session-actions">'+button('adaptive-start','Empezar con palabras','primary')+
         button('adaptive-phrase-start','Empezar con frases cortas')+'</div>'+
-        '<details><summary>Meta y premios</summary><p>La meta es leer 5 minutos. Ganas un emoji cada tres aciertos. Cuando se llene la barra, acaba el reto que estés haciendo. También puedes parar antes.</p></details>',{flat:true});
+        '<details><summary>Meta y premios</summary><p>Elige la duración antes de empezar. Ganas un emoji cada tres aciertos. Cuando se llene la barra, acaba el reto que estés haciendo. También puedes parar antes.</p></details>',{flat:true});
+      bindAdaptiveMinutes(root,profile,save);
       bind('adaptive-start',()=>nextSession(0));
       bind('adaptive-phrase-start',()=>nextSession(1));
       return;
@@ -94,7 +119,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     const next=readyAdaptive(state,profile.settings);
     if(!next){unavailable('Los filtros de Familia no dejan textos disponibles. Tu sesión sigue guardada.');return;}
     if(next!==state){keep(next);save();}
-    const item=adaptiveItem(state.prompt.id);
+    const item=adaptiveItem(state.prompt.id),limit=adaptiveGoalFor(state);
     let since=null,unlock=0;
     const lifecycle=new AbortController();
     function hold(){
@@ -104,7 +129,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     function tick(){
       const progress=find('adaptive-progress');
       const elapsed=adaptiveElapsed(state,since===null?0:performance.now()-since);
-      if(progress)progress.value=Math.min(elapsed,adaptiveGoal);
+      if(progress)progress.value=Math.min(elapsed,limit);
     }
     const timer=setInterval(tick,250);
     function close(){clearInterval(timer);lifecycle.abort();hold();}
