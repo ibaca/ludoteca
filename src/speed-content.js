@@ -1,16 +1,15 @@
 import {advancedWords,retiredOrca,singleWords,vocabularyFigures} from './speed-word-content.js';
 
 // Templates keep all four distractors parallel: each dimension must be read.
-const shapeNames=['Círculo','Cuadrado','Triángulo','Estrella'];
-const shapes=[
-  ['rojo','azul',0,'El círculo es rojo.'],['amarillo','verde',1,'El cuadrado es amarillo.'],
-  ['azul','morado',1,'El cuadrado es azul.'],['verde','amarillo',0,'El círculo es verde.'],
-  ['morado','naranja',0,'El círculo es morado.'],['naranja','rojo',1,'El cuadrado es naranja.'],
-  ['blanco','negro',1,'El cuadrado es blanco.'],['negro','marrón',0,'El círculo es negro.'],
-  ['marrón','naranja',1,'El cuadrado es marrón.'],['amarillo','azul',0,'El círculo es amarillo.'],
-  ['rojo','verde',1,'El cuadrado es rojo.'],['verde','azul',1,'El cuadrado es verde.'],
-  ['azul','rojo',0,'El círculo es azul.'],['morado','verde',1,'El cuadrado es morado.'],
-  ['blanco','azul',0,'El círculo es blanco.'],['naranja','amarillo',0,'El círculo es naranja.'],
+const shapeNames=['Círculo','Cuadrado','Corazón','Rombo'];
+const figureEmoji=[
+  {rojo:'🔴',azul:'🔵',verde:'🟢',amarillo:'🟡',naranja:'🟠',morado:'🟣',marrón:'🟤',negro:'⚫',blanco:'⚪'},
+  {rojo:'🟥',azul:'🟦',verde:'🟩',amarillo:'🟨',naranja:'🟧',morado:'🟪',marrón:'🟫',negro:'⬛',blanco:'⬜'},
+  {rojo:'❤️',azul:'💙',verde:'💚',amarillo:'💛',naranja:'🧡',morado:'💜',marrón:'🤎',negro:'🖤',blanco:'🤍'},
+  {azul:'🔷',naranja:'🔶'}
+];
+// Old triangle and star prompts lack native color variants. Keep their IDs for completed turns.
+export const retiredAdaptiveFigures=[
   ['rojo','azul',2,'La figura roja es un triángulo.',0],
   ['amarillo','morado',2,'El triángulo es amarillo.',3],
   ['verde','naranja',2,'Busca el triángulo verde.',1],
@@ -23,25 +22,45 @@ const shapes=[
   ['azul','rojo',3,'Hay una estrella azul.',2],
   ['morado','rojo',3,'La estrella es morada.',2],
   ['blanco','negro',3,'La figura blanca es una estrella.',1]
-].map(([color,other,shape,text,alternate=1-shape])=>{
-  const adjective=(word,subject)=>subject===3?word.replace(/o$/,'a'):word;
-  return {
-    id:'forma-'+shape+'-'+color.normalize('NFD').replace(/\p{M}/gu,''),text,correct:0,group:shape,
-    choices:[color,other].flatMap(c=>[shape,alternate].map(s=>({
-      label:shapeNames[s]+' '+adjective(c,s),art:[s+':'+c],layout:'figure',shape:s,color:c
-    })))
-  };
-});
+].map(([color,,shape,text])=>({id:'forma-'+shape+'-'+color,text,correct:0,retired:true}));
+const shapes=[
+  ['rojo','azul',0,'El círculo es rojo.'],['amarillo','verde',1,'El cuadrado es amarillo.'],
+  ['azul','morado',1,'El cuadrado es azul.'],['verde','amarillo',0,'El círculo es verde.'],
+  ['morado','naranja',0,'El círculo es morado.'],['naranja','rojo',1,'El cuadrado es naranja.'],
+  ['blanco','negro',1,'El cuadrado es blanco.'],['negro','marrón',0,'El círculo es negro.'],
+  ['marrón','naranja',1,'El cuadrado es marrón.'],['amarillo','azul',0,'El círculo es amarillo.'],
+  ['rojo','verde',1,'El cuadrado es rojo.'],['verde','azul',1,'El cuadrado es verde.'],
+  ['azul','rojo',0,'El círculo es azul.'],['morado','verde',1,'El cuadrado es morado.'],
+  ['blanco','azul',0,'El círculo es blanco.'],['naranja','amarillo',0,'El círculo es naranja.'],
+  ['rojo','azul',2,'Busca el corazón rojo.',0],
+  ['amarillo','morado',2,'El corazón es amarillo.',1],
+  ['verde','naranja',2,'Busca el corazón verde.',1],
+  ['azul','amarillo',2,'La figura azul es un corazón.',0],
+  ['morado','verde',2,'El corazón es morado.',1],
+  ['blanco','azul',2,'Hay un corazón blanco.',0],
+  ['azul','naranja',3,'Busca el rombo azul.',0,'círculo'],
+  ['naranja','azul',3,'El rombo es naranja.',0,'círculo'],
+  ['azul','naranja',3,'El rombo es azul.',1,'cuadrado'],
+  ['naranja','azul',3,'Hay un rombo naranja.',1,'cuadrado'],
+  ['azul','naranja',3,'Hay un rombo azul.',2,'corazón'],
+  ['naranja','azul',3,'Busca el rombo naranja.',2,'corazón']
+].map(([color,other,shape,text,alternate=1-shape,variant])=>({
+  id:(shape<2?'forma-': 'emoji-forma-')+shape+'-'+color.normalize('NFD').replace(/\p{M}/gu,'')+(variant?'-'+variant:''),
+  text,correct:0,group:shape,
+  choices:[color,other].flatMap(c=>[shape,alternate].map(s=>({
+    label:shapeNames[s]+' '+c,art:[figureEmoji[s][c]],layout:'figure',shape:s,color:c
+  })))
+}));
 
 const figures=vocabularyFigures;
 const art=(...ids)=>ids.map(id=>figures[id][0]);
 const name=id=>figures[id][1].toLocaleLowerCase('es');
-function pair([id,text,a,b,c,d]){
+export function pairChallenge([id,text,a,b,c,d]){
   return {id,text,correct:0,choices:[a,b].flatMap(actor=>[c,d].map(item=>({
     label:figures[actor][1]+' con '+name(item),art:art(actor,item),layout:'pair'
   })))};
 }
-function position([id,text,item,other,base,onTop]){
+export function positionChallenge([id,text,item,other,base,onTop]){
   return {id,text,correct:0,choices:[item,other].flatMap(symbol=>[onTop,!onTop].map(top=>({
     label:name(symbol)+(top?' encima de ':' debajo de ')+name(base),
     art:top?art(symbol,base):art(base,symbol),layout:'stack'
@@ -66,7 +85,7 @@ const scenes=[
   ['zorro-fresa','El zorro lleva una fresa.','zorro','conejo','fresa','pera'],
   ['unicornio-flor','El unicornio lleva una flor.','unicornio','perro','flor','pelota'],
   ['gato-pelota','El gato tiene la pelota.','gato','perro','pelota','llave']
-].map(pair).concat([
+].map(pairChallenge).concat([
   ['dado-abajo','El dado está debajo de la caja.','dado','llave','caja',false],
   ['manzana-arriba','La manzana está encima de la caja.','manzana','pera','caja',true],
   ['libro-abajo','El libro está debajo de la silla.','libro','regalo','silla',false],
@@ -75,7 +94,7 @@ const scenes=[
   ['regalo-abajo','El regalo está debajo de la caja.','regalo','libro','caja',false],
   ['pera-abajo','La pera está debajo del libro.','pera','manzana','libro',false],
   ['pelota-arriba','La pelota está encima de la caja.','pelota','globo','caja',true]
-].map(position));
+].map(positionChallenge));
 
 const triples=[
   ['tres-rana','La rana lleva una pera y una llave.',['rana','gato'],['pera','manzana'],['llave','dado']],
@@ -130,7 +149,7 @@ const paragraphs=n=>(n===2?[...scenePrompts,...extraTwoSentenceScenes]:sceneProm
 const retiredThree=['orden-rana','orden-pato','orden-tortuga','orden-oso','orden-robot','orden-unicornio',
   'orden-perro','orden-pirata','no-pera','no-gato','no-globo','no-pizza','no-zorro','no-regalo','no-fresa','no-subida'];
 export const speedLevels=[
-  {id:'1',title:'Formas y colores',next:'2',goal:5000,blurb:'Fíjate en las dos pistas.',items:shapes},
+  {id:'1',title:'Formas y colores',next:'2',goal:5000,blurb:'Fíjate en las dos pistas.',items:shapes,retired:retiredAdaptiveFigures.map(item=>item.id)},
   {id:'2',title:'Quién, qué y dónde',next:'3',goal:5000,blurb:'Une las dos partes de la frase.',items:scenes},
   {id:'3',title:'Tres pistas',next:'4',goal:5000,blurb:'Encuentra quién lleva las dos cosas o quién va en cada lugar de la fila.',items:triples,retired:retiredThree,edition:'tres-pistas'},
   {id:'4',title:'Dos frases',blurb:'Junta las pistas de dos frases cortas.',next:'5',goal:10000,items:paragraphs(2),rotate:true},

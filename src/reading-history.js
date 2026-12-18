@@ -134,16 +134,40 @@ export function dynamicReadingEvents(profile) {
     return true;
   });
 }
+const promptKinds={
+  vocabulary:'Palabras y expresiones',position:'Posición',order:'Orden',scene:'Escenas',facts:'Frases temáticas',figures:'Formas y colores'
+};
+export const dynamicPromptKey=({run,turn,promptId})=>JSON.stringify([run,turn,promptId]);
+export function dynamicPromptEvents(profile) {
+  const keys=new Set();
+  return (profile.events??[]).filter(event=>{
+    if(event?.type!=='dynamic.prompt'||typeof event.run!=='string'||!event.run||
+      !Number.isSafeInteger(event.turn)||event.turn<1||typeof event.promptId!=='string'||!event.promptId||
+      typeof event.text!=='string'||!event.text||!Object.hasOwn(promptKinds,event.kind)||!inPeriod(event.at,'all'))return false;
+    const key=dynamicPromptKey(event);
+    if(keys.has(key))return false;
+    keys.add(key);
+    return true;
+  });
+}
 function dynamicHistory(profile,period) {
   const sessions=new Map(), now=new Date();
-  for(const event of dynamicReadingEvents(profile)){
-    if(!inPeriod(event.at,period,now))continue;
+  const session=event=>{
     if(!sessions.has(event.run))sessions.set(event.run,
-      {at:event.at,count:0,volume:0,usable:0,words:0,letters:0,total:0,letterMs:0,comparable:false});
+      {at:event.at,count:0,volume:0,usable:0,words:0,letters:0,total:0,letterMs:0,comparable:false,prompts:[],solved:new Map()});
     const row=sessions.get(event.run);
     row.at=Math.max(row.at,event.at);
+    return row;
+  };
+  for(const event of dynamicPromptEvents(profile)){
+    if(inPeriod(event.at,period,now))session(event).prompts.push(event);
+  }
+  for(const event of dynamicReadingEvents(profile)){
+    if(!inPeriod(event.at,period,now))continue;
+    const row=session(event);
     row.count++;
     row.volume+=event.words;
+    row.solved.set(event.turn,event);
     if(event.assisted||event.misses||!validReadingPace(event.ms,event.words))continue;
     row.usable++;
     row.words+=event.words;
@@ -154,6 +178,22 @@ function dynamicHistory(profile,period) {
     }
   }
   return [...sessions.values()].sort((a,b)=>a.at-b.at);
+}
+
+function dynamicPromptDetails(row){
+  if(!row.prompts.length)return '<p class="muted">En esta sesión antigua no se guardó qué retos salieron.</p>';
+  const list=[...row.prompts].sort((a,b)=>a.turn-b.turn||a.at-b.at);
+  const mixes=Object.entries(promptKinds).map(([kind,label])=>[label,list.filter(event=>event.kind===kind).length])
+    .filter(([,n])=>n).map(([label,n])=>esc(label)+': '+n);
+  const tracked=row.prompts.filter(prompt=>row.solved.get(prompt.turn)?.promptId===prompt.promptId).length;
+  return '<details class="reading-prompt-details"><summary>Ver qué retos salieron ('+list.length+')</summary>'+
+    '<p class="muted">'+mixes.join(' · ')+'</p>'+
+    (tracked<row.count?'<p class="muted">Parte de esta sesión se jugó antes de guardar el detalle.</p>':'')+
+    '<ol>'+list.map(prompt=>{
+      const answer=row.solved.get(prompt.turn);
+      return '<li>'+esc(prompt.text)+' <small class="reading-pace">'+esc(promptKinds[prompt.kind])+' · '+
+        (answer?.promptId!==prompt.promptId?'Sin resolver':Number.isFinite(answer.ms)?readingSeconds(answer.ms):'Resuelto')+'</small></li>';
+    }).join('')+'</ol></details>';
 }
 
 const readingUnits={
@@ -275,7 +315,7 @@ export function roundHistoryMarkup(profile,levels,period='all',{allowDelete=fals
       '<small class="reading-pace">'+(row.words?
         chartSeconds.format(readingPace(row,'words'))+' s/palabra'+
         (row.letters?' · '+chartSeconds.format(readingPace(row,'letters'))+' s/10 letras':'')+
-        ' · '+row.usable+' de '+row.count+' con tiempo válido':'Sin tiempo válido para el ritmo')+'</small></li>'
+        ' · '+row.usable+' de '+row.count+' con tiempo válido':'Sin tiempo válido para el ritmo')+'</small>'+dynamicPromptDetails(row)+'</li>'
     ).join('')+'</ol></details>':
 
     '<details class="reading-history-group" data-reading-level="'+esc(level.id)+'"'+(populated.length===1?' open':'')+'><summary>'+

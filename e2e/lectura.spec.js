@@ -1112,7 +1112,7 @@ test('dinámico: el camaleón se dibuja y se puede acertar como una palabra',asy
   await page.locator('#adaptive-resume').tap();
   await expect(page.locator('#adaptive-title')).toHaveText('Camaleón');
   const answer=page.getByRole('button',{name:'Camaleón',exact:true});
-  await expect(answer.locator('svg')).toBeVisible();
+  await expect(answer).toHaveText('🦎');
   expect(await answer.locator('.speed-art--single').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(44);
   await page.clock.fastForward(800);
   await answer.tap();
@@ -1140,11 +1140,41 @@ test('vocabulario: enfadado se distingue entre cuatro caras en una pantalla estr
   const icons=choices.locator('.speed-art--single');
   expect(await icons.evaluateAll(list=>list.every(icon=>{
     const picture=icon.firstElementChild.getBoundingClientRect(),card=icon.closest('button').getBoundingClientRect();
-    return picture.width>=42&&picture.width<card.width-8&&picture.height<card.height-8;
+    return picture.width>=54&&picture.width<card.width-8&&picture.height<card.height-8&&Math.abs(card.width-card.height)<=1;
   }))).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.clock.fastForward(800);
   await choices.getByRole('button',{name:'Enfadado',exact:true}).tap();
+  await expect(page.getByText('Reto 2 de 10')).toBeVisible();
+});
+
+test('reto: las opciones cuadradas conservan el orden y las pistas visuales en móvil',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-level-2').tap();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    const {round}=data.profiles[0].speedRuns['2'];
+    const id='dado-abajo';
+    round.splice(0,round.length,{id,order:[2,0,1,3]},...round.filter(turn=>turn.id!==id).slice(0,9));
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.locator('#speed-continue').tap();
+  const options=page.locator('[data-speed-choice]');
+  await expect(options).toHaveCount(4);
+  await expect(options.locator('svg')).toHaveCount(0);
+  const right=page.getByRole('button',{name:'dado debajo de caja',exact:true});
+  await expect(right.locator('.speed-pictogram')).toHaveText(['📦','🎲']);
+  expect(await options.evaluateAll(nodes=>nodes.every(card=>{
+    const box=card.getBoundingClientRect();
+    const [above,below]=[...card.querySelectorAll('.speed-pictogram')].map(x=>x.getBoundingClientRect());
+    return Math.abs(box.width-box.height)<=1&&above.top<below.top&&above.left===below.left&&
+      above.top>box.top+2&&below.bottom<box.bottom-2;
+  }))).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.waitForTimeout(600);
+  await right.tap();
   await expect(page.getByText('Reto 2 de 10')).toBeVisible();
 });
 

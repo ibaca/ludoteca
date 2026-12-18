@@ -5,7 +5,7 @@ import {effects} from './sounds.js';
 import {celebrationTheme,playCelebration} from './celebration.js';
 import {renderReading} from './reading-format.js';
 import {duration,validReadingPace} from './metrics.js';
-import {dynamicReadingEvents,readingSeconds as sec} from './reading-history.js';
+import {dynamicPromptEvents,dynamicPromptKey,dynamicReadingEvents,readingSeconds as sec} from './reading-history.js';
 import {speedChart} from './speed-chart.js';
 
 const button=(id,label,variant='secondary',size='large')=>'<button type="button" class="'+buttonClass(variant,size)+
@@ -35,6 +35,7 @@ export function bindAdaptiveMinutes(root,profile,save) {
 
 export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) {
   let state=adaptiveState(profile.adaptiveReading);
+  const presented=new Set(dynamicPromptEvents(profile).map(dynamicPromptKey));
   const supported=!(Number(profile.adaptiveReading?.version)>1);
   const find=id=>root.querySelector('#'+id);
   const bind=(id,fn)=>find(id)?.addEventListener('click',fn);
@@ -143,6 +144,9 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
       ).join('')+'</div><div class="adaptive-hud"><p id="adaptive-feedback" class="speed-status" role="status">'+
       esc(message)+'</p></div>',{playing:true,onLeave:close,onSuspend:hold,focus:false});
     renderReading(find('adaptive-title'),item.text,profile.reading);
+    const presentation={run:state.run,turn:state.solved+1,promptId:item.id,text:item.text,kind:item.kind};
+    const key=dynamicPromptKey(presentation);
+    if(!presented.has(key)){presented.add(key);log('dynamic.prompt',presentation);}
     find('adaptive-title').focus({preventScroll:true});
     if(spark)playCelebration(find('adaptive-feedback'));
     bind('adaptive-pause',pause);
@@ -164,7 +168,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
         since=performance.now();unlock=since+180;
         return;
       }
-      log('reading.timed',{mode:'dynamic',run:state.run,turn:state.solved,ms:result.ms,misses:result.misses,words:item.words,letters:item.letters});
+      log('reading.timed',{mode:'dynamic',run:state.run,turn:state.solved,ms:result.ms,misses:result.misses,promptId:item.id,words:item.words,letters:item.letters});
       if(result.kind==='done'){
         effects.play('correct');summary();playCelebration(find('adaptive-title'));return;
       }

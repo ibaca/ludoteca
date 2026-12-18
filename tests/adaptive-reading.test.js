@@ -4,6 +4,7 @@ import {adaptiveElapsed,adaptiveGoal,adaptiveGoalFor,adaptiveItem,adaptivePool,a
 import {adaptiveLongTexts,speedGame} from '../src/speed-content.js';
 import {speedRoute} from '../src/speed-game.js';
 import {gameRoute} from '../src/navigation.js';
+import {dynamicPromptEvents,roundHistoryMarkup} from '../src/reading-history.js';
 import {globalReadingDays,globalReadingSamples,dayPace} from '../src/global-reading.js';
 
 const settings={}, random=()=>0.4;
@@ -14,7 +15,7 @@ const solve=(state,ms=2000)=>answerAdaptive(state,item(state).correct,ms,setting
 test('starts with words or short phrases and climbs slowly by actual text length',()=>{
   let state=start(0);
   assert.equal(item(state).words,1);
-  assert.ok(item(start(1)).words>=4);
+  assert.ok(item(start(1)).words>=2);
   state=solve(state).state;
   assert.equal(item(state).band,0);
   const longer=solve(state);
@@ -116,16 +117,18 @@ test('dynamic mode shares advanced prompts and places expressions by their actua
 });
 
 test('a saved dynamic session skips a retired pictogram without losing completed readings',()=>{
-  const state={...start(0),prompt:{id:'vocabulario-orca',order:[0,1,2,3]},recent:['vocabulario-orca'],
-    solved:3,words:4,activeMs:12000,carry:1000,misses:[1]};
-  assert.deepEqual(adaptiveState(structuredClone(state)),state);
-  const resumed=readyAdaptive(state,settings,random);
-  assert.notEqual(resumed.prompt.id,state.prompt.id);
-  assert.equal(resumed.activeMs,state.activeMs);
-  assert.equal(resumed.words,state.words);
-  assert.equal(resumed.carry,0);
-  assert.deepEqual(resumed.misses,[]);
-  assert.equal(solve(state).kind,'ignore');
+  for(const id of ['vocabulario-orca','forma-3-azul']){
+    const state={...start(0),prompt:{id,order:[0,1,2,3]},recent:[id],
+      solved:3,words:4,activeMs:12000,carry:1000,misses:[1]};
+    assert.deepEqual(adaptiveState(structuredClone(state)),state);
+    const resumed=readyAdaptive(state,settings,random);
+    assert.notEqual(resumed.prompt.id,state.prompt.id);
+    assert.equal(resumed.activeMs,state.activeMs);
+    assert.equal(resumed.words,state.words);
+    assert.equal(resumed.carry,0);
+    assert.deepEqual(resumed.misses,[]);
+    assert.equal(solve(state).kind,'ignore');
+  }
 });
 
 test('the chosen minute goal is fixed per session; older sessions still use five',()=>{
@@ -145,4 +148,61 @@ test('the chosen minute goal is fixed per session; older sessions still use five
   }
   assert.equal(startAdaptive(settings,'bad',0,random,0),null);
   assert.equal(adaptiveState({...legacy,minutes:11}),null);
+});
+
+test('dynamic short phrases favor position and vocabulary without a run of figures',()=>{
+  let seed=8123;
+  const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/2**32);
+  const counts={};
+  for(let run=0;run<50;run++){
+    let state=startAdaptive(settings,'mix-'+run,1,rng,10);
+    const sequence=[];
+    for(let i=0;i<60;i++){
+      const current=item(state);
+      sequence.push(current.kind);
+      counts[current.kind]=(counts[current.kind]??0)+1;
+      if(current.kind==='figures')assert.ok(!sequence.slice(-5,-1).includes('figures'));
+      if(current.kind==='position'){
+        assert.equal(current.choices.length,4);
+        const answer=current.choices[current.correct].art;
+        assert.ok(current.choices.some(option=>option.art.join('|')===[...answer].reverse().join('|')));
+      }
+      state=answerAdaptive(state,current.correct,10000,settings,rng).state;
+    }
+  }
+  assert.ok(counts.figures>0&&counts.figures<600);
+  assert.ok(counts.position>counts.figures*2);
+  assert.ok(counts.vocabulary>counts.figures*2);
+});
+
+test('history records shown prompts without counting attempts or inventing old details',()=>{
+  const at=new Date(2026,11,18,8).getTime();
+  const shown={type:'dynamic.prompt',run:'a',turn:1,at,promptId:'new',text:'La pelota <la caja>',kind:'position'};
+  const answer={type:'reading.timed',mode:'dynamic',run:'a',turn:1,at:at+2100,promptId:'new',words:5,letters:15,ms:2100};
+  const next={...shown,turn:2,promptId:'next',text:'Reloj de arena',kind:'vocabulary'};
+  const old={...answer,run:'old',at:at-10000,promptId:undefined};
+  const profile={events:[shown,shown,answer,next,old]};
+  assert.equal(dynamicPromptEvents(profile).length,2);
+  const markup=roundHistoryMarkup(profile,[]);
+  assert.match(markup,/Ver qué retos salieron \(2\)/);
+  assert.match(markup,/Posición: 1/);
+  assert.match(markup,/La pelota &lt;la caja&gt;/);
+  assert.match(markup,/Reloj de arena.*Sin resolver/);
+  assert.match(markup,/sesión antigua no se guardó/);
+  assert.equal(globalReadingSamples(profile).length,2);
+});
+
+test('thematic pair prompts read literally, with one answer and both cues among the alternatives',()=>{
+  const facts=adaptivePool({}).flat().filter(item=>item.kind==='facts');
+  assert.equal(facts.length,10);
+  const hen=facts.find(item=>item.id==='dinamico-tema-gallina');
+  assert.deepEqual(hen.choices[hen.correct].art,['🐔','🥚']);
+  for(const item of facts){
+    assert.ok(item.words>=4&&item.words<=6);
+    const [first,second]=item.choices[item.correct].art;
+    assert.equal(new Set(item.choices.map(ch=>ch.art.join('|'))).size,4,item.id);
+    assert.ok(item.choices.every(ch=>ch.art.length===2&&ch.art.every(Boolean)),item.id);
+    assert.equal(item.choices.filter(ch=>ch.art[0]===first).length,2,item.id);
+    assert.equal(item.choices.filter(ch=>ch.art[1]===second).length,2,item.id);
+  }
 });

@@ -10,14 +10,18 @@ const groups=[
   ]],
   ['escenas',[
     ['conejo','Conejo','🐰'],['tortuga','Tortuga','🐢'],
-    ['manzana','manzana','🍎'],['plátano','plátano','🍌']
+    ['manzana','manzana','🍎'],['plátano','plátano','🍌'],
+    ['vaca','Vaca','🐄'],['oveja','Oveja','🐑'],['leche','leche','🥛'],['huevo','huevo','🥚'],
+    ['queso','queso','🧀'],['pájaro','Pájaro','🐦'],['agua','agua','💧'],['pan','pan','🍞'],
+    ['zanahoria','zanahoria','🥕'],['telaaraña','tela','🕸️'],['casa','casa','🏠'],
+    ['bombero','Bombero','🧑‍🚒'],['fuego','fuego','🔥'],['pintor','Pintor','🧑‍🎨'],['paleta','paleta','🎨']
   ]],
   ['fantasía',[
     ['pirata','Pirata','🏴‍☠️'],['genio','Genio','🧞'],['unicornio','Unicornio','🦄'],
     ['dragón','Dragón','🐉'],['sirena','Sirena','🧜‍♀️'],['dinosaurio','Dinosaurio','🦕']
   ]],
   ['bosque',[
-    ['camaleón','Camaleón','camaleón'],['ardilla','Ardilla','🐿️'],['erizo','Erizo','🦔'],
+    ['camaleón','Camaleón','🦎'],['ardilla','Ardilla','🐿️'],['erizo','Erizo','🦔'],
     ['murciélago','Murciélago','🦇'],['mariposa','Mariposa','🦋'],['mariquita','Mariquita','🐞']
   ]],
   ['mar',[
@@ -96,7 +100,6 @@ export const retiredOrca={id:'vocabulario-orca',text:'Orca',correct:0,retired:tr
 
 // Compare Unicode code-point sequences, ignoring text/emoji presentation selectors.
 export function pictogramKey(icon) {
-  if(icon==='camaleón')return '~'+icon;
   return Array.from(icon.replace(/[\uFE0E\uFE0F]/g,''),char=>char.codePointAt(0).toString(16).padStart(6,'0')).join('-');
 }
 

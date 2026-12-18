@@ -1,0 +1,40 @@
+import {test,expect} from '@playwright/test';
+
+test('historial dinámico: registra el enunciado al mostrarlo sin duplicar la pausa',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-dynamic').tap();
+  await page.locator('#adaptive-phrase-start').tap();
+  await page.locator('#adaptive-pause').tap();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3', data=JSON.parse(localStorage.getItem(key));
+    const state=data.profiles[0].adaptiveReading;
+    state.prompt={id:'dinamico-tema-gallina',order:[0,1,2,3]};
+    state.recent=[state.prompt.id];
+    state.recentKinds=['facts'];
+    data.profiles[0].events=data.profiles[0].events.filter(event=>event.type!=='dynamic.prompt');
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.locator('#adaptive-resume').tap();
+  const reading=await page.locator('#adaptive-title').textContent();
+  expect(reading).toContain('La gallina pone huevos.');
+  const hen=page.locator('[data-adaptive-choice="0"] .speed-art');
+  await expect(hen.locator('.speed-art-row')).toHaveCount(2);
+  await expect(hen).toHaveText('🐔🥚');
+  await page.locator('#adaptive-pause').tap();
+  await page.locator('#adaptive-resume').tap();
+  await page.locator('#adaptive-finish').tap();
+  await page.locator('#adaptive-history').tap();
+  const list=page.locator('.reading-prompt-details');
+  await expect(list.locator('summary')).toHaveText('Ver qué retos salieron (1)');
+  await list.locator('summary').tap();
+  await expect(list.locator('li')).toContainText(reading.trim());
+  await expect(list.getByText('Frases temáticas: 1')).toBeVisible();
+  await expect(list.getByText('Sin resolver',{exact:false})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

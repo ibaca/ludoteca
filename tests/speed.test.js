@@ -87,9 +87,14 @@ test('one completion after ten, raw mean and adjusted mean remain different',()=
 
 test('each basic puzzle has exactly two matching shapes and two matching colors',()=>{
   const level=game.levels[0];
-  const words=['círculo','cuadrado','triángulo','estrella'];
+  const words=['círculo','cuadrado','corazón','rombo'];
   for(const puzzle of level.items){
     const {shape,color}=puzzle.choices[puzzle.correct];
+    assert.equal(new Set(puzzle.choices.map(x=>x.art[0])).size,4,puzzle.id);
+    for(const choice of puzzle.choices){
+      assert.match(choice.art[0],/\p{Extended_Pictographic}/u);
+      assert.doesNotMatch(emojiArt(choice),/<svg/);
+    }
     assert.match(puzzle.text.toLowerCase(),new RegExp(words[shape]));
     assert.match(puzzle.text.toLowerCase(),new RegExp(color.replace(/o$/,'[oa]')));
     assert.equal(puzzle.choices.filter(x=>x.shape===shape).length,2,puzzle.id);
@@ -112,6 +117,23 @@ test('each basic round mixes all four silhouettes without changing old checkpoin
     misses:[3],carry:510};
   assert.deepEqual(speedState(level,legacy),legacy);
   assert.equal(level.items[0].choices[3].label,'Cuadrado azul');
+});
+
+test('retired figure slots only replace unanswered turns',()=>{
+  const level=game.levels[0];
+  const state=startSpeed(level,{},'old-figures',()=>.4);
+  state.round[0].id='forma-3-azul';
+  state.round[1].id='forma-2-verde';
+  state.results=[{ms:3500,misses:0,words:4,letters:17}];
+  state.misses=[1];
+  state.carry=250;
+  assert.equal(speedState(level,state),state);
+  const updated=upgradeSpeedRound(level,state,{},()=>.4);
+  assert.deepEqual(updated.results,state.results);
+  assert.deepEqual(updated.round[0],state.round[0]);
+  assert.deepEqual(updated.round.slice(2),state.round.slice(2));
+  assert.ok(level.items.some(item=>item.id===updated.round[1].id));
+  assert.deepEqual([updated.misses,updated.carry],[[],0]);
 });
 
 test('in the new level 3 each answer contains three clues and any two leave two cards',()=>{
@@ -234,7 +256,7 @@ test('advanced vocabulary rotates all themes and records the real length of each
   assert.deepEqual(result,{ms:2500,misses:0,words:3,letters:12});
   for(const item of level.items)assert.equal(item.choices[item.correct].label,item.text);
   const camel=level.items.find(item=>item.text==='Camaleón');
-  assert.match(emojiArt(camel.choices[camel.correct]),/<svg/);
+  assert.match(emojiArt(camel.choices[camel.correct]),/🦎/);
 });
 
 test('advanced vocabulary has one clue per Unicode pictogram, with feelings grouped together',()=>{
