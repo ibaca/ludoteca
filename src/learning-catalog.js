@@ -1,3 +1,4 @@
+import {riddlesGame} from './riddle-content.js';
 import {branchRoutes} from './catalog.js';
 import {speedGame} from './speed-content.js';
 import {dictation} from './dictation-content.js';
@@ -31,6 +32,7 @@ const adventures=[
 ];
 export const activities=[
   speedGame,
+  riddlesGame,
   dictation,
   {kind:'word-build',id:'word-build',screen:'palabras',level:1,skill:'phonics',title:'Construye y lee',icon:'🧩',
     description:'Junta las sílabas de una palabra y encuéntrala en una frase.',action:'Construir palabras'},
