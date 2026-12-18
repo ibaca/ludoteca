@@ -197,6 +197,7 @@ export function playWordBuilding(root,shell,_home,profile,save,{speakOnEntry=fal
         const button=phraseNode.ownerDocument.createElement('button');
         button.type='button';
         button.className=buttonClass('tonal','reading','compact')+' word-build-phrase-word';
+        button.setAttribute('aria-label',part);
         button.setAttribute('data-result-sound','');
         button.onclick=()=>{
           if(apply('identify',part)){
