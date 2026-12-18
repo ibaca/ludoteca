@@ -52,6 +52,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .story{font-family:var(--read-font,system-ui),sans-serif;font-size:var(--read-size);letter-spacing:var(--read-letter);word-spacing:var(--read-word);line-height:1.57;overflow-wrap:anywhere}
 .reading-paragraph{margin:0}.reading-paragraph+.reading-paragraph{margin-block-start:.62em}
 .reading-sentence .sentence-start,.reading-sentence .sentence-end{color:#603016;background:#ffedc8;border-radius:.16em}
+.reading-punctuation-tail{white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .reading-sentence .sentence-start{font-weight:750}.reading-sentence .sentence-end{font-weight:900;font-size:1.16em;margin-inline-end:.06em}
 [data-punctuation="lines"] .reading-sentence{display:block}[data-punctuation="lines"] .reading-sentence+.reading-sentence{border-block-start:1px solid var(--line);margin-block-start:.38em;padding-block-start:.36em}
 .reading-settings{min-inline-size:0;border:1px solid var(--line);border-radius:16px;margin:12px 0;padding:12px}.reading-settings legend{font-weight:750}.reading-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px}.reading-fields label{margin:0;font-size:16px;font-weight:650}.reading-fields select{display:block;margin-top:3px;width:100%;font-size:15px}.reading-settings .story{margin:8px 0;box-shadow:none;padding:14px}
@@ -627,10 +628,10 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 }
 
 .riddle-page {max-width:37rem;margin-inline:auto}
-.riddle-settings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .65rem;margin-block:1rem}
-.riddle-settings label {grid-row:1;margin:0}
-.riddle-settings select {grid-row:2;min-inline-size:0;min-block-size:2.75rem}
-.riddle-progress,.riddle-instructions {margin-block:.35rem}
+.riddle-settings {display:grid;gap:.45rem;margin-block:1rem}
+.riddle-settings label,.riddle-settings p {margin:0}
+.riddle-settings select {min-inline-size:0;min-block-size:2.75rem}
+.riddle-instructions {margin-block:.35rem}
 .riddle-page .story {margin-block:.45rem;font-size:clamp(1.35rem,6vw,1.8rem)}
 .riddle-page .word-status:empty {display:none}
 .riddle-pieces,.riddle-lane {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.55rem;max-width:20rem;margin:.75rem auto}
@@ -649,3 +650,9 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .riddle-board-anchor {grid-area:anchor;align-self:center;display:grid;justify-items:center}
 .riddle-position-label {font-size:.85rem}
 #riddle-status {min-block-size:1.45em;margin:.55rem 0;color:var(--accent-deep);font-weight:700}
+
+.riddle-review h3 {margin:.8rem 0 .4rem}
+.riddle-review>section+section {border-block-start:1px solid var(--line);margin-block-start:1rem}
+.riddle-review :is(ol,ul) {padding-inline-start:1.3rem}
+.riddle-review>section>ol>li+li {margin-block-start:.8rem}
+.riddle-review p {margin:.3rem 0;font-weight:650}

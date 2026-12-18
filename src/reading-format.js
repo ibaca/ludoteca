@@ -44,7 +44,7 @@ export function sentences(text) {
 
 // Preserve the original characters even when styling a start or end.
 export function readingTokens(text,marked,split=marked) {
-  const word=/[\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*/gu;
+  const wordsAndNumbers=/[\p{L}\p{M}]+(?:[-’'][\p{L}\p{M}]+)*|\p{N}+(?:[.,]\p{N}+)*/gu;
   return (split?sentences(text):[String(text??'')]).map(line=>{
     const tokens=[];
     const last=marked?line.match(/[.!?…]+(?=[»”"')\]\s]*$)/u):null;
@@ -57,15 +57,57 @@ export function readingTokens(text,marked,split=marked) {
         if(pos+last[0].length<fragment.length)tokens.push({text:fragment.slice(pos+last[0].length)});
       } else if(fragment)tokens.push({text:fragment});
     }
-    for(const match of line.matchAll(word)) {
+    for(const match of line.matchAll(wordsAndNumbers)) {
       appendText(line.slice(offset,match.index),offset);
-      tokens.push({text:match[0],word:true,start:marked&&first});
-      first=false;offset=match.index+match[0].length;
+      const word=/^\p{L}|^\p{M}/u.test(match[0]);
+      tokens.push(word?{text:match[0],word:true,start:marked&&first}:{text:match[0],number:true});
+      if(word)first=false;
+      offset=match.index+match[0].length;
     }
     appendText(line.slice(offset),offset);
     return tokens;
   });
 }
+// Keep closing punctuation with the preceding word or number. It may still
+// have its own highlight; it must not become an independent line-break point.
+export function readingUnits(tokens){
+  const closing=/^[,.;:!?…»”"')\]\}]+/u;
+  const units=[];
+  for(const token of tokens){
+    const previous=units.at(-1);
+    const suffix=!(token.word||token.number)&&token.text.match(closing)?.[0];
+    if(suffix&&(previous?.word||previous?.number)){
+      (previous.suffix??=[]).push({...token,text:suffix});
+      if(suffix.length<token.text.length)units.push({text:token.text.slice(suffix.length)});
+    }else units.push({...token});
+  }
+  return units;
+}
+
+function appendReadingWord(node,token,doc){
+  const first=token.start?token.text.match(/^\p{L}\p{M}*/u)?.[0]??'':'';
+  const trailing=token.suffix?token.text.match(/(?:[^\p{M}]\p{M}*|\p{M}+)$/u)?.[0]??'':'';
+  const initial=first?doc.createElement('span'):null;
+  if(initial){initial.className='sentence-start';initial.textContent=first;}
+  const onlyInitial=Boolean(first&&first.length===token.text.length&&trailing);
+  if(initial&&!onlyInitial)node.append(initial);
+  node.append(doc.createTextNode(token.text.slice(first.length,token.text.length-trailing.length)));
+  if(!trailing)return;
+  // A long word may still wrap on a very narrow screen, but the last glyph
+  // (including its accents) and its punctuation remain on the same line.
+  const tail=doc.createElement('span');
+  tail.className='reading-punctuation-tail';
+  tail.append(onlyInitial?initial:doc.createTextNode(trailing));
+  for(const suffix of token.suffix){
+    if(suffix.end){
+      const mark=doc.createElement('span');
+      mark.className='sentence-end';mark.textContent=suffix.text;
+      tail.append(mark);
+    }else tail.append(doc.createTextNode(suffix.text));
+  }
+  node.append(tail);
+}
+
 export function renderReading(article,text,format,makeWord) {
   const mode=readingOptions(format).punctuation;
   article.dataset.punctuation=mode;
@@ -81,23 +123,15 @@ export function renderReading(article,text,format,makeWord) {
       const sentence=doc.createElement('span');
       sentence.className='reading-sentence';
       sentence.dataset.sentenceIndex=String(index++);
-      for(const token of tokens) {
+      for(const token of readingUnits(tokens)) {
         const button=token.word&&makeWord?.(token.text);
-        if(button||token.start||token.end) {
+        if(button||token.start||token.suffix||token.end){
           const node=button||doc.createElement('span');
-          node.textContent=token.text;
-          if(token.start) {
-            const first=token.text.match(/^\p{L}\p{M}*/u)?.[0];
-            if(first) {
-              const initial=doc.createElement('span');
-              initial.className='sentence-start';
-              initial.textContent=first;
-              node.replaceChildren(initial,doc.createTextNode(token.text.slice(first.length)));
-            }
-          }
+          node.replaceChildren();
+          appendReadingWord(node,token,doc);
           if(token.end)node.classList.add('sentence-end');
           sentence.append(node);
-        } else sentence.append(doc.createTextNode(token.text));
+        }else sentence.append(doc.createTextNode(token.text));
       }
       target.append(sentence);
     }

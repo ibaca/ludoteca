@@ -20,13 +20,23 @@ export function storyImage(entry,page,{lazy=false,style}={}) {
     '" height="'+height+'" alt="'+esc(page.alt)+'"'+(lazy?' loading="lazy"':'')+'>';
 }
 
-export function storyPagesBar(title,level,total,index,read,done) {
-  const cue=done?'Fin · '+total+' páginas':'Página '+(index+1)+' de '+total;
+export function pageProgress({id,total,index,read,done,label='Página',choose='Elegir página'}) {
+  const cue=done?'Fin · '+total+' '+label.toLocaleLowerCase('es')+'s':label+' '+(index+1)+' de '+total;
   const segments=Array.from({length:total},(_,i)=>'<span class="ui-page-segment'+
     (read.includes(i)?' is-read':'')+(!done&&i===index?' is-current':'')+'">'+(i+1)+'</span>').join('');
+  return '<button class="'+buttonClass('quiet','block')+' ui-page-progress" id="'+esc(id)+'" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="'+
+    esc(cue+'. '+choose)+'"><span class="ui-page-track" aria-hidden="true">'+segments+'</span></button>';
+}
+
+export function pageGrid({total,index,read,done,attribute,label,readLabel}) {
+  return '<div class="ui-page-grid">'+Array.from({length:total},(_,i)=>
+    '<button type="button" class="'+buttonClass(!done&&i===index?'primary':'secondary','square')+'" '+attribute+'="'+i+
+    '" aria-label="'+esc(label+' '+(i+1)+(read.includes(i)?', '+readLabel:''))+'"'+(!done&&i===index?' aria-current="page"':'')+'>'+(i+1)+'</button>').join('')+'</div>';
+}
+
+export function storyPagesBar(title,level,total,index,read,done) {
   return readingRunHeader(title,level,{id:'illustrated-book'})+
-    '<button class="'+buttonClass('quiet','block')+' ui-page-progress" id="illustrated-pages" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="'+
-    cue+'. Elegir página"><span class="ui-page-track" aria-hidden="true">'+segments+'</span></button>';
+    pageProgress({id:'illustrated-pages',total,index,read,done});
 }
 
 export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,onDismiss,onReadAloud}) {
@@ -40,9 +50,7 @@ export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,
   const styles=()=>entry.artStyles?.length>1?'<label class="ui-page-art-select">Estilo de dibujo <select id="story-art-style">'+
     entry.artStyles.map(({id,label})=>'<option value="'+esc(id)+'"'+(artStyle===id?' selected':'')+'>'+esc(label)+'</option>').join('')+
     '</select></label>':'';
-  const tiles=()=>'<div class="ui-page-grid">'+entry.chapters.map((_,i)=>
-    '<button type="button" class="'+buttonClass(!done&&i===index?'primary':'secondary','square')+'" data-story-page="'+i+
-    '" aria-label="Página '+(i+1)+(read.includes(i)?', leída':'')+'"'+(!done&&i===index?' aria-current="page"':'')+'>'+(i+1)+'</button>').join('')+'</div>';
+  const tiles=()=>pageGrid({total:entry.chapters.length,index,read,done,attribute:'data-story-page',label:'Página',readLabel:'leída'});
   const fullBook=()=>'<div class="ui-page-book">'+entry.chapters.map((page,i)=>
     '<section><h3>Página '+(i+1)+'</h3>'+storyImage(entry,page,{lazy:true,style:artStyle})+
     '<p>'+esc(page.text)+'</p>'+

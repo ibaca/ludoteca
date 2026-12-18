@@ -3,7 +3,7 @@
 ## Presentación
 
 - Usa la letra del perfil en el cuento, la pregunta, las opciones, la pista y el aviso. El cuento es lo más grande. La pista es para el niño: ponla junto al pasaje, algo más pequeña pero legible. La interfaz de Familia no necesita esa letra.
-- Deja ajustar tamaño, separación de letras y límites de frase por separado, con vista previa. Resalta la mayúscula y el punto sin cambiar el texto; separar frases en renglones es opcional.
+- Deja ajustar tamaño, separación de letras y límites de frase por separado, con vista previa. Resalta la mayúscula y el punto sin cambiar el texto. Mantén la puntuación de cierre unida al último carácter incluso si el texto lleva botones de audio; separar frases en renglones es opcional.
 - OpenDyslexic es una preferencia, no un tratamiento ni una mejora demostrada para todos ([estudio de lectura con OpenDyslexic](https://pubmed.ncbi.nlm.nih.gov/26993270/)). Evita reducir el tamaño solo para meter más contenido en la pantalla ([estudio de tamaño y comprensión en Primaria](https://pubmed.ncbi.nlm.nih.gov/24069266/)).
 
 - En partida, la cabecera es una sola franja integrada con Inicio, Familia y sonido; la portada comparte la misma franja, con Perfil en vez de Inicio. La lectura tiene aspecto de página, con regla lateral y sin sombra. Las respuestas y decisiones tienen relleno del tema y relieve; las ayudas son acciones secundarias.

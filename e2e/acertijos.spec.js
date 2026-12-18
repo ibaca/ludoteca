@@ -11,11 +11,10 @@ test.beforeEach(async({page})=>{
 
 test('Acertijos: lectura corta, toca en orden y coloca con dos toques, sin reloj ni notas',async({page})=>{
   await expect(page.getByRole('heading',{name:'Acertijos'})).toBeVisible();
-  await expect(page.getByLabel('Cantidad de lectura')).toHaveValue('short');
-  await expect(page.getByLabel('Dificultad de lógica')).toHaveValue('1');
+  await expect(page.getByLabel('Nivel',{exact:true})).toHaveValue('1');
   await page.getByRole('button',{name:'Empezar',exact:true}).tap();
   await expect(page.locator('#riddle-text')).toHaveText('Primero la luna. Luego el sol.');
-  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Acertijo 1 de 4. Elegir acertijo'})).toBeVisible();
   await page.getByRole('button',{name:'Sol',exact:true}).tap();
   await expect(page.locator('#riddle-status')).toHaveText(/prueba otra vez/);
   await page.getByRole('button',{name:'Luna',exact:true}).tap();
@@ -42,21 +41,52 @@ test('Acertijos: lectura corta, toca en orden y coloca con dos toques, sin reloj
     const profile=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
     return {events:profile.events,playTime:profile.playTime?.acertijos};
   })).toEqual({events:[],playTime:undefined});
+  await page.getByRole('button',{name:'Elegir otro nivel'}).tap();
+  await expect(page).toHaveURL(/#acertijos\/niveles$/);
 });
 
-test('Acertijos: texto ampliado y dos pistas son dos selecciones independientes',async({page})=>{
-  await page.getByLabel('Dificultad de lógica').selectOption('2');
-  await page.getByRole('button',{name:'Empezar',exact:true}).tap();
-  await expect(page.locator('#riddle-text')).toHaveText('La tortuga va primero. El conejo va al final.');
-  await page.getByRole('button',{name:'Inicio',exact:true}).tap();
-  await page.locator('#acertijos').tap();
-  await expect(page.getByLabel('Dificultad de lógica')).toHaveValue('2');
-  await page.getByLabel('Dificultad de lógica').selectOption('1');
-  await page.getByLabel('Cantidad de lectura').selectOption('long');
-  await page.getByRole('button',{name:'Empezar',exact:true}).tap();
-  await expect(page.locator('#riddle-text')).toContainText('Va a empezar el desfile del cielo.');
-  await expect(page.locator('[data-riddle-piece]')).toHaveCount(2);
+test('Acertijos: un selector, vuelta real de navegador, enlace directo y preferencias antiguas',async({page})=>{
+  const level=page.getByLabel('Nivel',{exact:true});
+  await expect(page.locator('.riddle-settings select')).toHaveCount(1);
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3';
+    const data=JSON.parse(localStorage.getItem(key));
+    data.profiles[0].riddleOptions={length:'long',clues:2};
+    localStorage.setItem(key,JSON.stringify(data));
+  });
   await page.reload();
-  await expect(page.getByLabel('Cantidad de lectura')).toHaveValue('long');
-  await expect(page.getByLabel('Dificultad de lógica')).toHaveValue('1');
+  await expect(level).toHaveValue('3');
+  await level.selectOption('2');
+  await page.getByRole('button',{name:'Empezar',exact:true}).tap();
+  await expect(page).toHaveURL(/#acertijos\/jugar\/2$/);
+  await expect(page.locator('#riddle-text')).toHaveText('La tortuga va primero. El conejo va al final.');
+  await page.goBack();
+  await expect(page).toHaveURL(/#acertijos\/niveles$/);
+  await expect(level).toHaveValue('2');
+  await page.goto('./#acertijos/jugar/3');
+  await expect(page.locator('#riddle-text')).toContainText('Los animales cruzan el puente');
+  await page.getByRole('button',{name:'Elegir nivel',exact:false}).tap();
+  await expect(page).toHaveURL(/#acertijos\/niveles$/);
+  await expect(level).toHaveValue('3');
+});
+
+test('Acertijos: la barra salta a un número y la revisión familiar conserva el juego',async({page})=>{
+  await page.getByRole('button',{name:'Empezar',exact:true}).tap();
+  await page.getByRole('button',{name:'Luna',exact:true}).tap();
+  await page.locator('#riddle-progress').tap();
+  const dialog=page.getByRole('dialog');
+  await expect(dialog.getByRole('heading',{name:'Ir a acertijo'})).toBeVisible();
+  await dialog.getByRole('button',{name:'Ver todos con respuestas'}).tap();
+  await expect(dialog.getByRole('heading',{name:'Acertijos con respuestas'})).toBeVisible();
+  await expect(dialog.getByText('Pon el globo encima de la silla. Pon la pelota debajo.')).toBeVisible();
+  await dialog.getByRole('button',{name:'Cerrar',exact:true}).tap();
+  await expect(page.locator('#riddle-progress')).toBeFocused();
+  await expect(page.getByRole('img',{name:'Puesto 1: Luna'})).toBeVisible();
+  await page.locator('#riddle-progress').tap();
+  await dialog.getByRole('button',{name:'Acertijo 3',exact:true}).tap();
+  await expect(page.locator('#riddle-text')).toHaveText('Primero la fresa. Luego la pera.');
+  await expect(page.locator('#riddle-progress')).toHaveAccessibleName('Acertijo 3 de 4. Elegir acertijo');
+  await page.locator('#riddle-progress').tap();
+  await dialog.getByRole('button',{name:'Acertijo 1',exact:true}).tap();
+  await expect(page.getByRole('img',{name:'Puesto 1: Luna'})).toBeVisible();
 });

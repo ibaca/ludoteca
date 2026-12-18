@@ -53,7 +53,7 @@ const formats={
   'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen,log})},
   dictation:{active:hasDictationToResume,defaultView:dictationRoute,picker:{view:'series',label:'Elegir dictado'},
     render:(entry,options)=>playDictation(root,shell,db,save,log,entry,options)},
-  riddles:{render:()=>playRiddles(root,shell,db,save)},
+  riddles:{defaultView:()=>({view:'niveles'}),render:(_entry,options)=>playRiddles(root,shell,db,save,options)},
   'speed-read':{active:hasSpeedToResume,defaultView:speedRoute,picker:{view:'niveles',label:'Elegir nivel'},render:(entry,options)=>playSpeed(root,shell,db,save,log,entry,options)},
   trace:{active:(_entry,profile)=>Boolean(profile.tracePlace),picker:{view:'elegir',label:'Elegir letra o número'},
     defaultView:(_entry,profile)=>profile.tracePlace?{view:'dibujar'}:{view:'elegir'},
