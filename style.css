@@ -597,6 +597,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .theater-role label{margin:0;line-height:1.15}
 .theater-role-load{display:block;color:var(--accent-deep);font-size:.72rem;font-weight:450;line-height:1.25;margin-block-start:.2rem}
 .theater-role :is(select,input){font:inherit;min-inline-size:0;max-inline-size:100%;min-block-size:2.75rem;padding:.4rem;font-weight:400}
+.theater-role select{font-size:.92em}
 .theater-guest{grid-column:2;min-inline-size:0}
 .theater-guest label{font-size:.76rem}
 .theater-guest input{inline-size:100%}
@@ -604,7 +605,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .theater-art{min-inline-size:0}
 .theater-art img{display:block;width:100%;height:auto;max-block-size:clamp(7rem,24dvh,12rem);object-fit:contain;margin:0 auto}
 .theater-turn{min-inline-size:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.theater-turn-header{display:flex;align-items:center;gap:.55rem;margin:0 0 .4rem;color:var(--accent-deep)}
+.theater-turn-header{display:flex;justify-content:flex-start;align-items:center;gap:.55rem;margin:0 0 .4rem;color:var(--accent-deep)}
 .theater-turn-header>div{min-inline-size:0}
 .theater-turn-header h3{margin:0;font-size:clamp(1.05rem,4.6vw,1.35rem);overflow-wrap:anywhere}
 .theater-turn-header p{margin:.05rem 0 0;font-size:.83rem}

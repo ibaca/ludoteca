@@ -9,7 +9,7 @@ const button=(id,label,variant='secondary',size='large')=>'<button type="button"
 const adults=[
   {id:'mama',name:'Mamá',emoji:'🦉'},{id:'papa',name:'Papá',emoji:'🐻'}
 ];
-const guest={id:'guest',name:'Otra persona…',emoji:'👋'};
+const guest={id:'guest',name:'Invitado',emoji:'👋'};
 const profileReader=({id,name,avatar})=>({id:'profile:'+id,name:cleanName(name)||'Mi perfil',emoji:avatar||'🦊'});
 
 export function openStoryTheater(root,shell,entry,profile,{close,profiles=[profile]}) {
