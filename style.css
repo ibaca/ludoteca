@@ -370,12 +370,12 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .speed-panel .story.speed-text {margin:.4rem 0 .85rem}
 .speed-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;inline-size:min(100%,20rem);margin-inline:auto;container-type:inline-size}
 .speed-choices>button {aspect-ratio:1;inline-size:100%}
+.speed-choices>button:has(.speed-art--pair) {container-type:inline-size;padding-inline:2px}
 .speed-art {display:grid;align-content:center;justify-items:center;gap:.12em;inline-size:100%;
   font:normal clamp(1.4rem,13.8cqi,3.2rem)/1 system-ui,sans-serif}
 .speed-art--single {font-size:clamp(2.6rem,30cqi,5.25rem)}
 .speed-art-row {display:flex;align-items:center;justify-content:center;gap:.12em}
-.speed-art--pair .speed-art-row:first-child {transform:translateX(-.37em)}
-.speed-art--pair .speed-art-row:last-child {transform:translateX(.37em)}
+.speed-art--pair {font-size:min(37cqi,3.2rem);white-space:nowrap}
 .speed-arrow {font-size:.43em}
 .speed-status {min-block-size:1.5em;margin-block:.65rem 0}
 .adaptive-hud{display:grid;gap:.45rem}

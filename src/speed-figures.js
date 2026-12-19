@@ -8,7 +8,8 @@ export function emojiArt({art,layout}) {
   const arrangement=count===1?'single':layout;
   let content;
   if(count===1)content=emoji(art[0]);
-  else if(layout==='stack'||layout==='pair')content=art.map(icon=>row(emoji(icon))).join('');
+  else if(layout==='pair')content=row(art.map(emoji).join(''));
+  else if(layout==='stack')content=art.map(icon=>row(emoji(icon))).join('');
   else if(layout==='chain')content=row(emoji(art[0])+arrow+emoji(art[1]))+row(arrow+emoji(art[2]));
   else {
     const split=count===4?2:1;
