@@ -2,6 +2,7 @@ import {buttonClass,sessionActions,escapeHtml as esc} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {emojiArt} from './speed-figures.js';
+import {playReadingDuel} from './reading-duel.js';
 import {adaptiveMinutesFor,adaptiveState} from './adaptive-reading.js';
 import {adaptiveMinutesControl,bindAdaptiveMinutes,playAdaptiveReading} from './adaptive-reading-game.js';
 import {estimateSpeedRound,nextReadingLevel,speedPaceReferences,readingSeconds as sec,speedRecordedSizes,speedRoundTextSize} from './reading-history.js';
@@ -61,7 +62,8 @@ export function speedRoute(entry,profile,reopen=false) {
 export const hasSpeedToResume=(entry,profile)=>speedRoute(entry,profile).view!=='niveles';
 
 export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,restart}) {
-  if(view==='dinamico')return playAdaptiveReading(root,shell,profile,save,log,entry,openView);
+  if(view==='dinamico')return playAdaptiveReading(root,shell,profile,{save,log,mode:entry.id,openView});
+  if(view==='duelo')return playReadingDuel(root,shell,profile);
   const level=entry.levels.find(l=>l.id===key);
   let state=view==='resultado'?completedFor(entry,profile,key):savedFor(entry,profile,key);
   const find=id=>root.querySelector('#'+id);
@@ -136,12 +138,14 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       '<p>El texto cambia contigo. Colecciona emojis mientras lees.</p>'+
       (dynamicActive?'<p class="session-progress">Sesión en curso: '+adaptiveMinutesFor(dynamic)+' min</p>':'')+
       adaptiveMinutesControl(profile,dynamicActive?'Minutos de la próxima sesión':'Minutos de práctica')+
-      sessionActions([{id:'speed-dynamic',variant:'primary',label:dynamicActive?'Continuar lectura dinámica':'Jugar a lectura dinámica'}])+
+      sessionActions([{id:'speed-dynamic',variant:'primary',label:dynamicActive?'Continuar lectura dinámica':'Jugar a lectura dinámica'},
+        {id:'speed-duel',variant:'secondary',label:'Duelo por turnos'}])+
       '</article>'+cards.map(renderCard).join('')+'</div>'+
       '<details><summary>Cómo se cuenta la marca</summary><p>Un fallo añade 2 s, el segundo 4 s más y el tercero 6 s más. Las estrellas premian acertar a la primera.</p>'+
       '<p>La media combina lectura, mirar los dibujos y responder; no mide por separado la velocidad lectora.</p></details>',{flat:true});
     bindAdaptiveMinutes(root,profile,save);
     bind('speed-dynamic',()=>openView('dinamico'));
+    bind('speed-duel',()=>openView('duelo'));
     bind('speed-history',()=>openView('historial'));
     for(const card of cards){
       const {item,max}=card,id=item.id,slider=find('speed-length-'+id);

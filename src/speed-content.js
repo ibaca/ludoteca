@@ -172,6 +172,6 @@ export const speedGame={
   kind:'speed-read',id:'reto-lectura',screen:'reto-lectura',title:'Reto de lectura',icon:'⏱️',
   description:'Lee palabras, frases y textos cortos. Elige la duración de tu ronda.',
   action:'Jugar al reto',resume:'Retomar el reto',
-  views:{niveles:{},dinamico:{restart:false,back:{view:'niveles',label:'Elegir modo'}},historial:{restart:false,back:{view:'niveles',label:'Elegir nivel'}},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}},resultado:{restart:false,keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
+  views:{niveles:{},dinamico:{restart:false,back:{view:'niveles',label:'Elegir modo'}},duelo:{transient:true,restart:false,back:{view:'niveles',label:'Elegir modo'}},historial:{restart:false,back:{view:'niveles',label:'Elegir nivel'}},jugar:{keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}},resultado:{restart:false,keys:speedLevels.map(level=>level.id),back:{view:'niveles',label:'Elegir nivel'}}},
   levels:speedLevels
 };

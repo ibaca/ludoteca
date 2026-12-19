@@ -47,7 +47,8 @@ export function screenFromHash(hash) {
   return screens.includes(name)||evolutionRoute(name)||gameRoute(name)||familyBookEntry(name)||theaterEntry(name)?name:null;
 }
 export function gameScreen(name) {
-  return name==='lectura'||Boolean(!evolutionRoute(name)&&gameRoute(name));
+  const route=gameRoute(name);
+  return name==='lectura'||Boolean(!evolutionRoute(name)&&route&&!route.page?.transient);
 }
 export function screenOnLoad(hash,saved) {
   return screenFromHash(hash)??screenFromHash(saved)??'perfiles';

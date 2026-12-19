@@ -15,7 +15,9 @@ const chosenMinutes=profile=>validAdaptiveMinutes(profile.adaptiveMinutes)?profi
 const minuteLabel=minutes=>minutes===1?'1 minuto':minutes+' minutos';
 
 export function adaptiveMinutesControl(profile,label='Minutos de práctica') {
-  const minutes=chosenMinutes(profile);
+  return adaptiveDurationControl(chosenMinutes(profile),label);
+}
+export function adaptiveDurationControl(minutes,label) {
   return '<div class="speed-length"><label for="adaptive-minutes">'+esc(label)+'</label>'+
     '<input type="range" id="adaptive-minutes" min="'+adaptiveMinMinutes+'" max="'+adaptiveMaxMinutes+
     '" step="1" value="'+minutes+'" aria-valuetext="'+minuteLabel(minutes)+'">'+
@@ -23,29 +25,35 @@ export function adaptiveMinutesControl(profile,label='Minutos de práctica') {
 }
 export function bindAdaptiveMinutes(root,profile,save) {
   const slider=root.querySelector('#adaptive-minutes');
+  bindAdaptiveDuration(root,minutes=>{profile.adaptiveMinutes=minutes;});
+  slider?.addEventListener('change',()=>save());
+}
+export function bindAdaptiveDuration(root,onChange) {
+  const slider=root.querySelector('#adaptive-minutes');
   slider?.addEventListener('input',()=>{
     const minutes=Number(slider.value);
     if(!validAdaptiveMinutes(minutes))return;
-    profile.adaptiveMinutes=minutes;
+    onChange(minutes);
     slider.setAttribute('aria-valuetext',minuteLabel(minutes));
     root.querySelector('#adaptive-minutes-value').value=minutes;
   });
-  slider?.addEventListener('change',()=>save());
 }
 
-export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) {
-  let state=adaptiveState(profile.adaptiveReading);
-  const presented=new Set(dynamicPromptEvents(profile).map(dynamicPromptKey));
+export function playAdaptiveReading(root,shell,profile,{save,log,mode,openView,guest}) {
+  let state=guest?null:adaptiveState(profile.adaptiveReading);
+  const presented=new Set(guest?[]:dynamicPromptEvents(profile).map(dynamicPromptKey));
+  // Guest games never touch the stored run, the event log or the play-time clock.
+  const persist=guest?()=>{}:save;
   const supported=!(Number(profile.adaptiveReading?.version)>1);
   const find=id=>root.querySelector('#'+id);
   const bind=(id,fn)=>find(id)?.addEventListener('click',fn);
   const heading=label=>'<h2 id="adaptive-title" class="ui-focus-target" tabindex="-1">'+label+'</h2>';
   function keep(next){
     state=next;
-    profile.adaptiveReading=next;
+    if(!guest)profile.adaptiveReading=next;
   }
   function show(markup,{onLeave,onSuspend,playing=false,focus=true,flat=false}={}){
-    shell('<section class="'+(flat?'selection-page':'panel')+' speed-panel adaptive-panel">'+markup+'</section>',playing?entry.id:null,true,{onLeave,onSuspend});
+    shell('<section class="'+(flat?'selection-page':'panel')+' speed-panel adaptive-panel">'+markup+'</section>',playing&&!guest?mode:null,true,{onLeave,onSuspend});
     if(focus)find('adaptive-title')?.focus({preventScroll:true});
   }
   function hud(finished=false){
@@ -55,7 +63,8 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     const elapsed=state?adaptiveElapsed(state):0;
     const limit=adaptiveGoalFor(state),minutes=adaptiveMinutesFor(state);
     const goal=elapsed>=limit;
-    const label=goal?'🏅 '+minuteLabel(minutes)+' de práctica':'Meta: '+minutes+' min';
+    const label=guest?'<strong>Turno '+guest.player+' de 2</strong> · '+minuteLabel(minutes):
+      goal?'🏅 '+minuteLabel(minutes)+' de práctica':'Meta: '+minutes+' min';
     return '<div class="adaptive-hud"><div class="adaptive-goal">'+
       '<div class="adaptive-tools">'+(finished&&goal?'':'<span>'+label+'</span>')+
       '<p class="adaptive-rewards" aria-label="'+earned+(earned===1?' premio':' premios')+'">'+
@@ -64,15 +73,17 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
       '" value="'+Math.min(elapsed,limit)+'"></progress></div></div>';
   }
   function nextSession(){
-    const fresh=startAdaptive(profile.settings,crypto.randomUUID(),0,Math.random,chosenMinutes(profile));
-    if(fresh){keep(fresh);save();draw();}
+    const fresh=startAdaptive(profile.settings,crypto.randomUUID(),0,Math.random,guest?.minutes??chosenMinutes(profile));
+    if(fresh){keep(fresh);persist();draw();}
     else unavailable('No hay textos disponibles con los filtros de Familia.');
   }
   function finish(){
-    keep({...state,finished:true});save();summary();
+    keep({...state,finished:true});persist();
+    if(guest)guest.onComplete({solved:state.solved,words:state.words});
+    else summary();
   }
   function unavailable(message){
-    show(heading('Lectura dinámica')+'<p>'+esc(message)+'</p>');
+    show(heading(guest?'Duelo de lectura':'Lectura dinámica')+'<p>'+esc(message)+'</p>');
   }
   function summary(){
     const goal=state.activeMs>=adaptiveGoalFor(state);
@@ -110,31 +121,32 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     }
     show(heading(started?'Lectura en pausa':'Continuar lectura dinámica')+hud()+
       '<div class="ui-session-actions">'+button('adaptive-resume','Seguir leyendo','primary')+
-      button('adaptive-finish','Terminar por hoy','quiet')+'</div>');
+      (guest?'':button('adaptive-finish','Terminar por hoy','quiet'))+'</div>');
     bind('adaptive-resume',()=>draw());
     bind('adaptive-finish',finish);
   }
   function draw(message='',spark=false){
     const next=readyAdaptive(state,profile.settings);
-    if(!next){unavailable('Los filtros de Familia no dejan textos disponibles. Tu sesión sigue guardada.');return;}
-    if(next!==state){keep(next);save();}
+    if(!next){unavailable('Los filtros de Familia no dejan textos disponibles.'+(guest?'':' Tu sesión sigue guardada.'));return;}
+    if(next!==state){keep(next);persist();}
     const item=adaptiveItem(state.prompt.id),limit=adaptiveGoalFor(state);
     let since=null,unlock=0;
     const lifecycle=new AbortController();
     function hold(){
-      if(since!==null){keep(pauseAdaptive(state,performance.now()-since));since=null;save();}
+      if(since!==null){keep(pauseAdaptive(state,performance.now()-since));since=null;persist();}
       return ()=>{if(!lifecycle.signal.aborted&&!document.hidden&&since===null)since=performance.now();};
     }
     function tick(){
       const progress=find('adaptive-progress');
       const elapsed=adaptiveElapsed(state,since===null?0:performance.now()-since);
       if(progress)progress.value=Math.min(elapsed,limit);
+      if(guest&&elapsed>=limit){close();finish();}
     }
     const timer=setInterval(tick,250);
     function close(){clearInterval(timer);lifecycle.abort();hold();}
     function pause(){close();ready(true);}
     show(hud()+'<div class="adaptive-tools">'+button('adaptive-pause','Pausa','quiet','compact')+
-      button('adaptive-finish','Terminar','quiet','compact')+'</div>'+
+      (guest?'':button('adaptive-finish','Terminar','quiet','compact'))+'</div>'+
       '<h2 class="speed-text story ui-focus-target" id="adaptive-title" tabindex="-1"></h2>'+
       '<div class="speed-choices" role="group" aria-label="Elige el dibujo">'+state.prompt.order.map(index=>
         '<button class="'+buttonClass('tonal','large','raised')+'" type="button" data-adaptive-choice="'+index+'" data-no-tap aria-label="'+
@@ -144,7 +156,7 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     renderReading(find('adaptive-title'),item.text,profile.reading);
     const presentation={run:state.run,turn:state.solved+1,promptId:item.id,text:item.text,kind:item.kind};
     const key=dynamicPromptKey(presentation);
-    if(!presented.has(key)){presented.add(key);log('dynamic.prompt',presentation);}
+    if(!guest&&!presented.has(key)){presented.add(key);log('dynamic.prompt',presentation);}
     find('adaptive-title').focus({preventScroll:true});
     if(spark)playCelebration(find('adaptive-feedback'));
     bind('adaptive-pause',pause);
@@ -154,21 +166,25 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     for(const choice of root.querySelectorAll('[data-adaptive-choice]'))choice.addEventListener('click',()=>{
       const now=performance.now();
       if(since===null||now<unlock||document.hidden)return;
+      if(guest&&adaptiveElapsed(state,now-since)>=limit){close();finish();return;}
       const result=answerAdaptive(state,Number(choice.dataset.adaptiveChoice),now-since,profile.settings);
       if(result.kind==='ignore')return;
       since=null;
       keep(result.state);
       if(result.kind==='retry'){
-        save();choice.disabled=true;effects.play('retry');
+        persist();choice.disabled=true;effects.play('retry');
         find('adaptive-feedback').textContent='Casi. Mira el texto otra vez.';
         if(document.activeElement===choice||document.activeElement===document.body)
           root.querySelector('[data-adaptive-choice]:not(:disabled)')?.focus({preventScroll:true});
         since=performance.now();unlock=since+180;
         return;
       }
-      log('reading.timed',{mode:'dynamic',run:state.run,turn:state.solved,ms:result.ms,misses:result.misses,promptId:item.id,words:item.words,letters:item.letters});
+      if(!guest)log('reading.timed',{mode:'dynamic',run:state.run,turn:state.solved,ms:result.ms,misses:result.misses,promptId:item.id,words:item.words,letters:item.letters});
       if(result.kind==='done'){
-        effects.play('correct');summary();playCelebration(find('adaptive-title'));return;
+        effects.play('correct');
+        if(guest)finish();
+        else {summary();playCelebration(find('adaptive-title'));}
+        return;
       }
       const reward=state.solved%adaptiveRewardEvery===0;
       const nice=reward?'¡Genial! Has ganado otro emoji.':
@@ -179,7 +195,8 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
     since=performance.now();unlock=since+180;
   }
 
-  if(!supported)unavailable('Actualiza Ludoteca para abrir esta sesión guardada.');
+  if(guest)nextSession();
+  else if(!supported)unavailable('Actualiza Ludoteca para abrir esta sesión guardada.');
   else if(state?.finished)summary();
   else ready();
 }
