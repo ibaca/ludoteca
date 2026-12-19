@@ -978,6 +978,19 @@ test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin mé
   test.setTimeout(60_000);
   await page.setViewportSize({width:320,height:680});
   await shelf(page);
+  await page.addInitScript(()=>{
+    window.theaterSpoken=[];
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+      getVoices:()=>[],cancel:()=>{},
+      speak:utterance=>{window.theaterSpoken.push(utterance.text);utterance.onstart?.();utterance.onend?.();}
+    }});
+  });
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    data.profiles.push({...data.profiles[0],id:'theater-other',name:'Estrella',avatar:'🐱'});
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
   const title='Mara y los arcoíris escondidos';
   const launch=page.getByRole('button',{name:'Teatro: '+title});
   await expect(page.getByRole('button',{name:/^Teatro:/})).toHaveCount(1);
@@ -993,34 +1006,43 @@ test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin mé
   const workload=(await page.locator('#theater-role-lia-load').textContent());
   expect(workload).toMatch(/^[1-9]\d* turnos · [1-9]\d* palabras$/);
   await expect(page.getByLabel('Lía',{exact:true})).toHaveAccessibleDescription(workload);
-  await page.getByLabel('Narrador',{exact:true}).selectOption('buho');
-  await page.getByLabel('Mara',{exact:true}).selectOption('buho');
-  await page.getByLabel('Lía',{exact:true}).selectOption('gato');
-  await page.getByLabel('Ñico',{exact:true}).selectOption('rana');
+  await expect(page.getByLabel('Narrador',{exact:true}).locator('option:checked')).toHaveText('🦉 Mamá');
+  await expect(page.getByLabel('Mara',{exact:true}).locator('option',{hasText:'Papá'})).toHaveCount(1);
+  await expect(page.getByLabel('Lía',{exact:true}).locator('option:checked')).toContainText('Nube');
+  await page.getByLabel('Mara',{exact:true}).selectOption('mama');
+  await page.getByLabel('Lía',{exact:true}).selectOption('profile:theater-other');
+  await page.getByLabel('Ñico',{exact:true}).selectOption('guest');
+  await page.getByLabel('Nombre de quien lee Ñico').fill('Amiga');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.getByRole('button',{name:'Empezar teatro'}).tap();
   const turn=page.locator('#theater-text');
   const next=page.getByRole('button',{name:'Siguiente',exact:true});
-  await expect(page.getByRole('img',{name:'Búho',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Lee: Mamá',exact:true})).toBeVisible();
   await expect(turn).toHaveAttribute('data-punctuation','natural');
   await expect(turn.locator('.reading-sentence')).toHaveCount(2);
   await expect(turn.locator('.sentence-end')).toHaveCount(0);
   await expect(turn.locator('.reading-paragraph')).toHaveCount(0);
   await expect(page.locator('#theater-speaker')).toBeFocused();
   await next.tap();
-  await expect(page.getByRole('img',{name:'Rana',exact:true})).toBeVisible();
-  await expect(turn).toHaveText('¡Mirad! ¡Hay un arcoíris sobre el puente!');
+  await expect(page.getByRole('heading',{name:'Lee: Amiga',exact:true})).toBeVisible();
+  await expect(page.locator('#theater-character')).toHaveText('como Ñico');
+  await expect(turn).toHaveText('—¡Mirad! ¡Hay un arcoíris sobre el puente! —exclamó Ñico.');
+  await expect(turn.getByText('Amiga')).toHaveCount(0);
+  await expect(page.getByRole('region',{name:'Texto del turno'}).getByRole('heading')).toHaveCount(0);
+  await turn.getByRole('button',{name:'Escuchar puente',exact:true}).tap();
+  expect(await page.evaluate(()=>window.theaterSpoken)).toEqual(['puente']);
   await expect(page.getByText('Ese charco lo salto yo', {exact:false})).toHaveCount(0);
   await next.tap();
-  await expect(page.getByRole('img',{name:'Gato',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Lee: Estrella',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Cambiar reparto'}).tap();
-  await page.getByLabel('Lía',{exact:true}).selectOption('panda');
+  await page.getByLabel('Lía',{exact:true}).selectOption('papa');
   await page.getByRole('button',{name:'Volver a la escena'}).tap();
-  await expect(page.getByRole('img',{name:'Panda',exact:true})).toBeVisible();
-  await expect(turn).toHaveText('¡Y hay colores en los charcos!');
+  await expect(page.getByRole('heading',{name:'Lee: Papá',exact:true})).toBeVisible();
+  await expect(turn).toHaveText('—¡Y hay colores en los charcos! —añadió Lía.');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   for(const [width,height] of [[760,360],[320,680]]){
     await page.setViewportSize({width,height});
-    await expect(turn).toHaveText('¡Y hay colores en los charcos!');
+    await expect(turn).toHaveText('—¡Y hay colores en los charcos! —añadió Lía.');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     if(width>620){
       const panel=await page.getByRole('region',{name:'Texto del turno'}).boundingBox();
@@ -1030,11 +1052,11 @@ test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin mé
     }
   }
   await next.tap();
-  await expect(page.getByRole('img',{name:'Búho',exact:true})).toBeVisible();
-  await expect(turn).toHaveText('Ese charco lo salto yo.');
+  await expect(page.getByRole('heading',{name:'Lee: Mamá',exact:true})).toBeVisible();
+  await expect(turn).toHaveText('—Ese charco lo salto yo —dijo Mara.');
   await next.tap();
   await expect(page.getByText('Escena 2 de 10')).toBeVisible();
-  await expect(page.getByRole('img',{name:'Búho',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Lee: Mamá',exact:true})).toBeVisible();
   await expect(turn.locator('.reading-paragraph')).toHaveText(['Mara saltó, pero cayó en medio. ¡Chof!','Lía se echó a reír.']);
   await expect(page.locator('.theater-art img')).toHaveAttribute('src',/carboncillo\/02\.[a-f0-9]{20}\.webp$/);
   for(let i=0;i<40&&await next.isVisible();i++)await next.tap();

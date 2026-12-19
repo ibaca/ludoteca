@@ -581,7 +581,7 @@ function familyBook(entry,close=()=>storyMap(entry.id)) {
 }
 function storyTheater(entry,close=()=>storyShelf({focus:entry.id+'-theater'})) {
   setScreen(theaterPath(entry));
-  openStoryTheater(root,shell,entry,db,close);
+  openStoryTheater(root,shell,entry,db,{close,profiles:household.profiles.map(({id,name,avatar})=>({id,name,avatar}))});
 }
 function storyMap(open='') {
   db.mapSection=open??'';
