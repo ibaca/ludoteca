@@ -12,39 +12,83 @@ const start=band=>startAdaptive(settings,'run',band,random);
 const item=state=>adaptiveItem(state.prompt.id);
 const solve=(state,ms=2000)=>answerAdaptive(state,item(state).correct,ms,settings,random);
 
-test('starts with words or short phrases and climbs slowly by actual text length',()=>{
+test('starts with three distinct single words, then expressions, then sentences',()=>{
   let state=start(0);
-  assert.equal(item(state).words,1);
-  assert.ok(item(start(1)).words>=2);
-  state=solve(state).state;
-  assert.equal(item(state).band,0);
-  const longer=solve(state);
-  assert.equal(longer.shift,1);
-  assert.ok(item(longer.state).words>item(state).words);
-  const before=item(longer.state).band;
-  const steady=solve(solve(longer.state,10000).state,10000);
-  assert.equal(item(steady.state).band,before);
-  assert.equal(adaptivePool(settings).length,6);
+  const words=new Set();
+  for(let turn=0;turn<3;turn++){
+    assert.match(item(state).id,/^palabra-/);
+    assert.equal(item(state).words,1);
+    words.add(state.prompt.id);
+    const next=solve(state);
+    assert.equal(next.shift,turn===2?1:0);
+    state=next.state;
+  }
+  assert.equal(words.size,3);
+  assert.equal(item(state).band,1);
+  assert.equal(item(state).kind,'vocabulary');
+  for(let turn=0;turn<3;turn++)state=solve(state).state;
+  assert.equal(item(state).band,2);
+  assert.notEqual(item(state).kind,'vocabulary');
+  assert.equal(adaptivePool(settings).length,7);
   assert.ok(adaptiveLongTexts.every(prompt=>prompt.text.match(/\./g).length===4&&
     prompt.choices.length===4&&new Set(prompt.choices.map(ch=>ch.art.join('|'))).size===4));
 });
 
-test('one lapse does not change level; two slow or retry prompts do',()=>{
+test('three valid timings guide the pace; long distractions do not enter the average',()=>{
   const state=start(3);
   const firstSlow=solve(state,14000);
   assert.equal(firstSlow.shift,0);
-  assert.equal(solve(firstSlow.state,14000).shift,-1);
   const distracted=solve(firstSlow.state,90000);
   assert.equal(distracted.shift,0);
+  assert.deepEqual(distracted.state.pace,[14000]);
   assert.equal(distracted.state.activeMs,firstSlow.state.activeMs+90000);
+  const slow=solve(distracted.state,12000);
+  assert.equal(slow.shift,0);
+  assert.equal(solve(slow.state,12000).shift,-1);
+  const varied=[2000,17000,10000].reduce((round,ms)=>solve(round.state,ms),{state});
+  assert.equal(varied.shift,0);
+  assert.equal(item(varied.state).band,3);
+});
+
+test('two retries can lower a band, but one retry does not',()=>{
+  const state=start(3);
   const retry=answerAdaptive(state,(item(state).correct+1)%4,1400,settings,random);
   assert.equal(retry.kind,'retry');
   assert.equal(answerAdaptive(retry.state,retry.state.misses[0],2500,settings).kind,'ignore');
   const corrected=solve(retry.state);
   assert.equal(corrected.misses,1);
   assert.equal(corrected.state.solved,1);
+  assert.equal(corrected.shift,0);
   const secondWrong=answerAdaptive(corrected.state,(item(corrected.state).correct+1)%4,1500,settings,random);
   assert.equal(solve(secondWrong.state).shift,-1);
+});
+
+test('occasional easier words or expressions do not change the main band or timing window',()=>{
+  for(const [sample,expected] of [[0.4,0],[0.8,1]]){
+    const rng=()=>sample;
+    let state=startAdaptive(settings,'review',2,rng,10);
+    for(let i=0;i<5;i++){
+      assert.equal(item(state).band,2);
+      state=answerAdaptive(state,item(state).correct,10000,settings,rng).state;
+    }
+    assert.equal(item(state).band,expected);
+    assert.equal(state.reviewFrom,2);
+    const paced=state.pace;
+    state=adaptiveState(structuredClone(pauseAdaptive(state,350)));
+    const resumed=answerAdaptive(state,item(state).correct,1800,settings,rng);
+    assert.equal(resumed.ms,2150);
+    assert.equal(resumed.shift,0);
+    assert.deepEqual(resumed.state.pace,paced);
+    assert.equal(resumed.state.reviewGap,0);
+    assert.equal(resumed.state.reviewFrom,undefined);
+    assert.equal(item(resumed.state).band,2);
+  }
+  let state=startAdaptive({maxWords:1},'filtered',0,random,10);
+  for(let i=0;i<9;i++){
+    assert.equal(item(state).words,1);
+    assert.equal(state.reviewFrom,undefined);
+    state=answerAdaptive(state,item(state).correct,2000,{maxWords:1},random).state;
+  }
 });
 
 test('preserves prompt, shuffle and pause duration, respects filters and ends on the last answer',()=>{
@@ -150,18 +194,19 @@ test('the chosen minute goal is fixed per session; older sessions still use five
   assert.equal(adaptiveState({...legacy,minutes:11}),null);
 });
 
-test('dynamic short phrases favor position and vocabulary without a run of figures',()=>{
+test('dynamic short phrases mix scenes, facts, positions and easier vocabulary',()=>{
   let seed=8123;
   const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/2**32);
   const counts={};
   for(let run=0;run<50;run++){
-    let state=startAdaptive(settings,'mix-'+run,1,rng,10);
+    let state=startAdaptive(settings,'mix-'+run,2,rng,10);
     const sequence=[];
     for(let i=0;i<60;i++){
       const current=item(state);
       sequence.push(current.kind);
       counts[current.kind]=(counts[current.kind]??0)+1;
       if(current.kind==='figures')assert.ok(!sequence.slice(-5,-1).includes('figures'));
+      if(current.kind==='position')assert.notDeepEqual(sequence.slice(-3),['position','position','position']);
       if(current.kind==='position'){
         assert.equal(current.choices.length,4);
         const answer=current.choices[current.correct].art;
@@ -171,8 +216,30 @@ test('dynamic short phrases favor position and vocabulary without a run of figur
     }
   }
   assert.ok(counts.figures>0&&counts.figures<600);
-  assert.ok(counts.position>counts.figures*2);
-  assert.ok(counts.vocabulary>counts.figures*2);
+  assert.ok(counts.position>counts.figures);
+  assert.ok(counts.vocabulary>counts.figures);
+  assert.ok(counts.facts>counts.figures&&counts.scene>counts.figures);
+});
+
+test('new position captions keep the clues literal and older paused cards still work',()=>{
+  const all=adaptivePool({}).flat(), added=all.filter(card=>card.id.startsWith('dinamico-posicion-natural-'));
+  assert.ok(added.length>=25);
+  assert.ok(new Set(added.map(card=>card.frame)).size>=15);
+  for(const card of added){
+    assert.ok(card.choices.every(choice=>choice.art.length===2&&choice.art.every(Boolean)),card.id);
+    assert.equal(new Set(card.choices.map(ch=>ch.art.join('|'))).size,4,card.id);
+  }
+  const scenes=all.filter(card=>card.id.startsWith('dinamico-escena-'));
+  assert.ok(scenes.length>=10);
+  assert.ok(scenes.every(card=>card.band===3&&
+    card.choices.every(choice=>choice.art.length===2&&choice.art.every(Boolean))&&
+    new Set(card.choices.map(ch=>ch.art.join('|'))).size===4));
+  const id='dinamico-posicion-pelota-abajo';
+  const old={...start(0),prompt:{id,order:[0,1,2,3]},recent:[id]};
+  assert.ok(!all.some(card=>card.id===id));
+  assert.equal(readyAdaptive(old,settings,random),old);
+  assert.equal(item(old).text,'Pelota abajo, caja arriba.');
+  assert.equal(solve(old).kind,'correct');
 });
 
 test('history records shown prompts without counting attempts or inventing old details',()=>{

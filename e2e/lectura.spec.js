@@ -938,7 +938,7 @@ test('reto dinámico: acaba al acertar el último y muestra tiempos y media',asy
   await page.setViewportSize({width:320,height:680});
   await page.locator('#reto-lectura').tap();
   await page.locator('#speed-dynamic').tap();
-  await page.locator('#adaptive-phrase-start').tap();
+  await page.locator('#adaptive-start').tap();
   await page.locator('#adaptive-pause').tap();
   await page.evaluate(()=>{
     const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));

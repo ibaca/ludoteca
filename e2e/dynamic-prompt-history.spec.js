@@ -8,7 +8,7 @@ test('historial dinámico: registra el enunciado al mostrarlo sin duplicar la pa
   await page.getByRole('button',{name:'Guardar perfil'}).click();
   await page.locator('#reto-lectura').tap();
   await page.locator('#speed-dynamic').tap();
-  await page.locator('#adaptive-phrase-start').tap();
+  await page.locator('#adaptive-start').tap();
   await page.locator('#adaptive-pause').tap();
   await page.evaluate(()=>{
     const key='ludoteca-profiles-v3', data=JSON.parse(localStorage.getItem(key));
@@ -48,4 +48,37 @@ test('historial dinámico: registra el enunciado al mostrarlo sin duplicar la pa
   await expect(list.getByText('Frases temáticas: 1')).toBeVisible();
   await expect(list.getByText('Sin resolver',{exact:false})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('dinámico: empieza con palabras, pasa a expresiones y reinicia fácil',async({page})=>{
+  await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.locator('#reto-lectura').tap();
+  await page.locator('#speed-dynamic').tap();
+  await page.clock.install();
+  await page.locator('#adaptive-start').tap();
+  const text=page.locator('#adaptive-title');
+  const current=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].adaptiveReading);
+  const seen=new Set();
+  for(let turn=0;turn<3;turn++){
+    await expect(text).toHaveText(/^\p{L}+$/u);
+    const id=(await current()).prompt.id;
+    expect(id).toMatch(/^palabra-/);
+    seen.add(id);
+    await page.clock.fastForward(2000);
+    await page.locator('[data-adaptive-choice="0"]').tap();
+  }
+  expect(seen.size).toBe(3);
+  await expect(text).toHaveText(/^\p{L}+( \p{L}+){1,2}$/u);
+  const expression=(await current()).prompt;
+  await page.locator('#adaptive-pause').tap();
+  await page.reload();
+  await page.locator('#adaptive-resume').tap();
+  expect((await current()).prompt).toEqual(expression);
+  await page.locator('#adaptive-finish').tap();
+  await page.locator('#adaptive-again').tap();
+  await expect(text).toHaveText(/^\p{L}+$/u);
+  expect((await current()).prompt.id).toMatch(/^palabra-/);
 });

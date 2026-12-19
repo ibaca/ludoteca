@@ -63,8 +63,8 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
       '<progress id="adaptive-progress" aria-label="Meta de práctica, '+minuteLabel(minutes)+'" max="'+limit+
       '" value="'+Math.min(elapsed,limit)+'"></progress></div></div>';
   }
-  function nextSession(band){
-    const fresh=startAdaptive(profile.settings,crypto.randomUUID(),band,Math.random,chosenMinutes(profile));
+  function nextSession(){
+    const fresh=startAdaptive(profile.settings,crypto.randomUUID(),0,Math.random,chosenMinutes(profile));
     if(fresh){keep(fresh);save();draw();}
     else unavailable('No hay textos disponibles con los filtros de Familia.');
   }
@@ -96,18 +96,16 @@ export function playAdaptiveReading(root,shell,profile,save,log,entry,openView) 
         '<details><summary>Cómo se cuenta el tiempo</summary><p>Incluye leer y elegir el dibujo. No cuenta en pausa ni con la pantalla oculta.</p></details>':''));
     bindAdaptiveMinutes(root,profile,save);
     bind('adaptive-history',()=>openView('historial'));
-    bind('adaptive-again',()=>nextSession(adaptiveItem(state.prompt.id).band));
+    bind('adaptive-again',nextSession);
   }
   function ready(started=false){
     if(!state){
       show(heading('Lectura dinámica')+
         '<p>Lee el texto y toca el dibujo. La dificultad se adapta a ti.</p>'+adaptiveMinutesControl(profile)+
-        '<div class="ui-session-actions">'+button('adaptive-start','Empezar con palabras','primary')+
-        button('adaptive-phrase-start','Empezar con frases cortas')+'</div>'+
+        '<div class="ui-session-actions">'+button('adaptive-start','Empezar','primary')+'</div>'+
         '<details><summary>Meta y premios</summary><p>Elige la duración antes de empezar. Ganas un emoji cada tres aciertos. Cuando se llene la barra, acaba el reto que estés haciendo. También puedes parar antes.</p></details>',{flat:true});
       bindAdaptiveMinutes(root,profile,save);
-      bind('adaptive-start',()=>nextSession(0));
-      bind('adaptive-phrase-start',()=>nextSession(1));
+      bind('adaptive-start',nextSession);
       return;
     }
     show(heading(started?'Lectura en pausa':'Continuar lectura dinámica')+hud()+
