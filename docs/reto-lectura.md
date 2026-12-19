@@ -27,6 +27,8 @@ Cada tres aciertos se gana un emoji del mundo del perfil. El perfil puede elegir
 
 ## Qué mide y qué no
 
+Para comparar lectura oral y métricas de juego, y consultar referencias por curso, véase [Bases educativas y medición](bases-educativas.md#qué-medir-y-con-qué-comparar).
+
 Se mide tiempo visible hasta acertar (incluye reconocer dibujos, decidir y tocar). Al pausar, salir o volver de una recarga, se guarda lo transcurrido y no se muestra la frase hasta continuar. Los fallos añaden 2, 4 y 6 segundos, respectivamente, a una **segunda media**. La gráfica muestra los tiempos sin penalización y una línea vertical con su media. El total suma los tiempos reales, sin penalizaciones. Tres estrellas son todas correctas a la primera, dos son al menos el 80 %, una por terminar. Como mejor marca por nivel solo se acepta una ronda de diez sin fallos; no hay tabla pública ni récord combinado entre niveles.
 
 No son palabras por minuto ni una evaluación de fluidez, lectura oral o dislexia. La [guía de lectura inicial del IES/WWC](https://ies.ed.gov/ncee/wwc/PracticeGuide/21) trata fluidez, precisión y comprensión juntas; el [estudio de fluidez oral de NAEP](https://nces.ed.gov/nationsreportcard/subject/studies/orf/2021026_2018_orf_highlights.pdf) mide texto pronunciado, algo distinto de este juego. Estas referencias orientan la prioridad de acierto y significado; no validan los umbrales, el cronómetro ni sus resultados. El perfil guarda los identificadores, las respuestas necesarias para la ronda y sus tiempos. La lectura dinámica guarda además el texto del reto del catálogo mostrado, no la lectura de la persona.

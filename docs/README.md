@@ -7,6 +7,7 @@ Empieza aquí para retomar el proyecto. El [README principal](../README.md) expl
 - [Contar en voz alta](contar-en-voz-alta.md): ritmo, diálogo y dos pasadas de edición antes de publicar.
 - [Lectura compartida y próximos cuentos](lectura-compartida.md): propuesta de turnos, preguntas opcionales y nuevas historias.
 - [Lectura y experiencia infantil](lectura-y-ux.md): jerarquía, ayudas y accesibilidad.
+- [Bases educativas y medición](bases-educativas.md): currículo, evidencia, rúbricas y límites de las métricas.
 - [Diseño de ejercicios de lectura](diseno-lectura.md): pilotos, evidencia, catálogo y plan por fases.
 - [Dictado en papel](dictado.md): escuchar, escribir y revisar con un modelo.
 - [Reto de lectura](reto-lectura.md): diseño de frases, ritmo y cálculo de la marca.
