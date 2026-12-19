@@ -19,7 +19,7 @@ export function homeViewMarkup({world,name,level,preview,gameCards,storyShelf}){
     '<div class="world-art" aria-hidden="true"><div class="world-orb">'+esc(world.icon)+'</div>'+
     world.stickers.map((icon,i)=>'<span class="sticker sticker-'+i+'">'+esc(icon)+'</span>').join('')+'</div></section>'+
     '<div class="home-reading-stats"><button class="'+buttonClass('secondary','large','block')+
-    '" id="home-reading-stats" type="button">📊 Mi lectura</button></div>'+
+    '" id="home-reading-stats" type="button">📊 Mi evolución</button></div>'+
     (storyShelf?homeStoryShelf(storyShelf):'')+
     '<section class="game-library" aria-labelledby="home-games"><div class="row home-games-heading"><h2 id="home-games">Elige un juego</h2>'+
     '<div class="row home-shortcuts"><button class="'+buttonClass('quiet','compact')+'" id="home-map">🗺️ Mapa de historias</button>'+

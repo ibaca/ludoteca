@@ -1,11 +1,10 @@
-import {buttonClass,confirmAction,sessionActions,escapeHtml as esc} from './ui.js';
+import {buttonClass,sessionActions,escapeHtml as esc} from './ui.js';
 import {renderReading} from './reading-format.js';
 import {effects} from './sounds.js';
 import {emojiArt} from './speed-figures.js';
 import {adaptiveMinutesFor,adaptiveState} from './adaptive-reading.js';
 import {adaptiveMinutesControl,bindAdaptiveMinutes,playAdaptiveReading} from './adaptive-reading-game.js';
-import {bindRoundHistoryChart,estimateSpeedRound,nextReadingLevel,speedPaceReferences,readingSeconds as sec,roundHistoryMarkup,speedRecordedSizes,speedRoundTextSize} from './reading-history.js';
-import {withoutSpeedRound} from './speed-history-removal.js';
+import {estimateSpeedRound,nextReadingLevel,speedPaceReferences,readingSeconds as sec,speedRecordedSizes,speedRoundTextSize} from './reading-history.js';
 import {speedChart} from './speed-chart.js';
 import {playCelebration} from './celebration.js';
 import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedComplete,speedLength,speedMinLength,speedMaxLength,validSpeedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
@@ -277,44 +276,6 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     unlock=since+180;
   }
 
-  let historyMetric='words';
-  function history(openLevels=null,announcement='',keepScroll=false){
-    show(heading('Mi evolución')+'<p class="sr-only" role="status" id="reading-history-status">'+esc(announcement)+'</p>'+
-      '<div id="reading-history-body">'+roundHistoryMarkup(profile,entry.levels,'all',{allowDelete:true,metric:historyMetric})+'</div>',{focus:!keepScroll});
-    const body=find('reading-history-body');
-    bindRoundHistoryChart(body,unit=>{historyMetric=unit;});
-    if(openLevels)for(const group of body.querySelectorAll('[data-reading-level]'))
-      if(openLevels.has(group.dataset.readingLevel))group.open=true;
-    for(const remove of body.querySelectorAll('[data-delete-reading]'))remove.addEventListener('click',()=>{
-      const group=remove.closest('[data-reading-level]');
-      const item=entry.levels.find(candidate=>candidate.id===group.dataset.readingLevel);
-      confirmAction(root,{id:'reading-remove',title:'¿Borrar esta ronda?',
-        note:'Se quitará del historial, de la gráfica y de tus marcas. Las demás rondas no cambiarán.',
-        label:'Borrar ronda',value:'delete'},()=>{
-        const updated=withoutSpeedRound(profile,item,remove.dataset.deleteReading);
-        if(updated===profile)return;
-        const previous={...profile};
-        Object.assign(profile,updated);
-        if(save()===false){
-          for(const field of Object.keys(updated))if(!Object.hasOwn(previous,field))delete profile[field];
-          Object.assign(profile,previous);
-          const status=find('reading-history-status');
-          status.classList.remove('sr-only');
-          status.textContent='No se ha podido guardar el cambio. La ronda no se ha borrado.';
-          remove.focus({preventScroll:true});
-          return;
-        }
-        const opened=new Set([...body.querySelectorAll('[data-reading-level][open]')].map(node=>node.dataset.readingLevel));
-        const scroll=window.scrollY;
-        history(opened,'Ronda borrada.',true);
-        const replacement=[...find('reading-history-body').querySelectorAll('[data-reading-level]')]
-          .find(node=>node.dataset.readingLevel===item.id);
-        (replacement?.querySelector('summary')??find('speed-title')).focus({preventScroll:true});
-        window.scrollTo(0,scroll);
-      });
-    });
-  }
-
   if(view==='jugar'){
     if(level&&state){
       const updated=upgradeSpeedRound(level,state,profile.settings);
@@ -323,6 +284,5 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     draw();
   }
   else if(view==='resultado'&&state)results();
-  else if(view==='historial')history();
   else menu();
 }

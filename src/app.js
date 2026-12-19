@@ -1,13 +1,12 @@
 import {playRiddles} from './riddle-game.js';
-import {bindRoundHistoryChart,logReadingTime,readingSamplesMarkup,roundHistoryMarkup,visibleReadingClock} from './reading-history.js';
-import {globalReadingSamples} from './global-reading.js';
-import {globalReadingMarkup} from './global-reading-view.js';
+import {logReadingTime,readingSamplesMarkup,visibleReadingClock} from './reading-history.js';
+import {openReadingEvolution} from './reading-evolution.js';
 import {speedLevels} from './speed-content.js';
 import {buttonClass,confirmRestart,escapeHtml as esc} from './ui.js';
 import {planRestart} from './session-restart.js';
 import {readingLevelBadge,readingRunHeader,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
-import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,familyBookEntry,familyBookPath,theaterEntry,theaterPath,practiceCheckpoint,practiceInProgress} from './navigation.js';
+import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,evolutionPath,evolutionRoute,familyBookEntry,familyBookPath,theaterEntry,theaterPath,practiceCheckpoint,practiceInProgress} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {illustratedActive,illustratedAvailable,playIllustratedStory} from './illustrated-story.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
@@ -93,10 +92,11 @@ function renderScreen(name,id=household.activeProfile) {
   if(familyEntry){familyBook(familyEntry);return;}
   const theater=theaterEntry(name);
   if(theater){storyTheater(theater);return;}
+  const evolution=evolutionRoute(name);
+  if(evolution){readingStats(evolution);return;}
   const page=gameRoute(name);
   if(page){launchEntry(page.game,undefined,true,page);return;}
   if(name==='familia'){panel();return;}
-  if(name==='estadisticas'){readingStats();return;}
   if(name==='cuentos'){storyShelf();return;}
   if(name==='mapa'){storyMap(db.mapSection);return;}
   if(name==='mundo'){changeWorld();return;}
@@ -395,6 +395,8 @@ function launchEntry(entry,route,reopen=false,requested={}) {
   const format=formats[entry.kind];
   const target=requested.view?requested:format.defaultView?.(entry,db,reopen)??{};
   const path=gamePath(entry,target.view,target.key);
+  const evolution=evolutionRoute(path);
+  if(evolution){readingStats(evolution);return;}
   setScreen(path);
   scrollOnRender=true;
   const openView=(view,key)=>{if(gameRoute(gamePath(entry,view,key)))launchEntry(entry,undefined,false,{view,key});};
@@ -606,30 +608,16 @@ function storyMap(open='') {
   (target??root.querySelector('#catalog-title')).focus();
   if(target)target.scrollIntoView({block:'start'});
 }
-function readingStats() {
-  setScreen('estadisticas');
-  const samples=globalReadingSamples(db);
-  let filters={};
-  shell('<section class="panel global-reading"><h2 id="global-reading-title" class="ui-focus-target" tabindex="-1">Mi lectura</h2>'+
-    '<p>Palabras practicadas y ritmo de todos los juegos de '+esc(db.name)+'.</p><div id="global-reading-body"></div></section>',null,true);
-  root.querySelector('#global-reading-title').focus({preventScroll:true});
-  const body=root.querySelector('#global-reading-body');
-  function draw(focus) {
-    body.innerHTML=globalReadingMarkup(samples,filters);
-    if(focus)body.querySelector('#'+focus)?.focus({preventScroll:true});
-  }
-  body.addEventListener('change',event=>{
-    const control=event.target;
-    if(control.id==='global-reading-mode')filters.mode=control.value;
-    else if(control.id==='global-reading-days')filters.days=Number(control.value);
-    else if(control.id==='global-reading-metric')filters.metric=control.value;
-    else if(control.id==='global-reading-only')filters.readingOnly=control.checked;
-    else return;
-    draw(control.id);
+const evolutionPreferences=new Map();
+function readingStats({section='general',fromFamily=false}={}) {
+  setScreen(evolutionPath(section,fromFamily));
+  if(!evolutionPreferences.has(db.id))evolutionPreferences.set(db.id,{metric:'wpm'});
+  openReadingEvolution(root,shell,db,speedLevels,save,{
+    section,fromFamily,preferences:evolutionPreferences.get(db.id),
+    goSection:next=>readingStats({section:next,fromFamily}),
+    goBack:()=>leave(fromFamily?panel:()=>launchEntry(gameRoute('reto-lectura').game,undefined,false,{view:'niveles'}))
   });
-  draw();
 }
-let familyHistoryMetric='words';
 function panel() {
   setScreen('familia');
   const resume=gameScreen(db.lastGame)?'<button class="'+buttonClass('primary')+'" id="family-resume">'+(db.lastGame==='lectura'?'Volver a la lectura':'Volver a la partida')+'</button>':'';
@@ -649,8 +637,7 @@ function panel() {
     card('Tiempo total de partida',duration(n.totalMs),'Incluye tiempo en segundo plano')+
     card('Pistas pedidas',fmt.format(n.hints),n.skips+' lecturas saltadas')+
     '</dl><p class="muted">Las palabras se cuentan en los textos superados, también si se repiten. El tiempo visible no mide la atención.</p></section>'+
-    '<section class="panel"><h3>Ritmo de lectura</h3><button class="'+buttonClass('secondary','large')+'" id="family-global-reading" type="button">📊 Mi lectura</button><p class="muted">El reto cuenta leer y elegir el dibujo; no es una prueba de fluidez.</p>'+
-    roundHistoryMarkup(db,speedLevels,period,{metric:familyHistoryMetric})+'<h4>Tiempos en otros juegos</h4>'+
+    '<section class="panel"><h3>Ritmo de lectura</h3><button class="'+buttonClass('secondary','large')+'" id="family-global-reading" type="button">📊 Mi evolución</button><p class="muted">El reto cuenta leer y elegir el dibujo; no es una prueba de fluidez.</p><h4>Tiempos en otros juegos</h4>'+
     '<p class="muted">Desde que aparece el texto hasta que pulsas para seguir. Se muestran aparte y no cuentan para subir de nivel.</p>'+
     readingSamplesMarkup(db,period)+'</section>'+
     '<details class="panel"><summary>Detalle de la práctica (histórico)</summary><p>👍 '+e.likes+' · 👎 '+e.dislikes+'</p><p class="muted">Estimaciones orientativas, no diagnósticas.</p>'+
@@ -658,11 +645,10 @@ function panel() {
       (s.n?Math.round(s.a/(s.a+s.b)*100)+'% estimado · '+s.n+' observaciones':'Sin evidencia')+'</p>').join('')+'</details>'+
     '<section class="panel"><label>Máximo de palabras del texto <input id="words" type="number" min="1" max="100" value="'+db.settings.maxWords+'"></label><label>Evitar temporalmente texto que contenga <input id="avoid" value="'+esc(db.settings.avoid)+'"></label><button class="'+buttonClass('secondary')+'" id="settings">Guardar ajustes</button></section>'+
     '<div class="row"><button class="'+buttonClass('secondary')+'" id="export">Exportar datos</button><button class="'+buttonClass('secondary')+'" id="drive-backup">Copias en Google Drive (prueba)</button><button class="'+buttonClass('secondary')+'" id="back">Volver al inicio</button></div>');
-  bindRoundHistoryChart(root,unit=>{familyHistoryMetric=unit;});
   root.querySelector('#metric-period').addEventListener('change',event=>{
     period=event.target.value;panel();root.querySelector('#metric-period').focus();
   });
-  bind('family-global-reading',()=>leave(readingStats));
+  bind('family-global-reading',()=>leave(()=>readingStats({fromFamily:true})));
   bind('family-resume',()=>{setScreen(db.lastGame);renderScreen(db.lastGame);});
   bind('family-map',()=>storyMap());
   bind('edit-profile',()=>editProfile(db));

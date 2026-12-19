@@ -5,7 +5,8 @@ import {globalReadingMarkup} from '../src/global-reading-view.js';
 import {logReadingTime,visibleReadingClock} from '../src/reading-history.js';
 import {withoutSpeedRound} from '../src/speed-history-removal.js';
 import {speedLevels} from '../src/speed-content.js';
-import {screenFromHash,gameScreen} from '../src/navigation.js';
+import {evolutionPath,evolutionRoute,screenFromHash,gameScreen} from '../src/navigation.js';
+import {readingPaceValue} from '../src/reading-pace.js';
 
 const now=new Date(2026,11,9,13), at=now.getTime();
 const timed=(mode,words,letters,ms,extra={})=>({type:'reading.timed',at,mode,words,letters,ms,...extra});
@@ -103,4 +104,29 @@ test('fixed reading uses stored turn sizes without recovering lengths from a cha
   assert.equal(samples.length,10);
   assert.equal(samples.reduce((sum,row)=>sum+row.words,0),38);
   assert.equal(samples.reduce((sum,row)=>sum+row.letters,0),134);
+});
+
+
+test('words per minute uses the same weighted words and time, never an estimate from letters',()=>{
+  const samples=globalReadingSamples({events:[
+    timed('practice',3,undefined,9000),timed('words',6,20,4000),
+    timed('pizza',5,25,1000,{assisted:true}),volume('dictation',30,100)
+  ]});
+  const day=globalReadingDays(samples,{now}).at(-1);
+  assert.equal(dayPace(day,'wpm'),60000*9/13000);
+  assert.equal(readingPaceValue(0,5,'wpm'),null);
+  assert.equal(readingPaceValue(2000,null,'wpm'),null);
+  assert.match(globalReadingMarkup(samples,{now,metric:'wpm'}),/41,54 pal\/min/);
+  assert.match(globalReadingMarkup(samples,{now,metric:'wpm'}),/Más es más rápido/);
+});
+
+test('both evolution tabs and the legacy history URL resolve without changing the last game',()=>{
+  for(const section of ['general','reto'])for(const fromFamily of [true,false]){
+    const path=evolutionPath(section,fromFamily);
+    assert.deepEqual(evolutionRoute(path),{section,fromFamily});
+    assert.equal(screenFromHash('#'+path),path);
+    assert.equal(gameScreen(path),false);
+  }
+  assert.deepEqual(evolutionRoute('reto-lectura/historial'),{section:'reto',fromFamily:false});
+  assert.equal(gameScreen('reto-lectura/historial'),false);
 });

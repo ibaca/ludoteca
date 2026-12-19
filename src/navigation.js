@@ -29,12 +29,25 @@ export function theaterEntry(path) {
   return theaterScript(entry)?entry:null;
 }
 export function theaterPath(entry){return 'teatro/'+entry.screen;}
+export function evolutionRoute(path){
+  switch(path){
+    case 'estadisticas':return {section:'general',fromFamily:false};
+    case 'reto-lectura/historial':
+    case 'estadisticas/reto':return {section:'reto',fromFamily:false};
+    case 'estadisticas/familia':return {section:'general',fromFamily:true};
+    case 'estadisticas/familia/reto':return {section:'reto',fromFamily:true};
+    default:return null;
+  }
+}
+export function evolutionPath(section='general',fromFamily=false){
+  return 'estadisticas'+(fromFamily?'/familia':'')+(section==='reto'?'/reto':'');
+}
 export function screenFromHash(hash) {
   const name=String(hash).replace(/^#/,'');
-  return screens.includes(name)||gameRoute(name)||familyBookEntry(name)||theaterEntry(name)?name:null;
+  return screens.includes(name)||evolutionRoute(name)||gameRoute(name)||familyBookEntry(name)||theaterEntry(name)?name:null;
 }
 export function gameScreen(name) {
-  return name==='lectura'||Boolean(gameRoute(name));
+  return name==='lectura'||Boolean(!evolutionRoute(name)&&gameRoute(name));
 }
 export function screenOnLoad(hash,saved) {
   return screenFromHash(hash)??screenFromHash(saved)??'perfiles';

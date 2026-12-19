@@ -1,3 +1,4 @@
+import {readingPaceValue} from './reading-pace.js';
 import {dayKey,validReadingPace} from './metrics.js';
 import {dynamicReadingEvents,readingModeLabels,roundHistory} from './reading-history.js';
 import {speedMaxLength} from './speed-engine.js';
@@ -80,8 +81,8 @@ function include(day,sample,readingOnly) {
   if(sample.letters){day.usableLetters++;day.knownTimedLetters+=sample.letters;day.letterMs+=sample.ms;}
 }
 export const dayPace=(day,metric)=>metric==='letters'?
-  (day.knownTimedLetters?day.letterMs*10/day.knownTimedLetters/1000:null):
-  (day.timedWords?day.timedMs/day.timedWords/1000:null);
+  readingPaceValue(day.letterMs,day.knownTimedLetters,metric):
+  readingPaceValue(day.timedMs,day.timedWords,metric);
 
 export function globalReadingDays(samples,{mode='all',readingOnly=false,now=new Date(),days=14}={}) {
   const result=new Map(),today=dayKey(now);

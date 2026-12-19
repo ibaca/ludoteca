@@ -665,3 +665,16 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .riddle-review :is(ol,ul) {padding-inline-start:1.3rem}
 .riddle-review>section>ol>li+li {margin-block-start:.8rem}
 .riddle-review p {margin:.3rem 0;font-weight:650}
+
+/* The progress screen shares navigation and units across its two views. */
+.evolution-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;
+  margin-block:.85rem 1rem;border-block-end:1px solid var(--line)}
+.evolution-tabs a{display:grid;place-items:center;min-block-size:2.75rem;text-align:center;padding:.3rem;
+  color:var(--accent-deep);text-decoration:none;font-weight:650;border-block-end:.18rem solid transparent}
+.evolution-tabs a[aria-current]{border-color:var(--accent);font-weight:780;background:var(--mist)}
+.evolution-tabs a:focus-visible{outline:2px solid var(--accent-deep);outline-offset:-2px}
+.evolution-reference{margin-block:1.15rem}
+.evolution-reference-values{display:grid;gap:.45rem;list-style:none;padding:0}
+.evolution-reference-values li{display:grid;grid-template-columns:5em minmax(0,1fr) 3.1em;gap:.45em;align-items:center}
+.evolution-reference-values meter{width:100%;accent-color:var(--accent)}
+.evolution-reference-values strong{text-align:end;font-variant-numeric:tabular-nums}

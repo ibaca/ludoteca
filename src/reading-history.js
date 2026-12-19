@@ -1,3 +1,4 @@
+import {paceDirection,readingPaceUnits,readingPaceValue} from './reading-pace.js';
 import {readingTextSize,validReadingPace} from './metrics.js';
 import {speedComplete,speedEdition,speedItem,speedLength,speedMaxLength,speedState,validSpeedLength} from './speed-engine.js';
 
@@ -196,11 +197,9 @@ function dynamicPromptDetails(row){
     }).join('')+'</ol></details>';
 }
 
-const readingUnits={
-  words:{label:'Segundos por palabra',suffix:'s/palabra',amount:row=>row.words},
-  letters:{label:'Segundos por 10 letras',suffix:'s/10 letras',amount:row=>row.letters?row.letters/10:null}
-};
-const readingPace=(row,unit)=>(unit==='letters'?(row.letterMs??row.total):row.total)/readingUnits[unit].amount(row)/1000;
+const readingPace=(row,unit)=>unit==='letters'
+  ?readingPaceValue(row.letterMs??row.total,row.letters,unit)
+  :readingPaceValue(row.total,row.words,unit);
 
 // Take the exact pace of a history point, not a second speed metric.
 export function speedPaceReferences(profile,levels) {
@@ -218,11 +217,11 @@ export function estimateSpeedRound(level,round,secondsPer10Letters) {
 }
 
 function timeline(groups,unit,active) {
-  const {label,suffix,amount}=readingUnits[unit];
+  const {label,suffix}=readingPaceUnits[unit];
   const hasDynamic=groups.some(([level])=>level===dynamicLevel);
   const series=(level,index)=>'reading-series-'+(level===dynamicLevel?'dynamic':index);
-  const points=groups.flatMap(([level,rows],group)=>rows.filter(amount).map(row=>
-    ({row,level,group,pace:readingPace(row,unit)}))).sort((a,b)=>a.row.at-b.row.at);
+  const points=groups.flatMap(([level,rows],group)=>rows.map(row=>
+    ({row,level,group,pace:readingPace(row,unit)}))).filter(point=>point.pace!==null).sort((a,b)=>a.row.at-b.row.at);
   const container='<div data-reading-units="'+unit+'"'+(active?'':' hidden')+'>';
   if(!points.length)return container+'<p>No hay rondas con recuento para esta medida.</p></div>';
   const total=groups.reduce((sum,[,rows])=>sum+rows.length,0);
@@ -242,7 +241,7 @@ function timeline(groups,unit,active) {
     return '<path class="reading-trendline '+(comparable?series(next.level,next.group):'reading-trendline--guide')+
       '" d="M'+left+' '+from+'C'+mid+' '+from+' '+mid+' '+to+' '+right+' '+to+'"/>';
   }).join('');
-  return container+'<p class="reading-chart-value" aria-live="polite" data-reading-value>'+
+  return container+'<p class="muted">'+paceDirection(unit)+'</p><p class="reading-chart-value" aria-live="polite" data-reading-value>'+
     esc((hasDynamic?'Último registro: ':'Última ronda: ')+pointLabel(points.at(-1)))+'</p>'+
     '<svg class="reading-timeline" viewBox="0 0 400 178" role="img" aria-label="'+label+' en '+points.length+
     (hasDynamic?(points.length===1?' registro':' registros'):(points.length===1?' ronda':' rondas'))+'. Los valores exactos aparecen en el historial.">'+
@@ -262,13 +261,13 @@ function timeline(groups,unit,active) {
 
 function trend(groups,preferred) {
   if(!groups.some(([,rows])=>rows.some(row=>row.words)))return '<p>No hay rondas con recuento de palabras para dibujar aún.</p>';
-  const letters=groups.some(([,rows])=>rows.some(row=>row.letters));
-  const unit=letters&&preferred==='letters'?'letters':'words';
+  const units=Object.entries(readingPaceUnits).filter(([id])=>id!=='letters'||groups.some(([,rows])=>rows.some(row=>row.letters)));
+  const unit=units.some(([id])=>id===preferred)?preferred:'words';
   return '<figure class="reading-overview" data-reading-chart><figcaption><strong>Ritmo en el juego</strong></figcaption>'+
-    (letters?'<label class="reading-chart-control">Medida <select data-reading-metric>'+
-      Object.entries(readingUnits).map(([key,{label}])=>'<option value="'+key+'"'+(unit===key?' selected':'')+'>'+label+'</option>').join('')+
-      '</select></label>':'<p>Segundos por palabra</p>')+
-    timeline(groups,'words',unit==='words')+(letters?timeline(groups,'letters',unit==='letters'):'')+
+    '<label class="reading-chart-control">Medida <select data-reading-metric>'+
+    units.map(([key,{label}])=>'<option value="'+key+'"'+(unit===key?' selected':'')+'>'+label+'</option>').join('')+
+    '</select></label>'+
+    units.map(([key])=>timeline(groups,key,unit===key)).join('')+
     '<p class="muted">Toca un punto para ver su valor. El tramo discontinuo une niveles o formatos distintos: sirve de guía, no mide mejora. El reloj incluye elegir el dibujo.</p></figure>';
 }
 

@@ -68,13 +68,16 @@ test('one chronological chart divides round time by actual words across levels',
   assert.equal(roundHistory(profile,scenes)[0].words,null);
   const markup=roundHistoryMarkup(profile,[shapes,scenes,paragraphs,words],'all',{allowDelete:true});
   assert.equal((markup.match(/data-reading-chart>/g)??[]).length,1);
-  const [byWords,byLetters]=markup.split('data-reading-units="letters"');
+  const [byWords,byLetters,byMinute]=markup.split(/data-reading-units="(?:letters|wpm)"/);
   assert.match(byLetters,/^ hidden>/);
   assert.equal((byWords.match(/<circle /g)??[]).length,3);
   assert.equal((byLetters.match(/<circle /g)??[]).length,2);
   assert.match(byWords,/<title>1,5 s\/palabra · Palabras[^<]*<\/title>.*<title>[^<]*Nivel 1[^<]*<\/title>.*<title>1 s\/palabra · Nivel 5[^<]*<\/title>/);
   assert.match(byLetters,/2,86 s\/10 letras · Nivel 5/);
   assert.match(byLetters,/2 de 4/);
+  assert.match(byMinute,/40 pal\/min · Palabras/);
+  assert.match(byMinute,/60 pal\/min · Nivel 5/);
+  assert.equal((byMinute.match(/<circle /g)??[]).length,3);
   assert.match(markup,/Sin recuento de palabras/);
   assert.match(markup,/3,5 letras por palabra de media/);
   assert.equal((byWords.match(/reading-trendline--guide/g)??[]).length,2);
