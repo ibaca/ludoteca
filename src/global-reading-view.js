@@ -10,29 +10,48 @@ const choices=(values,current)=>values.map(([value,label])=>
   '<option value="'+value+'"'+(String(current)===String(value)?' selected':'')+'>'+label+'</option>').join('');
 const unitLabel=metric=>readingPaceUnits[metric].suffix;
 const paceLabel=(value,metric)=>value===null?'Sin ritmo medido':fmt.format(value)+' '+unitLabel(metric);
+const dayMs=86400000;
+function axisStep(max,minStep) {
+  const scale=10**Math.floor(Math.log10(Math.max(minStep,max/4)));
+  return Math.max(minStep,[1,2,2.5,5,10].find(n=>n*scale>=max/4)*scale);
+}
 function chart(days,metric) {
-  const values=days.map(day=>({day:day.day,stamp:localStamp(day.day),value:dayPace(day,metric)}));
-  const points=values.filter(point=>point.value!==null);
-  if(!points.length)return '<p>No hay tiempos válidos para dibujar con esta selección.</p>';
-  const first=points[0].stamp,last=points.at(-1).stamp;
-  const x=stamp=>first===last?212:48+330*(stamp-first)/(last-first);
-  const max=points.reduce((top,point)=>Math.max(top,point.value),0.4);
-  const scale=10**Math.floor(Math.log10(max/4));
-  const step=[1,2,2.5,5,10].find(n=>n*scale>=max/4)*scale;
-  const y=value=>142-120*value/(step*4);
-  return '<figure class="reading-overview"><figcaption><strong>Ritmo por día</strong><span>'+unitLabel(metric)+' · '+paceDirection(metric)+'</span></figcaption>'+
-    '<svg class="reading-timeline global-reading-chart" viewBox="0 0 400 176" role="img" aria-label="Ritmo por fecha. Cifras exactas en el registro diario.">'+
+  const values=days.map(day=>({day:day.day,stamp:localStamp(day.day),words:day.words,value:dayPace(day,metric)}));
+  const points=values.filter(point=>point.value!==null), bars=values.filter(day=>day.words>0);
+  if(!bars.length)return '<p>No hay palabras registradas para dibujar con esta selección.</p>';
+  const left=54,right=349,bottom=150,height=120;
+  const first=values[0],last=values.at(-1),slots=(last.stamp-first.stamp)/dayMs+1;
+  const slot=(right-left)/slots,barWidth=Math.min(18,slot*.72);
+  const x=stamp=>left+slot*((stamp-first.stamp)/dayMs+.5);
+  const paceStep=axisStep(points.reduce((top,point)=>Math.max(top,point.value),0),.1);
+  const wordStep=Math.ceil(axisStep(bars.reduce((top,day)=>Math.max(top,day.words),0),1));
+  const axisY=(value,step)=>bottom-height*value/(step*4);
+  const y=value=>axisY(value,paceStep), volumeY=value=>axisY(value,wordStep);
+  const tip=row=>axisDate(row.day)+' · '+fmt.format(row.words)+(row.words===1?' palabra':' palabras')+
+    ' · '+paceLabel(row.value,metric);
+  return '<figure class="reading-overview global-reading-overview"><figcaption><strong>Lectura por día</strong>'+
+    '<ul class="reading-legend global-reading-legend">'+
+    (points.length?'<li><span class="global-reading-line-key" aria-hidden="true"></span>Ritmo ('+unitLabel(metric)+', izquierda)</li>':'')+
+    '<li><span class="global-reading-bars-key" aria-hidden="true"></span>Palabras leídas (derecha)</li></ul>'+
+    (points.length?'<span>'+paceDirection(metric)+'</span>':'<span>Sin ritmo medido en este periodo.</span>')+'</figcaption>'+
+    '<svg class="reading-timeline global-reading-chart" viewBox="0 0 400 180" role="img" aria-label="Palabras leídas y ritmo por fecha. Cifras exactas en el registro diario.">'+
     [0,1,2,3,4].map(tick=>{
-      const pos=y(tick*step);
-      return '<path class="reading-gridline" d="M48 '+pos+'H378"/><text x="42" y="'+(pos+4)+'" text-anchor="end">'+fmt.format(tick*step)+'</text>';
+      const pos=volumeY(tick*wordStep);
+      return '<path class="reading-gridline" d="M'+left+' '+pos+'H'+right+'"/>'+
+        (points.length?'<text x="'+(left-6)+'" y="'+(pos+4)+'" text-anchor="end">'+fmt.format(tick*paceStep)+'</text>':'')+
+        '<text class="global-reading-volume-axis" x="'+(right+6)+'" y="'+(pos+4)+'">'+fmt.format(tick*wordStep)+'</text>';
+    }).join('')+bars.map(row=>{
+      const top=volumeY(row.words);
+      return '<rect class="global-reading-volume-bar" data-word-day="'+row.day+'" x="'+(x(row.stamp)-barWidth/2)+
+        '" y="'+top+'" width="'+barWidth+'" height="'+(bottom-top)+'" rx="'+Math.min(3,barWidth/4)+'"><title>'+tip(row)+'</title></rect>';
     }).join('')+points.slice(1).map((next,i)=>{
-      const prev=points[i],left=x(prev.stamp),right=x(next.stamp),mid=(left+right)/2,a=y(prev.value),b=y(next.value);
-      return '<path class="reading-trendline'+(next.stamp-prev.stamp>86400000?' reading-trendline--guide':'')+
-        '" d="M'+left+' '+a+'C'+mid+' '+a+' '+mid+' '+b+' '+right+' '+b+'"/>';
-    }).join('')+points.map(point=>'<circle cx="'+x(point.stamp)+'" cy="'+y(point.value)+'" r="4"><title>'+
-      axisDate(point.day)+' · '+paceLabel(point.value,metric)+'</title></circle>').join('')+
-    (first===last?'<text x="212" y="168" text-anchor="middle">'+axisDate(points[0].day)+'</text>':
-      '<text x="48" y="168">'+axisDate(points[0].day)+'</text><text x="378" y="168" text-anchor="end">'+axisDate(points.at(-1).day)+'</text>')+
+      const prev=points[i],start=x(prev.stamp),end=x(next.stamp),mid=(start+end)/2,a=y(prev.value),b=y(next.value);
+      return '<path class="reading-trendline'+(next.stamp-prev.stamp>dayMs?' reading-trendline--guide':'')+
+        '" d="M'+start+' '+a+'C'+mid+' '+a+' '+mid+' '+b+' '+end+' '+b+'"/>';
+    }).join('')+points.map(point=>'<circle data-pace-day="'+point.day+'" cx="'+x(point.stamp)+'" cy="'+y(point.value)+'" r="4"><title>'+
+      tip(point)+'</title></circle>').join('')+
+    (first===last?'<text x="'+x(first.stamp)+'" y="175" text-anchor="middle">'+axisDate(first.day)+'</text>':
+      '<text x="'+left+'" y="175">'+axisDate(first.day)+'</text><text x="'+right+'" y="175" text-anchor="end">'+axisDate(last.day)+'</text>')+
     '</svg></figure>';
 }
 export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',readingOnly=false,now=new Date()}={}) {

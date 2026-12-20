@@ -55,3 +55,56 @@ test('Mi evolución une las vistas sin mezclar el ritmo del juego con la referen
   await expect(speed).toHaveAttribute('aria-current','page');
   await expect(page).toHaveURL(/#estadisticas\/reto$/);
 });
+
+test('Mi evolución: palabras y ritmo comparten fechas y los filtros no se solapan',async({page})=>{
+  await page.setViewportSize({width:400,height:820});
+  await page.clock.setFixedTime(new Date('2026-03-20T12:00:00Z'));
+  await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    data.profiles[0].events=[
+      {type:'reading.timed',at:Date.now()-3*86400000,mode:'practice',ms:4000,words:4,letters:18},
+      {type:'reading.timed',at:Date.now()-86400000,mode:'dynamic',run:'demo',turn:1,ms:6000,words:6,letters:20},
+      {type:'reading.volume',at:Date.now(),mode:'dictation',words:12,letters:36}
+    ];
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.locator('#home-reading-stats').tap();
+  const figure=page.locator('.global-reading-overview'),chart=figure.locator('svg');
+  const bar=day=>chart.locator('[data-word-day="'+day+'"]');
+  const point=day=>chart.locator('[data-pace-day="'+day+'"]');
+  await expect(chart.locator('rect')).toHaveCount(3);
+  await expect(chart.locator('circle')).toHaveCount(2);
+  await expect(chart.locator('.reading-trendline--guide')).toHaveCount(1);
+  await expect(bar('2026-03-20').locator('title')).toHaveText(/12 palabras · Sin ritmo medido/);
+  await expect(point('2026-03-20')).toHaveCount(0);
+  const x=Number(await bar('2026-03-19').getAttribute('x'));
+  const width=Number(await bar('2026-03-19').getAttribute('width'));
+  expect(x+width/2).toBeCloseTo(Number(await point('2026-03-19').getAttribute('cx')));
+  const barsBefore=await chart.locator('rect').evaluateAll(all=>all.map(rect=>rect.outerHTML.split('<title>')[0]));
+  await page.locator('#global-reading-only').check();
+  await expect(chart.locator('circle')).toHaveCount(1);
+  expect(await chart.locator('rect').evaluateAll(all=>all.map(rect=>rect.outerHTML.split('<title>')[0]))).toEqual(barsBefore);
+  await page.locator('#global-reading-mode').selectOption('dictation');
+  await expect(chart.locator('rect')).toHaveCount(1);
+  await expect(chart.locator('circle')).toHaveCount(0);
+  await expect(figure.getByText('Sin ritmo medido en este periodo.')).toBeVisible();
+  for(const viewportWidth of [320,400,480,600]){
+    await page.setViewportSize({width:viewportWidth,height:820});
+    const layout=await page.locator('.global-reading-controls').evaluate(root=>{
+      const all=[...root.querySelectorAll('select')];
+      const rects=all.map(el=>el.getBoundingClientRect());
+      const overlap=rects.some((a,i)=>rects.slice(i+1).some(b=>
+        Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5));
+      const fits=all.every((el,i)=>rects[i].right<=el.parentElement.getBoundingClientRect().right+.5);
+      return {overlap,fits,compact:Math.abs(rects[0].top-rects[1].top)<.5,viewport:document.documentElement.scrollWidth<=innerWidth+1};
+    });
+    const {compact,...checks}=layout;
+    expect(checks).toEqual({overlap:false,fits:true,viewport:true});
+    if(viewportWidth===400)expect(compact).toBe(true);
+  }
+});

@@ -408,10 +408,20 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .game-local-nav .ui-button:last-child:not(:first-child){margin-inline-start:auto}
 
 .home-reading-stats{margin:.65rem 0 1.15rem;max-width:19rem}
-.global-reading-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.6rem}
-.global-reading-controls label{display:grid;gap:.22rem;margin:0;font-size:.95rem}
+.global-reading-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.6rem}
+.global-reading-controls label{display:grid;grid-template-columns:minmax(0,1fr);gap:.22rem;margin:0;min-inline-size:0;font-size:.95rem}
+.global-reading-controls select{inline-size:100%;min-inline-size:0;text-overflow:ellipsis}
+@media(max-width:540px){.global-reading-controls label:last-child{grid-column:1/-1}}
 .global-reading-check{display:flex;align-items:flex-start;gap:.5rem;margin:.7rem 0}
+.global-reading-overview{--volume-ink:#246579;--volume-fill:#9fcbd1}
+[data-world="pirates"] .global-reading-overview{--volume-ink:#8a491a;--volume-fill:#eac298}
 .global-reading-chart{--series:var(--accent)}
+.global-reading-chart .global-reading-volume-axis{fill:var(--volume-ink)}
+.global-reading-chart .global-reading-volume-bar{fill:var(--volume-fill);stroke:var(--volume-ink);stroke-width:.4}
+.global-reading-chart circle{cursor:default}
+.global-reading-legend{margin:.12rem 0 0}
+.global-reading-legend span.global-reading-line-key{width:.9rem;height:0;border-radius:0;border-top:3px solid var(--accent)}
+.global-reading-legend span.global-reading-bars-key{border-radius:2px;background:var(--volume-fill);border:1px solid var(--volume-ink)}
 .global-reading-days{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
 .global-reading-days li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .65rem;padding:.65rem;border-bottom:1px solid var(--line);font-size:.92rem}
 .global-reading-days small{font-size:.78rem}
