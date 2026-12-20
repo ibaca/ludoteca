@@ -10,6 +10,12 @@
 
 La [guía del IES para familias](https://ies.ed.gov/use-work/resource-library/resource/other-resource/supporting-your-childs-reading-home) propone leer con un adulto que modele, leer la misma frase juntos o repetirla después de escucharla. La [revisión de lectura de álbumes compartida](https://doi.org/10.1111/cdev.13225) apoya efectos sobre el lenguaje infantil, no demuestra que resaltar frases o saltar preguntas en una app cree hábito por sí solo. Esas dos decisiones son hipótesis de diseño. Manda el cuento: no parar por sistema cuando todos quieren saber qué pasa.
 
+## Preguntas al final en los cuentos ilustrados
+
+En la primera página, «Ver pregunta» conserva el modo por página. «Responder al final» lleva a la página siguiente y mantiene el modo durante ese cuento, también si se cierra o recarga. Las siguientes páginas tienen un único botón para avanzar; al terminar se muestran las preguntas originales, una por una y en orden. Se puede volver a páginas ya leídas desde la barra sin saltar texto por delante. El botón «Seguir sin responder» sigue siendo distinto en cuentos con preguntas opcionales: no aplaza esa pregunta ni la convierte en un error.
+
+El reloj se cierra al avanzar cada página leída por primera vez; las preguntas de repaso no suman palabras ni tiempo de lectura. La ruta de preguntas final no cambia los textos ni las vistas para familias, en voz alta o Teatro. Los relatos con caminos y recetas mantienen su flujo: algunas respuestas van ligadas a elecciones o a cómo se descubre la siguiente escena.
+
 ## Cuento del piloto y siguiente idea
 
 ### La isla de las huellas gigantes (piratas y dinosaurios)

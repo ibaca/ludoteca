@@ -1,4 +1,5 @@
 import {canRestartDictation,resetDictation} from './dictation.js';
+import {illustratedStoryVersion} from './illustrated-state.js';
 import {canRestartSpeed,resetSpeed} from './speed-game.js';
 
 // Only touch the checkpoint for the requested session. Reports and preferences
@@ -14,6 +15,8 @@ export function planRestart(entry,profile,{key,route}={}) {
       if(route)return profile.pizzaPreview?.route===route.id?()=>{delete profile.pizzaPreview;}:null;
       break;
     case 'illustrated':
+      if(Number(profile[entry.saveKey]?.version)>illustratedStoryVersion)return null;
+      break;
     case 'read-along':
       if(Number(profile[entry.saveKey]?.version)>1)return null;
       break;

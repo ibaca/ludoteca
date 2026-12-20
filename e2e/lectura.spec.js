@@ -1388,3 +1388,49 @@ test('un toque de audio en un cuento real conserva el ritmo en el registro',asyn
   await expect(sample).toContainText('Audio: 1 reproducción');
   await expect(sample).toContainText('pal/min');
 });
+
+test('Responder al final: todas las páginas primero, preguntas después y progreso al recargar',async({page})=>{
+  const {drumStory}=await import('../src/illustrated-story-content.js');
+  const pages=drumStory.chapters;
+  const snapshot=()=>page.evaluate(()=>{
+    const {events,drumStory:state}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {state,reads:events.filter(e=>e.type==='reading.timed'&&e.mode==='tambor-perdido'),
+      finished:events.filter(e=>e.type==='tambor-perdido.completed').length};
+  });
+  await page.setViewportSize({width:320,height:740});
+  await openStory(page,'tambor-perdido');
+  await expect(reveal(page)).toBeVisible();
+  await page.getByRole('button',{name:'Responder al final',exact:true}).tap();
+  await expect(page.locator('#illustrated-text')).toHaveAccessibleName('Página 2 de '+pages.length);
+  await expect(reveal(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#illustrated-text')).toHaveAccessibleName('Página 2 de '+pages.length);
+  await page.locator('#illustrated-pages').tap();
+  await expect(page.getByRole('button',{name:'Página 3',exact:true})).toBeDisabled();
+  await page.getByRole('button',{name:'Página 1, leída',exact:true}).tap();
+  await page.getByRole('button',{name:'Siguiente página',exact:true}).tap();
+  expect((await snapshot()).reads).toHaveLength(1);
+  for(let i=1;i<pages.length;i++){
+    await expect(question(page)).toHaveCount(0);
+    await page.getByRole('button',{name:i===pages.length-1?'Ir a las preguntas':'Siguiente página',exact:true}).tap();
+  }
+  expect((await snapshot()).reads).toHaveLength(pages.length);
+  await expect(page.locator('#illustrated-text')).toHaveCount(0);
+  await expect(page.getByText('Pregunta 1 de '+pages.length,{exact:true})).toBeVisible();
+  await expect(question(page).getByRole('heading')).toHaveText(pages[0].question);
+  await question(page).getByRole('button',{name:pages[0].options[(pages[0].correct+1)%3],exact:true}).tap();
+  await expect(question(page).getByRole('status')).toHaveText('Casi. Prueba otra vez.');
+  for(let i=0;i<pages.length;i++){
+    await expect(question(page).getByRole('heading')).toHaveText(pages[i].question);
+    await question(page).getByRole('button',{name:pages[i].options[pages[i].correct],exact:true}).tap();
+    if(i===0)await page.reload();
+    await dialog(page).getByRole('button',{name:i===pages.length-1?'Terminar el cuento':'Siguiente pregunta'}).tap();
+  }
+  await expect(page.getByRole('button',{name:'Ver el mapa de historias'})).toBeVisible();
+  const result=await snapshot();
+  expect(result.reads).toHaveLength(pages.length);
+  expect(result.finished).toBe(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await page.reload();
+  expect((await snapshot()).finished).toBe(1);
+});

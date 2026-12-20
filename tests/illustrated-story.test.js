@@ -25,7 +25,7 @@ test('illustrated story is discoverable, short, and has independent progress and
   assert.equal(profile.drumStory,undefined);
   assert.equal(profile.events.length,1);
   assert.deepEqual(profile.songStory,{version:1});
-  assert.equal(planRestart(entry,{drumStory:{version:2}}),null);
+  assert.equal(planRestart(entry,{drumStory:{version:3}}),null);
 });
 
 test('each illustrated page must be read and answered before advancing; finishing cannot be repeated',()=>{
@@ -172,4 +172,32 @@ test('Alba’s garden shares nine story beats, readable paragraphs and an indepe
   assert.match(entry.chapters[7].text,/No le faltaba agua.*Solo había que esperar/s);
   assert.match(entry.chapters[8].text,/Te guardo sitio/);
   assert.equal(globalReadingModes[entry.id],entry.title);
+});
+
+test('all illustrated books can defer on page one and present every question in order',()=>{
+  for(const entry of illustratedStories){
+    const original=illustratedState(entry);
+    let state=illustratedAdvance(entry,original,'defer');
+    assert.equal(state.version,2);
+    assert.deepEqual(illustratedReadPages(state),[0]);
+    assert.equal(illustratedAdvance(entry,state,'defer'),state);
+    while(state.phase==='reading'){
+      if(state.index<entry.chapters.length-1)assert.equal(illustratedJump(entry,state,entry.chapters.length-1),state);
+      state=illustratedAdvance(entry,state,'read-next');
+    }
+    assert.equal(state.phase,'review');
+    assert.equal(illustratedReadPages(state).length,entry.chapters.length);
+    assert.equal(illustratedJump(entry,state,0),state);
+    for(const [i,page] of entry.chapters.entries()){
+      assert.equal(state.questionIndex,i);
+      assert.equal(illustratedAdvance(entry,state,'answer',(page.correct+1)%page.options.length),state);
+      state=illustratedAdvance(entry,state,'answer',page.correct);
+      assert.equal(state.phase,'review-correct');
+      state=illustratedState(entry,JSON.parse(JSON.stringify(state)));
+      assert.equal(state.questionIndex,i);
+      state=illustratedAdvance(entry,state,'next');
+    }
+    assert.equal(state.phase,'done');
+    assert.equal(illustratedAdvance(entry,state,'next'),state);
+  }
 });

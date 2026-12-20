@@ -28,10 +28,10 @@ export function pageProgress({id,total,index,read,done,label='Página',choose='E
     esc(cue+'. '+choose)+'"><span class="ui-page-track" aria-hidden="true">'+segments+'</span></button>';
 }
 
-export function pageGrid({total,index,read,done,attribute,label,readLabel}) {
+export function pageGrid({total,index,read,done,attribute,label,readLabel,canVisit=()=>true}) {
   return '<div class="ui-page-grid">'+Array.from({length:total},(_,i)=>
     '<button type="button" class="'+buttonClass(!done&&i===index?'primary':'secondary','square')+'" '+attribute+'="'+i+
-    '" aria-label="'+esc(label+' '+(i+1)+(read.includes(i)?', '+readLabel:''))+'"'+(!done&&i===index?' aria-current="page"':'')+'>'+(i+1)+'</button>').join('')+'</div>';
+    '" aria-label="'+esc(label+' '+(i+1)+(read.includes(i)?', '+readLabel:''))+'"'+(!done&&i===index?' aria-current="page"':'')+(canVisit(i)?'':' disabled')+'>'+(i+1)+'</button>').join('')+'</div>';
 }
 
 export function storyPagesBar(title,level,total,index,read,done) {
@@ -39,7 +39,7 @@ export function storyPagesBar(title,level,total,index,read,done) {
     pageProgress({id:'illustrated-pages',total,index,read,done});
 }
 
-export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,onDismiss,onReadAloud}) {
+export function openStoryPages(root,entry,{index,done,read,style,canVisit,onStyle,onPage,onDismiss,onReadAloud}) {
   const doc=root.ownerDocument,opener=root.querySelector('#illustrated-pages');
   const dialog=doc.createElement('dialog');
   dialog.className='ui-confirm ui-page-dialog';
@@ -50,7 +50,7 @@ export function openStoryPages(root,entry,{index,done,read,style,onStyle,onPage,
   const styles=()=>entry.artStyles?.length>1?'<label class="ui-page-art-select">Estilo de dibujo <select id="story-art-style">'+
     entry.artStyles.map(({id,label})=>'<option value="'+esc(id)+'"'+(artStyle===id?' selected':'')+'>'+esc(label)+'</option>').join('')+
     '</select></label>':'';
-  const tiles=()=>pageGrid({total:entry.chapters.length,index,read,done,attribute:'data-story-page',label:'Página',readLabel:'leída'});
+  const tiles=()=>pageGrid({total:entry.chapters.length,index,read,done,attribute:'data-story-page',label:'Página',readLabel:'leída',canVisit});
   const fullBook=()=>'<div class="ui-page-book">'+entry.chapters.map((page,i)=>
     '<section><h3>Página '+(i+1)+'</h3>'+storyImage(entry,page,{lazy:true,style:artStyle})+
     '<p>'+esc(page.text)+'</p>'+
