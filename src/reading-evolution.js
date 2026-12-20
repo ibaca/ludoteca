@@ -1,7 +1,7 @@
 import {buttonClass,confirmAction,escapeHtml as esc} from './ui.js';
 import {bindRoundHistoryChart,roundHistoryMarkup} from './reading-history.js';
-import {globalReadingSamples} from './global-reading.js';
-import {globalReadingMarkup} from './global-reading-view.js';
+import {globalReadingDays,globalReadingSamples} from './global-reading.js';
+import {globalReadingDayDetails,globalReadingMarkup} from './global-reading-view.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {evolutionPath} from './navigation.js';
 
@@ -13,7 +13,7 @@ const referenceChart=()=>'<details class="reading-history-group evolution-refere
     value.toLocaleString('es-ES')+'</strong></li>').join('')+'</ul></figure>'+
   '<p><a href="https://revistas.um.es/analesps/article/view/615011" target="_blank" rel="noopener noreferrer">Jiménez y García Miranda (2025), tabla 1</a></p></details>';
 
-export function openReadingEvolution(root,shell,profile,levels,save,{section,fromFamily,preferences,goBack,goSection}){
+export function openReadingEvolution(root,shell,profile,levels,save,{section,fromFamily,preferences,savePreferences,goBack,goSection}){
   const button=(label)=>'<button type="button" class="'+buttonClass('quiet','compact')+'" id="evolution-back"><span aria-hidden="true">‹</span> '+label+'</button>';
   const labels=[['general','General'],['reto','Reto de lectura']];
   const backLabel=fromFamily?'Volver a Familia':section==='reto'?'Elegir modo':null;
@@ -36,7 +36,15 @@ export function openReadingEvolution(root,shell,profile,levels,save,{section,fro
   if(section==='general'){
     const samples=globalReadingSamples(profile);
     const draw=(focus)=>{
-      body.innerHTML=globalReadingMarkup(samples,preferences);
+      const rows=globalReadingDays(samples,preferences);
+      const byDay=new Map(rows.map(row=>[row.day,row]));
+      body.innerHTML=globalReadingMarkup(samples,preferences,rows);
+      for(const day of body.querySelectorAll('[data-reading-day]')){
+        day.addEventListener('toggle',()=>{
+          const detail=day.querySelector('[data-reading-day-detail]');
+          if(day.open&&!detail.firstChild)detail.innerHTML=globalReadingDayDetails(byDay.get(day.dataset.readingDay),preferences);
+        });
+      }
       if(focus)body.querySelector('#'+focus)?.focus({preventScroll:true});
     };
     body.onchange=({target:control})=>{
@@ -45,7 +53,7 @@ export function openReadingEvolution(root,shell,profile,levels,save,{section,fro
       else if(control.id==='global-reading-metric')preferences.metric=control.value;
       else if(control.id==='global-reading-only')preferences.readingOnly=control.checked;
       else return;
-      draw(control.id);
+      savePreferences();draw(control.id);
     };
     draw();
     return;
@@ -54,7 +62,7 @@ export function openReadingEvolution(root,shell,profile,levels,save,{section,fro
   function draw(openLevels=null,announcement=''){
     body.innerHTML='<p class="sr-only" role="status" id="reading-history-status">'+esc(announcement)+'</p>'+
       '<div id="reading-history-body">'+roundHistoryMarkup(profile,levels,'all',{allowDelete:true,metric:preferences.metric})+'</div>';
-    bindRoundHistoryChart(body,unit=>{preferences.metric=unit;});
+    bindRoundHistoryChart(body,unit=>{preferences.metric=unit;savePreferences();});
     if(openLevels)for(const group of body.querySelectorAll('[data-reading-level]'))
       if(openLevels.has(group.dataset.readingLevel))group.open=true;
     for(const remove of body.querySelectorAll('[data-delete-reading]'))remove.onclick=()=>{

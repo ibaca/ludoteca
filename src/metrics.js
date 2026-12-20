@@ -6,8 +6,14 @@ export function readingTextSize(text) {
   return {words:countWords(value),letters:value.match(/\p{L}/gu)?.length??0};
 }
 // A long interruption or accidental tap still counts toward volume, not pace.
+export const readingPaceLimits=words=>({min:Math.max(250,100*words),max:8000+3000*words});
+export function readingPaceExclusion(ms,words) {
+  if(!Number.isFinite(ms)||ms<0)return 'no-time';
+  const {min,max}=readingPaceLimits(words);
+  return ms<min?'too-short':ms>max?'too-long':null;
+}
 export function validReadingPace(ms,words) {
-  return Number.isFinite(ms)&&ms>=Math.max(250,100*words)&&ms<=8000+3000*words;
+  return Number.isFinite(words)&&readingPaceExclusion(ms,words)===null;
 }
 export const dayKey=date=>[
   date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')

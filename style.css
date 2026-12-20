@@ -423,9 +423,17 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .global-reading-legend span.global-reading-line-key{width:.9rem;height:0;border-radius:0;border-top:3px solid var(--accent)}
 .global-reading-legend span.global-reading-bars-key{border-radius:2px;background:var(--volume-fill);border:1px solid var(--volume-ink)}
 .global-reading-days{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
-.global-reading-days li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .65rem;padding:.65rem;border-bottom:1px solid var(--line);font-size:.92rem}
-.global-reading-days small{font-size:.78rem}
-.global-reading-days time,.global-reading-days small{grid-column:1/-1}
+.global-reading-days>li{border-bottom:1px solid var(--line);font-size:.92rem}
+.global-reading-days summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .65rem;padding:.65rem;position:relative}
+.global-reading-days summary::after{content:"▸";position:absolute;inset-block-start:.65rem;inset-inline-end:.65rem}
+.global-reading-days details[open] summary::after{content:"▾"}
+.global-reading-days summary small{font-size:.78rem}
+.global-reading-days summary :is(time,small){grid-column:1/-1}
+.global-reading-days summary time{padding-inline-end:1.5rem}
+.global-reading-days [data-reading-day-detail]{padding:0 .65rem .65rem}
+.global-reading-samples{list-style:none;padding:0;display:grid;gap:.35rem}
+.global-reading-samples li{display:grid;gap:.1rem;padding:.45rem .65rem;border-inline-start:2px solid var(--line);background:var(--ui-paper);border-radius:.35rem}
+.global-reading-samples small{font-size:.83rem}
 
 .reading-history-group{margin:.65rem 0;border:1px solid var(--line,#d7dce4);border-radius:.7rem;padding:.65rem .85rem}
 .reading-history-group summary{cursor:pointer;font-weight:650}

@@ -1,6 +1,7 @@
 import {playRiddles} from './riddle-game.js';
 import {logReadingTime,readingSamplesMarkup,visibleReadingClock} from './reading-history.js';
 import {openReadingEvolution} from './reading-evolution.js';
+import {loadEvolutionPreferences,saveEvolutionPreferences} from './evolution-preferences.js';
 import {speedLevels} from './speed-content.js';
 import {buttonClass,confirmRestart,escapeHtml as esc} from './ui.js';
 import {planRestart} from './session-restart.js';
@@ -611,9 +612,10 @@ function storyMap(open='') {
 const evolutionPreferences=new Map();
 function readingStats({section='general',fromFamily=false}={}) {
   setScreen(evolutionPath(section,fromFamily));
-  if(!evolutionPreferences.has(db.id))evolutionPreferences.set(db.id,{metric:'wpm'});
+  if(!evolutionPreferences.has(db.id))evolutionPreferences.set(db.id,loadEvolutionPreferences(storage,db.id));
+  const id=db.id,preferences=evolutionPreferences.get(id);
   openReadingEvolution(root,shell,db,speedLevels,save,{
-    section,fromFamily,preferences:evolutionPreferences.get(db.id),
+    section,fromFamily,preferences,savePreferences:()=>saveEvolutionPreferences(storage,id,preferences),
     goSection:next=>readingStats({section:next,fromFamily}),
     goBack:()=>leave(fromFamily?panel:()=>launchEntry(gameRoute('reto-lectura').game,undefined,false,{view:'niveles'}))
   });

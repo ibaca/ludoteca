@@ -1,5 +1,7 @@
 import {paceDirection,readingPaceUnits} from './reading-pace.js';
-import {dayPace,globalReadingDays,globalReadingModes} from './global-reading.js';
+import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingModes} from './global-reading.js';
+import {readingPaceLimits} from './metrics.js';
+import {escapeHtml as esc} from './ui.js';
 
 const fmt=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
 const dateFmt=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'});
@@ -54,9 +56,36 @@ function chart(days,metric) {
       '<text x="'+left+'" y="175">'+axisDate(first.day)+'</text><text x="'+right+'" y="175" text-anchor="end">'+axisDate(last.day)+'</text>')+
     '</svg></figure>';
 }
-export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',readingOnly=false,now=new Date()}={}) {
-  const rows=globalReadingDays(samples,{mode,days,readingOnly,now}), today=rows.at(-1);
-  const modes=[['all','Todos los juegos'],...Object.entries(globalReadingModes).filter(([id])=>samples.some(s=>s.mode===id))];
+const seconds=ms=>fmt.format(ms/1000)+' s';
+function paceReason(reason,sample){
+  const {min,max}=readingPaceLimits(sample.words);
+  switch(reason){
+    case 'volume':return 'Solo se guardó el recuento de palabras.';
+    case 'no-time':return 'No se guardó un tiempo para esta lectura.';
+    case 'assisted':return 'Se usó audio u otra ayuda.';
+    case 'retry':return 'Hubo un reintento al elegir la respuesta.';
+    case 'too-short':return 'Por debajo del mínimo de '+seconds(min)+'.';
+    case 'too-long':return 'Supera el límite de '+seconds(max)+' para este texto.';
+    case 'filtered':return 'El filtro actual excluye los retos con dibujos.';
+    case 'no-letters':return 'No hay recuento de letras para esta medida.';
+    default:return '';
+  }
+}
+export function globalReadingDayDetails(row,preferences){
+  if(!row.samples.length)return '<p>No hay lecturas registradas este día.</p>';
+  return '<ul class="global-reading-samples">'+[...row.samples].sort((a,b)=>a.at-b.at).map(sample=>{
+    const reason=dailyPaceExclusion(sample,preferences),name=globalReadingModes[sample.mode]??'Lectura';
+    return '<li><strong>'+esc(name)+'</strong><span>'+fmt.format(sample.words)+(sample.words===1?' palabra':' palabras')+
+      ' · '+(sample.elapsed===null?'Sin tiempo guardado':seconds(sample.elapsed))+'</span>'+
+      '<small><strong>'+(reason?'Fuera de la media.':'En la media.')+'</strong>'+
+      (reason?' '+paceReason(reason,sample):'')+'</small></li>';
+  }).join('')+'</ul>';
+}
+
+export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',readingOnly=false,now=new Date()}={},
+    rows=globalReadingDays(samples,{mode,days,readingOnly,now})) {
+  const today=rows.at(-1);
+  const modes=[['all','Todos los juegos'],...Object.entries(globalReadingModes).filter(([id])=>id===mode||samples.some(s=>s.mode===id))];
   const cards='<dl class="metrics-grid"><div class="metric-card"><dt>Palabras practicadas hoy</dt><dd data-reading-today>'+fmt.format(today.words)+'</dd></div>'+
     '<div class="metric-card"><dt>Ritmo de hoy</dt><dd data-reading-today-pace>'+paceLabel(dayPace(today,metric),metric)+'</dd></div></dl>';
   const controls='<div class="global-reading-controls">'+
@@ -70,12 +99,12 @@ export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',r
     '<p>Se suman las palabras de cada lectura confirmada, incluidas las repeticiones. «Construye y lee» suma la palabra y la frase, pero solo cronometra la frase. Revisar un dictado suma sus palabras, no el tiempo de corregir. Los trazos no suman palabras.</p>'+
     '<p>El ritmo usa el total de tiempo y de palabras o letras de las lecturas válidas. Las palabras por minuto son 60 por las palabras practicadas en esas lecturas, dividido entre sus segundos. No son palabras correctas por minuto en voz alta. Si se usa audio, se falla el dibujo, o se tarda más de 8 segundos más 3 por palabra, la lectura suma palabras, pero ese tiempo no entra. También se descartan toques demasiado rápidos. Compara el mismo juego para ver mejor la evolución. El histórico más antiguo no llevaba todas estas medidas.</p></details>'+
     '<h3>Registro diario</h3><ul class="global-reading-days">'+[...active].reverse().map(day=>
-      '<li><time datetime="'+day.day+'">'+(day===today?'Hoy':longDateFmt.format(localStamp(day.day)))+'</time>'+
+      '<li><details data-reading-day="'+day.day+'"><summary><time datetime="'+day.day+'">'+(day===today?'Hoy':longDateFmt.format(localStamp(day.day)))+'</time>'+
       '<strong>'+fmt.format(day.words)+(day.words===1?' palabra':' palabras')+'</strong>'+
       '<span>'+paceLabel(dayPace(day,metric),metric)+'</span>'+
       '<small>'+(metric==='letters'?day.usableLetters:day.usable)+' con tiempo válido'+
       (day.excluded+(metric==='letters'?day.usable-day.usableLetters:0)?
         ' · '+(day.excluded+(metric==='letters'?day.usable-day.usableLetters:0))+' sin ritmo':'')+
-      (day.countOnly?' · '+day.countOnly+' solo suman palabras':'')+'</small></li>').join('')+'</ul>'+
+      (day.countOnly?' · '+day.countOnly+' solo suman palabras':'')+'</small></summary><div data-reading-day-detail></div></details></li>').join('')+'</ul>'+
     '<p class="muted">Solo aparecen los días con actividad y el de hoy.</p>';
 }

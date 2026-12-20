@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dayPace,globalReadingDays,globalReadingSamples,validReadingPace} from '../src/global-reading.js';
-import {globalReadingMarkup} from '../src/global-reading-view.js';
+import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingSamples,validReadingPace} from '../src/global-reading.js';
+import {globalReadingDayDetails,globalReadingMarkup} from '../src/global-reading-view.js';
 import {logReadingTime,visibleReadingClock} from '../src/reading-history.js';
 import {withoutSpeedRound} from '../src/speed-history-removal.js';
 import {speedLevels} from '../src/speed-content.js';
 import {evolutionPath,evolutionRoute,screenFromHash,gameScreen} from '../src/navigation.js';
 import {readingPaceValue} from '../src/reading-pace.js';
+import {loadEvolutionPreferences,saveEvolutionPreferences} from '../src/evolution-preferences.js';
 
 const now=new Date(2026,11,9,13), at=now.getTime();
 const timed=(mode,words,letters,ms,extra={})=>({type:'reading.timed',at,mode,words,letters,ms,...extra});
@@ -129,4 +130,43 @@ test('both evolution tabs and the legacy history URL resolve without changing th
   }
   assert.deepEqual(evolutionRoute('reto-lectura/historial'),{section:'reto',fromFamily:false});
   assert.equal(gameScreen('reto-lectura/historial'),false);
+});
+
+test('each daily sample explains exclusion without losing its actual seconds or words',()=>{
+  const samples=globalReadingSamples({events:[
+    timed('practice',20,85,80000),
+    timed('practice',5,24,100),
+    timed('practice',6,35,6000,{assisted:true}),
+    turn('demo',1,1,4,1200,{misses:1}),
+    timed('practice',3,null,3000),
+    timed('practice',3,null,null),
+    volume('dictation',7,20),
+    turn('demo',2,1,2,1000)
+  ]});
+  const day=globalReadingDays(samples,{now,readingOnly:true}).at(-1);
+  assert.equal(day.words,46);
+  assert.equal(day.usable,1);
+  assert.equal(day.excluded,6);
+  assert.equal(day.samples[0].elapsed,80000);
+  assert.equal(day.samples[0].ms,null);
+  assert.deepEqual(day.samples.map(s=>dailyPaceExclusion(s,{metric:'letters',readingOnly:true})),
+    ['too-long','too-short','assisted','retry','no-letters','no-time','volume','filtered']);
+  const details=globalReadingDayDetails(day,{metric:'letters',readingOnly:true});
+  assert.match(details,/20 palabras · 80 s/);
+  assert.match(details,/Supera el límite de 68 s/);
+  assert.match(details,/Hubo un reintento/);
+  assert.match(details,/No hay recuento de letras/);
+  assert.match(details,/El filtro actual excluye/);
+  assert.match(globalReadingDayDetails(day,{metric:'wpm'}),/En la media/);
+});
+
+test('evolution filters persist per profile and reject invalid storage values',()=>{
+  const entries=new Map(),storage={getItem:k=>entries.get(k),setItem:(k,v)=>entries.set(k,v)};
+  const preferences={mode:'dictation',days:0,metric:'letters',readingOnly:true};
+  saveEvolutionPreferences(storage,'primero',preferences);
+  assert.deepEqual(loadEvolutionPreferences(storage,'primero'),preferences);
+  assert.deepEqual(loadEvolutionPreferences(storage,'otro'),{mode:'all',days:14,metric:'wpm',readingOnly:false});
+  saveEvolutionPreferences(storage,'primero',{mode:'inventado',days:-1,metric:'prototype',readingOnly:'yes'});
+  assert.deepEqual(loadEvolutionPreferences(storage,'primero'),loadEvolutionPreferences(null,'primero'));
+  assert.doesNotThrow(()=>saveEvolutionPreferences({setItem(){throw Error('disabled');}},'primero',preferences));
 });

@@ -108,3 +108,45 @@ test('Mi evolución: palabras y ritmo comparten fechas y los filtros no se solap
     if(viewportWidth===400)expect(compact).toBe(true);
   }
 });
+
+test('Registro diario explica lecturas excluidas y conserva los filtros tras recargar',async({page})=>{
+  await page.setViewportSize({width:393,height:860});
+  await page.clock.setFixedTime(new Date('2026-03-20T12:00:00Z'));
+  await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key)),at=Date.now();
+    data.profiles[0].events=[
+      {type:'reading.timed',at,mode:'arcoiris',ms:80000,words:20,letters:90},
+      {type:'reading.timed',at,mode:'arcoiris',ms:8000,words:15,letters:70,assisted:true},
+      {type:'reading.timed',at,mode:'arcoiris',ms:null,words:4,letters:16},
+      {type:'reading.timed',at,mode:'practice',ms:4000,words:4,letters:20}
+    ];
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.locator('#home-reading-stats').tap();
+  await page.locator('#global-reading-days').selectOption('0');
+  await page.locator('#global-reading-mode').selectOption('arcoiris');
+  await page.locator('#global-reading-metric').selectOption('letters');
+  await page.locator('#global-reading-only').check();
+  await page.reload();
+  await expect(page.locator('#global-reading-days')).toHaveValue('0');
+  await expect(page.locator('#global-reading-mode')).toHaveValue('arcoiris');
+  await expect(page.locator('#global-reading-metric')).toHaveValue('letters');
+  await expect(page.locator('#global-reading-only')).toBeChecked();
+  const day=page.locator('[data-reading-day="2026-03-20"]');
+  await expect(day.locator('summary')).toContainText('39 palabras');
+  await expect(day.locator('summary')).toContainText('3 sin ritmo');
+  await day.locator('summary').tap();
+  await expect(day.getByText('20 palabras · 80 s')).toBeVisible();
+  await expect(day.getByText(/Supera el límite de 68 s/)).toBeVisible();
+  await expect(day.getByText(/Se usó audio u otra ayuda/)).toBeVisible();
+  await expect(day.getByText(/No se guardó un tiempo/)).toBeVisible();
+  await expect(day.getByText('Fuera de la media.')).toHaveCount(3);
+  const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].events);
+  expect(restored).toHaveLength(4);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

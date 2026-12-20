@@ -1,5 +1,5 @@
 import {readingPaceValue} from './reading-pace.js';
-import {dayKey,validReadingPace} from './metrics.js';
+import {dayKey,readingPaceExclusion,validReadingPace} from './metrics.js';
 import {dynamicReadingEvents,readingModeLabels,roundHistory} from './reading-history.js';
 import {speedMaxLength} from './speed-engine.js';
 import {speedLevels} from './speed-content.js';
@@ -14,8 +14,10 @@ export function globalReadingSamples(profile) {
   const samples=[], liveRuns=new Map(), oldRounds=new Map(), firstTimed=new Map();
   const add=({at,words,letters,ms,assisted,misses},mode,kind)=>{
     if(!validAt(at)||!validWords(words))return;
+    const elapsed=Number.isFinite(ms)&&ms>=0?ms:null;
+    const exclusion=kind==='volume'?'volume':assisted?'assisted':misses?'retry':readingPaceExclusion(elapsed,words);
     samples.push({at,words,letters:validWords(letters)?letters:null,mode,kind,
-      ms:!assisted&&!misses&&validReadingPace(ms,words)?ms:null});
+      elapsed,exclusion,ms:exclusion===null?elapsed:null});
   };
   for(const event of dynamicReadingEvents(profile))add(event,'dynamic','choice');
   for(const event of profile.events??[]){
@@ -68,17 +70,26 @@ export function globalReadingSamples(profile) {
 }
 
 function totals() {
-  return {words:0,letters:0, timedWords:0,timedMs:0,knownTimedLetters:0,letterMs:0,usable:0,usableLetters:0,excluded:0,countOnly:0};
+  return {words:0,letters:0, timedWords:0,timedMs:0,knownTimedLetters:0,letterMs:0,usable:0,usableLetters:0,excluded:0,countOnly:0,samples:[]};
 }
 function include(day,sample,readingOnly) {
+  day.samples.push(sample);
   day.words+=sample.words;
   day.letters+=sample.letters??0;
-  if(sample.kind==='volume'){day.countOnly++;return;}
-  if(sample.ms===null||(readingOnly&&sample.kind!=='reading')){day.excluded++;return;}
+  const reason=dailyPaceExclusion(sample,{readingOnly});
+  if(reason==='volume'){day.countOnly++;return;}
+  if(reason){day.excluded++;return;}
   day.usable++;
   day.timedWords+=sample.words;
   day.timedMs+=sample.ms;
   if(sample.letters){day.usableLetters++;day.knownTimedLetters+=sample.letters;day.letterMs+=sample.ms;}
+}
+export function dailyPaceExclusion(sample,{metric='wpm',readingOnly=false}={}) {
+  if(sample.exclusion)return sample.exclusion;
+  if(sample.ms===null)return 'no-time';
+  if(readingOnly&&sample.kind!=='reading')return 'filtered';
+  if(metric==='letters'&&!sample.letters)return 'no-letters';
+  return null;
 }
 export const dayPace=(day,metric)=>metric==='letters'?
   readingPaceValue(day.letterMs,day.knownTimedLetters,metric):
