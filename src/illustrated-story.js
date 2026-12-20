@@ -78,7 +78,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
     const image=storyImage(entry,chapter,{style});
     const read=illustratedSeenPages(state);
     const progress=storyPagesBar(entry.title,entry.level,entry.chapters.length,state.index,read,done);
-    let timer,pendingSample,releaseDialog,releasePages,assisted=false,pagesOpen=false;
+    let timer,pendingSample,releaseDialog,releasePages,audioPlays=0,pagesOpen=false;
     const lifecycle={showRestart:false,onLeave:()=>{timer?.cancel();releaseDialog?.();releasePages?.();}};
     function bindPages(){
       bind('illustrated-pages',()=>{
@@ -127,16 +127,16 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
     bind('illustrated-skip',()=>advance('skip'));
     bindPages();
     const story=find('illustrated-text');
-    enableWordAudio(story,chapter.text,()=>{assisted=true;},profile.reading,undefined,{showGuide:false});
+    enableWordAudio(story,chapter.text,()=>{audioPlays++;},profile.reading,undefined,{showGuide:false});
     const gate=bindQuestionGate(root,{revealed:state.phase!=='reading',onChange:open=>{
       if(!open||state.phase!=='reading')return;
       keep(illustratedAdvance(entry,state,'reveal'));
       if(entry.optionalQuestions){
         // Keep the text-only time, but do not record it if the reader skips.
         const ms=timer?.finish();
-        if(ms!=null)pendingSample={finish:()=>ms};
+        if(ms!=null)pendingSample={finish:()=>ms,audioPlays};
         save();
-      }else logReadingTime(log,timer,entry.id,chapter.text,entry.level,assisted,true);
+      }else logReadingTime(log,timer,entry.id,chapter.text,entry.level,{audioPlays},true);
     }});
     const feedback=find('illustrated-feedback');
     gate.answers.forEach((button,index)=>button.onclick=()=>{
@@ -163,7 +163,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
       keep(next);
       if(action==='skip')save();
       else{
-        if(entry.optionalQuestions)logReadingTime(log,pendingSample,entry.id,chapter.text,entry.level,assisted,true);
+        if(entry.optionalQuestions)logReadingTime(log,pendingSample,entry.id,chapter.text,entry.level,{audioPlays:pendingSample?.audioPlays??0},true);
         log(entry.id+'.chapter',{chapter:chapter.id,words:countWords(chapter.text)});
       }
       if(state.phase==='done'&&illustratedSeenPages(state).length===entry.chapters.length)log(entry.id+'.completed');

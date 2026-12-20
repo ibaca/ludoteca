@@ -7,9 +7,9 @@ export function readingTextSize(text) {
 }
 // A long interruption or accidental tap still counts toward volume, not pace.
 export const readingPaceLimits=words=>({min:Math.max(250,100*words),max:8000+3000*words});
-export function readingPaceExclusion(ms,words) {
+export function readingPaceExclusion(ms,words,limits=readingPaceLimits(words)) {
   if(!Number.isFinite(ms)||ms<0)return 'no-time';
-  const {min,max}=readingPaceLimits(words);
+  const {min,max}=limits;
   return ms<min?'too-short':ms>max?'too-long':null;
 }
 export function validReadingPace(ms,words) {

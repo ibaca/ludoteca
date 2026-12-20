@@ -17,7 +17,7 @@ const complete=(level,run,extra={})=>({type:'speed.completed',at,level,run,mean:
 
 test('counts completed reading across games, but only uses plausible unaided samples for weighted pace',()=>{
   const events=[timed('practice',3,10,3000),timed('pizza',9,35,6000),
-    timed('lantern',5,20,90000),timed('turns',4,15,2000,{assisted:true}),
+    timed('lantern',5,20,90000),timed('turns',4,15,2000,{assisted:true,audioPlays:2}),
     timed('words',4,15,2000),volume('words',1,5),volume('dictation',5,18),
     timed('elves',2,9,12),timed('elves-short',7,25,null),
     turn('speed',1,1,4,1250),turn('speed',2,1,4,900,{misses:1}),
@@ -66,7 +66,7 @@ test('missing historical letters do not supply timing to the letters denominator
   assert.equal(dayPace(day,'words'),13/9);
   assert.equal(dayPace(day,'letters'),2);
   assert.match(globalReadingMarkup(samples,{now,metric:'letters'}),/2 s\/10 letras/);
-  assert.match(globalReadingMarkup(samples,{now,metric:'letters'}),/1 con tiempo válido · 1 sin ritmo/);
+  assert.match(globalReadingMarkup(samples,{now,metric:'letters'}),/1 con tiempo válido · 1 fuera de la media/);
   assert.equal(screenFromHash('#estadisticas'),'estadisticas');
   assert.equal(gameScreen('estadisticas'),false);
 });
@@ -111,7 +111,7 @@ test('fixed reading uses stored turn sizes without recovering lengths from a cha
 test('words per minute uses the same weighted words and time, never an estimate from letters',()=>{
   const samples=globalReadingSamples({events:[
     timed('practice',3,undefined,9000),timed('words',6,20,4000),
-    timed('pizza',5,25,1000,{assisted:true}),volume('dictation',30,100)
+    timed('pizza',5,25,1000,{assisted:true,audioPlays:2}),volume('dictation',30,100)
   ]});
   const day=globalReadingDays(samples,{now}).at(-1);
   assert.equal(dayPace(day,'wpm'),60000*9/13000);
@@ -134,7 +134,7 @@ test('both evolution tabs and the legacy history URL resolve without changing th
 
 test('each daily sample explains exclusion without losing its actual seconds or words',()=>{
   const samples=globalReadingSamples({events:[
-    timed('practice',20,85,80000),
+    timed('practice',20,85,200000),
     timed('practice',5,24,100),
     timed('practice',6,35,6000,{assisted:true}),
     turn('demo',1,1,4,1200,{misses:1}),
@@ -147,20 +147,58 @@ test('each daily sample explains exclusion without losing its actual seconds or 
   assert.equal(day.words,46);
   assert.equal(day.usable,1);
   assert.equal(day.excluded,6);
-  assert.equal(day.samples[0].elapsed,80000);
+  assert.equal(day.samples[0].elapsed,200000);
   assert.equal(day.samples[0].ms,null);
   assert.deepEqual(day.samples.map(s=>dailyPaceExclusion(s,{metric:'letters',readingOnly:true})),
     ['too-long','too-short','assisted','retry','no-letters','no-time','volume','filtered']);
   const details=globalReadingDayDetails(day,{metric:'letters',readingOnly:true});
-  assert.match(details,/20 palabras · 80 s/);
-  assert.match(details,/Supera el límite de 68 s para este texto \(mín\. 17,65 pal\/min\)/);
-  assert.match(details,/20 palabras · 80 s .*?\(15 pal\/min\)/);
+  assert.match(details,/20 palabras · 200 s/);
+  assert.match(details,/Supera el límite de 158 s para este texto \(mín\. 7,59 pal\/min\)/);
+  assert.match(details,/20 palabras · 200 s .*?\(6 pal\/min\)/);
   assert.match(details,/data-pace-status="excluded"/);
   assert.match(details,/data-pace-status="volume".*?Sin tiempo guardado<\/span>/);
   assert.match(details,/Hubo un reintento/);
   assert.match(details,/No hay recuento de letras/);
   assert.match(details,/El filtro actual excluye/);
   assert.match(globalReadingDayDetails(day,{metric:'wpm'}),/En la media/);
+});
+
+test('text cutoff uses prior comparable unaided samples, not filters, future samples, or isolated interruptions',()=>{
+  const past=Array.from({length:5},(_,i)=>timed('pizza',12,50,36000,{at:at-(5-i)*86400000}));
+  const slower=timed('pizza',16,70,100000,{at:at-3000});
+  const pause=timed('pizza',16,70,250000,{at:at-2000});
+  const next=timed('pizza',16,70,80000,{at:at-1000});
+  const otherMode=timed('arcoiris',16,70,80000);
+  const samples=globalReadingSamples({events:[next,otherMode,pause,slower,...past.reverse()]});
+  assert.equal(samples[0].limits.reference,3000);
+  assert.equal(samples[1].limits.reference,null);
+  assert.equal(samples[2].limits.reference,3000);
+  assert.equal(samples[2].exclusion,'too-long');
+  assert.equal(samples[3].limits.max,128000);
+  assert.equal(samples[3].ms,100000);
+  const day=globalReadingDays(samples,{now,days:1,mode:'pizza'}).at(-1);
+  assert.equal(day.words,48);
+  assert.equal(day.usable,2);
+  assert.equal(day.excluded,1);
+  const faster=Array.from({length:5},(_,i)=>timed('pizza',12,50,12000,{at:at-50000+i}));
+  const [samePage]=globalReadingSamples({events:[slower,...faster]});
+  assert.equal(samePage.limits.max,48000);
+  assert.equal(samePage.exclusion,'too-long');
+});
+
+test('one use of audio counts, repeated audio and other hints do not, and legacy audio is explicit',()=>{
+  const events=[timed('arcoiris',12,50,36000,{audioPlays:1,assisted:true}),
+    timed('arcoiris',12,50,36000,{audioPlays:2,assisted:true}),
+    timed('arcoiris',12,50,36000,{assisted:true}),
+    timed('practice',12,50,36000,{audioPlays:1,otherHelp:true,assisted:true}),
+    timed('practice',12,50,36000,{assisted:true})];
+  const samples=globalReadingSamples({events});
+  assert.deepEqual(samples.map(s=>s.exclusion),[null,'repeated-audio',null,'assisted','assisted']);
+  assert.equal(samples[2].legacyAudio,true);
+  const details=globalReadingDayDetails(globalReadingDays(samples,{now}).at(-1),{metric:'wpm'});
+  assert.match(details,/Audio: 1 reproducción/);
+  assert.match(details,/Se usó el audio 2 veces/);
+  assert.match(details,/Audio: no se guardó cuántas veces/);
 });
 
 test('evolution filters persist per profile and reject invalid storage values',()=>{

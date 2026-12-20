@@ -53,7 +53,7 @@ test('the story feeds global reading stats once, not again when chapter is solve
   const samples=globalReadingSamples({events:[
     {type:'reading.timed',at,mode,ms:6000,words:28,letters:100},
     {type:mode+'.chapter',at,words:28},
-    {type:'reading.timed',at,mode,ms:6000,words:24,letters:90,assisted:true},
+    {type:'reading.timed',at,mode,ms:6000,words:24,letters:90,assisted:true,audioPlays:2},
   ]});
   const day=globalReadingDays(samples,{mode,now}).find(row=>row.day===dayKey(now));
   assert.equal(day.words,52);

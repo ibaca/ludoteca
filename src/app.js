@@ -472,7 +472,7 @@ function next(chosen,restored) {
   const quiz=questionGateMarkup({question:item.question,answers:answers.map(answer=>answer.text),
     headingId:'reading-question',level:2,hintId:'hint'});
   const alternative=manualReading?'<button class="'+buttonClass('quiet','compact')+'" id="change-reading">Volver al mapa</button>':canReplace?'<button class="'+buttonClass('quiet','compact')+'" id="change-reading">Cambiar lectura</button>':'';
-  let readingTimer;
+  let readingTimer,audioPlays=0;
   const readingTitle=manualReading?'Lectura corta':'Historias de mi mundo';
   shell(readingRunHeader(readingTitle,item.level)+
     (manualReading?'':'<div id="reading-steps">'+stepsMarkup(sessionSteps,session)+'</div>')+
@@ -480,9 +480,9 @@ function next(chosen,restored) {
     quiz+(alternative?'<div class="row">'+alternative+'</div>':''),'practice',true,{onLeave:()=>readingTimer?.cancel()});
   const gate=bindQuestionGate(root,{revealed:questionOpen,onChange:open=>{
     questionOpen=open;checkpoint();
-    logReadingTime(log,readingTimer,'practice',item.text,item.level,help,true);save();
+    logReadingTime(log,readingTimer,'practice',item.text,item.level,{audioPlays,otherHelp:hintShown},true);save();
   }});
-  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{help=true;checkpoint();save();},db.reading,privateCharacterWords(db.cast),{showGuide:false});
+  enableWordAudio(root.querySelector('#reading-story'),item.text,()=>{audioPlays++;help=true;checkpoint();save();},db.reading,privateCharacterWords(db.cast),{showGuide:false});
   if(!questionOpen&&!restored)readingTimer=visibleReadingClock(document);
   function mark(state) {
     sessionSteps[session]=state;

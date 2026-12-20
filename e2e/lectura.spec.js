@@ -1360,3 +1360,31 @@ test('duelo dinámico: un turno entero por persona, sin tocar la partida ni el h
   await expect(page.getByRole('button',{name:'Empezar turno 1'})).toBeVisible();
   expect(await profile()).toEqual(before);
 });
+
+test('un toque de audio en un cuento real conserva el ritmo en el registro',async({page})=>{
+  await page.addInitScript(()=>{
+    window.readingAudioStarts=0;
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+      getVoices:()=>[],cancel:()=>{},
+      speak:utterance=>{window.readingAudioStarts++;utterance.onstart?.();utterance.onend?.();}
+    }});
+  });
+  await page.reload();
+  await page.clock.install();
+  await openStory(page,'arcoiris');
+  await expect.poll(()=>page.locator('.illustrated-story img').first().evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  await page.locator('#illustrated-text').getByRole('button',{name:/^Escuchar /}).first().tap();
+  await expect.poll(()=>page.evaluate(()=>window.readingAudioStarts)).toBe(1);
+  await page.clock.fastForward(8000);
+  await reveal(page).tap();
+  const event=await page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].events
+    .find(event=>event.type==='reading.timed'&&event.mode==='arcoiris'));
+  expect(event.audioPlays).toBe(1);
+  expect(event.ms).toBeGreaterThanOrEqual(8000);
+  await home(page);
+  await page.locator('#home-reading-stats').tap();
+  await page.locator('[data-reading-day]').filter({hasText:'Hoy'}).locator('summary').tap();
+  const sample=page.locator('.global-reading-samples [data-pace-status="included"]');
+  await expect(sample).toContainText('Audio: 1 reproducción');
+  await expect(sample).toContainText('pal/min');
+});

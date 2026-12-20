@@ -148,13 +148,13 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
       return;
     }
     const quiz=questionGateMarkup({question:node.question,answers:node.answers,hintId:'branch-show-hint'});
-    let readingTimer, assisted=false;
+    let readingTimer, audioPlays=0;
     frame(intro+'<article class="ui-focus-target story" id="branch-story" tabindex="-1"></article>'+readingHintMarkup('branch-hint')+quiz,true,()=>readingTimer?.cancel());
     const revealed=current.questionOpen===true||current.pendingCorrect===true||Number.isInteger(current.retry);
     const gate=bindQuestionGate(root,{revealed,
-      onChange:open=>{logReadingTime(log,readingTimer,id,node.text,story.level,assisted);change({...state(),questionOpen:open});}});
+      onChange:open=>{logReadingTime(log,readingTimer,id,node.text,story.level,{audioPlays});change({...state(),questionOpen:open});}});
     const article=root.querySelector('#branch-story');
-    enableWordAudio(article,node.text,()=>{assisted=true;},profile.reading,privateWords,{showGuide:false});
+    enableWordAudio(article,node.text,()=>{audioPlays++;},profile.reading,privateWords,{showGuide:false});
     article.focus({preventScroll:true});
     if(!revealed)readingTimer=visibleReadingClock(root.ownerDocument);
     function hint() {

@@ -87,7 +87,7 @@ export function playReadAlong(root,shell,home,profile,save,log,entry,{map=home,r
       '<div class="row read-along-actions"><button class="'+buttonClass('primary','large','raised')+'" id="read-along-next" type="button"'+(narration?'':' data-no-tap')+'>'+
       (narration?(state.turn===chapter.turns.length-1?(state.index===entry.chapters.length-1?'Terminar el cuento':'Siguiente capítulo'):'Me toca leer'):'Siguiente · Escuchar')+'</button>'+
       (narration&&storyVoice.supported?'<button class="'+buttonClass('secondary','large')+'" id="read-along-voice" type="button" data-no-tap>🔊 Escuchar</button>':'')+'</div>';
-    let readingTimer,assisted=false;
+    let readingTimer,audioPlays=0;
     // Only the art moves; text and controls stay still and always remain usable.
     const header=readingRunHeader(entry.title,entry.level);
     const track=phaseTrack(entry.chapters.map((_,i)=>String(i+1)),end?-1:state.index,'Capítulos');
@@ -108,10 +108,10 @@ export function playReadAlong(root,shell,home,profile,save,log,entry,{map=home,r
           else speak(voice);
         });
       }else{
-        enableWordAudio(text,child,()=>{assisted=true;},profile.reading,undefined,{showGuide:false});
+        enableWordAudio(text,child,()=>{audioPlays++;},profile.reading,undefined,{showGuide:false});
         readingTimer=visibleReadingClock(root.ownerDocument);
       }
-      bind('read-along-next',()=>{logReadingTime(log,readingTimer,'turns',child,entry.level,assisted);advance();});
+      bind('read-along-next',()=>{logReadingTime(log,readingTimer,'turns',child,entry.level,{audioPlays});advance();});
     }
     focus();
     if(autoSpeak&&narration)speak(voice);

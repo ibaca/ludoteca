@@ -119,8 +119,10 @@ test('Registro diario explica lecturas excluidas y conserva los filtros tras rec
   await page.evaluate(()=>{
     const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key)),at=Date.now();
     data.profiles[0].events=[
-      {type:'reading.timed',at,mode:'arcoiris',ms:80000,words:20,letters:90},
-      {type:'reading.timed',at,mode:'arcoiris',ms:8000,words:15,letters:70,assisted:true},
+      ...Array.from({length:5},(_,i)=>({type:'reading.timed',at:at-(25+i)*86400000,mode:'arcoiris',ms:36000,words:12,letters:50})),
+      {type:'reading.timed',at,mode:'arcoiris',ms:200000,words:20,letters:90},
+      {type:'reading.timed',at,mode:'arcoiris',ms:80000,words:20,letters:90,audioPlays:1,assisted:true},
+      {type:'reading.timed',at,mode:'arcoiris',ms:8000,words:15,letters:70,audioPlays:2,assisted:true},
       {type:'reading.timed',at,mode:'arcoiris',ms:null,words:4,letters:16},
       {type:'reading.timed',at,mode:'practice',ms:4000,words:4,letters:20}
     ];
@@ -138,20 +140,22 @@ test('Registro diario explica lecturas excluidas y conserva los filtros tras rec
   await expect(page.locator('#global-reading-metric')).toHaveValue('letters');
   await expect(page.locator('#global-reading-only')).toBeChecked();
   const day=page.locator('[data-reading-day="2026-03-20"]');
-  await expect(day.locator('summary')).toContainText('39 palabras');
-  await expect(day.locator('summary')).toContainText('3 sin ritmo');
+  await expect(day.locator('summary')).toContainText('59 palabras');
+  await expect(day.locator('summary')).toContainText('3 fuera de la media');
   await day.locator('summary').tap();
   const slow=day.locator('[data-pace-status="excluded"]').filter({hasText:'20 palabras'});
-  await expect(slow).toContainText('20 palabras · 80 s (15 pal/min)');
+  await expect(slow).toContainText('20 palabras · 200 s (6 pal/min)');
   await expect(slow.locator('.global-reading-sample-status')).toHaveCSS('color','rgb(99, 45, 9)');
-  await expect(page.getByText(/15 palabras, entre 1,5 s y 53 s/)).toBeVisible();
+  await expect(page.getByText(/15 palabras se usan 120,5 s/)).toBeVisible();
   await expect(day.locator('[data-pace-status="excluded"]').filter({hasText:'No se guardó un tiempo'}).locator('.global-reading-sample-pace')).toHaveCount(0);
-  await expect(day.locator('[data-pace-status="excluded"]').filter({hasText:'Se usó audio'})).toContainText('(112,5 pal/min)');
-  await expect(day.getByText(/Supera el límite de 68 s/)).toBeVisible();
-  await expect(day.getByText(/Se usó audio u otra ayuda/)).toBeVisible();
+  await expect(day.locator('[data-pace-status="excluded"]').filter({hasText:'Se usó el audio'})).toContainText('(112,5 pal/min)');
+  await expect(day.getByText(/Supera el límite de 158 s/)).toBeVisible();
+  await expect(day.getByText(/Se usó el audio 2 veces/)).toBeVisible();
   await expect(day.getByText(/No se guardó un tiempo/)).toBeVisible();
   await expect(day.getByText('Fuera de la media.')).toHaveCount(3);
   const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].events);
-  expect(restored).toHaveLength(4);
+  await expect(day.locator('[data-pace-status="included"]').filter({hasText:'Audio: 1 reproducción'})).toContainText('20 palabras · 80 s (15 pal/min)');
+  await expect(slow).toContainText('Límite ajustado a tu ritmo anterior (20 pal/min)');
+  expect(restored).toHaveLength(10);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

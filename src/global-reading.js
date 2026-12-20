@@ -1,5 +1,5 @@
 import {readingPaceValue} from './reading-pace.js';
-import {dayKey,readingPaceExclusion,validReadingPace} from './metrics.js';
+import {dayKey,readingPaceExclusion,readingPaceLimits,validReadingPace} from './metrics.js';
 import {dynamicReadingEvents,readingModeLabels,roundHistory} from './reading-history.js';
 import {speedMaxLength} from './speed-engine.js';
 import {speedLevels} from './speed-content.js';
@@ -10,14 +10,55 @@ const validWords=n=>Number.isSafeInteger(n)&&n>0;
 const readingKey=(level,run)=>JSON.stringify([level,run]);
 export {validReadingPace};
 
+// Learn from comparable prior pages only. An isolated interruption cannot
+// train its own cutoff or pull the median, and filters never change it.
+const textHistorySize=12,textHistoryMinimum=5;
+const defaultMsPerWord=3000;
+const maxTrackedAudio=1;
+export function textReadingLimits(words,history=[]){
+  const values=history.length>=textHistoryMinimum?[...history].sort((a,b)=>a-b):null;
+  const middle=values&&Math.floor(values.length/2);
+  const reference=values?(values[middle]+values[Math.floor((values.length-1)/2)])/2:null;
+  return {min:readingPaceLimits(words).min,max:Math.round(8000+2.5*(reference??defaultMsPerWord)*words),reference};
+}
+
+function classifyTextReading(samples) {
+  const preceding=new Map();
+  for(const sample of samples.filter(s=>s.kind==='reading').sort((a,b)=>a.at-b.at)){
+    const {mode,words,elapsed,audioPlays,legacyAudio,otherHelp}=sample;
+    const history=preceding.get(mode)??[];
+    sample.limits=textReadingLimits(words,history);
+    sample.exclusion=otherHelp?'assisted':audioPlays>maxTrackedAudio?'repeated-audio':
+      readingPaceExclusion(elapsed,words,sample.limits);
+    sample.ms=sample.exclusion===null?elapsed:null;
+    if(sample.ms!==null&&!audioPlays&&!legacyAudio){
+      history.push(sample.ms/words);
+      if(history.length>textHistorySize)history.shift();
+      preceding.set(mode,history);
+    }
+  }
+  return samples;
+}
+
 export function globalReadingSamples(profile) {
   const samples=[], liveRuns=new Map(), oldRounds=new Map(), firstTimed=new Map();
-  const add=({at,words,letters,ms,assisted,misses},mode,kind)=>{
+  const add=({at,words,letters,ms,assisted,misses,audioPlays,otherHelp},mode,kind)=>{
     if(!validAt(at)||!validWords(words))return;
     const elapsed=Number.isFinite(ms)&&ms>=0?ms:null;
-    const exclusion=kind==='volume'?'volume':assisted?'assisted':misses?'retry':readingPaceExclusion(elapsed,words);
-    samples.push({at,words,letters:validWords(letters)?letters:null,mode,kind,
-      elapsed,exclusion,ms:exclusion===null?elapsed:null});
+    const sample={at,words,letters:validWords(letters)?letters:null,mode,kind,elapsed};
+    if(kind==='reading'){
+      const counted=Number.isSafeInteger(audioPlays)&&audioPlays>=0;
+      // These older modes used the flag only for tapping word audio.
+      // Practice and word building also had other hints, so stay conservative.
+      const legacyAudio=!counted&&assisted===true&&!['practice','words'].includes(mode);
+      Object.assign(sample,{audioPlays:counted?audioPlays:0,legacyAudio,
+        otherHelp:otherHelp===true||(!counted&&assisted===true&&!legacyAudio)});
+    }else{
+      sample.limits=readingPaceLimits(words);
+      sample.exclusion=kind==='volume'?'volume':assisted?'assisted':misses?'retry':readingPaceExclusion(elapsed,words,sample.limits);
+      sample.ms=sample.exclusion===null?elapsed:null;
+    }
+    samples.push(sample);
   };
   for(const event of dynamicReadingEvents(profile))add(event,'dynamic','choice');
   for(const event of profile.events??[]){
@@ -48,7 +89,7 @@ export function globalReadingSamples(profile) {
     const mode=event?.type==='completed'?'practice':match?.[1]==='bosque-cancion'?'turns':match?.[1];
     if(mode&&event.at<(firstTimed.get(mode)??Infinity))add({...event,ms:null},mode,'volume');
   }
-  if(!oldRounds.size)return samples;
+  if(!oldRounds.size)return classifyTextReading(samples);
   for(const level of speedLevels){
     for(const row of roundHistory(profile,level)){
       const key=readingKey(level.id,row.run);
@@ -66,7 +107,7 @@ export function globalReadingSamples(profile) {
       }
     }
   }
-  return samples;
+  return classifyTextReading(samples);
 }
 
 function totals() {

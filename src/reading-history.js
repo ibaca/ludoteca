@@ -103,7 +103,10 @@ export function visibleReadingClock(doc,now=()=>performance.now()){
 }
 export function logReadingTime(log,timer,mode,text,level,assisted=false,countUntimed=false){
   const ms=timer?.finish(), size=readingTextSize(text);
-  if(size.words&&(ms!=null||(!timer&&countUntimed)))log('reading.timed',{mode,level,ms:ms??null,...size,assisted});
+  if(!size.words||(ms==null&&(timer||!countUntimed)))return;
+  const help=typeof assisted==='object'&&assisted!==null?
+    {...assisted,assisted:Boolean(assisted.audioPlays||assisted.otherHelp)}:{assisted};
+  log('reading.timed',{mode,level,ms:ms??null,...size,...help});
 }
 export function logReadingVolume(log,mode,text) {
   const size=readingTextSize(text);

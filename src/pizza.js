@@ -123,13 +123,13 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     const credited=results[index]==='correct';
     let closed=pendingCorrect||(credited&&!replay);
     const quiz=questionGateMarkup({question:c.question,answers:c.answers,hintId:'pizza-hint'});
-    let readingTimer, assisted=false;
+    let readingTimer, audioPlays=0;
     frame(bar+'<div id="pizza-image">'+visual(index,pick)+'</div><article class="ui-focus-target story" id="pizza-story" tabindex="-1">'+c.body+'</article>'+readingHintMarkup('pizza-feedback')+quiz,()=>readingTimer?.cancel());
     const revealed=questionOpen||closed||Number.isInteger(retryIndex);
     const gate=bindQuestionGate(root,{revealed,
-      onChange:open=>{logReadingTime(log,readingTimer,'pizza',c.body,pizzaLevel,assisted);questionOpen=open;persist();}});
+      onChange:open=>{logReadingTime(log,readingTimer,'pizza',c.body,pizzaLevel,{audioPlays});questionOpen=open;persist();}});
     const article=root.querySelector('#pizza-story');
-    enableWordAudio(article,c.body,()=>{assisted=true;},reading,privateWords,{showGuide:false});
+    enableWordAudio(article,c.body,()=>{audioPlays++;},reading,privateWords,{showGuide:false});
     article.focus({preventScroll:true});
     if(!revealed)readingTimer=visibleReadingClock(root.ownerDocument);
     function mark(value) {
