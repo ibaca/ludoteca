@@ -153,7 +153,10 @@ test('each daily sample explains exclusion without losing its actual seconds or 
     ['too-long','too-short','assisted','retry','no-letters','no-time','volume','filtered']);
   const details=globalReadingDayDetails(day,{metric:'letters',readingOnly:true});
   assert.match(details,/20 palabras · 80 s/);
-  assert.match(details,/Supera el límite de 68 s/);
+  assert.match(details,/Supera el límite de 68 s para este texto \(mín\. 17,65 pal\/min\)/);
+  assert.match(details,/20 palabras · 80 s .*?\(15 pal\/min\)/);
+  assert.match(details,/data-pace-status="excluded"/);
+  assert.match(details,/data-pace-status="volume".*?Sin tiempo guardado<\/span>/);
   assert.match(details,/Hubo un reintento/);
   assert.match(details,/No hay recuento de letras/);
   assert.match(details,/El filtro actual excluye/);

@@ -141,7 +141,12 @@ test('Registro diario explica lecturas excluidas y conserva los filtros tras rec
   await expect(day.locator('summary')).toContainText('39 palabras');
   await expect(day.locator('summary')).toContainText('3 sin ritmo');
   await day.locator('summary').tap();
-  await expect(day.getByText('20 palabras · 80 s')).toBeVisible();
+  const slow=day.locator('[data-pace-status="excluded"]').filter({hasText:'20 palabras'});
+  await expect(slow).toContainText('20 palabras · 80 s (15 pal/min)');
+  await expect(slow.locator('.global-reading-sample-status')).toHaveCSS('color','rgb(99, 45, 9)');
+  await expect(page.getByText(/15 palabras, entre 1,5 s y 53 s/)).toBeVisible();
+  await expect(day.locator('[data-pace-status="excluded"]').filter({hasText:'No se guardó un tiempo'}).locator('.global-reading-sample-pace')).toHaveCount(0);
+  await expect(day.locator('[data-pace-status="excluded"]').filter({hasText:'Se usó audio'})).toContainText('(112,5 pal/min)');
   await expect(day.getByText(/Supera el límite de 68 s/)).toBeVisible();
   await expect(day.getByText(/Se usó audio u otra ayuda/)).toBeVisible();
   await expect(day.getByText(/No se guardó un tiempo/)).toBeVisible();

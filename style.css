@@ -434,6 +434,12 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .global-reading-samples{list-style:none;padding:0;display:grid;gap:.35rem}
 .global-reading-samples li{display:grid;gap:.1rem;padding:.45rem .65rem;border-inline-start:2px solid var(--line);background:var(--ui-paper);border-radius:.35rem}
 .global-reading-samples small{font-size:.83rem}
+.global-reading-samples [data-pace-status="excluded"]{border-inline-start-color:#a65a14}
+.global-reading-samples [data-pace-status="excluded"] .global-reading-sample-status{
+  display:inline-block;padding:.04em .38em;border-radius:.32em;background:#fae3c2;color:#632d09;
+}
+.global-reading-sample-pace{white-space:nowrap}
+.global-reading-timing-guide{margin:.25rem 0 .6rem}
 
 .reading-history-group{margin:.65rem 0;border:1px solid var(--line,#d7dce4);border-radius:.7rem;padding:.65rem .85rem}
 .reading-history-group summary{cursor:pointer;font-weight:650}

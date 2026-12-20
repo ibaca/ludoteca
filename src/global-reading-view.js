@@ -1,4 +1,4 @@
-import {paceDirection,readingPaceUnits} from './reading-pace.js';
+import {paceDirection,readingPaceUnits,readingPaceValue} from './reading-pace.js';
 import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingModes} from './global-reading.js';
 import {readingPaceLimits} from './metrics.js';
 import {escapeHtml as esc} from './ui.js';
@@ -57,6 +57,15 @@ function chart(days,metric) {
     '</svg></figure>';
 }
 const seconds=ms=>fmt.format(ms/1000)+' s';
+const observedPace=(elapsed,words)=>{
+  const value=readingPaceValue(elapsed,words,'wpm');
+  return value===null?'':paceLabel(value,'wpm');
+};
+function timingGuide(){
+  const words=15,{min,max}=readingPaceLimits(words);
+  return 'Los límites para la media dependen del texto. Ejemplo: '+words+' palabras, entre '+
+    seconds(min)+' y '+seconds(max)+' (mín. '+observedPace(max,words)+').';
+}
 function paceReason(reason,sample){
   const {min,max}=readingPaceLimits(sample.words);
   switch(reason){
@@ -64,8 +73,8 @@ function paceReason(reason,sample){
     case 'no-time':return 'No se guardó un tiempo para esta lectura.';
     case 'assisted':return 'Se usó audio u otra ayuda.';
     case 'retry':return 'Hubo un reintento al elegir la respuesta.';
-    case 'too-short':return 'Por debajo del mínimo de '+seconds(min)+'.';
-    case 'too-long':return 'Supera el límite de '+seconds(max)+' para este texto.';
+    case 'too-short':return 'Por debajo del mínimo de '+seconds(min)+' para este texto (máx. '+observedPace(min,sample.words)+').';
+    case 'too-long':return 'Supera el límite de '+seconds(max)+' para este texto (mín. '+observedPace(max,sample.words)+').';
     case 'filtered':return 'El filtro actual excluye los retos con dibujos.';
     case 'no-letters':return 'No hay recuento de letras para esta medida.';
     default:return '';
@@ -75,9 +84,13 @@ export function globalReadingDayDetails(row,preferences){
   if(!row.samples.length)return '<p>No hay lecturas registradas este día.</p>';
   return '<ul class="global-reading-samples">'+[...row.samples].sort((a,b)=>a.at-b.at).map(sample=>{
     const reason=dailyPaceExclusion(sample,preferences),name=globalReadingModes[sample.mode]??'Lectura';
-    return '<li><strong>'+esc(name)+'</strong><span>'+fmt.format(sample.words)+(sample.words===1?' palabra':' palabras')+
-      ' · '+(sample.elapsed===null?'Sin tiempo guardado':seconds(sample.elapsed))+'</span>'+
-      '<small><strong>'+(reason?'Fuera de la media.':'En la media.')+'</strong>'+
+    const pace=observedPace(sample.elapsed,sample.words);
+    const status=reason==='volume'?'volume':reason?'excluded':'included';
+    const label=status==='volume'?'Solo recuento.':reason?'Fuera de la media.':'En la media.';
+    return '<li data-pace-status="'+status+'"><strong>'+esc(name)+'</strong><span>'+fmt.format(sample.words)+(sample.words===1?' palabra':' palabras')+
+      ' · '+(sample.elapsed===null?'Sin tiempo guardado':seconds(sample.elapsed))+
+      (pace?' <strong class="global-reading-sample-pace">('+pace+')</strong>':'')+'</span>'+
+      '<small><strong class="global-reading-sample-status">'+label+'</strong>'+
       (reason?' '+paceReason(reason,sample):'')+'</small></li>';
   }).join('')+'</ul>';
 }
@@ -97,8 +110,8 @@ export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',r
   return cards+controls+chart(rows,metric)+
     '<details class="reading-history-group"><summary>Cómo se cuenta</summary><p>En las historias el tiempo va desde que aparece el texto hasta «Ver pregunta». No cuenta contestarla. En el Reto de lectura y su modo dinámico sí entra el tiempo de elegir el dibujo; puedes excluirlo del ritmo sin cambiar el total.</p>'+
     '<p>Se suman las palabras de cada lectura confirmada, incluidas las repeticiones. «Construye y lee» suma la palabra y la frase, pero solo cronometra la frase. Revisar un dictado suma sus palabras, no el tiempo de corregir. Los trazos no suman palabras.</p>'+
-    '<p>El ritmo usa el total de tiempo y de palabras o letras de las lecturas válidas. Las palabras por minuto son 60 por las palabras practicadas en esas lecturas, dividido entre sus segundos. No son palabras correctas por minuto en voz alta. Si se usa audio, se falla el dibujo, o se tarda más de 8 segundos más 3 por palabra, la lectura suma palabras, pero ese tiempo no entra. También se descartan toques demasiado rápidos. Compara el mismo juego para ver mejor la evolución. El histórico más antiguo no llevaba todas estas medidas.</p></details>'+
-    '<h3>Registro diario</h3><ul class="global-reading-days">'+[...active].reverse().map(day=>
+    '<p>El ritmo usa el total de tiempo y de palabras o letras de las lecturas válidas. Las palabras por minuto son 60 por las palabras practicadas en esas lecturas, dividido entre sus segundos. No son palabras correctas por minuto en voz alta. Si se usa audio, se falla el dibujo, o se tarda más de 8 segundos más 3 por palabra, la lectura suma palabras, pero ese tiempo no entra. También se descartan toques demasiado rápidos. El detalle muestra el ritmo observado para cualquier lectura con tiempo positivo, aunque no entre en la media. Compara el mismo juego para ver mejor la evolución. El histórico más antiguo no llevaba todas estas medidas.</p></details>'+
+    '<h3>Registro diario</h3><p class="muted global-reading-timing-guide">'+timingGuide()+'</p><ul class="global-reading-days">'+[...active].reverse().map(day=>
       '<li><details data-reading-day="'+day.day+'"><summary><time datetime="'+day.day+'">'+(day===today?'Hoy':longDateFmt.format(localStamp(day.day)))+'</time>'+
       '<strong>'+fmt.format(day.words)+(day.words===1?' palabra':' palabras')+'</strong>'+
       '<span>'+paceLabel(dayPace(day,metric),metric)+'</span>'+
