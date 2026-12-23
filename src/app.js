@@ -116,7 +116,12 @@ setInterval(()=>clock.flush(),15000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)storeReadingScroll();clock.visibility();});
 window.addEventListener('pagehide',()=>{stopReading();storeReadingScroll();clock.suspend();});
 window.addEventListener('pageshow',e=>{if(e.persisted)clock.resume();});
-const log=(type,extra={})=>{db.events.push({type,at:Date.now(),item:item?.id,...extra});save()};
+let readingSession;
+const newReadingSession=()=>{readingSession=globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random()}`;};
+const log=(type,extra={})=>{
+  const context=(type==='reading.timed'||type==='reading.volume')&&extra.mode!=='dynamic'&&readingSession?{session:readingSession}:{};
+  db.events.push({type,at:Date.now(),item:item?.id,...context,...extra});save();
+};
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
 function leave(next) {
   storeReadingScroll();
@@ -398,6 +403,7 @@ function launchEntry(entry,route,reopen=false,requested={}) {
   const path=gamePath(entry,target.view,target.key);
   const evolution=evolutionRoute(path);
   if(evolution){readingStats(evolution);return;}
+  newReadingSession();
   setScreen(path);
   scrollOnRender=true;
   const openView=(view,key)=>{if(gameRoute(gamePath(entry,view,key)))launchEntry(entry,undefined,false,{view,key});};
@@ -426,6 +432,7 @@ function checkpoint(scroll=window.scrollY) {
     attempt,help,hintShown,pendingFeedback,selectedVote,questionOpen,pendingCorrect,replay,scroll};
 }
 function resumePractice(reopen=false) {
+  newReadingSession();
   const kind=reopen?db.lastReading:readingToResume();
   const saved=readCheckpoint(kind);
   if(!saved){
@@ -445,6 +452,7 @@ function startPractice(chosen,force=false) {
     const pending=readCheckpoint('single');
     if(pending?.reading.id===chosen.id&&pending.state.step===0){db.lastReading='single';setScreen('lectura');resumePractice(true);return;}
   }
+  newReadingSession();
   manualReading=Boolean(chosen);
   session=0;sessionCorrect=0;sessionSteps=Array(chosen?1:5).fill('pending');next(chosen);
 }

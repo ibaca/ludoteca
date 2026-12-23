@@ -1,6 +1,7 @@
+import {adjustReadings} from '../src/reading-adjustments.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingSamples,validReadingPace} from '../src/global-reading.js';
+import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingSamples,validReadingPace,readingSessions} from '../src/global-reading.js';
 import {globalReadingDayDetails,globalReadingMarkup} from '../src/global-reading-view.js';
 import {logReadingTime,visibleReadingClock} from '../src/reading-history.js';
 import {withoutSpeedRound} from '../src/speed-history-removal.js';
@@ -210,4 +211,29 @@ test('evolution filters persist per profile and reject invalid storage values',(
   saveEvolutionPreferences(storage,'primero',{mode:'inventado',days:-1,metric:'prototype',readingOnly:'yes'});
   assert.deepEqual(loadEvolutionPreferences(storage,'primero'),loadEvolutionPreferences(null,'primero'));
   assert.doesNotThrow(()=>saveEvolutionPreferences({setItem(){throw Error('disabled');}},'primero',preferences));
+});
+
+
+test('removing a trial and manually restoring a valid slow reading changes totals, never raw event data',()=>{
+  const events=[timed('practice',3,10,3000),timed('pizza',20,80,200000),timed('pizza',6,24,5000,{assisted:true,audioPlays:2}),timed('pizza',4,16,null)];
+  const profile={events},samples=globalReadingSamples(profile);
+  const edited=adjustReadings(adjustReadings(profile,[samples[0].id],'removed'),[samples[1].id,samples[2].id,samples[3].id],'include');
+  const rows=globalReadingSamples(edited),day=globalReadingDays(rows,{now}).at(-1);
+  assert.equal(day.words,30);assert.equal(day.usable,1);assert.equal(dayPace(day,'wpm'),6);
+  assert.deepEqual(rows.map(s=>s.exclusion),[null,'repeated-audio','no-time']);
+  assert.equal(edited.events,events);assert.equal(events[1].ms,200000);
+  const reset=adjustReadings(edited,[samples[1].id],'auto');
+  assert.equal(globalReadingSamples(reset)[0].exclusion,'too-long');
+  assert.equal(globalReadingSamples(adjustReadings(edited,[samples[0].id],'auto')).length,3);
+});
+
+test('daily history groups explicit sessions and nearby historical readings without changing totals',()=>{
+  const events=[timed('pizza',10,40,30000,{at:at-8000000}),timed('pizza',5,20,15000,{at:at-7940000}),
+    timed('pizza',8,30,20000,{at:at-3000000}),timed('pizza',2,10,10000,{at:at-2900000,session:'one',page:1}),
+    timed('pizza',4,12,10000,{at:at-2800000,session:'one',page:2}),timed('pizza',3,12,10000,{at:at-2700000,session:'two',page:1})];
+  const samples=globalReadingSamples({events}),groups=readingSessions(samples),day=globalReadingDays(samples,{now}).at(-1);
+  assert.deepEqual(groups.map(g=>g.samples.length),[2,1,2,1]);
+  assert.equal(groups.reduce((sum,g)=>sum+g.words,0),day.words);
+  const markup=globalReadingDayDetails(day,{metric:'wpm'});
+  assert.match(markup,/2 páginas · 6 palabras/);assert.match(markup,/Página 2/);assert.match(markup,/Borrar sesión/);
 });

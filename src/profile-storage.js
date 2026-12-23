@@ -99,6 +99,11 @@ function mergeProfile(base,local,remote){
     remote=applySpeedRemovals({...remote,speedRemoved:removed});
   }
   return patchFields(base,local,remote,(key,from,to,other)=>{
+    if(key==='readingAdjustments'){
+      const merged=patchFields(from??{},to,other??{});
+      for(const [id,value] of [...Object.entries(other??{}),...Object.entries(to??{})])if(value==='removed')merged[id]='removed';
+      return merged;
+    }
     if(key==='events'){
       const original=from??[];
       return original.every((event,index)=>same(event,to[index]))?

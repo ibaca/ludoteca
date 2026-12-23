@@ -217,3 +217,22 @@ test('removing a test round updates history and best without touching a newer or
   assert.equal(unaffected.speedBests[id].run,'test');
   assert.equal(unaffected.events.length,4);
 });
+
+
+test('reading history decisions persist independently across tabs and profiles',()=>{
+  const storage=memory({[legacyProfileKey]:json(fixture())});
+  const a=openProfileStore(storage),b=openProfileStore(storage),pa=a.household.profiles[0],pb=b.household.profiles[0];
+  pa.readingAdjustments={one:'removed'};assert.equal(a.save(),true);
+  pb.readingAdjustments={two:'include'};assert.equal(b.save(),true);
+  pa.readingAdjustments.three='exclude';assert.equal(a.save(),true);
+  assert.deepEqual(openProfileStore(storage).household.profiles[0].readingAdjustments,{one:'removed',two:'include',three:'exclude'});
+});
+
+test('removing a sample wins over a stale automatic-filter reset',()=>{
+  const storage=memory({[legacyProfileKey]:json(fixture())});
+  const base=openProfileStore(storage);base.household.profiles[0].readingAdjustments={one:'include'};assert.equal(base.save(),true);
+  const a=openProfileStore(storage),b=openProfileStore(storage);
+  a.household.profiles[0].readingAdjustments.one='removed';assert.equal(a.save(),true);
+  delete b.household.profiles[0].readingAdjustments.one;assert.equal(b.save(),true);
+  assert.equal(openProfileStore(storage).household.profiles[0].readingAdjustments.one,'removed');
+});

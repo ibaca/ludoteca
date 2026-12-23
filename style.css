@@ -431,6 +431,12 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .global-reading-days summary :is(time,small){grid-column:1/-1}
 .global-reading-days summary time{padding-inline-end:1.5rem}
 .global-reading-days [data-reading-day-detail]{padding:0 .65rem .65rem}
+.global-reading-sessions{list-style:none;padding:0;display:grid;gap:.45rem}
+.global-reading-session{background:var(--ui-paper);border:1px solid var(--line);border-radius:.5rem}
+.global-reading-session summary{display:grid;grid-template-columns:1fr;gap:.2rem;padding:.55rem .65rem;cursor:pointer}
+.global-reading-session summary strong{padding-inline-end:1.5rem}
+.global-reading-session-body{padding:.2rem .55rem .55rem}
+.global-reading-sample-actions{display:flex;flex-wrap:wrap;gap:.2rem .4rem;justify-content:flex-end}
 .global-reading-samples{list-style:none;padding:0;display:grid;gap:.35rem}
 .global-reading-samples li{display:grid;gap:.1rem;padding:.45rem .65rem;border-inline-start:2px solid var(--line);background:var(--ui-paper);border-radius:.35rem}
 .global-reading-samples small{font-size:.83rem}

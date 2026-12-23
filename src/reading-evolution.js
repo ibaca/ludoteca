@@ -1,7 +1,8 @@
 import {buttonClass,confirmAction,escapeHtml as esc} from './ui.js';
 import {bindRoundHistoryChart,roundHistoryMarkup} from './reading-history.js';
-import {globalReadingDays,globalReadingSamples} from './global-reading.js';
+import {globalReadingDays,globalReadingSamples,readingSessions} from './global-reading.js';
 import {globalReadingDayDetails,globalReadingMarkup} from './global-reading-view.js';
+import {adjustReadings} from './reading-adjustments.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {evolutionPath} from './navigation.js';
 
@@ -34,18 +35,53 @@ export function openReadingEvolution(root,shell,profile,levels,save,{section,fro
   };
 
   if(section==='general'){
-    const samples=globalReadingSamples(profile);
-    const draw=(focus)=>{
+    let samples=globalReadingSamples(profile),byDay=new Map();
+    function draw(focus,opened=new Set(),sessions=new Set(),announcement=''){
       const rows=globalReadingDays(samples,preferences);
-      const byDay=new Map(rows.map(row=>[row.day,row]));
-      body.innerHTML=globalReadingMarkup(samples,preferences,rows);
+      byDay=new Map(rows.map(row=>[row.day,row]));
+      body.innerHTML='<p class="sr-only" role="status" id="general-history-status">'+esc(announcement)+'</p>'+globalReadingMarkup(samples,preferences,rows);
       for(const day of body.querySelectorAll('[data-reading-day]')){
-        day.addEventListener('toggle',()=>{
-          const detail=day.querySelector('[data-reading-day-detail]');
-          if(day.open&&!detail.firstChild)detail.innerHTML=globalReadingDayDetails(byDay.get(day.dataset.readingDay),preferences);
-        });
+        const detail=day.querySelector('[data-reading-day-detail]');
+        const reveal=()=>{
+          if(day.open&&!detail.firstChild){
+            detail.innerHTML=globalReadingDayDetails(byDay.get(day.dataset.readingDay),preferences);
+            for(const group of detail.querySelectorAll('[data-reading-session]'))
+              if(sessions.has(group.dataset.readingSession)||[...group.querySelectorAll('[data-reading-sample]')].some(s=>sessions.has(s.dataset.readingSample)))group.open=true;
+          }
+        };
+        day.addEventListener('toggle',reveal);
+        if(opened.has(day.dataset.readingDay)){day.open=true;reveal();}
       }
       if(focus)body.querySelector('#'+focus)?.focus({preventScroll:true});
+    }
+    body.onclick=event=>{
+      const button=event.target.closest('[data-reading-edit]');
+      if(!button)return;
+      const {readingEdit:action,readingId:id}=button.dataset;
+      const day=button.closest('[data-reading-day]');
+      const group=button.closest('[data-reading-session]');
+      const ids=action==='remove-session'?readingSessions(byDay.get(day.dataset.readingDay).samples,preferences.readingOnly).find(g=>g.id===id)?.samples.map(s=>s.id):[id];
+      if(!ids?.length||ids.some(id=>!samples.some(s=>s.id===id)))return;
+      const remove=action==='removed'||action==='remove-session';
+      const apply=()=>{
+        const opened=new Set([...body.querySelectorAll('[data-reading-day][open]')].map(n=>n.dataset.readingDay));
+        const sessions=new Set([...body.querySelectorAll('[data-reading-session][open]')].flatMap(n=>[n.dataset.readingSession,...[...n.querySelectorAll('[data-reading-sample]')].map(s=>s.dataset.readingSample)]));
+        const scroll=window.scrollY,previous=profile.readingAdjustments;
+        Object.assign(profile,adjustReadings(profile,ids,remove?'removed':action));
+        if(save()===false){
+          if(previous===undefined)delete profile.readingAdjustments;else profile.readingAdjustments=previous;
+          const status=find('general-history-status');status.classList.remove('sr-only');status.textContent='No se ha podido guardar el cambio.';button.focus({preventScroll:true});return;
+        }
+        samples=globalReadingSamples(profile);
+        const dayId=day.dataset.readingDay;
+        draw(null,opened,sessions,remove?'Registro borrado.':'Ritmo actualizado.');
+        const replacement=[...body.querySelectorAll('[data-reading-day]')].find(n=>n.dataset.readingDay===dayId);
+        const target=[...replacement?.querySelectorAll('[data-reading-sample]')??[]].find(n=>n.dataset.readingSample===id)?.querySelector('button')??replacement?.querySelector('summary')??title;
+        target.focus({preventScroll:true});window.scrollTo(0,scroll);
+      };
+      if(remove)confirmAction(root,{id:'general-reading-remove',title:action==='remove-session'?'¿Borrar esta sesión?':'¿Borrar esta lectura?',
+        note:'Se quitará del registro, las palabras y el ritmo de General. No cambia el progreso del juego ni las marcas del Reto de lectura.',label:action==='remove-session'?'Borrar sesión':'Borrar lectura',value:'delete'},apply,()=>button.focus({preventScroll:true}));
+      else apply();
     };
     body.onchange=({target:control})=>{
       if(control.id==='global-reading-mode')preferences.mode=control.value;

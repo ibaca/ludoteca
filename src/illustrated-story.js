@@ -121,7 +121,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
           const ms=timer?.finish();
           if(ms!=null)pendingSample={finish:()=>ms,audioPlays};
           save();
-        }else logReadingTime(log,timer,entry.id,chapter.text,entry.level,{audioPlays},true);
+        }else logReadingTime(log,timer,entry.id,chapter.text,entry.level,{audioPlays,page:state.index+1},true);
       }});
       bindAnswers(gate,{last,onNext:()=>advance('next')});
     }
@@ -159,12 +159,12 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
       keep(next);
       if(action==='defer'||action==='read-next'){
         if(!illustratedReadPages(current).includes(current.index)){
-          logReadingTime(log,timer,entry.id,chapter.text,entry.level,{audioPlays},true);
+          logReadingTime(log,timer,entry.id,chapter.text,entry.level,{audioPlays,page:current.index+1},true);
           log(entry.id+'.chapter',{chapter:chapter.id,words:countWords(chapter.text)});
         }else save();
       }else if(action==='skip')save();
       else{
-        if(entry.optionalQuestions)logReadingTime(log,pendingSample,entry.id,chapter.text,entry.level,{audioPlays:pendingSample?.audioPlays??0},true);
+        if(entry.optionalQuestions)logReadingTime(log,pendingSample,entry.id,chapter.text,entry.level,{audioPlays:pendingSample?.audioPlays??0,page:current.index+1},true);
         log(entry.id+'.chapter',{chapter:chapter.id,words:countWords(chapter.text)});
       }
       if(state.phase==='done'&&illustratedSeenPages(state).length===entry.chapters.length)log(entry.id+'.completed');

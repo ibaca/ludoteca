@@ -143,6 +143,7 @@ test('Registro diario explica lecturas excluidas y conserva los filtros tras rec
   await expect(day.locator('summary')).toContainText('59 palabras');
   await expect(day.locator('summary')).toContainText('3 fuera de la media');
   await day.locator('summary').tap();
+  await day.locator('[data-reading-session] summary').tap();
   const slow=day.locator('[data-pace-status="excluded"]').filter({hasText:'20 palabras'});
   await expect(slow).toContainText('20 palabras · 200 s (6 pal/min)');
   await expect(slow.locator('.global-reading-sample-status')).toHaveCSS('color','rgb(99, 45, 9)');
@@ -157,5 +158,39 @@ test('Registro diario explica lecturas excluidas y conserva los filtros tras rec
   await expect(day.locator('[data-pace-status="included"]').filter({hasText:'Audio: 1 reproducción'})).toContainText('20 palabras · 80 s (15 pal/min)');
   await expect(slow).toContainText('Límite ajustado a tu ritmo anterior (20 pal/min)');
   expect(restored).toHaveLength(10);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+
+test('General allows reviewing slow readings and deleting only the selected entry',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto('./');await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key)),at=Date.now();
+    data.profiles[0].events=[
+      {type:'reading.timed',at,mode:'arcoiris',session:'book',page:1,ms:200000,words:20,letters:90},
+      {type:'reading.timed',at:at+10,mode:'arcoiris',session:'book',page:2,ms:2000,words:4,letters:16}
+    ];localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();await page.locator('#home-reading-stats').tap();
+  const day=page.locator('[data-reading-day]').first();await day.locator('summary').first().tap();
+  const group=day.locator('[data-reading-session]');await expect(group).toHaveCount(1);
+  await expect(group.locator('summary')).toContainText('2 páginas · 24 palabras');
+  await group.locator('summary').tap();
+  const slow=group.locator('[data-reading-sample]').filter({hasText:'Página 1'});
+  await slow.getByRole('button',{name:'Incluir en ritmo'}).tap();
+  await expect(page.locator('[data-reading-today]')).toHaveText('24');
+  await expect(group.locator('summary')).toContainText('7,13 pal/min');
+  await expect(slow).toContainText('Incluida manualmente');
+  await group.locator('[data-reading-sample]').filter({hasText:'Página 2'}).getByRole('button',{name:'Borrar',exact:true}).tap();
+  await page.getByRole('button',{name:'Cancelar',exact:true}).tap();
+  await expect(page.locator('[data-reading-today]')).toHaveText('24');
+  await group.locator('[data-reading-sample]').filter({hasText:'Página 2'}).getByRole('button',{name:'Borrar',exact:true}).tap();
+  await page.getByRole('button',{name:'Borrar lectura',exact:true}).tap();
+  await expect(page.locator('[data-reading-today]')).toHaveText('20');
+  await expect(page.locator('[data-reading-today-pace]')).toHaveText('6 pal/min');
+  await page.reload();await expect(page.locator('[data-reading-today]')).toHaveText('20');
+  await expect(page.locator('[data-reading-today-pace]')).toHaveText('6 pal/min');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

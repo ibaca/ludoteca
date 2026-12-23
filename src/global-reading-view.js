@@ -1,7 +1,7 @@
 import {paceDirection,readingPaceUnits,readingPaceValue} from './reading-pace.js';
-import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingModes,textReadingLimits} from './global-reading.js';
+import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingModes,textReadingLimits,readingSessions} from './global-reading.js';
 import {readingPaceLimits} from './metrics.js';
-import {escapeHtml as esc} from './ui.js';
+import {buttonClass,escapeHtml as esc} from './ui.js';
 
 const fmt=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
 const dateFmt=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'});
@@ -69,6 +69,7 @@ function timingGuide(){
 function paceReason(reason,sample){
   const {min,max,reference}=sample.limits??readingPaceLimits(sample.words);
   switch(reason){
+    case 'manual':return 'Excluida del ritmo manualmente.';
     case 'volume':return 'Solo se guardó el recuento de palabras.';
     case 'no-time':return 'No se guardó un tiempo para esta lectura.';
     case 'assisted':return 'Se usó una pista u otra ayuda.';
@@ -82,19 +83,36 @@ function paceReason(reason,sample){
     default:return '';
   }
 }
+const historyAction=(label,action,id,extra='')=>'<button type="button" class="'+buttonClass('quiet','compact')+'" data-reading-edit="'+action+'" data-reading-id="'+esc(id)+'"'+extra+'>'+esc(label)+'</button>';
+function sampleDetails(sample,preferences,label){
+  const reason=dailyPaceExclusion(sample,preferences),name=label??globalReadingModes[sample.mode]??'Lectura';
+  const pace=observedPace(sample.elapsed,sample.words);
+  const status=reason==='volume'?'volume':reason?'excluded':'included';
+  const statusLabel=status==='volume'?'Solo recuento.':reason?'Fuera de la media.':'En la media.';
+  const manual=sample.adjustment==='include'?' Incluida manualmente.':'';
+  const change=sample.adjustment!=='auto'?historyAction('Filtro automático','auto',sample.id):
+    sample.automaticExclusion==='too-long'&&sample.kind==='reading'?historyAction('Incluir en ritmo','include',sample.id):
+    sample.exclusion===null?historyAction('Excluir del ritmo','exclude',sample.id):'';
+  return '<li data-pace-status="'+status+'" data-reading-sample="'+esc(sample.id)+'"><strong>'+esc(name)+'</strong><span>'+fmt.format(sample.words)+(sample.words===1?' palabra':' palabras')+
+    ' · '+(sample.elapsed===null?'Sin tiempo guardado':seconds(sample.elapsed))+
+    (pace?' <strong class="global-reading-sample-pace">('+pace+')</strong>':'')+'</span>'+
+    '<small><strong class="global-reading-sample-status">'+statusLabel+'</strong>'+manual+
+    (reason?' '+paceReason(reason,sample):'')+
+    (sample.audioPlays===1?' Audio: 1 reproducción.':sample.legacyAudio?' Audio: no se guardó cuántas veces.':'')+'</small>'+
+    '<div class="global-reading-sample-actions">'+change+historyAction('Borrar','removed',sample.id)+'</div></li>';
+}
 export function globalReadingDayDetails(row,preferences){
   if(!row.samples.length)return '<p>No hay lecturas registradas este día.</p>';
-  return '<ul class="global-reading-samples">'+[...row.samples].sort((a,b)=>a.at-b.at).map(sample=>{
-    const reason=dailyPaceExclusion(sample,preferences),name=globalReadingModes[sample.mode]??'Lectura';
-    const pace=observedPace(sample.elapsed,sample.words);
-    const status=reason==='volume'?'volume':reason?'excluded':'included';
-    const label=status==='volume'?'Solo recuento.':reason?'Fuera de la media.':'En la media.';
-    return '<li data-pace-status="'+status+'"><strong>'+esc(name)+'</strong><span>'+fmt.format(sample.words)+(sample.words===1?' palabra':' palabras')+
-      ' · '+(sample.elapsed===null?'Sin tiempo guardado':seconds(sample.elapsed))+
-      (pace?' <strong class="global-reading-sample-pace">('+pace+')</strong>':'')+'</span>'+
-      '<small><strong class="global-reading-sample-status">'+label+'</strong>'+
-      (reason?' '+paceReason(reason,sample):'')+
-      (sample.audioPlays===1?' Audio: 1 reproducción.':sample.legacyAudio?' Audio: no se guardó cuántas veces.':'')+'</small></li>';
+  return '<ul class="global-reading-sessions">'+readingSessions(row.samples,preferences.readingOnly).map(group=>{
+    const {samples}=group,name=globalReadingModes[group.mode]??'Lectura';
+    if(samples.length===1)return '<li><ul class="global-reading-samples">'+sampleDetails(samples[0],preferences)+'</ul></li>';
+    const metric=preferences.metric??'wpm';
+    const excluded=group.excluded+(metric==='letters'?group.usable-group.usableLetters:0);
+    const description=fmt.format(samples.length)+(samples.every(s=>s.page)?' páginas':' lecturas')+' · '+fmt.format(group.words)+' palabras · '+paceLabel(dayPace(group,metric),metric);
+    return '<li><details class="global-reading-session" data-reading-session="'+esc(group.id)+'"><summary><strong>'+esc(name)+'</strong><span>'+description+'</span>'+
+      (excluded?'<small>'+excluded+' fuera de la media</small>':'')+'</summary><div class="global-reading-session-body"><ul class="global-reading-samples">'+
+      samples.map((sample,i)=>sampleDetails(sample,preferences,sample.page?'Página '+sample.page:'Lectura '+(i+1))).join('')+'</ul>'+
+      historyAction('Borrar sesión','remove-session',group.id)+'</div></details></li>';
   }).join('')+'</ul>';
 }
 
@@ -113,7 +131,7 @@ export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',r
   return cards+controls+chart(rows,metric)+
     '<details class="reading-history-group"><summary>Cómo se cuenta</summary><p>En las historias el tiempo va desde que aparece el texto hasta «Ver pregunta». No cuenta contestarla. En el Reto de lectura y su modo dinámico sí entra el tiempo de elegir el dibujo; puedes excluirlo del ritmo sin cambiar el total.</p>'+
     '<p>Se suman las palabras de cada lectura confirmada, incluidas las repeticiones. «Construye y lee» suma la palabra y la frase, pero solo cronometra la frase. Revisar un dictado suma sus palabras, no el tiempo de corregir. Los trazos no suman palabras.</p>'+
-    '<p>El ritmo usa el total de tiempo y de palabras o letras de las lecturas válidas. Las palabras por minuto son 60 por las palabras practicadas en esas lecturas, dividido entre sus segundos. No son palabras correctas por minuto en voz alta. En textos, el límite se ajusta con la mediana de las lecturas anteriores del mismo juego o cuento, con margen para releer. Una reproducción de audio no excluye la lectura; dos o más sí. En el Reto de lectura se mantienen los criterios del juego, incluidos los reintentos. Los tiempos fuera de rango suman palabras, pero no entran en la media. El detalle muestra el ritmo observado para cualquier lectura con tiempo positivo, aunque no entre en la media. Compara el mismo juego para ver mejor la evolución. El histórico más antiguo no llevaba todas estas medidas.</p></details>'+
+    '<p>El ritmo usa el total de tiempo y de palabras o letras de las lecturas válidas. Las palabras por minuto son 60 por las palabras practicadas en esas lecturas, dividido entre sus segundos. No son palabras correctas por minuto en voz alta. En textos, el límite se ajusta con la mediana de las lecturas anteriores del mismo juego o cuento, con margen para releer. Una reproducción de audio no excluye la lectura; dos o más sí. En el Reto de lectura se mantienen los criterios del juego, incluidos los reintentos. Los tiempos fuera de rango suman palabras, pero no entran en la media automáticamente: el límite es una estimación, no una prueba de distracción. Puedes incluir una lectura lenta confirmada o excluir un tiempo dudoso sin perder sus palabras. Borrar retira ese registro de General, sin reiniciar la partida ni modificar las marcas del Reto de lectura. El registro agrupa por sesión; para datos antiguos las sesiones son aproximadas. El detalle muestra el ritmo observado para cualquier lectura con tiempo positivo, aunque no entre en la media. Compara el mismo juego para ver mejor la evolución. El histórico más antiguo no llevaba todas estas medidas.</p></details>'+
     '<h3>Registro diario</h3><p class="muted global-reading-timing-guide">'+timingGuide()+'</p><ul class="global-reading-days">'+[...active].reverse().map(day=>
       '<li><details data-reading-day="'+day.day+'"><summary><time datetime="'+day.day+'">'+(day===today?'Hoy':longDateFmt.format(localStamp(day.day)))+'</time>'+
       '<strong>'+fmt.format(day.words)+(day.words===1?' palabra':' palabras')+'</strong>'+

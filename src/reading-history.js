@@ -1,3 +1,4 @@
+import {readingEventKeys,readingAdjustment} from './reading-adjustments.js';
 import {paceDirection,readingPaceUnits,readingPaceValue} from './reading-pace.js';
 import {readingTextSize,validReadingPace} from './metrics.js';
 import {speedComplete,speedEdition,speedItem,speedLength,speedMaxLength,speedState,validSpeedLength} from './speed-engine.js';
@@ -119,7 +120,8 @@ export const readingModeLabels={
   ...Object.fromEntries(illustratedStories.map(({id,title})=>[id,title]))
 };
 export function readingSamples(profile,period='all',now=new Date()) {
-  return (profile.events??[]).filter(event=>event?.type==='reading.timed'&&Object.hasOwn(readingModeLabels,event.mode)&&
+  const keys=readingEventKeys(profile.events);
+  return (profile.events??[]).filter((event,index)=>readingAdjustment(profile,keys[index])!=='removed'&&event?.type==='reading.timed'&&Object.hasOwn(readingModeLabels,event.mode)&&
     Number.isInteger(event.ms)&&event.ms>=250&&event.ms<=3600000&&
     Number.isInteger(event.words)&&event.words>0&&inPeriod(event.at,period,now))
     .sort((a,b)=>b.at-a.at);
