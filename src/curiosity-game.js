@@ -1,0 +1,62 @@
+import {curiosities,curiosityGame} from './curiosity-content.js';
+import {practiceEligible} from './catalog.js';
+import {illustratedActive,playIllustratedStory} from './illustrated-story.js';
+import {freshIllustratedStory,illustratedState} from './illustrated-state.js';
+import {buttonClass} from './ui.js';
+import {readingRunHeader} from './reading-level.js';
+
+const eligibleCards=profile=>curiosities.filter(card=>practiceEligible(card,profile.settings));
+const entryFor=card=>({...curiosityGame,chapters:[card]});
+const validSeen=seen=>Array.isArray(seen)?[...new Set(seen.filter(id=>curiosities.some(card=>card.id===id)))]:[];
+
+// A per-profile shuffle bag. Complete each eligible fact before starting
+// another cycle, and avoid an immediate repeat across cycles.
+export function nextCuriosity(cards,deck={},random=Math.random){
+  let seen=validSeen(deck.seen),remaining=cards.filter(card=>!seen.includes(card.id));
+  if(!remaining.length){
+    seen=[];
+    remaining=cards.filter(card=>card.id!==deck.current);
+    if(!remaining.length)remaining=cards;
+  }
+  const card=remaining[Math.floor(random()*remaining.length)];
+  return card?{current:card.id,seen}:null;
+}
+
+export function curiosityActive(_entry,profile){
+  const card=eligibleCards(profile).find(card=>card.id===profile.curiosityDeck?.current);
+  return Boolean(card&&illustratedActive(entryFor(card),profile));
+}
+
+export function playCuriosity(root,shell,profile,save,log,{reopen=false,next,home}={}){
+  const cards=eligibleCards(profile);
+  if(!cards.length){
+    shell('<section class="illustrated-story">'+readingRunHeader(curiosityGame.title,curiosityGame.level)+
+      '<p>No hay curiosidades compatibles con los filtros de Familia.</p><button class="'+buttonClass('secondary','large')+
+      '" id="curiosity-home">Volver a Inicio</button></section>',null,true);
+    root.querySelector('#curiosity-home').onclick=home;
+    return;
+  }
+  const deck=profile.curiosityDeck??{};
+  let card=cards.find(card=>card.id===deck.current);
+  let progress=card?illustratedState(entryFor(card),profile[curiosityGame.saveKey]):null;
+  if(!card||(!reopen&&progress?.phase==='done')){
+    profile.curiosityDeck=nextCuriosity(cards,deck);
+    card=cards.find(card=>card.id===profile.curiosityDeck.current);
+    profile[curiosityGame.saveKey]=freshIllustratedStory();
+    save();
+  }
+  const entry=entryFor(card);
+  playIllustratedStory(root,shell,profile,save,log,entry,{
+    reopen:true,map:home,independent:{
+      title:card.title,
+      next,
+      completed:()=>{
+        const current=profile.curiosityDeck;
+        if(current?.current!==card.id)return;
+        profile.curiosityDeck={...current,seen:[...new Set([...validSeen(current.seen),card.id])]};
+        save();
+      },
+      source:card.source
+    }
+  });
+}

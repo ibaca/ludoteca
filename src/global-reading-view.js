@@ -1,3 +1,4 @@
+import {curiosities} from './curiosity-content.js';
 import {paceDirection,readingPaceUnits,readingPaceValue} from './reading-pace.js';
 import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingModes,textReadingLimits,readingSessions} from './global-reading.js';
 import {readingPaceLimits} from './metrics.js';
@@ -85,7 +86,7 @@ function paceReason(reason,sample){
 }
 const historyAction=(label,action,id,extra='')=>'<button type="button" class="'+buttonClass('quiet','compact')+'" data-reading-edit="'+action+'" data-reading-id="'+esc(id)+'"'+extra+'>'+esc(label)+'</button>';
 function sampleDetails(sample,preferences,label){
-  const reason=dailyPaceExclusion(sample,preferences),name=label??globalReadingModes[sample.mode]??'Lectura';
+  const reason=dailyPaceExclusion(sample,preferences),name=label??(sample.mode==='curiosidades'?curiosities.find(card=>card.id===sample.chapter)?.title:null)??globalReadingModes[sample.mode]??'Lectura';
   const pace=observedPace(sample.elapsed,sample.words);
   const status=reason==='volume'?'volume':reason?'excluded':'included';
   const statusLabel=status==='volume'?'Solo recuento.':reason?'Fuera de la media.':'En la media.';

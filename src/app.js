@@ -1,3 +1,4 @@
+import {curiosityActive,playCuriosity} from './curiosity-game.js';
 import {playRiddles} from './riddle-game.js';
 import {logReadingTime,readingSamplesMarkup,visibleReadingClock} from './reading-history.js';
 import {openReadingEvolution} from './reading-evolution.js';
@@ -48,6 +49,7 @@ const formats={
   },
   illustrated:{active:illustratedActive,allowed:illustratedAvailable,
     render:(entry,options)=>playIllustratedStory(root,shell,db,save,log,entry,{...options,pausePlay:paused=>clock.change(db,paused?null:entry.id)})},
+  curiosity:{active:curiosityActive,render:(entry,{reopen})=>playCuriosity(root,shell,db,save,log,{reopen,next:()=>launchEntry(entry),home:()=>leave(home)})},
   'read-along':{active:hasReadAlongToResume,allowed:(entry,profile)=>readAlongAvailable(entry,profile.settings),
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen,log})},
@@ -632,14 +634,14 @@ function panel() {
   setScreen('familia');
   const resume=gameScreen(db.lastGame)?'<button class="'+buttonClass('primary')+'" id="family-resume">'+(db.lastGame==='lectura'?'Volver a la lectura':'Volver a la partida')+'</button>':'';
   const e=engagement(db.events);
-  const n=summarize(db,readingItems,period,new Date(),adventureCatalog);
+  const n=summarize(db,readingItems,period,new Date(),[...adventureCatalog,...activities.filter(entry=>entry.kind==='curiosity')]);
   const fmt=new Intl.NumberFormat('es-ES');
   const card=(label,number,detail='')=>'<div class="metric-card"><dt>'+label+'</dt><dd>'+number+'</dd>'+(detail?'<dd class="muted">'+detail+'</dd>':'')+'</div>';
   shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools">'+resume+'<button class="'+buttonClass('secondary')+'" id="family-map">🗺️ Mapa de historias</button><button class="'+buttonClass('secondary')+'" id="edit-profile">Editar perfil</button><button class="'+buttonClass('secondary')+'" id="adjust-reading">🔤 Ajustar lectura</button></div>'+
     '<section class="panel"><h3>Actividad de lectura y escritura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
     [['all','Desde el inicio'],['week','Últimos 7 días'],['today','Hoy']].map(([value,label])=>'<option value="'+value+'"'+(period===value?' selected':'')+'>'+label+'</option>').join('')+
     '</select><dl class="metrics-grid">'+
-    card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+(n.games-n.practice)+' de aventuras')+
+    card('Partidas terminadas',fmt.format(n.games),n.practice+' de práctica · '+(n.games-n.practice)+' de otros juegos')+
     card('Lecturas completadas',fmt.format(n.readings))+
     card('Dictados revisados',fmt.format(n.dictations))+
     card('Palabras de esas lecturas',fmt.format(n.words))+

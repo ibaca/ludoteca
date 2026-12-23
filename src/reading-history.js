@@ -4,6 +4,7 @@ import {readingTextSize,validReadingPace} from './metrics.js';
 import {speedComplete,speedEdition,speedItem,speedLength,speedMaxLength,speedState,validSpeedLength} from './speed-engine.js';
 
 import {buttonClass,escapeHtml as esc} from './ui.js';
+import {curiosityGame} from './curiosity-content.js';
 import {illustratedStories} from './illustrated-story-content.js';
 
 export const readingSeconds=ms=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(ms/1000)+' s';
@@ -117,6 +118,7 @@ export const readingModeLabels={
   practice:'Historias de mi mundo',pizza:'La pizza de la fiesta',lantern:'El farol perdido',
   elves:'El escondite de los elfos','elves-short':'El escondite de los elfos (corto)',
   turns:'Lectura a turnos',words:'Construye y lee',dynamic:'Lectura dinámica',
+  [curiosityGame.id]:curiosityGame.title,
   ...Object.fromEntries(illustratedStories.map(({id,title})=>[id,title]))
 };
 export function readingSamples(profile,period='all',now=new Date()) {

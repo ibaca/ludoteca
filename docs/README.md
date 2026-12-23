@@ -12,6 +12,7 @@ Empieza aquí para retomar el proyecto. El [README principal](../README.md) expl
 - [Dictado en papel](dictado.md): escuchar, escribir y revisar con un modelo.
 - [Reto de lectura](reto-lectura.md): diseño de frases, ritmo y cálculo de la marca.
 - [Acertijos](acertijos.md): juego sin reloj de ordenar y colocar dibujos.
+- [Un mundo de curiosidades](curiosidades.md): lecturas informativas independientes, arte y fuentes.
 - [Contenido y privacidad](contenido-y-privacidad.md): cómo escribir historias y personalizar personajes.
 - [Guardado y recuperación local](guardado.md): compatibilidad entre versiones y qué hacer si faltan perfiles.
 - [Desarrollo y publicación](desarrollo.md): qué probar y cómo cerrar una iteración.

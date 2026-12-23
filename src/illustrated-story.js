@@ -20,7 +20,7 @@ export function illustratedActive(entry,profile){
   return state.phase!=='done'&&(state.index>0||state.phase!=='reading'||hasDeferredQuestions(state))&&illustratedAvailable(entry,profile);
 }
 
-export function playIllustratedStory(root,shell,profile,save,log,entry,{map,readAloud,reopen=false,pausePlay=()=>{}}={}) {
+export function playIllustratedStory(root,shell,profile,save,log,entry,{map,readAloud,reopen=false,pausePlay=()=>{},independent=null}={}) {
   const saved=profile[entry.saveKey];
   let state=illustratedState(entry,saved);
   let style=storyArtStyle(entry,profile.storyArtStyles?.[entry.id])?.id;
@@ -43,7 +43,8 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
     const done=state.phase==='done';
     const image=storyImage(entry,chapter,{style});
     const read=illustratedSeenPages(state);
-    const progress=storyPagesBar(entry.title,entry.level,entry.chapters.length,state.index,read,done);
+    const progress=independent?readingRunHeader(independent.title,entry.level,{id:'illustrated-book'}):
+      storyPagesBar(entry.title,entry.level,entry.chapters.length,state.index,read,done);
     let timer,pendingSample,releaseDialog,releasePages,audioPlays=0,pagesOpen=false;
     const lifecycle={showRestart:false,onLeave:()=>{timer?.cancel();releaseDialog?.();releasePages?.();}};
     function bindPages(){
@@ -89,6 +90,14 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
       return;
     }
     if(done){
+      if(independent){
+        independent.completed?.();
+        shell(wrap(progress+heading('¡Curiosidad descubierta!')+image+
+          button('illustrated-next','Otra curiosidad')+
+          button('illustrated-map','Volver a Inicio','secondary')+
+          (independent.source?'<details><summary>Para familias</summary><p>Imagen ilustrativa generada. <a href="'+escape(independent.source)+'" target="_blank" rel="noopener noreferrer">Fuente de la curiosidad</a></p></details>':'')),null,true,lifecycle);
+        focus('illustrated-title');bind('illustrated-next',independent.next);bind('illustrated-map',map);return;
+      }
       const full=read.length===entry.chapters.length;
       const title=full?(entry.endTitle??'¡Que siga el baile!'):'Has llegado a la última página';
       const text=full?(entry.endText??('Has leído las '+entry.chapters.length+' escenas. ¡Un paso, dos pasos!')):
@@ -100,9 +109,10 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
     const last=state.index===entry.chapters.length-1;
     const deferred=hasDeferredQuestions(state);
     const quiz=deferred?'':questionFor(chapter);
-    const text='<article class="story ui-focus-target" tabindex="-1" aria-label="Página '+(state.index+1)+' de '+entry.chapters.length+'" id="illustrated-text"></article>';
+    const sampleContext=independent?{chapter:chapter.id}:{page:state.index+1};
+    const text='<article class="story ui-focus-target" tabindex="-1" aria-label="'+(independent?'Curiosidad':'Página '+(state.index+1)+' de '+entry.chapters.length)+'" id="illustrated-text"></article>';
     const skip=!deferred&&entry.optionalQuestions?button('illustrated-skip','Seguir sin responder','quiet'):'';
-    const later=canDeferQuestions(state)?'<div id="illustrated-defer">'+button('illustrated-later','Responder al final','secondary')+'</div>':'';
+    const later=!independent&&canDeferQuestions(state)?'<div id="illustrated-defer">'+button('illustrated-later','Responder al final','secondary')+'</div>':'';
     const next=deferred?button('illustrated-next',last?'Ir a las preguntas':'Siguiente página'):'';
     shell(wrap(progress+image+text+quiz+later+skip+next),entry.id,true,lifecycle);
     bind('illustrated-skip',()=>advance('skip'));
@@ -121,7 +131,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
           const ms=timer?.finish();
           if(ms!=null)pendingSample={finish:()=>ms,audioPlays};
           save();
-        }else logReadingTime(log,timer,entry.id,chapter.text,entry.level,{audioPlays,page:state.index+1},true);
+        }else logReadingTime(log,timer,entry.id,chapter.text,entry.level,{audioPlays,...sampleContext},true);
       }});
       bindAnswers(gate,{last,onNext:()=>advance('next')});
     }
@@ -146,8 +156,8 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
       function success(silent=false){
         feedback.textContent='';
         releaseDialog=answerDialog(root,{correct:true,silent,showVotes:false,autoNextMs:5000,
-          message:last?'¡Has llegado al final!':reviewing?'¡Eso es!':'¡Vamos a la siguiente escena!',
-          next:last?'Terminar el cuento':reviewing?'Siguiente pregunta':'Siguiente escena',onNext});
+          message:independent?'¡Has descubierto algo nuevo!':last?'¡Has llegado al final!':reviewing?'¡Eso es!':'¡Vamos a la siguiente escena!',
+          next:independent?'Terminar':last?'Terminar el cuento':reviewing?'Siguiente pregunta':'Siguiente escena',onNext});
       }
       if(state.phase===(reviewing?'review-correct':'correct'))success(true);
       else if(reviewing||state.phase==='question')gate.showQuestion();

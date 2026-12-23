@@ -53,13 +53,13 @@ function classifyTextReading(samples) {
 export function globalReadingSamples(profile) {
   const samples=[], liveRuns=new Map(), oldRounds=new Map(), firstTimed=new Map();
   const eventKeys=readingEventKeys(profile.events);
-  const add=({at,words,letters,ms,assisted,misses,audioPlays,otherHelp,session,page},mode,kind,id,run=null)=>{
+  const add=({at,words,letters,ms,assisted,misses,audioPlays,otherHelp,session,page,chapter},mode,kind,id,run=null)=>{
     if(!validAt(at)||!validWords(words))return;
     const elapsed=Number.isFinite(ms)&&ms>=0?ms:null;
     const adjustment=readingAdjustment(profile,id);
     if(adjustment==='removed')return;
     const sample={id,at,words,letters:validWords(letters)?letters:null,mode,kind,elapsed,adjustment,
-      session:typeof session==='string'?session:run,page:Number.isSafeInteger(page)&&page>0?page:null};
+      session:typeof session==='string'?session:run,chapter:typeof chapter==='string'?chapter:null,page:Number.isSafeInteger(page)&&page>0?page:null};
     if(kind==='reading'){
       const counted=Number.isSafeInteger(audioPlays)&&audioPlays>=0;
       // These older modes used the flag only for tapping word audio.

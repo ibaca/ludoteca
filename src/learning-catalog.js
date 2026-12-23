@@ -1,3 +1,4 @@
+import {curiosityGame} from './curiosity-content.js';
 import {riddlesGame} from './riddle-content.js';
 import {branchRoutes} from './catalog.js';
 import {speedGame} from './speed-content.js';
@@ -31,6 +32,7 @@ const adventures=[
     total:pizzaTitles.length,routes:pizzaRoutes,chapters:pizzaTitles.map((title,step)=>({id:step+1,title,step}))}
 ];
 export const activities=[
+  curiosityGame,
   speedGame,
   riddlesGame,
   dictation,

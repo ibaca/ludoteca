@@ -3,6 +3,7 @@
 Juego web de lectura infantil en castellano. Sin cuentas: los perfiles, ajustes y progreso se guardan en el navegador.
 
 - **Historias de mi mundo:** cinco retos breves adaptados al nivel y al mundo elegido.
+- **Un mundo de curiosidades:** fichas ilustradas de divulgación con una pregunta cada una.
 - **La pizza de la fiesta:** receta ficticia de seis capítulos; la pizza va tomando forma con cada reto.
 - **El farol perdido:** cuento de cinco capítulos con dos caminos y dos finales.
 - **El escondite de los elfos:** aventura de Navidad con dos rutas de pistas.

@@ -591,7 +591,7 @@ test('lector adulto: el farol puede leerse por sus rutas sin jugar ni guardar pr
 test('Cuentos: portadas separadas, variante infantil y lector adulto',async({page})=>{
   await page.setViewportSize({width:320,height:680});
   const gameCards=page.locator('.game-card .game-start');
-  await expect(gameCards).toHaveCount(6);
+  await expect(gameCards).toHaveCount(7);
   await expect(page.locator('.game-card #acertijos')).toBeVisible();
   await expect(page.locator('#bruja-arcoiris')).toHaveCount(0);
   await expect(page.locator('#home-story-resume')).toHaveCount(0);
