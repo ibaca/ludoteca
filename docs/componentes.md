@@ -16,6 +16,8 @@ HTML nativo, `src/ui.js` y `ui.css`. Sin dependencias ni un framework de compone
 | `questionGateMarkup`, `bindQuestionGate` | Grupo de preguntas de lectura, opciones ordenadas, pista opcional, foco y desplazamiento. |
 | `phaseTrack`, `stepsMarkup`, `answerDialog` | Etapas, progreso con resultado y aviso modal accesible. |
 
+La clase de página `reader-page` controla el layout, no la tipografía infantil. Usa `.story`, `.reader-question`, `.reader-hint` y el modificador `reading` solo para el material de práctica (incluidas las opciones de respuesta). No uses `reading` en acciones como «Ver pregunta», «Siguiente» o «Reintentar», ni apliques la letra del perfil a contenedores enteros o a textos auxiliares como `.muted`. Los controles de audio en línea heredan la letra del pasaje.
+
 Ejemplo: en una plantilla de JS, usa `'<button class="' + buttonClass('primary','large') + '" type="button">Comprobar</button>'`. Mantén los atributos nativos como `disabled`, `aria-pressed` y `type`. El constructor valida la variante. Una vista no escribe reglas de color, borde o altura para su botón.
 
 Si falta una pieza, revisa primero las variantes. Si no alcanza, crea o extiende la pieza en la biblioteca, cubre foco, toque, desactivación y pantalla estrecha; luego úsala en la vista. Guarda las ilustraciones únicas, el dibujo de trazos o una composición especial en su vista, no una copia del sistema de botones. Las pruebas detectan botones de plantillas que no pasan por la biblioteca y sobrescrituras directas de su apariencia en `style.css`.

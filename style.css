@@ -50,6 +50,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 [data-read-spacing="normal"]{--read-letter:.01em;--read-word:normal}
 [data-read-spacing="roomy"]{--read-letter:.055em;--read-word:.12em}
 .story{font-family:var(--read-font,system-ui),sans-serif;font-size:var(--read-size);letter-spacing:var(--read-letter);word-spacing:var(--read-word);line-height:1.57;overflow-wrap:anywhere}
+.story--adult{font-family:system-ui,sans-serif;font-size:clamp(23px,5vw,33px);letter-spacing:normal;word-spacing:normal}
 .reading-paragraph{margin:0}.reading-paragraph+.reading-paragraph{margin-block-start:.62em}
 .reading-sentence .sentence-start,.reading-sentence .sentence-end{color:#603016;background:#ffedc8;border-radius:.16em}
 .reading-punctuation-tail{white-space:nowrap;overflow-wrap:normal;word-break:normal}
@@ -61,12 +62,11 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .christmas-card{background:linear-gradient(145deg,#fffdfa,#e9f5e1);color:#254735;border-color:#aec6a8}
 
 
-/* A shared type scale for everything a child reads. Family and navigation chrome stay separate. */
+/* Reading preferences are opt-in for exercise content, not for entire screens. */
 [data-read-size="normal"]{--reader-question:clamp(20px,4.8vw,27px);--reader-answer:clamp(19px,4.5vw,24px);--reader-hint:clamp(17px,4vw,21px)}
 [data-read-size="large"]{--reader-question:clamp(23px,5.5vw,31px);--reader-answer:clamp(22px,5vw,27px);--reader-hint:clamp(19px,4.6vw,23px)}
 [data-read-size="larger"]{--reader-question:clamp(27px,6.3vw,36px);--reader-answer:clamp(25px,5.8vw,31px);--reader-hint:clamp(21px,5vw,26px)}
-.reader-page :where(.muted,.pizza-game,.branch-game,.reader-question,.reader-hint,.word-note,.word-status,.answer-dialog,#reading-end),
-#reading-preview :where(.reader-hint,.reader-question) {
+.reader-question,.reader-hint {
   font-family:var(--read-font,system-ui);
   letter-spacing:var(--read-letter);
   word-spacing:var(--read-word);
@@ -85,12 +85,12 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .reader-page :where(.reader-question,.reader-hint,.answer-dialog) {
   overflow-wrap:anywhere;white-space:normal;
 }
-.reader-page .reader-question,#reading-preview .reader-question{
+.reader-question{
   font-size:var(--reader-question);line-height:1.4;margin:16px 0 8px;font-weight:720;
 }
 .reader-page .answers{margin:10px 0 16px}
 
-.reader-page .reader-hint,#reading-preview .reader-hint{
+.reader-hint{
   font-size:var(--reader-hint);line-height:1.5;font-weight:400;
   margin:10px auto 14px;max-inline-size:100%;border-radius:13px;
   background:#fff3c9;color:#443714;padding:10px 13px;
@@ -98,8 +98,6 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .reader-hint[hidden]{display:none}
 .reader-hint:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .reader-page .word-note,.reader-page .word-status{font-size:clamp(14px,3.8vw,16px)}
-.reader-page .answer-dialog #answer-detail{font-size:var(--reader-hint);line-height:1.4}
-.reader-page .answer-dialog h2{font-size:var(--reader-question)}
 .cue-preview{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
 .reader-answer-sample{margin:6px 0}
 #custom-cast[hidden]{display:none}#custom-cast input{width:100%;margin-top:3px}#cast-preview{overflow-wrap:anywhere}select[name=cast-mode]{display:block;margin-top:3px;max-width:100%}
@@ -119,7 +117,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .catalog-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px}
 
 .trace-game{max-width:570px;margin:18px auto}.trace-game h2{margin:.65em 0 .25em;line-height:1.15}.trace-game h2:focus{outline:none}
-.trace-copy{font-family:var(--read-font,system-ui),sans-serif;font-size:var(--reader-question,1em);line-height:1.35;letter-spacing:var(--read-letter);margin:.55em 0}
+.trace-copy{font-size:1em;line-height:1.35;margin:.55em 0}
 .trace-picker{border:2px solid var(--line);border-radius:18px;background:#fff;margin:14px 0;padding:10px 12px}
 .trace-picker legend{font-weight:730;padding:0 6px}.trace-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .trace-pad{display:block;width:min(100%,360px);height:auto;margin:10px auto;background:#fff;border:2px solid var(--line);border-radius:18px;touch-action:none;user-select:none;cursor:crosshair}

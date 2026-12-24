@@ -2,7 +2,7 @@
 
 ## Presentación
 
-- Usa la letra del perfil en el cuento, la pregunta, las opciones, la pista y el aviso. El cuento es lo más grande. La pista es para el niño: ponla junto al pasaje, algo más pequeña pero legible. La interfaz de Familia no necesita esa letra.
+- Usa la letra, tamaño y separación del perfil solo en el contenido que el niño practica: pasajes, palabras, preguntas, opciones de respuesta, pistas y modelos de letras. El cuento es lo más grande. La pista es parte del ejercicio: ponla junto al pasaje, algo más pequeña pero legible. Los títulos de pantalla, menús, estadísticas, textos explicativos para familias, estados y botones de navegación o confirmación conservan la tipografía propia de la interfaz; también la narración para el adulto.
 - Deja ajustar tamaño, separación de letras y límites de frase por separado, con vista previa. Resalta la mayúscula y el punto sin cambiar el texto. Mantén la puntuación de cierre unida al último carácter incluso si el texto lleva botones de audio; separar frases en renglones es opcional.
 - OpenDyslexic es una preferencia, no un tratamiento ni una mejora demostrada para todos ([estudio de lectura con OpenDyslexic](https://pubmed.ncbi.nlm.nih.gov/26993270/)). Evita reducir el tamaño solo para meter más contenido en la pantalla ([estudio de tamaño y comprensión en Primaria](https://pubmed.ncbi.nlm.nih.gov/24069266/)).
 

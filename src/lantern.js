@@ -137,7 +137,7 @@ export function playLantern(root,shell,home,profile,save,log,story=lanternStory,
     if(current.phase==='choice') {
       const selected=route?.chapters[node.step+1];
       const choices=selected?node.choices.filter(([key])=>key===selected):node.choices;
-      frame(intro+'<section class="panel branch-scene"><h2 class="ui-focus-target" tabindex="-1">'+(selected?'Tu camino elegido':'¿Por dónde sigues?')+'</h2><div class="answers">'+choices.map(([id,emoji,label])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
+      frame(intro+'<section class="panel branch-scene"><h2 class="ui-focus-target'+(selected?'':' reader-question')+'" tabindex="-1">'+(selected?'Tu camino elegido':'¿Por dónde sigues?')+'</h2><div class="answers">'+choices.map(([id,emoji,label])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" data-branch-choice="'+id+'"><span aria-hidden="true">'+emoji+'</span> '+label+'</button>').join('')+'</div></section>');
       root.querySelectorAll('[data-branch-choice]').forEach(button=>button.onclick=()=>advance(button.dataset.branchChoice));
       return;
     }

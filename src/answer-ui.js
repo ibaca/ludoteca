@@ -25,15 +25,15 @@ export function answerDialog(root,{correct=false,message,next='Siguiente',onNext
     '<h2 id="answer-title">'+(correct?'¡Bien hecho!':'Casi. ¡Puedes probar otra vez!')+'</h2>'+
     '<p id="answer-detail"></p>'+
     (correct
-      ? '<button class="'+buttonClass('primary','large','block','reading')+' dialog-action" data-act="next" autofocus><span aria-hidden="true">➡️</span><span data-next-label></span></button>'+
+      ? '<button class="'+buttonClass('primary','large','block')+' dialog-action" data-act="next" autofocus><span aria-hidden="true">➡️</span><span data-next-label></span></button>'+
         (onRetry?'<button type="button" class="'+buttonClass('quiet','compact')+' answer-redo" data-act="retry"><span aria-hidden="true">↻</span> Reintentar</button>':'')+
         (showVotes?'<p class="answer-vote-label" id="answer-vote-label">¿Te gustó la historia?</p><div class="ui-actions--pair answer-votes" role="group" aria-labelledby="answer-vote-label">'+
         '<button class="'+buttonClass('secondary','block')+' dialog-action" data-vote="1" aria-pressed="false"><span aria-hidden="true">👍</span> Me gustó</button>'+
         '<button class="'+buttonClass('secondary','block')+' dialog-action" data-vote="-1" aria-pressed="false"><span aria-hidden="true">👎</span> No me gustó</button></div>':'')
       : '<div class="answer-choices">'+
-        '<button class="'+buttonClass('primary','large','block','reading')+' dialog-action" data-act="retry" autofocus><span aria-hidden="true">🔁</span> Reintentar</button>'+
-        '<button class="'+buttonClass('secondary','large','block','reading')+' dialog-action" data-act="hint"><span aria-hidden="true">💡</span> Ver pista</button>'+
-        (onNext?'<button class="'+buttonClass('secondary','large','block','reading')+' dialog-action" data-act="next" aria-label="Siguiente sin acertar"><span aria-hidden="true">➡️</span> <span data-alternative>Siguiente</span></button>':'')+'</div>');
+        '<button class="'+buttonClass('primary','large','block')+' dialog-action" data-act="retry" autofocus><span aria-hidden="true">🔁</span> Reintentar</button>'+
+        '<button class="'+buttonClass('secondary','large','block')+' dialog-action" data-act="hint"><span aria-hidden="true">💡</span> Ver pista</button>'+
+        (onNext?'<button class="'+buttonClass('secondary','large','block')+' dialog-action" data-act="next" aria-label="Siguiente sin acertar"><span aria-hidden="true">➡️</span> <span data-alternative>Siguiente</span></button>':'')+'</div>');
   dialog.querySelector('#answer-detail').textContent=message;
   if(correct)dialog.querySelector('[data-next-label]').textContent=next;
   if(!correct&&alternativeLabel&&onNext){

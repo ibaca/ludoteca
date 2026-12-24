@@ -115,7 +115,7 @@ export function playPizza(root, shell, home, settings, log=()=>{}, reading, cast
     const bar=readingRunHeader(title,pizzaLevel)+'<div id="pizza-steps">'+stepsMarkup(results,index,'Capítulo')+'</div>';
     if (choice) {
       const [key,title,options]=choice;
-      frame(bar+'<h2 class="ui-focus-target" tabindex="-1">'+title+'</h2>'+visual(index,pick)+'<div class="answers">'+options.map(([id,text])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" id="pizza-'+id+'">'+text+'</button>').join('')+'</div>');
+      frame(bar+'<h2 class="ui-focus-target reader-question" tabindex="-1">'+title+'</h2>'+visual(index,pick)+'<div class="answers">'+options.map(([id,text])=>'<button class="'+buttonClass('tonal','large','reading','start','raised')+'" id="pizza-'+id+'">'+text+'</button>').join('')+'</div>');
       for (const [id] of options) button('pizza-'+id, () => { pick[key]=id; render(); });
       return;
     }

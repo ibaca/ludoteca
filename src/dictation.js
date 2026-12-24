@@ -170,13 +170,13 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
       (storyVoice.supported?button('dictation-listen','🔊 Escuchar','tonal','data-no-tap'):'')+
       '<p id="dictation-audio-status" class="word-status" role="status">'+
       (storyVoice.supported?'':'No hay voz en este navegador. Pide a un adulto que te lo lea.')+'</p>'+
-      '<details><summary>Para el adulto: leer en voz alta</summary><p>Lee el texto sin enseñar la pantalla. Repite si te lo piden.</p><p id="dictation-adult-model" class="story"></p></details>';
+      '<details><summary>Para el adulto: leer en voz alta</summary><p>Lee el texto sin enseñar la pantalla. Repite si te lo piden.</p><p id="dictation-adult-model" class="story story--adult"></p></details>';
     show('<div class="reading-run-meta"><span class="dictation-run-title">'+esc(pack.title)+' · '+(index+1)+' de '+state.items.length+'</span>'+levelBadge(pack.level)+'</div>'+
       phaseTrack(['Dictado','Revisión'],review?1:0,'Pasos del dictado')+
       heading(review?'Compara con tu papel':'Escucha y escribe')+(review?feedback:writing)+
       '<div class="row dictation-actions">'+button('dictation-next',review?(index+1===state.items.length?'Terminar el dictado':'Siguiente'):'Ya lo he escrito','primary')+
       (review?button('dictation-retry','Volver al dictado'):'')+'</div>',true);
-    renderReading(find(review?'dictation-model':'dictation-adult-model'),item.text,profile.reading);
+    renderReading(find(review?'dictation-model':'dictation-adult-model'),item.text,review?profile.reading:undefined);
     bind('dictation-next',()=>{
       if(review)logReadingVolume(log,'dictation',item.text);
       advance();
