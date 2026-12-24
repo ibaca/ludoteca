@@ -40,9 +40,9 @@ export function storyPagesBar(title,level,total,index,read,done) {
     pageProgress({id:'illustrated-pages',total,index,read,done});
 }
 
-export function illustratedReviewMarkup(entry,pages,{style,heading=(_page,i)=>'Página '+(i+1),source=false}={}){
+export function illustratedReviewMarkup(entry,pages,{style,heading=(_page,i)=>'Página '+(i+1),source=false,metadata}={}){
   return '<div class="ui-page-book">'+pages.map((page,i)=>
-    '<section><h3>'+esc(heading(page,i))+'</h3>'+storyImage(entry,page,{lazy:true,style})+
+    '<section><h3>'+esc(heading(page,i))+'</h3>'+(metadata?'<p class="muted">'+esc(metadata(page))+'</p>':'')+storyImage(entry,page,{lazy:true,style})+
     '<p>'+esc(page.text)+'</p>'+
     '<p><strong>'+esc(page.question)+'</strong><br>Respuesta: '+esc(page.options[page.correct])+'</p>'+
     (source&&page.source?'<p><a href="'+esc(page.source)+'" target="_blank" rel="noopener noreferrer">Fuente</a> · Imagen ilustrativa generada</p>':'')+

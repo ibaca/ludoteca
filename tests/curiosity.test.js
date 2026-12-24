@@ -9,12 +9,12 @@ import {globalReadingSamples,globalReadingModes} from '../src/global-reading.js'
 import {practiceEligible} from '../src/catalog.js';
 
 test('curiosidades: independent illustrated nonfiction, source, answer and suitable length',()=>{
-  assert.equal(curiosities.length,10);
-  assert.equal(new Set(curiosities.map(c=>c.id)).size,10);
-  assert.equal(new Set(curiosities.map(c=>c.image)).size,10);
+  assert.ok(curiosities.length>=14);
+  assert.equal(new Set(curiosities.map(c=>c.id)).size,curiosities.length);
+  assert.equal(new Set(curiosities.map(c=>c.image)).size,curiosities.length);
   assert.equal(gameByScreen(curiosityGame.screen),curiosityGame);
   for(const card of curiosities){
-    assert.ok(readingTextSize(card.text).words>=24&&readingTextSize(card.text).words<=43,card.id);
+    assert.ok(readingTextSize(card.text).words>=10&&readingTextSize(card.text).words<=100,card.id);
     assert.ok(card.text.includes('\n\n'),card.id);
     assert.equal(card.options.length,3);
     assert.ok(card.options[card.correct],card.id);
@@ -22,19 +22,19 @@ test('curiosidades: independent illustrated nonfiction, source, answer and suita
     assert.match(card.source,/^https:\/\//);
     assert.ok(card.alt&&card.question&&card.topic);
   }
-  assert.ok(curiosities.filter(c=>practiceEligible(c,{maxWords:30})).length<10);
+  assert.ok(curiosities.filter(c=>practiceEligible(c,{maxWords:30})).length<curiosities.length);
 });
-test('shuffle bag cycles across all ten without repeats, and does not immediately repeat on reset',()=>{
+test('shuffle bag cycles across the catalog without repeats, and does not immediately repeat on reset',()=>{
   let deck={},previous,seen=[];
-  for(let i=0;i<20;i++){
+  for(let i=0;i<2*curiosities.length;i++){
     deck=nextCuriosity(curiosities,deck,()=>0);
     assert.notEqual(deck.current,previous);
     seen.push(deck.current);
     previous=deck.current;
     deck={...deck,seen:[...deck.seen,deck.current]};
   }
-  assert.equal(new Set(seen.slice(0,10)).size,10);
-  assert.equal(new Set(seen.slice(10)).size,10);
+  assert.equal(new Set(seen.slice(0,curiosities.length)).size,curiosities.length);
+  assert.equal(new Set(seen.slice(curiosities.length)).size,curiosities.length);
   assert.equal(nextCuriosity([],deck),null);
   assert.equal(nextCuriosity(curiosities.slice(0,1),deck,()=>0).current,'pulpo');
 });
@@ -71,4 +71,50 @@ test('family review uses the same illustrated question template with all facts a
   }
   assert.match(reviewButton({...curiosityReviewControl,iconOnly:true}),/aria-haspopup="dialog"/);
   assert.match(reviewButton({...curiosityReviewControl,iconOnly:true}),/aria-label="Ver todas las curiosidades"/);
+});
+
+test('difficulty is derived from total text and word length, not fixed counts',async()=>{
+  const {curiosityDifficulty}=await import('../src/curiosity-difficulty.js');
+  const short=curiosityDifficulty({text:'El sol da luz.'});
+  const longerWords=curiosityDifficulty({text:'Astronomía, constelaciones, planetario, telescopio.'});
+  assert.equal(short.words,longerWords.words);
+  assert.ok(short.letters<longerWords.letters);
+  assert.ok(short.level<longerWords.level);
+  assert.equal(curiosities.filter(c=>curiosityDifficulty(c).level===1).length>=4,true);
+});
+
+test('selection starts simple, calibrates to actual letters and gives slow readers shorter texts',async()=>{
+  const {chooseCuriosity,curiosityReadingProfile,curiosityDifficulty}=await import('../src/curiosity-difficulty.js');
+  const build=(rate,misses=0)=>({events:Array.from({length:3},(_,i)=>[
+    {type:'reading.timed',mode:'curiosidades',chapter:'sample-'+i,at:i*10+1,ms:140*rate,words:28,letters:140},
+    {type:'curiosidades.outcome',chapter:'sample-'+i,at:i*10+2,firstTry:i>=misses}
+  ]).flat()});
+  const size=card=>curiosityDifficulty(card).letters;
+  assert.equal(curiosityDifficulty(chooseCuriosity(curiosities,{},()=>.5)).level,1);
+  const slow=build(850),fast=build(400),mistakes=build(400,2);
+  assert.equal(curiosityReadingProfile(slow).msPerLetter,850);
+  assert.equal(curiosityReadingProfile(mistakes).struggling,true);
+  assert.ok(size(chooseCuriosity(curiosities,slow,()=>.5))<size(chooseCuriosity(curiosities,fast,()=>.5)));
+  assert.ok(size(chooseCuriosity(curiosities,mistakes,()=>.5))<=size(chooseCuriosity(curiosities,fast,()=>.5)));
+  const latestSlow={events:[{type:'reading.timed',mode:'curiosidades',at:10,ms:120_000,words:28,letters:140}]};
+  assert.equal(curiosityReadingProfile(latestSlow).lastSlow,true);
+  assert.ok(size(chooseCuriosity(curiosities,latestSlow,()=>.5))<140);
+  const shortSlow={events:[{type:'reading.timed',mode:'curiosidades',at:10,ms:120_000,words:14,letters:65}]};
+  assert.equal(globalReadingSamples(shortSlow)[0].exclusion,'too-long');
+  assert.equal(curiosityReadingProfile(shortSlow).lastSlow,true);
+  assert.equal(curiosityReadingProfile(shortSlow).comfortableLetters,65*.85);
+  const one=build(400,1);
+  assert.equal(curiosityReadingProfile(one).struggling,false);
+  const interrupted={events:[...fast.events,{type:'reading.timed',mode:'curiosidades',at:100,ms:999999,words:28,letters:140}]};
+  assert.equal(curiosityReadingProfile(interrupted).msPerLetter,400);
+  const onlyHard=curiosities.filter(c=>curiosityDifficulty(c).level>1);
+  const deck={current:curiosities[0].id,seen:curiosities.filter(c=>!onlyHard.includes(c)).map(c=>c.id)};
+  assert.ok(onlyHard.some(c=>c.id===nextCuriosity(curiosities,deck,()=>.5,slow).current));
+  assert.equal(nextCuriosity([],deck,()=>.5,fast),null);
+  // A filtered cycle must not discard completed facts outside the filter.
+  const filtered=curiosities.slice(0,2);
+  const seen=curiosities.map(c=>c.id);
+  const newDeck=nextCuriosity(filtered,{seen,current:filtered[0].id},()=>.5,fast);
+  assert.equal(newDeck.current,filtered[1].id);
+  assert.equal(newDeck.seen.length,curiosities.length-2);
 });

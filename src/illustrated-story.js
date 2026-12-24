@@ -155,6 +155,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
         stopReading();
         const next=illustratedAdvance(entry,state,'answer',index);
         if(next===state){
+          independent?.mistake?.();
           effects.play('retry');
           feedback.textContent=reviewing?'Casi. Prueba otra vez.':'Casi. Vuelve a mirar el texto.';
           return;

@@ -6,10 +6,11 @@ import {buttonClass} from './ui.js';
 import {reviewDialog,reviewNote} from './review-dialog.js';
 import {illustratedReviewMarkup} from './story-pages.js';
 import {readingRunHeader} from './reading-level.js';
+import {chooseCuriosity,curiosityDifficulty} from './curiosity-difficulty.js';
 
 export const curiosityReviewControl={id:'curiosity-review',label:'Ver todas las curiosidades',icon:'📚'};
 export function curiosityReviewMarkup(){
-  return illustratedReviewMarkup(curiosityGame,curiosities,{heading:page=>page.title,source:true});
+  return illustratedReviewMarkup(curiosityGame,curiosities,{heading:page=>page.title,source:true,metadata:page=>page.topic+' · Nivel '+curiosityDifficulty(page).level+' · '+curiosityDifficulty(page).words+' palabras'});
 }
 export function openCuriosityReview(root,opener,onDismiss=()=>{}){
   const modal=reviewDialog(root,opener,{titleId:'curiosity-review-title',closeId:'curiosity-review-close',onClose:onDismiss});
@@ -19,20 +20,20 @@ export function openCuriosityReview(root,opener,onDismiss=()=>{}){
 }
 
 const eligibleCards=profile=>curiosities.filter(card=>practiceEligible(card,profile.settings));
-const entryFor=card=>({...curiosityGame,chapters:[card]});
+const entryFor=card=>({...curiosityGame,level:curiosityDifficulty(card).level,chapters:[card]});
 const validSeen=seen=>Array.isArray(seen)?[...new Set(seen.filter(id=>curiosities.some(card=>card.id===id)))]:[];
 
 // A per-profile shuffle bag. Complete each eligible fact before starting
 // another cycle, and avoid an immediate repeat across cycles.
-export function nextCuriosity(cards,deck={},random=Math.random){
+export function nextCuriosity(cards,deck={},random=Math.random,profile={}){
   let seen=validSeen(deck.seen),remaining=cards.filter(card=>!seen.includes(card.id));
   if(!remaining.length){
-    seen=[];
+    seen=seen.filter(id=>!cards.some(card=>card.id===id));
     remaining=cards.filter(card=>card.id!==deck.current);
     if(!remaining.length)remaining=cards;
   }
-  const card=remaining[Math.floor(random()*remaining.length)];
-  return card?{current:card.id,seen}:null;
+  const card=chooseCuriosity(remaining,profile,random);
+  return card?{current:card.id,seen,hadMiss:false}:null;
 }
 
 export function curiosityActive(_entry,profile){
@@ -53,10 +54,13 @@ export function playCuriosity(root,shell,profile,save,log,{reopen=false,next,hom
   let card=cards.find(card=>card.id===deck.current);
   let progress=card?illustratedState(entryFor(card),profile[curiosityGame.saveKey]):null;
   if(!card||(!reopen&&progress?.phase==='done')){
-    profile.curiosityDeck=nextCuriosity(cards,deck);
+    profile.curiosityDeck=nextCuriosity(cards,deck,Math.random,profile);
     card=cards.find(card=>card.id===profile.curiosityDeck.current);
     profile[curiosityGame.saveKey]=freshIllustratedStory();
     save();
+  }
+  if(progress?.phase==='reading'&&typeof profile.curiosityDeck.hadMiss!=='boolean'){
+    profile.curiosityDeck.hadMiss=false;save();
   }
   const entry=entryFor(card);
   playIllustratedStory(root,shell,profile,save,log,entry,{
@@ -64,11 +68,16 @@ export function playCuriosity(root,shell,profile,save,log,{reopen=false,next,hom
       review:curiosityReviewControl,openReview:openCuriosityReview,
       title:card.title,
       next,
+      mistake:()=>{
+        const current=profile.curiosityDeck;
+        if(current?.current===card.id&&!current.hadMiss){current.hadMiss=true;save();}
+      },
       completed:()=>{
         const current=profile.curiosityDeck;
-        if(current?.current!==card.id)return;
+        if(current?.current!==card.id||validSeen(current.seen).includes(card.id))return;
         profile.curiosityDeck={...current,seen:[...new Set([...validSeen(current.seen),card.id])]};
-        save();
+        if(typeof current.hadMiss==='boolean')log('curiosidades.outcome',{chapter:card.id,firstTry:!current.hadMiss});
+        else save();
       },
       source:card.source
     }

@@ -1,6 +1,6 @@
 # Banco de curiosidades contrastadas
 
-Ampliaciones para revisiones futuras del [catálogo](curiosidades.md). Estas son ideas verificadas, no fichas habilitadas; para publicar cada una faltan su adaptación de lectura, pregunta, imagen y revisión final. Evitar duplicar la misma idea con otros títulos. El pulpo (tres corazones) y el flamenco (color debido a la dieta) ya están en el catálogo, por lo que no se cuentan otra vez.
+Ampliaciones para revisiones futuras del [catálogo](curiosidades.md). Estas son ideas verificadas, no fichas habilitadas; para publicar cada una faltan su adaptación de lectura, pregunta, imagen y revisión final. Evitar duplicar la misma idea con otros títulos. El pulpo (tres corazones), el flamenco (color debido a la dieta), el grillo, las mariposas, Saturno y las aves como dinosaurios vivos ya están en el catálogo, por lo que no se cuentan otra vez. Las cuatro últimas filas correspondientes se mantienen como referencia editorial, no como candidatas nuevas.
 
 ## Cuerpo humano
 

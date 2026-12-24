@@ -3,7 +3,7 @@ import {curiosities} from '../src/curiosity-content.js';
 import {readingTextSize} from '../src/metrics.js';
 
 test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y métricas',async({page})=>{
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
   await page.setViewportSize({width:320,height:680});
   await page.goto('./');
   await page.getByRole('button',{name:'Crear perfil'}).click();
@@ -60,21 +60,25 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
     }
     if(i<curiosities.length-1)await page.getByRole('button',{name:'Otra curiosidad'}).tap();
   }
-  expect(seen.size).toBe(10);
-  const records=await page.evaluate(()=>{
+  expect(seen.size).toBe(curiosities.length);
+  const records=await page.evaluate(count=>{
     const key='ludoteca-profiles-v2';
     // Store migrations may use a newer canonical key; find the saved profile.
     for(let i=0;i<localStorage.length;i++){
       const value=JSON.parse(localStorage.getItem(localStorage.key(i))||'null');
       const p=value?.profiles?.find(p=>p.name==='Nube');
-      if(p?.events?.filter(e=>e.type==='curiosidades.completed').length===10)return p.events;
+      if(p?.events?.filter(e=>e.type==='curiosidades.completed').length===count)return p.events;
     }
     return [];
-  });
+  },curiosities.length);
   const samples=records.filter(e=>e.type==='reading.timed'&&e.mode==='curiosidades');
-  expect(samples.length).toBe(10);
+  expect(samples.length).toBe(curiosities.length);
   expect(samples.map(e=>e.words)).toEqual(words);
-  expect(new Set(samples.map(e=>e.session)).size).toBe(10);
+  expect(new Set(samples.map(e=>e.session)).size).toBe(curiosities.length);
+  const outcomes=records.filter(e=>e.type==='curiosidades.outcome');
+  expect(outcomes).toHaveLength(curiosities.length);
+  expect(outcomes[0].firstTry).toBe(false);
+  expect(outcomes.slice(1).every(e=>e.firstTry)).toBe(true);
   const last=await title.textContent();
   await page.getByRole('button',{name:'Otra curiosidad'}).tap();
   await expect(title).not.toHaveText(last);
@@ -149,4 +153,29 @@ test('revisión familiar desde el panel y la cabecera sin cambiar el progreso ni
   await dialog.getByRole('button',{name:'Cerrar',exact:true}).tap();
   await expect(page.locator('#question-panel')).toBeVisible();
   expect((await saved()).events.filter(e=>e.type==='reading.timed')).toHaveLength(1);
+});
+
+test('curiosidades: una lectura de dos minutos prioriza una ficha breve sin repetir ni limitar el tiempo',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  // A returning reader has already read a medium-length fact. Simulate a
+  // comparable timing without real child data and let the normal UI choose.
+  const medium=curiosities.find(c=>c.id==='pulpo');
+  await page.evaluate(({id,words,letters})=>{
+    const key='ludoteca-profiles-v3',store=JSON.parse(localStorage.getItem(key)),p=store.profiles[0];
+    p.curiosityDeck={current:id,seen:[id]};
+    p.curiosityReading={version:1,index:0,phase:'done'};
+    p.events.push({type:'reading.timed',mode:'curiosidades',chapter:id,at:Date.now(),ms:120_000,words,letters});
+    localStorage.setItem(key,JSON.stringify(store));
+  },{id:medium.id,...readingTextSize(medium.text)});
+  await page.reload();
+  await page.locator('#curiosidades').tap();
+  const title=await page.locator('#illustrated-book').textContent();
+  const next=curiosities.find(c=>c.title===title);
+  expect(next.id).not.toBe(medium.id);
+  expect(readingTextSize(next.text).words).toBeLessThan(21);
+  await expect(page.getByRole('button',{name:'Ver pregunta',exact:true})).toBeVisible();
 });

@@ -56,5 +56,26 @@ export const curiosities=[
     image:'pinguino',alt:'Un pingüino emperador adulto protege un huevo sobre sus patas.',
     text:'El pingüino emperador vive en un lugar muy frío. Cuando la madre pone un huevo, el padre lo cuida.\n\nLo lleva sobre sus patas y lo tapa con su cuerpo para darle calor.',
     question:'¿Dónde lleva el padre el huevo?',options:['En el pico','Sobre sus patas','En un nido'],correct:1,
-    source:'https://www.antarctica.gov.au/about-antarctica/animals/penguins/emperor-penguin/breeding-cycle/'}
+    source:'https://www.antarctica.gov.au/about-antarctica/animals/penguins/emperor-penguin/breeding-cycle/'},
+  {id:'grillo',title:'Un oído muy raro',topic:'Insectos',
+    image:'grillo',alt:'Un grillo entre las hojas de una planta.',
+    text:'Los grillos oyen con las patas de delante.\n\n¡No tienen orejas en la cabeza!',
+    question:'¿Con qué oyen los grillos?',options:['Con las patas','Con las alas','Con los ojos'],correct:0,
+    source:'https://askdruniverse.wsu.edu/2023/06/01/crickets-make-sound/'},
+  {id:'mariposa',title:'Pies que notan sabores',topic:'Insectos',
+    image:'mariposa',alt:'Una mariposa posada sobre una hoja verde.',
+    text:'Las mariposas pueden notar el sabor con las patas.\n\nAsí eligen hojas para poner sus huevos.',
+    question:'¿Con qué pueden notar el sabor?',options:['Con las alas','Con las patas','Con los ojos'],correct:1,
+    source:'https://askdruniverse.wsu.edu/2026/07/16/butterflies-taste-feet/'},
+  {id:'saturno',title:'Un planeta con anillos',topic:'Espacio',
+    image:'saturno',alt:'Saturno rodeado de sus grandes anillos.',
+    text:'Saturno tiene grandes anillos.\n\nEstán hechos de hielo y rocas que giran a su alrededor.',
+    question:'¿De qué están hechos sus anillos?',options:['De madera','De nubes','De hielo y rocas'],correct:2,
+    source:'https://science.nasa.gov/saturn/facts/'},
+  {id:'aves-dinosaurios',title:'Un dinosaurio en el parque',topic:'Dinosaurios',
+    image:'aves-dinosaurios',alt:'Un gorrión sobre un muro bajo en un parque.',
+    text:'El gorrión del parque es un dinosaurio.\n\n¡Las aves son los únicos dinosaurios que siguen vivos!',
+    question:'¿Qué animales son dinosaurios vivos?',options:['Las aves','Los peces','Los gatos'],correct:0,
+    source:'https://www.nhm.ac.uk/discover/why-are-birds-the-only-surviving-dinosaurs.html'}
+
 ];
