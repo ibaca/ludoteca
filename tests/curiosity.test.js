@@ -57,3 +57,18 @@ test('time and volume of a fact use the shared reading metrics',()=>{
   assert.equal(samples[0].ms,90_000);
   assert.equal(samples[0].chapter,card.id);
 });
+
+test('family review uses the same illustrated question template with all facts and sources',async()=>{
+  const {curiosityReviewMarkup,curiosityReviewControl}=await import('../src/curiosity-game.js');
+  const {reviewButton}=await import('../src/review-dialog.js');
+  const markup=curiosityReviewMarkup();
+  assert.equal((markup.match(/<section>/g)??[]).length,curiosities.length);
+  assert.equal((markup.match(/Respuesta: /g)??[]).length,curiosities.length);
+  for(const card of curiosities){
+    assert.ok(markup.includes(card.title));
+    assert.ok(markup.includes(card.options[card.correct]));
+    assert.ok(markup.includes(card.source));
+  }
+  assert.match(reviewButton({...curiosityReviewControl,iconOnly:true}),/aria-haspopup="dialog"/);
+  assert.match(reviewButton({...curiosityReviewControl,iconOnly:true}),/aria-label="Ver todas las curiosidades"/);
+});

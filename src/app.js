@@ -1,4 +1,5 @@
-import {curiosityActive,playCuriosity} from './curiosity-game.js';
+import {reviewButton} from './review-dialog.js';
+import {curiosityActive,playCuriosity,openCuriosityReview,curiosityReviewControl} from './curiosity-game.js';
 import {playRiddles} from './riddle-game.js';
 import {logReadingTime,readingSamplesMarkup,visibleReadingClock} from './reading-history.js';
 import {openReadingEvolution} from './reading-evolution.js';
@@ -49,7 +50,7 @@ const formats={
   },
   illustrated:{active:illustratedActive,allowed:illustratedAvailable,
     render:(entry,options)=>playIllustratedStory(root,shell,db,save,log,entry,{...options,pausePlay:paused=>clock.change(db,paused?null:entry.id)})},
-  curiosity:{active:curiosityActive,render:(entry,{reopen})=>playCuriosity(root,shell,db,save,log,{reopen,next:()=>launchEntry(entry),home:()=>leave(home)})},
+  curiosity:{active:curiosityActive,render:(entry,{reopen})=>playCuriosity(root,shell,db,save,log,{reopen,next:()=>launchEntry(entry),home:()=>leave(home),pausePlay:paused=>clock.change(db,paused?null:entry.id)})},
   'read-along':{active:hasReadAlongToResume,allowed:(entry,profile)=>readAlongAvailable(entry,profile.settings),
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen,log})},
@@ -632,12 +633,13 @@ function readingStats({section='general',fromFamily=false}={}) {
 }
 function panel() {
   setScreen('familia');
+  let releaseReview;
   const resume=gameScreen(db.lastGame)?'<button class="'+buttonClass('primary')+'" id="family-resume">'+(db.lastGame==='lectura'?'Volver a la lectura':'Volver a la partida')+'</button>':'';
   const e=engagement(db.events);
   const n=summarize(db,readingItems,period,new Date(),[...adventureCatalog,...activities.filter(entry=>entry.kind==='curiosity')]);
   const fmt=new Intl.NumberFormat('es-ES');
   const card=(label,number,detail='')=>'<div class="metric-card"><dt>'+label+'</dt><dd>'+number+'</dd>'+(detail?'<dd class="muted">'+detail+'</dd>':'')+'</div>';
-  shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools">'+resume+'<button class="'+buttonClass('secondary')+'" id="family-map">🗺️ Mapa de historias</button><button class="'+buttonClass('secondary')+'" id="edit-profile">Editar perfil</button><button class="'+buttonClass('secondary')+'" id="adjust-reading">🔤 Ajustar lectura</button></div>'+
+  shell('<h2>Panel familiar</h2><p>'+esc(db.name)+' · '+levelLabel(db)+'</p><div class="row profile-tools">'+resume+'<button class="'+buttonClass('secondary')+'" id="family-map">🗺️ Mapa de historias</button><button class="'+buttonClass('secondary')+'" id="edit-profile">Editar perfil</button><button class="'+buttonClass('secondary')+'" id="adjust-reading">🔤 Ajustar lectura</button>'+reviewButton({...curiosityReviewControl,id:"family-curiosity-review"})+'</div>'+
     '<section class="panel"><h3>Actividad de lectura y escritura</h3><label for="metric-period">Periodo</label><select id="metric-period">'+
     [['all','Desde el inicio'],['week','Últimos 7 días'],['today','Hoy']].map(([value,label])=>'<option value="'+value+'"'+(period===value?' selected':'')+'>'+label+'</option>').join('')+
     '</select><dl class="metrics-grid">'+
@@ -656,7 +658,8 @@ function panel() {
     Object.entries(db.model).map(([k,s])=>'<p>'+({literal:'Comprensión literal',inference:'Inferencias',vocabulary:'Vocabulario',sequence:'Secuencias'})[k]+': '+
       (s.n?Math.round(s.a/(s.a+s.b)*100)+'% estimado · '+s.n+' observaciones':'Sin evidencia')+'</p>').join('')+'</details>'+
     '<section class="panel"><label>Máximo de palabras del texto <input id="words" type="number" min="1" max="100" value="'+db.settings.maxWords+'"></label><label>Evitar temporalmente texto que contenga <input id="avoid" value="'+esc(db.settings.avoid)+'"></label><button class="'+buttonClass('secondary')+'" id="settings">Guardar ajustes</button></section>'+
-    '<div class="row"><button class="'+buttonClass('secondary')+'" id="export">Exportar datos</button><button class="'+buttonClass('secondary')+'" id="drive-backup">Copias en Google Drive (prueba)</button><button class="'+buttonClass('secondary')+'" id="back">Volver al inicio</button></div>');
+    '<div class="row"><button class="'+buttonClass('secondary')+'" id="export">Exportar datos</button><button class="'+buttonClass('secondary')+'" id="drive-backup">Copias en Google Drive (prueba)</button><button class="'+buttonClass('secondary')+'" id="back">Volver al inicio</button></div>',null,false,{onLeave:()=>releaseReview?.()});
+  bind('family-curiosity-review',()=>{if(!releaseReview)releaseReview=openCuriosityReview(root,root.querySelector('#family-curiosity-review'),()=>{releaseReview=undefined;});});
   root.querySelector('#metric-period').addEventListener('change',event=>{
     period=event.target.value;panel();root.querySelector('#metric-period').focus();
   });

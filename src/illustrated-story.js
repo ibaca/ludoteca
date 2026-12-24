@@ -43,38 +43,47 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
     const done=state.phase==='done';
     const image=storyImage(entry,chapter,{style});
     const read=illustratedSeenPages(state);
-    const progress=independent?readingRunHeader(independent.title,entry.level,{id:'illustrated-book'}):
+    const progress=independent?readingRunHeader(independent.title,entry.level,{id:'illustrated-book',review:independent.review}):
       storyPagesBar(entry.title,entry.level,entry.chapters.length,state.index,read,done);
     let timer,pendingSample,releaseDialog,releasePages,audioPlays=0,pagesOpen=false;
     const lifecycle={showRestart:false,onLeave:()=>{timer?.cancel();releaseDialog?.();releasePages?.();}};
-    function bindPages(){
-      bind('illustrated-pages',()=>{
+    function bindReview(id,open){
+      bind(id,()=>{
         if(pagesOpen)return;
         pagesOpen=true;stopReading();timer?.pause();
         if(!done)pausePlay(true);
-        releasePages=openStoryPages(root,entry,{index:state.index,done,read,style,canVisit:hasDeferredQuestions(state)&&!done?index=>canOpenIllustratedPage(state,index):undefined,onStyle:changeStyle,onReadAloud:readAloud,onDismiss:resumeAfterPages,onPage:index=>{
+        releasePages=open(resumeAfterPages);
+      });
+    }
+    function resumeAfterPages(){
+      pagesOpen=false;
+      if(done)return;
+      pausePlay(false);
+      const art=root.querySelector('.illustrated-art');
+      const resume=()=>{if(!pagesOpen&&art.isConnected)timer?.resume();};
+      if(art.complete)resume();
+      else{art.addEventListener('load',resume,{once:true});art.addEventListener('error',resume,{once:true});}
+    }
+    function bindPages(){
+      if(independent?.review){
+        bindReview(independent.review.id,onDismiss=>independent.openReview(root,find(independent.review.id),onDismiss));
+        return;
+      }
+      bindReview('illustrated-pages',onDismiss=>openStoryPages(root,entry,{
+        index:state.index,done,read,style,canVisit:hasDeferredQuestions(state)&&!done?index=>canOpenIllustratedPage(state,index):undefined,onStyle:changeStyle,onReadAloud:readAloud,onDismiss,onPage:index=>{
           const next=illustratedJump(entry,done&&hasDeferredQuestions(state)?{version:1,index:state.index,phase:'done',visited:state.visited}:state,index);
           if(next===state){resumeAfterPages();focus('illustrated-pages');return;}
           keep(next);save();render(true);window.scrollTo(0,0);
-        }});
-        function changeStyle(next){
-          style=next;
-          profile.storyArtStyles={...profile.storyArtStyles,[entry.id]:next};
-          save();
-          const art=root.querySelector('.illustrated-art');
-          const {src,width,height}=storyArt(entry,chapter,style);
-          art.width=width;art.height=height;art.src=src;
         }
-        function resumeAfterPages(){
-          pagesOpen=false;
-          if(done)return;
-          pausePlay(false);
-          const art=root.querySelector('.illustrated-art');
-          const resume=()=>{if(!pagesOpen&&art.isConnected)timer?.resume();};
-          if(art.complete)resume();
-          else{art.addEventListener('load',resume,{once:true});art.addEventListener('error',resume,{once:true});}
-        }
-      });
+      }));
+      function changeStyle(next){
+        style=next;
+        profile.storyArtStyles={...profile.storyArtStyles,[entry.id]:next};
+        save();
+        const art=root.querySelector('.illustrated-art');
+        const {src,width,height}=storyArt(entry,chapter,style);
+        art.width=width;art.height=height;art.src=src;
+      }
     }
     const reviewing=state.phase==='review'||state.phase==='review-correct';
     if(reviewing){
@@ -96,7 +105,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
           button('illustrated-next','Otra curiosidad')+
           button('illustrated-map','Volver a Inicio','secondary')+
           (independent.source?'<details><summary>Para familias</summary><p>Imagen ilustrativa generada. <a href="'+escape(independent.source)+'" target="_blank" rel="noopener noreferrer">Fuente de la curiosidad</a></p></details>':'')),null,true,lifecycle);
-        focus('illustrated-title');bind('illustrated-next',independent.next);bind('illustrated-map',map);return;
+        focus('illustrated-title');bind('illustrated-next',independent.next);bind('illustrated-map',map);bindPages();return;
       }
       const full=read.length===entry.chapters.length;
       const title=full?(entry.endTitle??'¡Que siga el baile!'):'Has llegado a la última página';

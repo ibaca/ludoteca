@@ -2,6 +2,7 @@ import {riddlePiece,riddleLevels,preferredRiddleLevel,slotLabels} from './riddle
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {pageGrid,pageProgress} from './story-pages.js';
 import {readingRunHeader} from './reading-level.js';
+import {reviewDialog,reviewNote} from './review-dialog.js';
 import {riddleReviewMarkup} from './riddle-review.js';
 import {enableWordAudio,storyVoice} from './word-audio.js';
 
@@ -52,43 +53,27 @@ export function playRiddles(root,shell,profile,save,{view,key,openView}){
       if(releaseDialog)return;
       storyVoice.stop();
       const opener=root.querySelector('#riddle-progress');
-      const dialog=root.ownerDocument.createElement('dialog');
-      dialog.className='ui-confirm ui-page-dialog';
-      dialog.setAttribute('aria-labelledby','riddle-picker-title');
       let chosen=null;
+      const modal=reviewDialog(root,opener,{titleId:'riddle-picker-title',closeId:'riddle-picker-close',onClose:()=>{
+        releaseDialog=undefined;
+        if(chosen!==null&&(done||chosen!==index))showPuzzle(chosen);
+      }});
+      const {dialog}=modal;
       function draw(review=false){
-        dialog.innerHTML='<div class="ui-page-dialog-heading"><h2 id="riddle-picker-title" tabindex="-1" class="ui-focus-target">'+
-          (review?'Acertijos con respuestas':'Ir a acertijo')+'</h2><button type="button" class="'+buttonClass('quiet','compact','nowrap')+
-          '" id="riddle-picker-close">Cerrar</button></div>'+
-          (review?'<p class="ui-page-note">Vista para familias. No cambia la partida.</p>'+
+        modal.draw(review?'Acertijos con respuestas':'Ir a acertijo',
+          review?reviewNote()+
             '<button type="button" class="'+buttonClass('secondary','compact')+'" id="riddle-picker-toggle">Volver a los números</button>'+
             riddleReviewMarkup(riddleLevels):pageGrid({total:deck.length,index,read:[...solvedPuzzles],done,
             attribute:'data-riddle-target',label:'Acertijo',readLabel:'resuelto'})+
-            '<button type="button" class="'+buttonClass('secondary','block')+'" id="riddle-picker-toggle">Ver todos con respuestas</button>');
-        dialog.querySelector('#riddle-picker-close').onclick=()=>dialog.close();
+            '<button type="button" class="'+buttonClass('secondary','block')+'" id="riddle-picker-toggle">Ver todos con respuestas</button>',
+          review?undefined:()=>dialog.querySelector('[aria-current="page"]')??dialog.querySelector('[data-riddle-target]'));
         dialog.querySelector('#riddle-picker-toggle').onclick=()=>draw(!review);
         dialog.querySelectorAll('[data-riddle-target]').forEach(button=>button.onclick=()=>{
           chosen=Number(button.dataset.riddleTarget);dialog.close();
         });
-        if(dialog.open){
-          dialog.scrollTop=0;
-          const focusTarget=review?dialog.querySelector('#riddle-picker-title'):
-            dialog.querySelector('[aria-current="page"]')??dialog.querySelector('[data-riddle-target]');
-          focusTarget?.focus({preventScroll:true});
-        }
       }
-      releaseDialog=()=>dialog.remove();
-      dialog.addEventListener('close',()=>{
-        dialog.remove();
-        if(opener.isConnected)releaseDialog=undefined;
-        opener.setAttribute('aria-expanded','false');
-        if(!opener.isConnected)return;
-        if(chosen!==null&&(done||chosen!==index))showPuzzle(chosen);
-        else opener.focus({preventScroll:true});
-      },{once:true});
-      root.append(dialog);
-      opener.setAttribute('aria-expanded','true');
-      dialog.showModal();draw();
+      releaseDialog=modal.dispose;
+      draw();modal.open();
     });
   }
   function finish(){

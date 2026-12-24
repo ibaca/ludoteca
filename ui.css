@@ -118,7 +118,7 @@ body[data-world="forest"],.world-forest{--accent:#23694f;--accent-deep:#173e35;-
 .ui-page-segment.is-read{border-color:var(--accent)}
 .ui-page-segment.is-current{border-color:var(--accent);border-bottom-width:5px;font-weight:850}
 .ui-page-dialog{max-width:38rem}
-.ui-page-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.45rem}
+.ui-page-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.45rem;position:sticky;inset-block-start:0;z-index:1;background:inherit}
 .ui-page-dialog-heading h2{font-size:clamp(1.05rem,4.7vw,1.5rem);min-inline-size:0}
 .ui-page-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;margin-block:.6rem 1rem}
 .ui-page-grid .ui-button{inline-size:100%;min-inline-size:0;min-block-size:44px;padding-inline:.2rem}

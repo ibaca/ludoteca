@@ -82,3 +82,71 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
   await page.locator('#home-reading-stats').tap();
   await expect(page.locator('#global-reading-mode option[value="curiosidades"]')).toHaveText('Un mundo de curiosidades');
 });
+
+test('revisión familiar desde el panel y la cabecera sin cambiar el progreso ni contar ese tiempo',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0]);
+  const checkReview=async()=>{
+    const review=page.getByRole('dialog',{name:'Curiosidades con respuestas'});
+    await expect(review).toBeVisible();
+    await expect(review.getByRole('heading',{name:'Curiosidades con respuestas'})).toBeFocused();
+    const cards=review.locator('.ui-page-book section');
+    await expect(cards).toHaveCount(curiosities.length);
+    for(const [index,card] of curiosities.entries()){
+      await expect(cards.nth(index).getByRole('heading')).toHaveText(card.title);
+      await expect(cards.nth(index).getByRole('img')).toHaveAttribute('src',/art\/curiosidades\/.+\.[a-f0-9]{20}\.webp$/);
+      await expect(cards.nth(index)).toContainText('Respuesta: '+card.options[card.correct]);
+      await expect(cards.nth(index).getByRole('link',{name:'Fuente'})).toHaveAttribute('href',card.source);
+    }
+    await expect.poll(()=>cards.first().getByRole('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+    expect(await review.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+    await cards.last().getByRole('heading').scrollIntoViewIfNeeded();
+    expect(await review.getByRole('button',{name:'Cerrar',exact:true}).evaluate(button=>{
+      const box=button.getBoundingClientRect(),dialog=button.closest('dialog').getBoundingClientRect();
+      return box.top>=dialog.top&&box.bottom<=dialog.bottom;
+    })).toBe(true);
+    return review;
+  };
+  await page.getByRole('button',{name:'Familia',exact:true}).tap();
+  const family=page.getByRole('button',{name:'Ver todas las curiosidades'});
+  await family.tap();
+  let dialog=await checkReview();
+  await dialog.getByRole('button',{name:'Cerrar',exact:true}).tap();
+  await expect(family).toBeFocused();
+  expect((await saved()).events).toEqual([]);
+  expect((await saved()).curiosityDeck).toBeUndefined();
+  await page.getByRole('button',{name:'Volver al inicio',exact:true}).tap();
+  await page.clock.install();
+  await page.locator('#curiosidades').tap();
+  await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  const title=await page.locator('#illustrated-book').textContent();
+  const checkpoint=(await saved()).curiosityReading;
+  const deck=(await saved()).curiosityDeck;
+  const control=page.getByRole('button',{name:'Ver todas las curiosidades'});
+  await expect(control).toBeVisible();
+  await page.clock.fastForward(3000);
+  await control.tap();
+  dialog=await checkReview();
+  await page.clock.fastForward(60_000);
+  await dialog.getByRole('button',{name:'Cerrar',exact:true}).tap();
+  await expect(control).toBeFocused();
+  await expect(page.locator('#illustrated-book')).toHaveText(title);
+  expect((await saved()).curiosityReading).toEqual(checkpoint);
+  expect((await saved()).curiosityDeck).toEqual(deck);
+  expect((await saved()).events).toEqual([]);
+  await page.clock.fastForward(2000);
+  await page.getByRole('button',{name:'Ver pregunta',exact:true}).tap();
+  const reading=(await saved()).events.find(e=>e.type==='reading.timed'&&e.mode==='curiosidades');
+  expect(reading.ms).toBeGreaterThanOrEqual(4500);
+  expect(reading.ms).toBeLessThan(12_000);
+  // A review opened after reading returns to the same exposed question.
+  await control.tap();
+  dialog=page.getByRole('dialog',{name:'Curiosidades con respuestas'});
+  await dialog.getByRole('button',{name:'Cerrar',exact:true}).tap();
+  await expect(page.locator('#question-panel')).toBeVisible();
+  expect((await saved()).events.filter(e=>e.type==='reading.timed')).toHaveLength(1);
+});

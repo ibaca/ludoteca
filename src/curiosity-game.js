@@ -3,7 +3,20 @@ import {practiceEligible} from './catalog.js';
 import {illustratedActive,playIllustratedStory} from './illustrated-story.js';
 import {freshIllustratedStory,illustratedState} from './illustrated-state.js';
 import {buttonClass} from './ui.js';
+import {reviewDialog,reviewNote} from './review-dialog.js';
+import {illustratedReviewMarkup} from './story-pages.js';
 import {readingRunHeader} from './reading-level.js';
+
+export const curiosityReviewControl={id:'curiosity-review',label:'Ver todas las curiosidades',icon:'📚'};
+export function curiosityReviewMarkup(){
+  return illustratedReviewMarkup(curiosityGame,curiosities,{heading:page=>page.title,source:true});
+}
+export function openCuriosityReview(root,opener,onDismiss=()=>{}){
+  const modal=reviewDialog(root,opener,{titleId:'curiosity-review-title',closeId:'curiosity-review-close',onClose:onDismiss});
+  modal.draw('Curiosidades con respuestas',reviewNote()+curiosityReviewMarkup());
+  modal.open();
+  return modal.dispose;
+}
 
 const eligibleCards=profile=>curiosities.filter(card=>practiceEligible(card,profile.settings));
 const entryFor=card=>({...curiosityGame,chapters:[card]});
@@ -27,7 +40,7 @@ export function curiosityActive(_entry,profile){
   return Boolean(card&&illustratedActive(entryFor(card),profile));
 }
 
-export function playCuriosity(root,shell,profile,save,log,{reopen=false,next,home}={}){
+export function playCuriosity(root,shell,profile,save,log,{reopen=false,next,home,pausePlay}={}){
   const cards=eligibleCards(profile);
   if(!cards.length){
     shell('<section class="illustrated-story">'+readingRunHeader(curiosityGame.title,curiosityGame.level)+
@@ -47,7 +60,8 @@ export function playCuriosity(root,shell,profile,save,log,{reopen=false,next,hom
   }
   const entry=entryFor(card);
   playIllustratedStory(root,shell,profile,save,log,entry,{
-    reopen:true,map:home,independent:{
+    reopen:true,map:home,pausePlay,independent:{
+      review:curiosityReviewControl,openReview:openCuriosityReview,
       title:card.title,
       next,
       completed:()=>{

@@ -59,3 +59,9 @@ Las lecturas usan `readingRunHeader` para el título y el nivel en una sola fila
 En un ejercicio, no repitas una consigna en el título, la barra y un párrafo. Mantén lo que permite actuar: turno, papel, voz, modelo, respuesta, pausa y errores. Quitar el recordatorio visual de voz nunca quita el audio de las palabras ni sus etiquetas y avisos.
 
 Los cuentos que declaran `artStyles` ofrecen «Estilo de dibujo» en el mismo selector de páginas. El estilo se recuerda por cuento y perfil, no forma parte del punto de lectura. Cambiarlo no reinicia texto, preguntas, progreso ni métricas. La vista familiar usa la misma elección. Los álbumes se empaquetan junto con el cuento para que ambas variantes se puedan leer sin conexión.
+
+## Revisión familiar compartida
+
+`reviewDialog` concentra el diálogo nativo de revisión/índice: cabecera y cierre, estado aria del control, foco inicial, retorno del foco, desplazamiento al cambiar de vista y limpieza al salir. Cuentos ilustrados y acertijos conservan la barra pulsable de progreso y sus propias reglas de salto; las curiosidades no inventan una barra de páginas: usan un botón discreto de biblioteca en la cabecera compartida (`readingRunHeader` con `review`) y también un acceso explícito en Familia. `illustratedReviewMarkup` reutiliza la ficha con arte, texto y respuesta correcta para cuentos y curiosidades; cada modo elige sus títulos y enlaces.
+
+Abrir una revisión no cambia el progreso ni crea lecturas. El lector ilustrado pausa el reloj visible y el reloj de juego al abrir cualquiera de sus diálogos de revisión y los reanuda al cerrarlos, solo cuando el arte de la lectura está disponible. Si una pantalla no necesita un índice, no debe dibujar progreso falso para acceder al mismo componente.
