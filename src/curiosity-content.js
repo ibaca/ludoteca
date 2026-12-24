@@ -1,3 +1,4 @@
+import {scienceCuriosities} from './curiosity-science.js';
 import {expandedCuriosities} from './curiosity-expansion.js';
 
 // Independent nonfiction readings. Each fact has a checked source for families.
@@ -79,5 +80,6 @@ export const curiosities=[
     text:'El gorrión del parque es un dinosaurio.\n\n¡Las aves son los únicos dinosaurios que siguen vivos!',
     question:'¿Qué animales son dinosaurios vivos?',options:['Las aves','Los peces','Los gatos'],correct:0,
     source:'https://www.nhm.ac.uk/discover/why-are-birds-the-only-surviving-dinosaurs.html'},
-  ...expandedCuriosities
+  ...expandedCuriosities,
+  ...scienceCuriosities
 ];

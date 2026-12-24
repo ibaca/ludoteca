@@ -9,7 +9,7 @@ import {globalReadingSamples,globalReadingModes} from '../src/global-reading.js'
 import {practiceEligible} from '../src/catalog.js';
 
 test('curiosidades: independent illustrated nonfiction, source, answer and suitable length',()=>{
-  assert.ok(curiosities.length>=50);
+  assert.ok(curiosities.length>=74);
   assert.equal(new Set(curiosities.map(c=>c.id)).size,curiosities.length);
   assert.equal(new Set(curiosities.map(c=>c.image)).size,curiosities.length);
   assert.equal(gameByScreen(curiosityGame.screen),curiosityGame);
@@ -118,4 +118,16 @@ test('selection starts simple, calibrates to actual letters and gives slow reade
   const newDeck=nextCuriosity(filtered,{seen,current:filtered[0].id},()=>.5,fast);
   assert.equal(newDeck.current,filtered[1].id);
   assert.equal(newDeck.seen.length,curiosities.length-2);
+});
+
+test('science collection filters the catalogue by umbrella or topic without changing the full set',async()=>{
+  const {curiosityCatalogueCards,curiosityReviewMarkup}=await import('../src/curiosity-game.js');
+  const science=curiosityCatalogueCards('science');
+  assert.equal(curiosityCatalogueCards('all').length,curiosities.length);
+  assert.equal(curiosityCatalogueCards('Física').length,8);
+  assert.equal(curiosityCatalogueCards('Química').length,8);
+  assert.equal(science.length,25);
+  assert.ok(science.every(c=>['Ciencia','Física','Química'].includes(c.topic)));
+  assert.equal(new Set(curiosities.map(c=>c.text)).size,curiosities.length);
+  assert.equal((curiosityReviewMarkup(science).match(/<details class="ui-review-entry">/g)??[]).length,science.length);
 });

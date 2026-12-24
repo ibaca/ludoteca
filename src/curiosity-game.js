@@ -2,7 +2,7 @@ import {curiosities,curiosityGame} from './curiosity-content.js';
 import {practiceEligible} from './catalog.js';
 import {illustratedActive,playIllustratedStory} from './illustrated-story.js';
 import {freshIllustratedStory,illustratedState} from './illustrated-state.js';
-import {buttonClass} from './ui.js';
+import {buttonClass,escapeHtml as esc} from './ui.js';
 import {openReviewPage,reviewPageMarkup,reviewNote} from './review-dialog.js';
 import {curiosityReviewPath} from './navigation.js';
 import {illustratedReviewMarkup} from './story-pages.js';
@@ -10,17 +10,38 @@ import {readingRunHeader} from './reading-level.js';
 import {chooseCuriosity,curiosityDifficulty} from './curiosity-difficulty.js';
 
 export const curiosityReviewControl={id:'curiosity-review',label:'Ver todas las curiosidades',icon:'📚',page:true};
-export function curiosityReviewMarkup(){
-  return illustratedReviewMarkup(curiosityGame,curiosities,{heading:page=>page.title,source:true,compact:true,metadata:page=>{const {level,words}=curiosityDifficulty(page);return page.topic+' · Nivel '+level+' · '+words+' palabras';}});
+export function curiosityReviewMarkup(cards=curiosities){
+  return illustratedReviewMarkup(curiosityGame,cards,{heading:page=>page.title,source:true,compact:true,metadata:page=>{const {level,words}=curiosityDifficulty(page);return page.topic+' · Nivel '+level+' · '+words+' palabras';}});
 }
 
 const reviewTitle='Curiosidades con respuestas';
 const reviewIds={titleId:'curiosity-review-title',backId:'curiosity-review-back'};
-const reviewBody=()=>reviewNote()+'<p class="muted">'+curiosities.length+' curiosidades. Toca una para ver el texto y la respuesta.</p>'+curiosityReviewMarkup();
+const scienceTopics=new Set(['Ciencia','Física','Química']);
+export function curiosityCatalogueCards(topic='all',cards=curiosities){
+  return topic==='all'?cards:topic==='science'?cards.filter(card=>scienceTopics.has(card.topic)):
+    cards.filter(card=>card.topic===topic);
+}
+const catalogueTopics=()=>[...new Set(curiosities.map(card=>card.topic))].sort((a,b)=>a.localeCompare(b,'es'));
+const reviewBody=()=>reviewNote()+
+  '<div class="curiosity-topic-control"><label for="curiosity-topic">Tema</label><select id="curiosity-topic">'+
+  '<option value="all">Todos</option><option value="science">Ciencia, física y química</option>'+
+  catalogueTopics().map(topic=>'<option value="'+esc(topic)+'">'+esc(topic)+'</option>').join('')+
+  '</select></div><p class="muted" id="curiosity-count" aria-live="polite">'+curiosities.length+' curiosidades. Toca una para ver el texto y la respuesta.</p>'+
+  '<div id="curiosity-list">'+curiosityReviewMarkup()+'</div>';
 export const curiosityReviewPageMarkup=()=>reviewPageMarkup(reviewTitle,reviewBody(),reviewIds);
+export function bindCuriosityReviewFilter(root){
+  const control=root.querySelector('#curiosity-topic'),list=root.querySelector('#curiosity-list'),count=root.querySelector('#curiosity-count');
+  if(!control||!list||!count)return;
+  control.onchange=()=>{
+    const cards=curiosityCatalogueCards(control.value);
+    count.textContent=cards.length+(cards.length===1?' curiosidad.':' curiosidades.')+' Toca una para ver el texto y la respuesta.';
+    list.innerHTML=curiosityReviewMarkup(cards);
+  };
+}
 export function openCuriosityReview(root,opener,onDismiss=()=>{}){
   const origin=location.hash==='#curiosidades'?'curiosidades':'familia';
-  return openReviewPage(root,opener,{path:curiosityReviewPath(origin),title:reviewTitle,body:reviewBody(),...reviewIds,onDismiss});
+  const dispose=openReviewPage(root,opener,{path:curiosityReviewPath(origin),title:reviewTitle,body:reviewBody(),...reviewIds,onDismiss});
+  bindCuriosityReviewFilter(root);return dispose;
 }
 
 const eligibleCards=profile=>curiosities.filter(card=>practiceEligible(card,profile.settings));

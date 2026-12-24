@@ -1,5 +1,5 @@
 import {reviewButton,restoreReviewPage} from './review-dialog.js';
-import {curiosityActive,playCuriosity,openCuriosityReview,curiosityReviewControl,curiosityReviewPageMarkup} from './curiosity-game.js';
+import {curiosityActive,playCuriosity,openCuriosityReview,curiosityReviewControl,curiosityReviewPageMarkup,bindCuriosityReviewFilter} from './curiosity-game.js';
 import {playRiddles} from './riddle-game.js';
 import {logReadingTime,readingSamplesMarkup,visibleReadingClock} from './reading-history.js';
 import {openReadingEvolution} from './reading-evolution.js';
@@ -636,6 +636,7 @@ function readingStats({section='general',fromFamily=false}={}) {
 function curiosityCatalog(origin){
   setScreen(curiosityReviewPath(origin));
   shell(curiosityReviewPageMarkup(),null,false);
+  bindCuriosityReviewFilter(root);
   bind('curiosity-review-back',()=>{
     if(history.state?.reviewOrigin==='#'+origin){history.back();return;}
     history.replaceState({profileId:db.id},'','#'+origin);restoreNavigation(true);

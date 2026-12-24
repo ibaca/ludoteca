@@ -3,7 +3,7 @@ import {curiosities} from '../src/curiosity-content.js';
 import {readingTextSize} from '../src/metrics.js';
 
 test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y métricas',async({page})=>{
-  test.setTimeout(150_000);
+  test.setTimeout(180_000);
   await page.setViewportSize({width:320,height:680});
   await page.goto('./');
   await page.getByRole('button',{name:'Crear perfil'}).click();
@@ -193,6 +193,14 @@ test('catálogo familiar: recupera una ruta de revisión tras recargar y vuelve 
   await page.getByRole('button',{name:'Ver todas las curiosidades'}).tap();
   await page.reload();
   await expect(page.getByRole('region',{name:'Curiosidades con respuestas'})).toBeVisible();
+  const topics=page.getByLabel('Tema',{exact:true});
+  await topics.selectOption('science');
+  await expect(page.locator('.ui-review-entry')).toHaveCount(25);
+  await expect(page.locator('#curiosity-count')).toContainText('25 curiosidades');
+  await topics.selectOption('Física');
+  await expect(page.locator('.ui-review-entry')).toHaveCount(8);
+  await topics.selectOption('all');
+  await expect(page.locator('.ui-review-entry')).toHaveCount(curiosities.length);
   await page.locator('#curiosity-review-back').tap();
   await expect(page).toHaveURL(/#familia$/);
   await expect(page.getByRole('heading',{name:'Panel familiar'})).toBeVisible();

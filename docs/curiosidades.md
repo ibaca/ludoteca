@@ -25,3 +25,9 @@ Primeras fichas de iniciación: grillo, mariposa, Saturno y aves/dinosaurios. Co
 ## Ampliación del catálogo
 
 La colección contiene 50 fichas: las 14 anteriores y 36 nuevas sobre el cuerpo humano, animales marinos, insectos, dinosaurios, inventos, espacio, países y naturaleza. Las nuevas están en `src/curiosity-expansion.js`; todas tienen un identificador estable, texto y pregunta originales, una fuente pública comprobada y su ilustración generada propia. La mayoría tienen 17–24 palabras. No se copian estímulos de pruebas de lectura ni datos de menores. Los datos de carga y nivel se derivan en tiempo de ejecución.
+
+## Ciencia, física y química
+
+Ampliación de 24 fichas (ocho de cada tema) en `src/curiosity-science.js`. Selección editorial en dos pasadas: buscar fenómenos verificables en Smithsonian, NASA, NOAA, ACS y universidades; luego elegir los que mejor combinan sorpresa, situación visible, comprensión infantil y explicación causal. Se descartaron ideas redundantes (por ejemplo, interferencia óptica de pompas frente al arcoíris y los dos ejemplos de oxidación metálica), confusas o que exigirían instrucciones de experimentos con productos peligrosos. Cada ficha tiene su fuente y pregunta propia; no se dan recetas experimentales ni instrucciones de manipulación peligrosa.
+
+El selector Tema del catálogo familiar agrupa Ciencia, Física y Química y también permite consultar cada tema por separado. Es únicamente un filtro de revisión: el juego mantiene la bolsa adaptativa general, el reloj no avanza durante la consulta y las estadísticas se conservan. Tema, tamaño y nivel se leen de los textos y metadatos.
