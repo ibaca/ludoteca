@@ -147,3 +147,19 @@ body[data-world="forest"],.world-forest{--accent:#23694f;--accent-deep:#173e35;-
 }
 .ui-page-art-select{display:block;margin-block:.6rem 1rem;font:700 .93rem/1.35 system-ui,sans-serif}
 .ui-page-art-select select{display:block;width:100%;margin-block-start:.35rem;min-block-size:44px}
+
+/* A normal auxiliary catalogue page, retaining the underlying reading view
+   until Back. Compact disclosure rows remain usable with hundreds of facts. */
+.ui-review-parked{display:none!important}
+.ui-review-page{font:400 1rem/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+.ui-review-page-heading{display:flex;align-items:center;gap:.45rem;position:sticky;top:0;z-index:2;background:var(--ui-paper,#fffaf0);border-block-end:1px solid var(--line);padding:.4rem 0}
+.ui-review-page-heading h2{font-size:clamp(1rem,4.7vw,1.4rem);line-height:1.2;margin:0;min-inline-size:0}
+.ui-review-page-heading .ui-button{flex:none}
+.ui-review-list{display:grid;gap:.1rem}
+.ui-review-entry{border-block-end:1px solid var(--line);padding:.15rem .3rem}
+.ui-review-entry summary{min-block-size:44px;padding:.35rem .1rem;cursor:pointer}
+.ui-review-entry summary strong{font-size:1rem}
+.ui-review-entry summary small{display:block;color:var(--accent-deep);font-size:.79rem;margin-inline-start:1rem}
+.ui-review-entry summary:focus-visible{outline:2px solid var(--ui-focus,var(--accent));outline-offset:2px}
+.ui-review-list .ui-review-entry section{margin-block:0 .6rem;padding-block-start:.6rem}
+.ui-review-list .illustrated-art{display:block;max-inline-size:min(100%,36rem);height:auto;margin-inline:auto}

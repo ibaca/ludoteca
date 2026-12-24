@@ -69,3 +69,12 @@ test('tracing picker is a directly addressable view while drawing has a shared b
   assert.equal(gameRoute('trazos/dibujar').page.back.view,'elegir');
   assert.equal(screenFromHash('#reto-lectura/resultado/1'),'reto-lectura/resultado/1');
 });
+
+test('the compact curiosity catalogue is a normal auxiliary route',()=>{
+  for(const origin of ['familia','curiosidades']){
+    const route='revision-curiosidades/'+origin;
+    assert.equal(screenFromHash('#'+route),route);
+    assert.equal(gameScreen(route),false);
+  }
+  assert.equal(screenFromHash('#revision-curiosidades/invalid'),null);
+});

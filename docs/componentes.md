@@ -65,3 +65,8 @@ Los cuentos que declaran `artStyles` ofrecen «Estilo de dibujo» en el mismo se
 `reviewDialog` concentra el diálogo nativo de revisión/índice: cabecera y cierre, estado aria del control, foco inicial, retorno del foco, desplazamiento al cambiar de vista y limpieza al salir. Cuentos ilustrados y acertijos conservan la barra pulsable de progreso y sus propias reglas de salto; las curiosidades no inventan una barra de páginas: usan un botón discreto de biblioteca en la cabecera compartida (`readingRunHeader` con `review`) y también un acceso explícito en Familia. `illustratedReviewMarkup` reutiliza la ficha con arte, texto y respuesta correcta para cuentos y curiosidades; cada modo elige sus títulos y enlaces.
 
 Abrir una revisión no cambia el progreso ni crea lecturas. El lector ilustrado pausa el reloj visible y el reloj de juego al abrir cualquiera de sus diálogos de revisión y los reanuda al cerrarlos, solo cuando el arte de la lectura está disponible. Si una pantalla no necesita un índice, no debe dibujar progreso falso para acceder al mismo componente.
+
+
+### Revisión familiar extensa
+
+Para catálogos con muchas fichas, reutilizar la página auxiliar de `review-dialog.js` y la variante compacta de `illustratedReviewMarkup`: un resumen desplegable por elemento, contenido ilustrado bajo demanda visual y navegación Atrás que conserva el origen. Los índices cortos de cuentos y acertijos mantienen su diálogo. No sumar tiempo de revisión al de práctica ni modificar el progreso.

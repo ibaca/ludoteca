@@ -44,7 +44,7 @@ export function evolutionPath(section='general',fromFamily=false){
 }
 export function screenFromHash(hash) {
   const name=String(hash).replace(/^#/,'');
-  return screens.includes(name)||evolutionRoute(name)||gameRoute(name)||familyBookEntry(name)||theaterEntry(name)?name:null;
+  return screens.includes(name)||evolutionRoute(name)||curiosityReviewOrigin(name)||gameRoute(name)||familyBookEntry(name)||theaterEntry(name)?name:null;
 }
 export function gameScreen(name) {
   const route=gameRoute(name);
@@ -77,4 +77,9 @@ export function practiceInProgress(state) {
   return Boolean(state&&state.step<state.marks.length&&
     (state.step>0||state.questionOpen||state.hintShown||state.attempt>0||state.pendingCorrect||
       state.pendingFeedback!=null||state.marks.some(mark=>mark!=='pending')));
+}
+
+export const curiosityReviewPath=origin=>'revision-curiosidades/'+(origin==='curiosidades'?'curiosidades':'familia');
+export function curiosityReviewOrigin(path){
+  return path==='revision-curiosidades/curiosidades'?'curiosidades':path==='revision-curiosidades/familia'?'familia':null;
 }

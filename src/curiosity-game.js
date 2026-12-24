@@ -3,20 +3,24 @@ import {practiceEligible} from './catalog.js';
 import {illustratedActive,playIllustratedStory} from './illustrated-story.js';
 import {freshIllustratedStory,illustratedState} from './illustrated-state.js';
 import {buttonClass} from './ui.js';
-import {reviewDialog,reviewNote} from './review-dialog.js';
+import {openReviewPage,reviewPageMarkup,reviewNote} from './review-dialog.js';
+import {curiosityReviewPath} from './navigation.js';
 import {illustratedReviewMarkup} from './story-pages.js';
 import {readingRunHeader} from './reading-level.js';
 import {chooseCuriosity,curiosityDifficulty} from './curiosity-difficulty.js';
 
-export const curiosityReviewControl={id:'curiosity-review',label:'Ver todas las curiosidades',icon:'📚'};
+export const curiosityReviewControl={id:'curiosity-review',label:'Ver todas las curiosidades',icon:'📚',page:true};
 export function curiosityReviewMarkup(){
-  return illustratedReviewMarkup(curiosityGame,curiosities,{heading:page=>page.title,source:true,metadata:page=>page.topic+' · Nivel '+curiosityDifficulty(page).level+' · '+curiosityDifficulty(page).words+' palabras'});
+  return illustratedReviewMarkup(curiosityGame,curiosities,{heading:page=>page.title,source:true,compact:true,metadata:page=>{const {level,words}=curiosityDifficulty(page);return page.topic+' · Nivel '+level+' · '+words+' palabras';}});
 }
+
+const reviewTitle='Curiosidades con respuestas';
+const reviewIds={titleId:'curiosity-review-title',backId:'curiosity-review-back'};
+const reviewBody=()=>reviewNote()+'<p class="muted">'+curiosities.length+' curiosidades. Toca una para ver el texto y la respuesta.</p>'+curiosityReviewMarkup();
+export const curiosityReviewPageMarkup=()=>reviewPageMarkup(reviewTitle,reviewBody(),reviewIds);
 export function openCuriosityReview(root,opener,onDismiss=()=>{}){
-  const modal=reviewDialog(root,opener,{titleId:'curiosity-review-title',closeId:'curiosity-review-close',onClose:onDismiss});
-  modal.draw('Curiosidades con respuestas',reviewNote()+curiosityReviewMarkup());
-  modal.open();
-  return modal.dispose;
+  const origin=location.hash==='#curiosidades'?'curiosidades':'familia';
+  return openReviewPage(root,opener,{path:curiosityReviewPath(origin),title:reviewTitle,body:reviewBody(),...reviewIds,onDismiss});
 }
 
 const eligibleCards=profile=>curiosities.filter(card=>practiceEligible(card,profile.settings));

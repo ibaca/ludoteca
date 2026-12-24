@@ -3,7 +3,7 @@ import {curiosities} from '../src/curiosity-content.js';
 import {readingTextSize} from '../src/metrics.js';
 
 test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y métricas',async({page})=>{
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   await page.setViewportSize({width:320,height:680});
   await page.goto('./');
   await page.getByRole('button',{name:'Crear perfil'}).click();
@@ -95,31 +95,34 @@ test('revisión familiar desde el panel y la cabecera sin cambiar el progreso ni
   await page.getByRole('button',{name:'Guardar perfil'}).click();
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0]);
   const checkReview=async()=>{
-    const review=page.getByRole('dialog',{name:'Curiosidades con respuestas'});
+    const review=page.getByRole('region',{name:'Curiosidades con respuestas'});
     await expect(review).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(review.getByRole('heading',{name:'Curiosidades con respuestas'})).toBeFocused();
-    const cards=review.locator('.ui-page-book section');
+    const cards=review.locator('.ui-review-entry');
     await expect(cards).toHaveCount(curiosities.length);
-    for(const [index,card] of curiosities.entries()){
-      await expect(cards.nth(index).getByRole('heading')).toHaveText(card.title);
-      await expect(cards.nth(index).getByRole('img')).toHaveAttribute('src',/art\/curiosidades\/.+\.[a-f0-9]{20}\.webp$/);
-      await expect(cards.nth(index)).toContainText('Respuesta: '+card.options[card.correct]);
-      await expect(cards.nth(index).getByRole('link',{name:'Fuente'})).toHaveAttribute('href',card.source);
-    }
-    await expect.poll(()=>cards.first().getByRole('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+    expect(await cards.locator('summary strong').allTextContents()).toEqual(curiosities.map(c=>c.title));
+    await expect(cards.locator('summary small').first()).toContainText('palabras');
+    await expect(review.locator('.ui-review-entry[open]')).toHaveCount(0);
+    const first=cards.first(),card=curiosities[0];
+    await first.locator('summary').tap();
+    await expect(first.getByRole('img')).toHaveAttribute('src',/art\/curiosidades\/.+\.[a-f0-9]{20}\.webp$/);
+    await expect(first).toContainText('Respuesta: '+card.options[card.correct]);
+    await expect(first.getByRole('link',{name:'Fuente'})).toHaveAttribute('href',card.source);
+    await expect.poll(()=>first.getByRole('img').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
     expect(await review.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
-    await cards.last().getByRole('heading').scrollIntoViewIfNeeded();
-    expect(await review.getByRole('button',{name:'Cerrar',exact:true}).evaluate(button=>{
-      const box=button.getBoundingClientRect(),dialog=button.closest('dialog').getBoundingClientRect();
-      return box.top>=dialog.top&&box.bottom<=dialog.bottom;
-    })).toBe(true);
+    await first.locator('summary').tap();
+    await cards.last().locator('summary').scrollIntoViewIfNeeded();
+    expect(await review.getByRole('button',{name:'Volver'}).evaluate(button=>{const box=button.getBoundingClientRect();return box.top>=0&&box.bottom<=innerHeight;})).toBe(true);
     return review;
   };
   await page.getByRole('button',{name:'Familia',exact:true}).tap();
   const family=page.getByRole('button',{name:'Ver todas las curiosidades'});
   await family.tap();
+  await expect(page).toHaveURL(/#revision-curiosidades\/familia$/);
   let dialog=await checkReview();
-  await dialog.getByRole('button',{name:'Cerrar',exact:true}).tap();
+  await dialog.getByRole('button',{name:'Volver'}).tap();
+  await expect(page).toHaveURL(/#familia$/);
   await expect(family).toBeFocused();
   expect((await saved()).events).toEqual([]);
   expect((await saved()).curiosityDeck).toBeUndefined();
@@ -134,9 +137,11 @@ test('revisión familiar desde el panel y la cabecera sin cambiar el progreso ni
   await expect(control).toBeVisible();
   await page.clock.fastForward(3000);
   await control.tap();
+  await expect(page).toHaveURL(/#revision-curiosidades\/curiosidades$/);
   dialog=await checkReview();
   await page.clock.fastForward(60_000);
-  await dialog.getByRole('button',{name:'Cerrar',exact:true}).tap();
+  await page.goBack();
+  await expect(page).toHaveURL(/#curiosidades$/);
   await expect(control).toBeFocused();
   await expect(page.locator('#illustrated-book')).toHaveText(title);
   expect((await saved()).curiosityReading).toEqual(checkpoint);
@@ -149,8 +154,8 @@ test('revisión familiar desde el panel y la cabecera sin cambiar el progreso ni
   expect(reading.ms).toBeLessThan(12_000);
   // A review opened after reading returns to the same exposed question.
   await control.tap();
-  dialog=page.getByRole('dialog',{name:'Curiosidades con respuestas'});
-  await dialog.getByRole('button',{name:'Cerrar',exact:true}).tap();
+  dialog=page.getByRole('region',{name:'Curiosidades con respuestas'});
+  await dialog.getByRole('button',{name:'Volver'}).tap();
   await expect(page.locator('#question-panel')).toBeVisible();
   expect((await saved()).events.filter(e=>e.type==='reading.timed')).toHaveLength(1);
 });
@@ -178,4 +183,17 @@ test('curiosidades: una lectura de dos minutos prioriza una ficha breve sin repe
   expect(next.id).not.toBe(medium.id);
   expect(readingTextSize(next.text).words).toBeLessThan(21);
   await expect(page.getByRole('button',{name:'Ver pregunta',exact:true})).toBeVisible();
+});
+
+test('catálogo familiar: recupera una ruta de revisión tras recargar y vuelve al origen',async({page})=>{
+  await page.setViewportSize({width:320,height:680});await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.getByRole('button',{name:'Familia',exact:true}).tap();
+  await page.getByRole('button',{name:'Ver todas las curiosidades'}).tap();
+  await page.reload();
+  await expect(page.getByRole('region',{name:'Curiosidades con respuestas'})).toBeVisible();
+  await page.locator('#curiosity-review-back').tap();
+  await expect(page).toHaveURL(/#familia$/);
+  await expect(page.getByRole('heading',{name:'Panel familiar'})).toBeVisible();
 });

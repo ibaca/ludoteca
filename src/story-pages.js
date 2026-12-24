@@ -40,13 +40,15 @@ export function storyPagesBar(title,level,total,index,read,done) {
     pageProgress({id:'illustrated-pages',total,index,read,done});
 }
 
-export function illustratedReviewMarkup(entry,pages,{style,heading=(_page,i)=>'Página '+(i+1),source=false,metadata}={}){
-  return '<div class="ui-page-book">'+pages.map((page,i)=>
-    '<section><h3>'+esc(heading(page,i))+'</h3>'+(metadata?'<p class="muted">'+esc(metadata(page))+'</p>':'')+storyImage(entry,page,{lazy:true,style})+
-    '<p>'+esc(page.text)+'</p>'+
-    '<p><strong>'+esc(page.question)+'</strong><br>Respuesta: '+esc(page.options[page.correct])+'</p>'+
-    (source&&page.source?'<p><a href="'+esc(page.source)+'" target="_blank" rel="noopener noreferrer">Fuente</a> · Imagen ilustrativa generada</p>':'')+
-    '</section>').join('')+'</div>';
+export function illustratedReviewMarkup(entry,pages,{style,heading=(_page,i)=>'Página '+(i+1),source=false,metadata,compact=false}={}){
+  return '<div class="ui-page-book'+(compact?' ui-review-list':'')+'">'+pages.map((page,i)=>{
+    const title=esc(heading(page,i)),meta=metadata?esc(metadata(page)):'';
+    const body=storyImage(entry,page,{lazy:true,style})+'<p>'+esc(page.text)+'</p>'+
+      '<p><strong>'+esc(page.question)+'</strong><br>Respuesta: '+esc(page.options[page.correct])+'</p>'+
+      (source&&page.source?'<p><a href="'+esc(page.source)+'" target="_blank" rel="noopener noreferrer">Fuente</a> · Imagen ilustrativa generada</p>':'');
+    return compact?'<details class="ui-review-entry"><summary><strong>'+title+'</strong>'+(meta?'<small>'+meta+'</small>':'')+'</summary><section>'+body+'</section></details>':
+      '<section><h3>'+title+'</h3>'+(meta?'<p class="muted">'+meta+'</p>':'')+body+'</section>';
+  }).join('')+'</div>';
 }
 
 export function openStoryPages(root,entry,{index,done,read,style,canVisit,onStyle,onPage,onDismiss,onReadAloud}) {

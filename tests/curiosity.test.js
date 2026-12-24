@@ -9,7 +9,7 @@ import {globalReadingSamples,globalReadingModes} from '../src/global-reading.js'
 import {practiceEligible} from '../src/catalog.js';
 
 test('curiosidades: independent illustrated nonfiction, source, answer and suitable length',()=>{
-  assert.ok(curiosities.length>=14);
+  assert.ok(curiosities.length>=50);
   assert.equal(new Set(curiosities.map(c=>c.id)).size,curiosities.length);
   assert.equal(new Set(curiosities.map(c=>c.image)).size,curiosities.length);
   assert.equal(gameByScreen(curiosityGame.screen),curiosityGame);
@@ -69,7 +69,8 @@ test('family review uses the same illustrated question template with all facts a
     assert.ok(markup.includes(card.options[card.correct]));
     assert.ok(markup.includes(card.source));
   }
-  assert.match(reviewButton({...curiosityReviewControl,iconOnly:true}),/aria-haspopup="dialog"/);
+  assert.doesNotMatch(reviewButton({...curiosityReviewControl,iconOnly:true}),/aria-haspopup="dialog"/);
+  assert.equal((markup.match(/<details class="ui-review-entry">/g)??[]).length,curiosities.length);
   assert.match(reviewButton({...curiosityReviewControl,iconOnly:true}),/aria-label="Ver todas las curiosidades"/);
 });
 

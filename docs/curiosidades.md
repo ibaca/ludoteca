@@ -8,7 +8,7 @@ El motor elige una ficha de las compatibles con los filtros de Familia en una bo
 
 El [banco de candidatas contrastadas](curiosidades-candidatas.md) reúne posibles futuras fichas y los mitos que se deben descartar.
 
-Familia → Ver todas las curiosidades abre la colección completa (independiente de los filtros de juego). Durante una lectura se puede abrir la misma revisión pulsando 📚 en la cabecera, sin consumir tiempo ni marcar ninguna ficha como leída. La misma vista muestra ilustración, texto, pregunta, respuesta y fuente.
+Familia → Ver todas las curiosidades abre una página normal con la colección completa (independiente de los filtros de juego). Durante una lectura se abre la misma página pulsando 📚 en la cabecera, sin consumir tiempo ni marcar fichas como leídas. Cada fila compacta muestra título, tema, nivel y número de palabras; se despliega al tocarla para ver la ilustración, texto, pregunta, respuesta y fuente. Volver o el botón atrás del navegador conservan el estado, el foco y el desplazamiento del lector o panel de origen. Se conserva la URL de revisión para recarga o navegación directa.
 
 ## Adaptación al ritmo (orientación, no evaluación)
 
@@ -21,3 +21,7 @@ Las fichas tienen un tema explícito; en Familia se muestran también nivel y pa
 - No repetir fichas finalizadas mientras queden otras compatibles sin leer; si no hay ninguna que encaje en el intervalo elegir la más asequible entre las restantes, aunque sea más larga. Respetar los filtros, el guardado y las nuevas fichas añadidas al catálogo. La progresión gana resolución conforme se amplíen las fichas de todas las longitudes y temas.
 
 Primeras fichas de iniciación: grillo, mariposa, Saturno y aves/dinosaurios. Conservar preguntas y fuentes comprobadas, imágenes específicas y un hecho interesante por ficha.
+
+## Ampliación del catálogo
+
+La colección contiene 50 fichas: las 14 anteriores y 36 nuevas sobre el cuerpo humano, animales marinos, insectos, dinosaurios, inventos, espacio, países y naturaleza. Las nuevas están en `src/curiosity-expansion.js`; todas tienen un identificador estable, texto y pregunta originales, una fuente pública comprobada y su ilustración generada propia. La mayoría tienen 17–24 palabras. No se copian estímulos de pruebas de lectura ni datos de menores. Los datos de carga y nivel se derivan en tiempo de ejecución.

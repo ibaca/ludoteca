@@ -1,5 +1,5 @@
-import {reviewButton} from './review-dialog.js';
-import {curiosityActive,playCuriosity,openCuriosityReview,curiosityReviewControl} from './curiosity-game.js';
+import {reviewButton,restoreReviewPage} from './review-dialog.js';
+import {curiosityActive,playCuriosity,openCuriosityReview,curiosityReviewControl,curiosityReviewPageMarkup} from './curiosity-game.js';
 import {playRiddles} from './riddle-game.js';
 import {logReadingTime,readingSamplesMarkup,visibleReadingClock} from './reading-history.js';
 import {openReadingEvolution} from './reading-evolution.js';
@@ -9,7 +9,7 @@ import {buttonClass,confirmRestart,escapeHtml as esc} from './ui.js';
 import {planRestart} from './session-restart.js';
 import {readingLevelBadge,readingRunHeader,levelLabels,readingLevels} from './reading-level.js';
 import {questionGateMarkup,bindQuestionGate} from './question-gate.js';
-import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,evolutionPath,evolutionRoute,familyBookEntry,familyBookPath,theaterEntry,theaterPath,practiceCheckpoint,practiceInProgress} from './navigation.js';
+import {screenFromHash,screenOnLoad,gameScreen,gameRoute,gamePath,evolutionPath,evolutionRoute,familyBookEntry,familyBookPath,theaterEntry,theaterPath,practiceCheckpoint,practiceInProgress,curiosityReviewPath,curiosityReviewOrigin} from './navigation.js';
 import {buttonHasTap,effects} from './sounds.js';
 import {illustratedActive,illustratedAvailable,playIllustratedStory} from './illustrated-story.js';
 import {hasReadAlongToResume,readAlongAvailable,playReadAlong} from './read-along.js';
@@ -98,6 +98,8 @@ function renderScreen(name,id=household.activeProfile) {
   if(theater){storyTheater(theater);return;}
   const evolution=evolutionRoute(name);
   if(evolution){readingStats(evolution);return;}
+  const curiosityOrigin=curiosityReviewOrigin(name);
+  if(curiosityOrigin){curiosityCatalog(curiosityOrigin);return;}
   const page=gameRoute(name);
   if(page){launchEntry(page.game,undefined,true,page);return;}
   if(name==='familia'){panel();return;}
@@ -631,6 +633,15 @@ function readingStats({section='general',fromFamily=false}={}) {
     goBack:()=>leave(fromFamily?panel:()=>launchEntry(gameRoute('reto-lectura').game,undefined,false,{view:'niveles'}))
   });
 }
+function curiosityCatalog(origin){
+  setScreen(curiosityReviewPath(origin));
+  shell(curiosityReviewPageMarkup(),null,false);
+  bind('curiosity-review-back',()=>{
+    if(history.state?.reviewOrigin==='#'+origin){history.back();return;}
+    history.replaceState({profileId:db.id},'','#'+origin);restoreNavigation(true);
+  });
+  root.querySelector('#curiosity-review-title')?.focus({preventScroll:true});
+}
 function panel() {
   setScreen('familia');
   let releaseReview;
@@ -674,6 +685,7 @@ function panel() {
   bind('back',home);
 }
 function restoreNavigation(fromHistory=false) {
+  if(fromHistory&&restoreReviewPage())return;
   if(fromHistory){storeReadingScroll();clock.change(db,null);item=null;}
   const known=id=>household.profiles.some(p=>p.id===id);
   const id=[history.state?.profileId,household.activeProfile].find(known)??

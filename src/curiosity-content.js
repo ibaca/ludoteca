@@ -1,3 +1,5 @@
+import {expandedCuriosities} from './curiosity-expansion.js';
+
 // Independent nonfiction readings. Each fact has a checked source for families.
 export const curiosityGame={
   kind:'curiosity',id:'curiosidades',screen:'curiosidades',level:2,skill:'literal',
@@ -76,6 +78,6 @@ export const curiosities=[
     image:'aves-dinosaurios',alt:'Un gorrión sobre un muro bajo en un parque.',
     text:'El gorrión del parque es un dinosaurio.\n\n¡Las aves son los únicos dinosaurios que siguen vivos!',
     question:'¿Qué animales son dinosaurios vivos?',options:['Las aves','Los peces','Los gatos'],correct:0,
-    source:'https://www.nhm.ac.uk/discover/why-are-birds-the-only-surviving-dinosaurs.html'}
-
+    source:'https://www.nhm.ac.uk/discover/why-are-birds-the-only-surviving-dinosaurs.html'},
+  ...expandedCuriosities
 ];
