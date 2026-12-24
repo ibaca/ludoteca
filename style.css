@@ -419,6 +419,11 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .global-reading-chart .global-reading-volume-axis{fill:var(--volume-ink)}
 .global-reading-chart .global-reading-volume-bar{fill:var(--volume-fill);stroke:var(--volume-ink);stroke-width:.4}
 .global-reading-chart circle{cursor:default}
+.global-reading-reference-control{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap;font-size:.95rem}
+.global-reading-reference-control select{max-inline-size:100%;min-inline-size:0}
+.global-reading-reference-note{font-size:.82rem;margin-block:.25rem .4rem}
+.global-reading-chart .global-reading-reference-band{fill:#94a3b8;opacity:.23;stroke:none}
+.global-reading-legend span.global-reading-reference-key{border-radius:2px;background:#d7dce4;border:1px solid #8794a7}
 .global-reading-legend{margin:.12rem 0 0}
 .global-reading-legend span.global-reading-line-key{width:.9rem;height:0;border-radius:0;border-top:3px solid var(--accent)}
 .global-reading-legend span.global-reading-bars-key{border-radius:2px;background:var(--volume-fill);border:1px solid var(--volume-ink)}
@@ -705,6 +710,13 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .evolution-tabs a[aria-current]{border-color:var(--accent);font-weight:780;background:var(--mist)}
 .evolution-tabs a:focus-visible{outline:2px solid var(--accent-deep);outline-offset:-2px}
 .evolution-reference{margin-block:1.15rem}
+.evolution-reference-table{inline-size:100%;table-layout:fixed;border-collapse:collapse;font:500 .9rem/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin-block:.5rem .85rem}
+.evolution-reference-table caption{font-weight:750;text-align:start;padding-block:.3rem}
+.evolution-reference-table th,.evolution-reference-table td{padding:.37rem .3rem;border-block-end:1px solid var(--line);text-align:end;overflow-wrap:normal}
+.evolution-reference-table th:first-child{inline-size:19%;text-align:start}
+.evolution-reference-table thead th{background:var(--mist);vertical-align:bottom;font-weight:650}
+.evolution-reference-table tbody tr:nth-child(even){background:var(--mist)}
+.evolution-reference-study{margin-block:.85rem}
 .evolution-reference-values{display:grid;gap:.45rem;list-style:none;padding:0}
 .evolution-reference-values li{display:grid;grid-template-columns:5em minmax(0,1fr) 3.1em;gap:.45em;align-items:center}
 .evolution-reference-values meter{width:100%;accent-color:var(--accent)}

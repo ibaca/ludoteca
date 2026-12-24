@@ -1,3 +1,4 @@
+import {courseLabel,readingCourseReference,readingCourseReferences} from './reading-reference.js';
 import {curiosities} from './curiosity-content.js';
 import {paceDirection,readingPaceUnits,readingPaceValue} from './reading-pace.js';
 import {dailyPaceExclusion,dayPace,globalReadingDays,globalReadingModes,textReadingLimits,readingSessions} from './global-reading.js';
@@ -18,15 +19,17 @@ function axisStep(max,minStep) {
   const scale=10**Math.floor(Math.log10(Math.max(minStep,max/4)));
   return Math.max(minStep,[1,2,2.5,5,10].find(n=>n*scale>=max/4)*scale);
 }
-function chart(days,metric) {
+function chart(days,metric,referenceGrade) {
   const values=days.map(day=>({day:day.day,stamp:localStamp(day.day),words:day.words,value:dayPace(day,metric)}));
   const points=values.filter(point=>point.value!==null), bars=values.filter(day=>day.words>0);
+  const reference=metric==='wpm'&&points.length?readingCourseReference(referenceGrade):null;
+  const bandLabel=reference?'Franja orientativa de '+courseLabel(reference.grade)+' ('+reference.range.join('–')+' pal/min)':null;
   if(!bars.length)return '<p>No hay palabras registradas para dibujar con esta selección.</p>';
   const left=54,right=349,bottom=150,height=120;
   const first=values[0],last=values.at(-1),slots=(last.stamp-first.stamp)/dayMs+1;
   const slot=(right-left)/slots,barWidth=Math.min(18,slot*.72);
   const x=stamp=>left+slot*((stamp-first.stamp)/dayMs+.5);
-  const paceStep=axisStep(points.reduce((top,point)=>Math.max(top,point.value),0),.1);
+  const paceStep=axisStep(points.reduce((top,point)=>Math.max(top,point.value),reference?.range[1]??0),.1);
   const wordStep=Math.ceil(axisStep(bars.reduce((top,day)=>Math.max(top,day.words),0),1));
   const axisY=(value,step)=>bottom-height*value/(step*4);
   const y=value=>axisY(value,paceStep), volumeY=value=>axisY(value,wordStep);
@@ -35,9 +38,13 @@ function chart(days,metric) {
   return '<figure class="reading-overview global-reading-overview"><figcaption><strong>Lectura por día</strong>'+
     '<ul class="reading-legend global-reading-legend">'+
     (points.length?'<li><span class="global-reading-line-key" aria-hidden="true"></span>Ritmo ('+unitLabel(metric)+', izquierda)</li>':'')+
-    '<li><span class="global-reading-bars-key" aria-hidden="true"></span>Palabras leídas (derecha)</li></ul>'+
+    '<li><span class="global-reading-bars-key" aria-hidden="true"></span>Palabras leídas (derecha)</li>'+
+    (reference?'<li><span class="global-reading-reference-key" aria-hidden="true"></span>'+esc(bandLabel)+' (izquierda)</li>':'')+'</ul>'+
     (points.length?'<span>'+paceDirection(metric)+'</span>':'<span>Sin ritmo medido en este periodo.</span>')+'</figcaption>'+
-    '<svg class="reading-timeline global-reading-chart" viewBox="0 0 400 180" role="img" aria-label="Palabras leídas y ritmo por fecha. Cifras exactas en el registro diario.">'+
+    (reference?'<p class="muted global-reading-reference-note">Franja de lectura oral, no percentil ni resultado equivalente al del juego.</p>':'')+
+    '<svg class="reading-timeline global-reading-chart" viewBox="0 0 400 180" role="img" aria-label="Palabras leídas y ritmo por fecha. '+(reference?esc(bandLabel)+'. ':'')+'Cifras exactas en el registro diario.">'+
+    (reference?'<rect class="global-reading-reference-band" data-reference-grade="'+reference.grade+'" x="'+left+'" y="'+y(reference.range[1])+
+      '" width="'+(right-left)+'" height="'+(y(reference.range[0])-y(reference.range[1]))+'"><title>'+esc(bandLabel)+'</title></rect>':'')+
     [0,1,2,3,4].map(tick=>{
       const pos=volumeY(tick*wordStep);
       return '<path class="reading-gridline" d="M'+left+' '+pos+'H'+right+'"/>'+
@@ -117,7 +124,7 @@ export function globalReadingDayDetails(row,preferences){
   }).join('')+'</ul>';
 }
 
-export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',readingOnly=false,now=new Date()}={},
+export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',readingOnly=false,referenceGrade=0,now=new Date()}={},
     rows=globalReadingDays(samples,{mode,days,readingOnly,now})) {
   const today=rows.at(-1);
   const modes=[['all','Todos los juegos'],...Object.entries(globalReadingModes).filter(([id])=>id===mode||samples.some(s=>s.mode===id))];
@@ -127,9 +134,12 @@ export function globalReadingMarkup(samples,{mode='all',days=14,metric='words',r
     '<label>Juego <select id="global-reading-mode">'+choices(modes,mode)+'</select></label>'+
     '<label>Periodo <select id="global-reading-days">'+choices([[7,'Últimos 7 días'],[14,'Últimos 14 días'],[30,'Últimos 30 días'],[0,'Todo el historial']],days)+'</select></label>'+
     '<label>Medida <select id="global-reading-metric">'+choices(Object.entries(readingPaceUnits).map(([id,{label}])=>[id,label]),metric)+'</select></label></div>'+
-    '<label class="global-reading-check"><input type="checkbox" id="global-reading-only"'+(readingOnly?' checked':'')+'> Excluir los retos con dibujos del ritmo</label>';
+    '<label class="global-reading-check"><input type="checkbox" id="global-reading-only"'+(readingOnly?' checked':'')+'> Excluir los retos con dibujos del ritmo</label>'+
+    (metric==='wpm'?'<label class="global-reading-reference-control">Franja orientativa <select id="global-reading-reference" aria-describedby="global-reading-reference-hint">'+
+      choices([[0,'Sin franja'],...readingCourseReferences.map(row=>[row.grade,courseLabel(row.grade)])],referenceGrade)+'</select></label>'+
+      '<p class="muted global-reading-reference-note" id="global-reading-reference-hint">Referencia visual de lectura oral; para comparar, usa textos en voz alta y mide también precisión y comprensión.</p>':'');
   const active=rows.filter(row=>row.words>0||row===today);
-  return cards+controls+chart(rows,metric)+
+  return cards+controls+chart(rows,metric,referenceGrade)+
     '<details class="reading-history-group"><summary>Cómo se cuenta</summary><p>En las historias el tiempo va desde que aparece el texto hasta «Ver pregunta». No cuenta contestarla. En el Reto de lectura y su modo dinámico sí entra el tiempo de elegir el dibujo; puedes excluirlo del ritmo sin cambiar el total.</p>'+
     '<p>Se suman las palabras de cada lectura confirmada, incluidas las repeticiones. «Construye y lee» suma la palabra y la frase, pero solo cronometra la frase. Revisar un dictado suma sus palabras, no el tiempo de corregir. Los trazos no suman palabras.</p>'+
     '<p>El ritmo usa el total de tiempo y de palabras o letras de las lecturas válidas. Las palabras por minuto son 60 por las palabras practicadas en esas lecturas, dividido entre sus segundos. No son palabras correctas por minuto en voz alta. En textos, el límite se ajusta con la mediana de las lecturas anteriores del mismo juego o cuento, con margen para releer. Una reproducción de audio no excluye la lectura; dos o más sí. En el Reto de lectura se mantienen los criterios del juego, incluidos los reintentos. Los tiempos fuera de rango suman palabras, pero no entran en la media automáticamente: el límite es una estimación, no una prueba de distracción. Puedes incluir una lectura lenta confirmada o excluir un tiempo dudoso sin perder sus palabras. Borrar retira ese registro de General, sin reiniciar la partida ni modificar las marcas del Reto de lectura. El registro agrupa por sesión; para datos antiguos las sesiones son aproximadas. El detalle muestra el ritmo observado para cualquier lectura con tiempo positivo, aunque no entre en la media. Compara el mismo juego para ver mejor la evolución. El histórico más antiguo no llevaba todas estas medidas.</p></details>'+

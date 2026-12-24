@@ -38,3 +38,24 @@ Las categorías describen **cómo se leyó un texto**, no clasifican a la person
 La [medición IPAL de Jiménez y García Miranda (2025), tabla 1](https://revistas.um.es/analesps/article/view/615011) siguió a 947 alumnos de 1.º en Canarias. Sus medias de lectura oral fueron 28,4, 41,4 y 51,9 palabras correctas/minuto en otoño, invierno y primavera. Son **medias de una muestra y una tarea**, no límites ni percentiles. El [metaanálisis de Ripoll, Tapia y Aguado (2020)](https://ojs.ehu.eus/index.php/psicodidactica/article/download/23345/20701#page=7) reúne 45 trabajos en español y advierte que el resultado cambia con el curso, el trimestre, la población y si se cuentan solo las palabras correctas. Un percentil requiere las normas de la misma prueba, para una población y momento comparables.
 
 Para el cálculo, los límites del cronómetro y el historial local, véase [Reto de lectura: qué mide y qué no](reto-lectura.md#qué-mide-y-qué-no). Los segundos objetivo y las ayudas de la app son decisiones de práctica, no niveles clínicos. No publicar nombres, resultados individuales ni muestras de menores.
+
+### Referencias por curso y visualización
+
+La guía orientativa de lectura oral que ofrece Mi evolución mantiene estas cifras editoriales (ppm). **No son percentiles P25/P75, ni un baremo nacional, ni límites clínicos; no se ha localizado una muestra ni un procedimiento que permita atribuir a los intervalos esa interpretación.** Para la investigación, se conserva por separado la tabla 5 del metaanálisis (media combinada y rango estimado mediante la mediana de las desviaciones típicas, tampoco percentiles).
+
+| Primaria | Guía media | Guía franja | Metaanálisis media | Metaanálisis rango estimado |
+| --- | ---: | ---: | ---: | ---: |
+| 1.º | 45–55 | 35–65 | 48,67 | 25–72 |
+| 2.º | 75–85 | 60–100 | 72,96 | 45–101 |
+| 3.º | 90–105 | 80–125 | 84,59 | 58–111 |
+| 4.º | 110–125 | 100–145 | 104,48 | 75–134 |
+| 5.º | 130–140 | 120–165 | 113,84 | 83–145 |
+| 6.º | 145–155 | 130–175 | 124,38 | 95–154 |
+
+- Fuente primaria: [Ripoll, Tapia y Aguado (2020), Revista de Psicodidáctica, tabla 5](https://ojs.ehu.eus/index.php/psicodidactica/article/download/23345/20701#page=7). Los propios autores advierten de la heterogeneidad de textos, medidas, trimestres y poblaciones; los intervalos de confianza de las medias no son intervalos de resultados individuales.
+- [Smartick (2019)](https://www.smartick.es/blog/lectura/velocidad-lectora/) distingue listas de palabras de textos y divulga medias de texto 45, 78, 92, 110, 135 y 149 ppm; no documenta los percentiles de la guía.
+- [Refuerzo Educativo](https://refuerzoeducativo.es/velocidad-lectora-primaria/) presenta bandas distintas orientativas de final de curso, no baremos oficiales.
+- [EOE de Priego de Córdoba, Junta de Andalucía](https://blogsaverroes.juntadeandalucia.es/eoepriegodecordoba/creacion-de-texto-para-evaluar-la-exactitud-y-velocidad-lectora/): se trata de una demostración de creación de textos y tablas con IA. La propia página identifica la tabla de percentiles como una respuesta de ChatGPT; no usarla como fuente normativa.
+- Las tres medias de IPAL Canarias conservan su validez para esa muestra y momento del curso, no para calcular percentiles.
+
+La franja de referencia en General es **opcional** y solo visible cuando la unidad es palabras por minuto y hay un ritmo que dibujar. Se selecciona por curso escolar, no por el nivel del juego; la opción se recuerda por perfil. Es una superposición visual neutra de la guía, no una calificación. No modifica las palabras practicadas, las exclusiones, el ritmo ni la escala de volumen. La comparación válida requiere un texto nuevo leído en voz alta, una puntuación de exactitud y un procedimiento comparable. No se asigna un percentil al historial de Ludoteca.

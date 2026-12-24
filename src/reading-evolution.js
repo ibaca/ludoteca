@@ -1,3 +1,4 @@
+import {oralReferenceMarkup} from './reading-reference.js';
 import {buttonClass,confirmAction,escapeHtml as esc} from './ui.js';
 import {bindRoundHistoryChart,roundHistoryMarkup} from './reading-history.js';
 import {globalReadingDays,globalReadingSamples,readingSessions} from './global-reading.js';
@@ -5,14 +6,6 @@ import {globalReadingDayDetails,globalReadingMarkup} from './global-reading-view
 import {adjustReadings} from './reading-adjustments.js';
 import {withoutSpeedRound} from './speed-history-removal.js';
 import {evolutionPath} from './navigation.js';
-
-const seasons=[['Otoño',28.4],['Invierno',41.4],['Primavera',51.9]];
-const referenceChart=()=>'<details class="reading-history-group evolution-reference"><summary>Referencia de lectura oral: 1.º de Primaria</summary>'+
-  '<p>Son medias de 947 escolares de Canarias en una prueba de texto continuo leído en voz alta, en palabras correctas por minuto. <strong>No son metas ni son comparables con el ritmo del juego.</strong></p>'+
-  '<figure class="reading-overview"><figcaption>Medias del estudio IPAL</figcaption><ul class="evolution-reference-values">'+
-  seasons.map(([season,value])=>'<li><span>'+season+'</span><meter min="0" max="60" value="'+value+'" aria-label="'+season+'">'+value+'</meter><strong>'+
-    value.toLocaleString('es-ES')+'</strong></li>').join('')+'</ul></figure>'+
-  '<p><a href="https://revistas.um.es/analesps/article/view/615011" target="_blank" rel="noopener noreferrer">Jiménez y García Miranda (2025), tabla 1</a></p></details>';
 
 export function openReadingEvolution(root,shell,profile,levels,save,{section,fromFamily,preferences,savePreferences,goBack,goSection}){
   const button=(label)=>'<button type="button" class="'+buttonClass('quiet','compact')+'" id="evolution-back"><span aria-hidden="true">‹</span> '+label+'</button>';
@@ -23,7 +16,7 @@ export function openReadingEvolution(root,shell,profile,levels,save,{section,fro
     '<nav aria-label="Vistas de Mi evolución" class="evolution-tabs">'+labels.map(([id,label])=>
       '<a href="#'+evolutionPath(id,fromFamily)+'" data-evolution-section="'+id+'"'+(section===id?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>'+
     '<p class="muted">Las palabras por minuto del juego son una aproximación del ritmo de la actividad. No miden fluidez oral.</p>'+
-    referenceChart()+'<div id="evolution-body"></div></section>',null,true,{showRestart:false});
+    oralReferenceMarkup()+'<div id="evolution-body"></div></section>',null,true,{showRestart:false});
   const find=id=>root.querySelector('#'+id);
   const title=find('evolution-title'),body=find('evolution-body');
   title.focus({preventScroll:true});
@@ -88,6 +81,7 @@ export function openReadingEvolution(root,shell,profile,levels,save,{section,fro
       else if(control.id==='global-reading-days')preferences.days=Number(control.value);
       else if(control.id==='global-reading-metric')preferences.metric=control.value;
       else if(control.id==='global-reading-only')preferences.readingOnly=control.checked;
+      else if(control.id==='global-reading-reference')preferences.referenceGrade=Number(control.value);
       else return;
       savePreferences();draw(control.id);
     };

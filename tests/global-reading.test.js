@@ -204,11 +204,11 @@ test('one use of audio counts, repeated audio and other hints do not, and legacy
 
 test('evolution filters persist per profile and reject invalid storage values',()=>{
   const entries=new Map(),storage={getItem:k=>entries.get(k),setItem:(k,v)=>entries.set(k,v)};
-  const preferences={mode:'dictation',days:0,metric:'letters',readingOnly:true};
+  const preferences={mode:'dictation',days:0,metric:'letters',readingOnly:true,referenceGrade:3};
   saveEvolutionPreferences(storage,'primero',preferences);
   assert.deepEqual(loadEvolutionPreferences(storage,'primero'),preferences);
-  assert.deepEqual(loadEvolutionPreferences(storage,'otro'),{mode:'all',days:14,metric:'wpm',readingOnly:false});
-  saveEvolutionPreferences(storage,'primero',{mode:'inventado',days:-1,metric:'prototype',readingOnly:'yes'});
+  assert.deepEqual(loadEvolutionPreferences(storage,'otro'),{mode:'all',days:14,metric:'wpm',readingOnly:false,referenceGrade:0});
+  saveEvolutionPreferences(storage,'primero',{mode:'inventado',days:-1,metric:'prototype',readingOnly:'yes',referenceGrade:7});
   assert.deepEqual(loadEvolutionPreferences(storage,'primero'),loadEvolutionPreferences(null,'primero'));
   assert.doesNotThrow(()=>saveEvolutionPreferences({setItem(){throw Error('disabled');}},'primero',preferences));
 });

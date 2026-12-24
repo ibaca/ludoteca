@@ -25,7 +25,7 @@ test('Mi evolución une las vistas sin mezclar el ritmo del juego con la referen
   await expect(page.locator('[data-reading-today]')).toHaveText('9');
   await expect(page.locator('[data-reading-today-pace]')).toHaveText('36 pal/min');
 
-  await page.getByText('Referencia de lectura oral: 1.º de Primaria',{exact:true}).tap();
+  await page.getByText('Referencias de lectura oral: 1.º a 6.º de Primaria',{exact:true}).tap();
   await expect(page.getByText('No son metas ni son comparables con el ritmo del juego.')).toBeVisible();
   expect(await page.locator('.evolution-reference meter').count()).toBe(3);
   await speed.tap();
@@ -193,4 +193,53 @@ test('General allows reviewing slow readings and deleting only the selected entr
   await page.reload();await expect(page.locator('[data-reading-today]')).toHaveText('20');
   await expect(page.locator('[data-reading-today-pace]')).toHaveText('6 pal/min');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('referencia oral por curso: tabla completa y franja opcional sin alterar las estadísticas',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.clock.setFixedTime(new Date('2026-03-20T12:00:00Z'));
+  await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();
+  await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.evaluate(()=>{
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    data.profiles[0].events=[{type:'reading.timed',at:Date.now(),mode:'practice',words:10,letters:40,ms:30000}];
+    localStorage.setItem(key,JSON.stringify(data));
+  });
+  await page.reload();
+  await page.locator('#home-reading-stats').tap();
+  const reference=page.locator('.evolution-reference');
+  await reference.locator('summary').first().tap();
+  const table=reference.getByRole('table',{name:'Guía orientativa: lectura en voz alta (ppm)'});
+  await expect(table.locator('tbody tr')).toHaveCount(6);
+  await expect(table.locator('tr[data-reference-course="1"]')).toContainText('35–65');
+  await expect(table.locator('tr[data-reference-course="6"]')).toContainText('145–155');
+  await expect(table.locator('tr[data-reference-course="6"]')).toContainText('130–175');
+  await expect(reference.getByText('Estas franjas no son percentiles validados.',{exact:false})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await reference.getByText('Datos de investigación y fuentes',{exact:true}).tap();
+  await expect(reference.getByRole('table',{name:'Metaanálisis: lectura en voz alta (ppm)'}).locator('tbody tr')).toHaveCount(6);
+  const grade=page.locator('#global-reading-reference');
+  await expect(grade).toHaveValue('0');
+  await grade.selectOption('1');
+  const band=page.locator('[data-reference-grade="1"]');
+  await expect(band).toHaveCount(1);
+  await expect(band.locator('title')).toHaveText(/35–65 pal\/min/);
+  await expect(page.locator('[data-reading-today]')).toHaveText('10');
+  await expect(page.locator('[data-reading-today-pace]')).toHaveText('20 pal/min');
+  const volume=await page.locator('[data-word-day]').first().getAttribute('height');
+  await grade.selectOption('6');
+  await expect(page.locator('[data-reference-grade="6"]')).toHaveCount(1);
+  await expect(page.locator('[data-word-day]').first()).toHaveAttribute('height',volume);
+  await page.reload();
+  await expect(grade).toHaveValue('6');
+  await expect(page.locator('[data-reference-grade="6"]')).toHaveCount(1);
+  await page.locator('#global-reading-metric').selectOption('letters');
+  await expect(grade).toHaveCount(0);
+  await expect(page.locator('[data-reference-grade]')).toHaveCount(0);
+  await page.locator('#global-reading-metric').selectOption('wpm');
+  await expect(grade).toHaveValue('6');
+  await grade.selectOption('0');
+  await expect(page.locator('[data-reference-grade]')).toHaveCount(0);
 });
