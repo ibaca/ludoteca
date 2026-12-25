@@ -23,6 +23,7 @@ export function illustratedActive(entry,profile){
 export function playIllustratedStory(root,shell,profile,save,log,entry,{map,readAloud,reopen=false,pausePlay=()=>{},independent=null}={}) {
   const saved=profile[entry.saveKey];
   let state=illustratedState(entry,saved);
+  let started=false;
   let style=storyArtStyle(entry,profile.storyArtStyles?.[entry.id])?.id;
   const find=id=>root.querySelector('#'+id);
   const bind=(id,fn)=>find(id)?.addEventListener('click',fn);
@@ -41,6 +42,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
   function render(jumped=false) {
     const chapter=entry.chapters[state.index];
     const done=state.phase==='done';
+    const preview=independent?.preview&&state.phase==='reading'&&!started;
     const image=storyImage(entry,chapter,{style});
     const read=illustratedSeenPages(state);
     const progress=independent?readingRunHeader(independent.title,entry.level,{id:'illustrated-book',review:independent.review}):
@@ -51,13 +53,13 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
       bind(id,()=>{
         if(pagesOpen)return;
         pagesOpen=true;stopReading();timer?.pause();
-        if(!done)pausePlay(true);
+        if(!done&&!preview)pausePlay(true);
         releasePages=open(resumeAfterPages);
       });
     }
     function resumeAfterPages(){
       pagesOpen=false;
-      if(done)return;
+      if(done||preview)return;
       pausePlay(false);
       const art=root.querySelector('.illustrated-art');
       const resume=()=>{if(!pagesOpen&&art.isConnected)timer?.resume();};
@@ -101,11 +103,11 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
     if(done){
       if(independent){
         independent.completed?.();
-        shell(wrap(progress+heading('¡Curiosidad descubierta!')+image+
-          button('illustrated-next','Otra curiosidad')+
-          button('illustrated-map','Volver a Inicio','secondary')+
-          (independent.source?'<details><summary>Para familias</summary><p>Imagen ilustrativa generada. <a href="'+escape(independent.source)+'" target="_blank" rel="noopener noreferrer">Fuente de la curiosidad</a></p></details>':'')),null,true,lifecycle);
-        focus('illustrated-title');bind('illustrated-next',independent.next);bind('illustrated-map',map);bindPages();return;
+        shell(wrap(progress+'<div class="curiosity-result">'+heading('¡Curiosidad descubierta!')+
+          independent.nextMarkup()+
+          button('illustrated-map','Ver curiosidades','secondary')+
+          (independent.source?'<details><summary>Para familias</summary><p>Imagen ilustrativa generada. <a href="'+escape(independent.source)+'" target="_blank" rel="noopener noreferrer">Fuente de la curiosidad</a></p></details>':'')+'</div>'),null,true,lifecycle);
+        window.scrollTo(0,0);focus('illustrated-title');independent.bindNext();bind('illustrated-map',map);bindPages();return;
       }
       const full=read.length===entry.chapters.length;
       const title=full?(entry.endTitle??'¡Que siga el baile!'):'Has llegado a la última página';
@@ -114,6 +116,12 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
       shell(wrap(progress+heading(title)+image+
         '<p>'+escape(text)+'</p>'+button('illustrated-map','Ver el mapa de historias')),null,true,lifecycle);
       focus('illustrated-title');bind('illustrated-map',map);bindPages();return;
+    }
+    if(preview){
+      shell(wrap(progress+image+button('illustrated-start','Empezar a leer')),null,true,lifecycle);
+      bindPages();
+      bind('illustrated-start',()=>{started=true;render();find('illustrated-text')?.scrollIntoView({block:'nearest'});focus('illustrated-text');});
+      focus('illustrated-book');return;
     }
     const last=state.index===entry.chapters.length-1;
     const deferred=hasDeferredQuestions(state);
@@ -198,7 +206,7 @@ export function playIllustratedStory(root,shell,profile,save,log,entry,{map,read
         timer=visibleReadingClock(root.ownerDocument);
         if(pagesOpen)timer.pause();
       };
-      if(art.complete)start();
+      if(independent?.preview||art.complete)start();
       else{art.addEventListener('load',start,{once:true});art.addEventListener('error',start,{once:true});}
     }
     if(state.phase==='reading')focus(jumped?'illustrated-text':'illustrated-book');

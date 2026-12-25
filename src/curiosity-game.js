@@ -5,8 +5,7 @@ import {freshIllustratedStory,illustratedState} from './illustrated-state.js';
 import {buttonClass,escapeHtml as esc} from './ui.js';
 import {openReviewPage,reviewPageMarkup,reviewNote} from './review-dialog.js';
 import {curiosityReviewPath} from './navigation.js';
-import {illustratedReviewMarkup} from './story-pages.js';
-import {readingRunHeader} from './reading-level.js';
+import {illustratedReviewMarkup,storyArt} from './story-pages.js';
 import {chooseCuriosity,curiosityDifficulty} from './curiosity-difficulty.js';
 
 export const curiosityReviewControl={id:'curiosity-review',label:'Ver todas las curiosidades',icon:'📚',page:true};
@@ -39,7 +38,7 @@ export function bindCuriosityReviewFilter(root){
   };
 }
 export function openCuriosityReview(root,opener,onDismiss=()=>{}){
-  const origin=location.hash==='#curiosidades'?'curiosidades':'familia';
+  const origin=location.hash.startsWith('#curiosidades')?'curiosidades':'familia';
   const dispose=openReviewPage(root,opener,{path:curiosityReviewPath(origin),title:reviewTitle,body:reviewBody(),...reviewIds,onDismiss});
   bindCuriosityReviewFilter(root);return dispose;
 }
@@ -48,42 +47,99 @@ const eligibleCards=profile=>curiosities.filter(card=>practiceEligible(card,prof
 const entryFor=card=>({...curiosityGame,level:curiosityDifficulty(card).level,chapters:[card]});
 const validSeen=seen=>Array.isArray(seen)?[...new Set(seen.filter(id=>curiosities.some(card=>card.id===id)))]:[];
 
-// A per-profile shuffle bag. Complete each eligible fact before starting
-// another cycle, and avoid an immediate repeat across cycles.
-export function nextCuriosity(cards,deck={},random=Math.random,profile={}){
+// The shuffle bag is separate from the lifetime discoveries displayed in the index.
+export function completedCuriosities(profile={}){
+  return new Set(validSeen([
+    ...validSeen(profile.curiosityDeck?.seen),
+    ...validSeen(profile.curiosityDeck?.discovered),
+    ...(profile.events??[]).filter(e=>e.type==='curiosidades.chapter'||e.type==='curiosidades.outcome').map(e=>e.chapter)
+  ]));
+}
+function curiosityPool(cards,deck={}){
+  deck??={};
   let seen=validSeen(deck.seen),remaining=cards.filter(card=>!seen.includes(card.id));
   if(!remaining.length){
     seen=seen.filter(id=>!cards.some(card=>card.id===id));
     remaining=cards.filter(card=>card.id!==deck.current);
     if(!remaining.length)remaining=cards;
   }
+  return {seen,remaining};
+}
+export function nextCuriosity(cards,deck={},random=Math.random,profile={}){
+  const {seen,remaining}=curiosityPool(cards,deck);
   const card=chooseCuriosity(remaining,profile,random);
   return card?{current:card.id,seen,hadMiss:false}:null;
 }
-
+export function suggestedCuriosities(cards,profile={},random=Math.random){
+  let {remaining}=curiosityPool(cards,profile.curiosityDeck);
+  const result=[];
+  while(remaining.length&&result.length<3){
+    const card=chooseCuriosity(remaining,profile,random);
+    result.push(card);
+    remaining=remaining.filter(other=>other.id!==card.id);
+  }
+  return result;
+}
+function discoveryTiles(cards,profile){
+  const completed=completedCuriosities(profile);
+  return '<div class="curiosity-tiles">'+cards.map(card=>{
+    const {src}=storyArt(curiosityGame,card),done=completed.has(card.id);
+    return '<button type="button" class="'+buttonClass('secondary','block','start','photo')+
+      '" data-curiosity="'+esc(card.id)+'" aria-label="'+esc(card.title+(done?', descubierta':''))+'">'+
+      '<img src="'+esc(src)+'" alt="" loading="lazy"><span class="ui-photo-label">'+esc(card.title)+'</span>'+
+      (done?'<span class="ui-photo-mark" aria-hidden="true">✅</span>':'')+'</button>';
+  }).join('')+'</div>';
+}
+export function curiosityRecommendationsMarkup(cards,profile){
+  return '<section class="curiosity-recommendations"><h3>Elige una curiosidad</h3>'+
+    discoveryTiles(suggestedCuriosities(cards,profile),profile)+'</section>';
+}
+function bindDiscoveryTiles(root,choose){
+  root.querySelectorAll('[data-curiosity]').forEach(button=>button.onclick=()=>choose(button.dataset.curiosity));
+}
+function currentProgress(profile,cards){
+  const card=cards.find(card=>card.id===profile.curiosityDeck?.current);
+  return {card,progress:card?illustratedState(entryFor(card),profile[curiosityGame.saveKey]):null};
+}
 export function curiosityActive(_entry,profile){
-  const card=eligibleCards(profile).find(card=>card.id===profile.curiosityDeck?.current);
+  const {card}=currentProgress(profile,eligibleCards(profile));
   return Boolean(card&&illustratedActive(entryFor(card),profile));
 }
 
-export function playCuriosity(root,shell,profile,save,log,{reopen=false,next,home,pausePlay}={}){
+// Only an explicit selection changes the deck; opening the catalogue is read-only.
+function prepareCuriosity(profile,save,id){
+  const cards=eligibleCards(profile),deck=profile.curiosityDeck??{};
+  const {card,progress}=currentProgress(profile,cards);
+  if(card&&progress.phase!=='done'&&(!id||card.id===id))return true;
+  const chosen=id?cards.find(candidate=>candidate.id===id):null;
+  if(id&&!chosen)return false;
+  const selection=chosen?{current:chosen.id,seen:curiosityPool(cards,deck).seen,hadMiss:false}:nextCuriosity(cards,deck,Math.random,profile);
+  if(!selection)return false;
+  profile.curiosityDeck={...selection,finished:false,discovered:[...completedCuriosities(profile)]};
+  profile[curiosityGame.saveKey]=freshIllustratedStory();
+  save();
+  return true;
+}
+export function openCuriosityCatalogue(root,shell,profile,save,{openReader}){
+  const cards=eligibleCards(profile),completed=completedCuriosities(profile);
+  const active=curiosityActive(curiosityGame,profile);
+  const choose=id=>{if(prepareCuriosity(profile,save,id))openReader();};
+  shell('<section class="illustrated-story curiosity-catalogue-view"><h2>Un mundo de curiosidades</h2>'+
+    (cards.length?'<button type="button" class="'+buttonClass('primary','large','block')+'" id="curiosity-start">'+
+      (active?'Continuar curiosidad':'🎲 Curiosidad al azar')+'</button>'+
+      curiosityRecommendationsMarkup(cards,profile)+'<h3>Todas las curiosidades</h3>'+
+      '<p class="muted" id="curiosity-progress">'+cards.filter(card=>completed.has(card.id)).length+' de '+cards.length+' descubiertas</p>'+
+      '<div id="curiosity-catalogue">'+discoveryTiles(cards,profile)+'</div>':
+      '<p>No hay curiosidades compatibles con los filtros de Familia.</p>')+
+    '</section>',null,true,{showRestart:false});
+  root.querySelector('#curiosity-start')?.addEventListener('click',()=>choose());
+  bindDiscoveryTiles(root,choose);
+}
+
+export function playCuriosity(root,shell,profile,save,log,{next,home,pausePlay}={}){
   const cards=eligibleCards(profile);
-  if(!cards.length){
-    shell('<section class="illustrated-story">'+readingRunHeader(curiosityGame.title,curiosityGame.level)+
-      '<p>No hay curiosidades compatibles con los filtros de Familia.</p><button class="'+buttonClass('secondary','large')+
-      '" id="curiosity-home">Volver a Inicio</button></section>',null,true);
-    root.querySelector('#curiosity-home').onclick=home;
-    return;
-  }
-  const deck=profile.curiosityDeck??{};
-  let card=cards.find(card=>card.id===deck.current);
-  let progress=card?illustratedState(entryFor(card),profile[curiosityGame.saveKey]):null;
-  if(!card||(!reopen&&progress?.phase==='done')){
-    profile.curiosityDeck=nextCuriosity(cards,deck,Math.random,profile);
-    card=cards.find(card=>card.id===profile.curiosityDeck.current);
-    profile[curiosityGame.saveKey]=freshIllustratedStory();
-    save();
-  }
+  const {card,progress}=currentProgress(profile,cards);
+  if(!card){home();return;}
   if(progress?.phase==='reading'&&typeof profile.curiosityDeck.hadMiss!=='boolean'){
     profile.curiosityDeck.hadMiss=false;save();
   }
@@ -91,16 +147,19 @@ export function playCuriosity(root,shell,profile,save,log,{reopen=false,next,hom
   playIllustratedStory(root,shell,profile,save,log,entry,{
     reopen:true,map:home,pausePlay,independent:{
       review:curiosityReviewControl,openReview:openCuriosityReview,
-      title:card.title,
-      next,
+      title:card.title,preview:true,
+      nextMarkup:()=>curiosityRecommendationsMarkup(cards,profile),
+      bindNext:()=>bindDiscoveryTiles(root,id=>{if(prepareCuriosity(profile,save,id))next();}),
       mistake:()=>{
         const current=profile.curiosityDeck;
         if(current?.current===card.id&&!current.hadMiss){current.hadMiss=true;save();}
       },
       completed:()=>{
         const current=profile.curiosityDeck;
-        if(current?.current!==card.id||validSeen(current.seen).includes(card.id))return;
-        profile.curiosityDeck={...current,seen:[...new Set([...validSeen(current.seen),card.id])]};
+        if(current?.current!==card.id||current.finished===true||
+          current.finished===undefined&&validSeen(current.seen).includes(card.id))return;
+        profile.curiosityDeck={...current,finished:true,seen:[...new Set([...validSeen(current.seen),card.id])],
+          discovered:[...new Set([...completedCuriosities(profile),card.id])]};
         if(typeof current.hadMiss==='boolean')log('curiosidades.outcome',{chapter:card.id,firstTry:!current.hadMiss});
         else save();
       },

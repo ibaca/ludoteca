@@ -10,27 +10,36 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
   await page.getByLabel('Apodo').fill('Nube');
   await page.getByRole('button',{name:'Guardar perfil'}).click();
   const launch=page.locator('#curiosidades');
-  await expect(launch).toHaveText('Descubrir una curiosidad');
+  await expect(launch).toHaveText('Ver curiosidades');
   await launch.tap();
-  await expect(page).toHaveURL(/#curiosidades$/);
+  await expect(page).toHaveURL(/#curiosidades\/catalogo$/);
+  await page.locator('#curiosity-start').tap();
+  await expect(page).toHaveURL(/#curiosidades\/leer$/);
   const title=page.locator('#illustrated-book');
   const current=await title.textContent();
   const art=page.locator('.illustrated-art');
   await expect(art).toHaveAttribute('src',/art\/curiosidades\/[^/]+\.[a-f0-9]{20}\.webp$/);
   await expect.poll(()=>art.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('#illustrated-text')).toHaveCount(0);
+  await page.getByRole('button',{name:'Empezar a leer'}).tap();
   await expect(page.locator('#illustrated-text .word-button').first()).toBeVisible();
   await expect(page.locator('#illustrated-later')).toHaveCount(0);
   await expect(page.locator('#illustrated-pages')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.getByRole('button',{name:'Inicio',exact:true}).tap();
-  await expect(launch).toHaveText('Descubrir una curiosidad');
+  await expect(launch).toHaveText('Ver curiosidades');
   await launch.tap();
+  await expect(page).toHaveURL(/#curiosidades\/catalogo$/);
+  await page.locator('#curiosity-start').tap();
   await expect(title).toHaveText(current);
   const reveal=page.getByRole('button',{name:'Ver pregunta',exact:true});
+  await page.getByRole('button',{name:'Empezar a leer'}).tap();
   await reveal.tap();
   await page.getByRole('button',{name:'Inicio',exact:true}).tap();
-  await expect(launch).toHaveText('Continuar');
+  await expect(launch).toHaveText('Ver curiosidades');
   await launch.tap();
+  await expect(page).toHaveURL(/#curiosidades\/catalogo$/);
+  await page.locator('#curiosity-start').tap();
   await expect(title).toHaveText(current);
   await expect(page.locator('#question-panel')).toBeVisible();
   // Completing all cards must explore each fact exactly once.
@@ -41,7 +50,7 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
     expect(seen.has(name)).toBe(false);seen.add(name);
     words.push(readingTextSize(card.text).words);
     await expect.poll(()=>art.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
-    if(i>0)await reveal.tap();
+    if(i>0){await page.getByRole('button',{name:'Empezar a leer'}).tap();await reveal.tap();}
     const options=page.locator('#question-panel [data-quiz-answer]');
     await expect(options).toHaveCount(3);
     if(i===0){
@@ -58,7 +67,7 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
       await page.reload();
       await expect(page.getByRole('heading',{name:'¡Curiosidad descubierta!'})).toBeVisible();
     }
-    if(i<curiosities.length-1)await page.getByRole('button',{name:'Otra curiosidad'}).tap();
+    if(i<curiosities.length-1)await page.locator('.curiosity-recommendations [data-curiosity]').first().tap();
   }
   expect(seen.size).toBe(curiosities.length);
   const records=await page.evaluate(count=>{
@@ -80,8 +89,10 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
   expect(outcomes[0].firstTry).toBe(false);
   expect(outcomes.slice(1).every(e=>e.firstTry)).toBe(true);
   const last=await title.textContent();
-  await page.getByRole('button',{name:'Otra curiosidad'}).tap();
+  await page.locator('.curiosity-recommendations [data-curiosity]').first().tap();
   await expect(title).not.toHaveText(last);
+  await page.locator('#game-local-back').tap();
+  await expect(page.locator('#curiosity-progress')).toHaveText(curiosities.length+' de '+curiosities.length+' descubiertas');
   await page.getByRole('button',{name:'Inicio',exact:true}).tap();
   await page.locator('#home-reading-stats').tap();
   await expect(page.locator('#global-reading-mode option[value="curiosidades"]')).toHaveText('Un mundo de curiosidades');
@@ -129,19 +140,25 @@ test('revisión familiar desde el panel y la cabecera sin cambiar el progreso ni
   await page.getByRole('button',{name:'Volver al inicio',exact:true}).tap();
   await page.clock.install();
   await page.locator('#curiosidades').tap();
+  await page.locator('#curiosity-start').tap();
   await expect.poll(()=>page.locator('.illustrated-art').evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
   const title=await page.locator('#illustrated-book').textContent();
   const checkpoint=(await saved()).curiosityReading;
   const deck=(await saved()).curiosityDeck;
   const control=page.getByRole('button',{name:'Ver todas las curiosidades'});
   await expect(control).toBeVisible();
+  await page.clock.fastForward(30_000);
+  await expect(page.locator('#illustrated-text')).toHaveCount(0);
+  expect((await saved()).events).toEqual([]);
+  expect((await saved()).playTime?.curiosidades??0).toBe(0);
+  await page.getByRole('button',{name:'Empezar a leer'}).tap();
   await page.clock.fastForward(3000);
   await control.tap();
   await expect(page).toHaveURL(/#revision-curiosidades\/curiosidades$/);
   dialog=await checkReview();
   await page.clock.fastForward(60_000);
   await page.goBack();
-  await expect(page).toHaveURL(/#curiosidades$/);
+  await expect(page).toHaveURL(/#curiosidades\/leer$/);
   await expect(control).toBeFocused();
   await expect(page.locator('#illustrated-book')).toHaveText(title);
   expect((await saved()).curiosityReading).toEqual(checkpoint);
@@ -178,10 +195,12 @@ test('curiosidades: una lectura de dos minutos prioriza una ficha breve sin repe
   },{id:medium.id,...readingTextSize(medium.text)});
   await page.reload();
   await page.locator('#curiosidades').tap();
+  await page.locator('#curiosity-start').tap();
   const title=await page.locator('#illustrated-book').textContent();
   const next=curiosities.find(c=>c.title===title);
   expect(next.id).not.toBe(medium.id);
   expect(readingTextSize(next.text).words).toBeLessThan(21);
+  await page.getByRole('button',{name:'Empezar a leer'}).tap();
   await expect(page.getByRole('button',{name:'Ver pregunta',exact:true})).toBeVisible();
 });
 
@@ -204,4 +223,43 @@ test('catálogo familiar: recupera una ruta de revisión tras recargar y vuelve 
   await page.locator('#curiosity-review-back').tap();
   await expect(page).toHaveURL(/#familia$/);
   await expect(page.getByRole('heading',{name:'Panel familiar'})).toBeVisible();
+});
+
+test('el catálogo ofrece tres recomendaciones y elección directa; marca solo fichas terminadas',async({page})=>{
+  await page.setViewportSize({width:320,height:680});await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.clock.install();
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0]);
+  await page.locator('#curiosidades').tap();
+  const tiles=page.locator('#curiosity-catalogue [data-curiosity]');
+  const choices=page.locator('.curiosity-recommendations [data-curiosity]');
+  await expect(tiles).toHaveCount(curiosities.length);
+  await expect(choices).toHaveCount(3);
+  await expect(page.locator('#curiosity-progress')).toHaveText('0 de '+curiosities.length+' descubiertas');
+  expect((await saved()).curiosityDeck).toBeUndefined();
+  await page.clock.fastForward(60_000);
+  expect((await saved()).events).toEqual([]);
+  const card=curiosities.find(c=>c.id==='grillo');
+  await page.locator('#curiosity-catalogue [data-curiosity="grillo"]').tap();
+  await expect(page.locator('#illustrated-book')).toHaveText(card.title);
+  await expect(page.locator('#illustrated-text')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Ver pregunta'})).toHaveCount(0);
+  await page.clock.fastForward(30_000);
+  await page.getByRole('button',{name:'Empezar a leer'}).tap();
+  await page.clock.fastForward(5000);
+  await page.getByRole('button',{name:'Ver pregunta',exact:true}).tap();
+  const reading=(await saved()).events.find(e=>e.type==='reading.timed');
+  expect(reading.ms).toBeGreaterThanOrEqual(4900);
+  expect(reading.ms).toBeLessThan(12_000);
+  await page.locator('[data-quiz-answer]').nth(card.correct).tap();
+  await page.getByRole('dialog').getByRole('button',{name:'Terminar'}).tap();
+  await expect(choices).toHaveCount(3);
+  await expect(page.locator('.curiosity-recommendations [data-curiosity="grillo"]')).toHaveCount(0);
+  await page.locator('#game-local-back').tap();
+  await expect(page.locator('#curiosity-progress')).toHaveText('1 de '+curiosities.length+' descubiertas');
+  await expect(page.locator('#curiosity-catalogue [data-curiosity="grillo"]')).toHaveAttribute('aria-label',card.title+', descubierta');
+  await page.reload();
+  await expect(page.locator('#curiosity-progress')).toHaveText('1 de '+curiosities.length+' descubiertas');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

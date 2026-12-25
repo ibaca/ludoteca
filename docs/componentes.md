@@ -11,7 +11,7 @@ HTML nativo, `src/ui.js` y `ui.css`. Sin dependencias ni un framework de compone
 | `buttonClass('tonal')` | Alternativas que necesitan verse, como escuchar o elegir una respuesta. |
 | `buttonClass('quiet')` | Ayudas secundarias y navegación. |
 | `word`, `tile`, `card`, `brand` | Palabra en línea (audio), ficha, tarjeta interactiva y marca. |
-| `compact`, `large`, `icon`, `block`, `reading`, `start`, `raised`, `nowrap`, `square` | Modifican tamaño, distribución o tipografía sin crear otro botón. |
+| `compact`, `large`, `icon`, `block`, `reading`, `start`, `raised`, `nowrap`, `square`, `photo` | Modifican tamaño, distribución o tipografía sin crear otro botón. |
 | `.ui-actions--pair` | Dos acciones de igual ancho y altura; respeta el orden del HTML. |
 | `questionGateMarkup`, `bindQuestionGate` | Grupo de preguntas de lectura, opciones ordenadas, pista opcional, foco y desplazamiento. |
 | `phaseTrack`, `stepsMarkup`, `answerDialog` | Etapas, progreso con resultado y aviso modal accesible. |
@@ -72,3 +72,5 @@ Abrir una revisión no cambia el progreso ni crea lecturas. El lector ilustrado 
 ### Revisión familiar extensa
 
 Para catálogos con muchas fichas, reutilizar la página auxiliar de `review-dialog.js` y la variante compacta de `illustratedReviewMarkup`: un resumen desplegable por elemento, contenido ilustrado bajo demanda visual y navegación Atrás que conserva el origen. Los índices cortos de cuentos y acertijos mantienen su diálogo. No sumar tiempo de revisión al de práctica ni modificar el progreso.
+
+Las curiosidades usan la variante compartida `photo` para tarjetas compactas de elección con imagen decorativa, gradiente de contraste, texto y marca de completado accesible. El mismo selector de recomendaciones aparece antes y después de una lectura; el catálogo infantil no expone las respuestas. El lector ilustrado admite una entrada explícita opcional: solo en curiosidades, muestra arte y título primero y crea el reloj cuando se revela el pasaje.

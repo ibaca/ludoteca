@@ -6,7 +6,8 @@ export const curiosityGame={
   kind:'curiosity',id:'curiosidades',screen:'curiosidades',level:2,skill:'literal',
   title:'Un mundo de curiosidades',icon:'🌍',saveKey:'curiosityReading',
   description:'Descubre algo sorprendente del mundo y responde una pregunta.',
-  action:'Descubrir una curiosidad',artWidth:768,artHeight:512
+  action:'Ver curiosidades',artWidth:768,artHeight:512,
+  views:{catalogo:{transient:true,restart:false},leer:{restart:false,back:{view:'catalogo',label:'Ver curiosidades'}}}
 };
 
 export const curiosities=[

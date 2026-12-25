@@ -131,3 +131,23 @@ test('science collection filters the catalogue by umbrella or topic without chan
   assert.equal(new Set(curiosities.map(c=>c.text)).size,curiosities.length);
   assert.equal((curiosityReviewMarkup(science).match(/<details class="ui-review-entry">/g)??[]).length,science.length);
 });
+
+test('recommendations are unique, adapt to reading time and do not consume the bag',async()=>{
+  const {suggestedCuriosities,completedCuriosities}=await import('../src/curiosity-game.js');
+  const profile={curiosityDeck:{current:'pulpo',seen:['pulpo']},events:[
+    {type:'curiosidades.chapter',chapter:'velcro'},
+    {type:'reading.timed',mode:'curiosidades',chapter:'pulpo',at:10,ms:120_000,...readingTextSize(curiosities[0].text)}
+  ]};
+  const before=JSON.stringify(profile);
+  const choices=suggestedCuriosities(curiosities,profile,()=>0);
+  assert.equal(choices.length,3);
+  assert.equal(new Set(choices.map(c=>c.id)).size,3);
+  assert.ok(choices.every(c=>c.id!=='pulpo'&&readingTextSize(c.text).words<21));
+  assert.equal(JSON.stringify(profile),before);
+  assert.deepEqual(completedCuriosities(profile),new Set(['pulpo','velcro']));
+  const oneRemaining={curiosityDeck:{current:'pulpo',seen:curiosities.filter(c=>c.id!=='velcro').map(c=>c.id)}};
+  assert.deepEqual(suggestedCuriosities(curiosities,oneRemaining).map(c=>c.id),['velcro']);
+  oneRemaining.curiosityDeck.seen.push('velcro');
+  const afterCycle=suggestedCuriosities(curiosities,oneRemaining);
+  assert.ok(afterCycle.every(c=>c.id!=='pulpo'));
+});

@@ -490,6 +490,10 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .illustrated-story>h2{margin-block:.65rem}
 .illustrated-art{display:block;inline-size:min(100%,28rem);block-size:auto;margin:.65rem auto 1rem;border-radius:var(--card-radius,1rem);background:var(--line)}
 .illustrated-story [hidden]{display:none}
+.curiosity-catalogue-view>h2,.curiosity-result>h2{font-size:clamp(1.25rem,5vw,1.65rem);line-height:1.2;margin:.6rem 0 .8rem}
+.curiosity-catalogue-view h3,.curiosity-recommendations h3{font-size:1.1rem;line-height:1.3;margin:1rem 0 .35rem}
+.curiosity-catalogue-view #curiosity-progress{font-size:.9rem;margin:.25rem 0}
+.curiosity-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.45rem;margin-block:.6rem 1rem}
 
 /* The family reader is a separate, untimed screen; vertical scrolling stays native. */
 #app:has(.family-book){inline-size:100%;max-inline-size:62rem;padding-inline:clamp(.65rem,3vw,1.8rem)}

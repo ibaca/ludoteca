@@ -34,6 +34,8 @@ for(const [font,family] of [['opendyslexic','OpenDyslexic'],['andika','Andika']]
     await expectFont(page.locator('.reading-evolution > .muted'),normal);
     await page.getByRole('button',{name:'Inicio',exact:true}).tap();
     await page.locator('#curiosidades').tap();
+    await page.locator('#curiosity-start').tap();
+    await page.getByRole('button',{name:'Empezar a leer'}).tap();
     await expectFont(page.locator('#illustrated-text'),custom);
     await expectFont(page.locator('#illustrated-text .word-button').first(),custom);
     const reveal=page.getByRole('button',{name:'Ver pregunta',exact:true});

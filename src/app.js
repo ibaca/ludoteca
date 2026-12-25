@@ -1,5 +1,5 @@
 import {reviewButton,restoreReviewPage} from './review-dialog.js';
-import {curiosityActive,playCuriosity,openCuriosityReview,curiosityReviewControl,curiosityReviewPageMarkup,bindCuriosityReviewFilter} from './curiosity-game.js';
+import {curiosityActive,playCuriosity,openCuriosityCatalogue,openCuriosityReview,curiosityReviewControl,curiosityReviewPageMarkup,bindCuriosityReviewFilter} from './curiosity-game.js';
 import {playRiddles} from './riddle-game.js';
 import {logReadingTime,readingSamplesMarkup,visibleReadingClock} from './reading-history.js';
 import {openReadingEvolution} from './reading-evolution.js';
@@ -50,7 +50,9 @@ const formats={
   },
   illustrated:{active:illustratedActive,allowed:illustratedAvailable,
     render:(entry,options)=>playIllustratedStory(root,shell,db,save,log,entry,{...options,pausePlay:paused=>clock.change(db,paused?null:entry.id)})},
-  curiosity:{active:curiosityActive,render:(entry,{reopen})=>playCuriosity(root,shell,db,save,log,{reopen,next:()=>launchEntry(entry),home:()=>leave(home),pausePlay:paused=>clock.change(db,paused?null:entry.id)})},
+  curiosity:{active:curiosityActive,defaultView:()=>({view:'catalogo'}),render:(entry,{view,openView})=>
+    view==='leer'?playCuriosity(root,shell,db,save,log,{next:()=>openView('leer'),home:()=>openView('catalogo'),pausePlay:paused=>clock.change(db,paused?null:entry.id)}):
+      openCuriosityCatalogue(root,shell,db,save,{openReader:()=>openView('leer')})},
   'read-along':{active:hasReadAlongToResume,allowed:(entry,profile)=>readAlongAvailable(entry,profile.settings),
     render:(entry,options)=>playReadAlong(root,shell,home,db,save,log,entry,options)},
   'word-build':{active:(_entry,profile)=>Boolean(profile.wordBuilding),voiceOnOpen:true,render:(_entry,{reopen})=>playWordBuilding(root,shell,home,db,save,{speakOnEntry:!reopen,log})},
@@ -371,7 +373,7 @@ function home() {
     label:readingSaved?'Continuar':'Jugar a las historias',note:readingLevels.length+' niveles de lectura',
     restart:readingSaved?{id:'restart-reading'}:null};
   const activityCards=activities.map(entry=>{
-    const active=activeAdventure(entry),chooser=formats[entry.kind].picker;
+    const active=entry.kind!=='curiosity'&&activeAdventure(entry),chooser=formats[entry.kind].picker;
     return {entry,label:actionFor(entry,active),
       restart:active?{id:entry.id+'-new',label:chooser?.label}:null};
   });
@@ -638,8 +640,9 @@ function curiosityCatalog(origin){
   shell(curiosityReviewPageMarkup(),null,false);
   bindCuriosityReviewFilter(root);
   bind('curiosity-review-back',()=>{
-    if(history.state?.reviewOrigin==='#'+origin){history.back();return;}
-    history.replaceState({profileId:db.id},'','#'+origin);restoreNavigation(true);
+    const destination=origin==='curiosidades'?'curiosidades/leer':origin;
+    if(history.state?.reviewOrigin==='#'+destination){history.back();return;}
+    history.replaceState({profileId:db.id},'','#'+destination);restoreNavigation(true);
   });
   root.querySelector('#curiosity-review-title')?.focus({preventScroll:true});
 }
