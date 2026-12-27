@@ -374,10 +374,12 @@ function home() {
     restart:readingSaved?{id:'restart-reading'}:null};
   const activityCards=activities.map(entry=>{
     const active=entry.kind!=='curiosity'&&activeAdventure(entry),chooser=formats[entry.kind].picker;
-    return {entry,label:actionFor(entry,active),
+    return {entry,label:actionFor(entry,active),note:entry.kind==='curiosity'?'3 niveles de lectura':null,
       restart:active?{id:entry.id+'-new',label:chooser?.label}:null};
   });
-  const gameCards=[practice,...activityCards];
+  const firstGames=['reto-lectura','curiosidades'];
+  const gameCards=[...firstGames.map(id=>activityCards.find(card=>card.entry.id===id)).filter(Boolean),practice,
+    ...activityCards.filter(card=>!firstGames.includes(card.entry.id))];
   const storyShelfState={count:cards.length,covers:coverEntries.map(entry=>({entry,style:db.storyArtStyles?.[entry.id]})),resume:recentStory};
   shell(homeViewMarkup({world:w,name:db.name,level:levelLabel(db),preview:openPreview,gameCards,storyShelf:storyShelfState}));
   bind('home-stories',()=>storyShelf());

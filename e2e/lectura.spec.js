@@ -592,6 +592,9 @@ test('Cuentos: portadas separadas, variante infantil y lector adulto',async({pag
   await page.setViewportSize({width:320,height:680});
   const gameCards=page.locator('.game-card .game-start');
   await expect(gameCards).toHaveCount(7);
+  await expect(gameCards.nth(0)).toHaveAttribute('id','reto-lectura');
+  await expect(gameCards.nth(1)).toHaveAttribute('id','curiosidades');
+  await expect(page.locator('.game-card').filter({has:page.locator('#curiosidades')})).toContainText('3 niveles de lectura');
   await expect(page.locator('.game-card #acertijos')).toBeVisible();
   await expect(page.locator('#bruja-arcoiris')).toHaveCount(0);
   await expect(page.locator('#home-story-resume')).toHaveCount(0);
@@ -942,6 +945,7 @@ test('reto dinámico: acaba al acertar el último y muestra tiempos y media',asy
   await page.locator('#adaptive-pause').tap();
   await page.evaluate(()=>{
     const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    data.profiles[0].events.push({type:'reading.timed',mode:'dynamic',run:'previous',turn:1,at:Date.now()-86400000,words:3,letters:15,ms:6000});
     data.profiles[0].adaptiveReading.activeMs=294000;
     data.profiles[0].adaptiveReading.carry=0;
     localStorage.setItem(key,JSON.stringify(data));
@@ -964,7 +968,13 @@ test('reto dinámico: acaba al acertar el último y muestra tiempos y media',asy
   await choice(correct).tap();
   await expect(page.getByRole('heading',{name:'¡Meta conseguida!'})).toBeVisible();
   await expect(page.locator('[data-adaptive-choice]')).toHaveCount(0);
-  await expect(page.getByText('Tiempo medio por palabra')).toBeVisible();
+  await expect(page.getByText('Tiempo medio por palabra',{exact:true})).toBeVisible();
+  await expect(page.locator('.metric-card')).toHaveCount(4);
+  expect(await page.locator('.metrics-grid--paired').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
+  await expect(page.locator('[data-adaptive-pace] dt')).toHaveText('Palabras por minuto');
+  await expect(page.locator('[data-adaptive-pace] dd').first()).toHaveText(/^[0-9]+,[0-9]$/);
+  await expect(page.locator('[data-adaptive-pace-reference]')).toContainText('Media anterior: 30,0');
+  await expect(page.locator('[data-adaptive-pace-reference]')).toContainText('menos');
   await expect(page.getByText('Tiempo medio por reto')).toBeVisible();
   await expect(page.locator('.speed-chart')).toHaveAttribute('style',/--mean:/);
   await expect(page.locator('.speed-chart li')).toHaveCount(1);

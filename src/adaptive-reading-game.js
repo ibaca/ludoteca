@@ -7,6 +7,8 @@ import {renderReading} from './reading-format.js';
 import {duration,validReadingPace} from './metrics.js';
 import {dynamicPromptEvents,dynamicPromptKey,dynamicReadingEvents,readingSeconds as sec} from './reading-history.js';
 import {speedChart} from './speed-chart.js';
+import {readingPaceValue} from './reading-pace.js';
+import {globalReadingSamples} from './global-reading.js';
 
 const button=(id,label,variant='secondary',size='large')=>'<button type="button" class="'+buttonClass(variant,size)+
   '" id="'+id+'">'+label+'</button>';
@@ -37,6 +39,40 @@ export function bindAdaptiveDuration(root,onChange) {
     slider.setAttribute('aria-valuetext',minuteLabel(minutes));
     root.querySelector('#adaptive-minutes-value').value=minutes;
   });
+}
+
+const paceNumber=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1,minimumFractionDigits:1});
+const roundPace=value=>Math.round(value*10)/10;
+
+// The session rate is exactly the reciprocal of its seconds per word.
+// Compare the previous valid dynamic turns only (not the current run or
+// other games), with the same weighted word/time calculation as Mi evolución.
+export function adaptiveReadingSummary(profile,run){
+  const turns=dynamicReadingEvents(profile).filter(row=>row.run===run&&
+    Number.isFinite(row.ms)&&row.ms>0&&row.ms<=3600000).sort((a,b)=>a.turn-b.turn)
+    .map(row=>({...row,excluded:Boolean(row.assisted||row.misses||!validReadingPace(row.ms,row.words))}));
+  const valid=turns.filter(row=>!row.excluded);
+  const total=turns.reduce((sum,row)=>sum+row.ms,0);
+  const validMs=valid.reduce((sum,row)=>sum+row.ms,0);
+  const validWords=valid.reduce((sum,row)=>sum+row.words,0);
+  const pace=readingPaceValue(validMs,validWords,'wpm');
+  const firstAt=turns.reduce((first,row)=>Math.min(first,row.at),Infinity);
+  const previous=globalReadingSamples(profile).filter(sample=>sample.mode==='dynamic'&&
+    sample.session!==run&&sample.at<firstAt&&sample.ms>0);
+  const reference=readingPaceValue(previous.reduce((sum,row)=>sum+row.ms,0),
+    previous.reduce((sum,row)=>sum+row.words,0),'wpm');
+  return {turns,valid,total,validMs,validWords,pace,reference};
+}
+export function adaptivePaceCard({pace,reference}){
+  let comparison='Sin media anterior';
+  if(reference!==null){
+    const delta=pace===null?null:roundPace(roundPace(pace)-roundPace(reference));
+    comparison='Media anterior: '+paceNumber.format(reference)+
+      (delta===null?'':'<br>'+(delta===0?'En tu media':(delta>0?'↑ ':'↓ ')+paceNumber.format(Math.abs(delta))+(delta>0?' más':' menos')));
+  }
+  return '<div class="metric-card" data-adaptive-pace><dt>Palabras por minuto</dt><dd>'+
+    (pace===null?'Sin medida':paceNumber.format(pace))+'</dd>'+
+    '<dd class="muted" data-adaptive-pace-reference>'+comparison+'</dd></div>';
 }
 
 export function playAdaptiveReading(root,shell,profile,{save,log,mode,openView,guest}) {
@@ -87,16 +123,11 @@ export function playAdaptiveReading(root,shell,profile,{save,log,mode,openView,g
   }
   function summary(){
     const goal=state.activeMs>=adaptiveGoalFor(state);
-    const turns=dynamicReadingEvents(profile).filter(row=>row.run===state.run&&
-      Number.isFinite(row.ms)&&row.ms>0&&row.ms<=3600000).sort((a,b)=>a.turn-b.turn)
-      .map(row=>({...row,excluded:Boolean(row.assisted||row.misses||!validReadingPace(row.ms,row.words))}));
-    const valid=turns.filter(row=>!row.excluded);
-    const total=turns.reduce((sum,row)=>sum+row.ms,0);
-    const validMs=valid.reduce((sum,row)=>sum+row.ms,0);
-    const validWords=valid.reduce((sum,row)=>sum+row.words,0);
-    const stats='<dl class="metrics-grid"><div class="metric-card"><dt>Tiempo en retos resueltos</dt><dd>'+duration(total)+'</dd></div>'+
+    const result=adaptiveReadingSummary(profile,state.run);
+    const {turns,valid,total,validMs,validWords}=result;
+    const stats='<dl class="metrics-grid metrics-grid--paired"><div class="metric-card"><dt>Tiempo en retos resueltos</dt><dd>'+duration(total)+'</dd></div>'+
       (valid.length?'<div class="metric-card"><dt>Tiempo medio por reto</dt><dd>'+sec(validMs/valid.length)+'</dd></div>'+
-      '<div class="metric-card"><dt>Tiempo medio por palabra</dt><dd>'+sec(validMs/validWords)+'</dd></div>':'')+'</dl>';
+      '<div class="metric-card"><dt>Tiempo medio por palabra</dt><dd>'+sec(validMs/validWords)+'</dd></div>':'')+adaptivePaceCard(result)+'</dl>';
     show(heading(goal?'¡Meta conseguida!':'¡Buena lectura!')+hud(true)+
       '<p>Has resuelto <strong>'+state.solved+'</strong> '+(state.solved===1?'reto':'retos')+
       ' y practicado <strong>'+state.words+'</strong> '+(state.words===1?'palabra':'palabras')+'.</p>'+
@@ -104,7 +135,7 @@ export function playAdaptiveReading(root,shell,profile,{save,log,mode,openView,g
       button('adaptive-history','Ver mi evolución','quiet')+'</div>'+
       (turns.length?speedChart(turns)+
         (turns.some(row=>row.excluded)?'<p class="session-progress">Las barras tenues no cuentan para la media: incluyen reintentos o tiempos fuera del rango.</p>':'')+
-        '<details><summary>Cómo se cuenta el tiempo</summary><p>Incluye leer y elegir el dibujo. No cuenta en pausa ni con la pantalla oculta.</p></details>':''));
+        '<details><summary>Cómo se cuenta el tiempo</summary><p>Incluye leer y elegir el dibujo. No cuenta en pausa ni con la pantalla oculta. Las palabras por minuto se calculan con los mismos retos válidos que el tiempo medio por palabra. La media anterior usa las lecturas dinámicas válidas del perfil, sin incluir esta sesión.</p></details>':''));
     bindAdaptiveMinutes(root,profile,save);
     bind('adaptive-history',()=>openView('historial'));
     bind('adaptive-again',nextSession);

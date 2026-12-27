@@ -5,6 +5,8 @@ import {adaptiveLongTexts,speedGame} from '../src/speed-content.js';
 import {speedRoute} from '../src/speed-game.js';
 import {gameRoute} from '../src/navigation.js';
 import {dynamicPromptEvents,roundHistoryMarkup} from '../src/reading-history.js';
+import {adaptiveReadingSummary,adaptivePaceCard} from '../src/adaptive-reading-game.js';
+import {adjustReadings,choiceReadingKey} from '../src/reading-adjustments.js';
 import {globalReadingDays,globalReadingSamples,dayPace} from '../src/global-reading.js';
 
 const settings={}, random=()=>0.4;
@@ -272,4 +274,27 @@ test('thematic pair prompts read literally, with one answer and both cues among 
     assert.equal(item.choices.filter(ch=>ch.art[0]===first).length,2,item.id);
     assert.equal(item.choices.filter(ch=>ch.art[1]===second).length,2,item.id);
   }
+});
+
+test('dynamic result words per minute is identical to its seconds per word, comparing only previous valid dynamic turns',()=>{
+  const base=(run,turn,at,words,ms,extra={})=>({type:'reading.timed',mode:'dynamic',run,turn,at,words,ms,...extra});
+  const old=base('old',1,100,2,6000);
+  const removed=base('old',2,101,5,5000);
+  let profile={events:[old,old,removed,base('old',3,102,4,12000),
+    base('old',4,103,10,1000,{misses:1}),base('old',5,104,5,1000,{assisted:true}),
+    base('old',6,105,1,100000),base('now',1,200,3,6000),base('now',2,201,3,6000),
+    base('now',3,202,2,5000,{misses:1}),
+    base('later',1,300,9,1800),{...base('story',1,110,8,2000),mode:'curiosidades'}]};
+  profile=adjustReadings(profile,[choiceReadingKey('dynamic',null,'old',2)],'removed');
+  const summary=adaptiveReadingSummary(profile,'now');
+  assert.equal(summary.total,17000);
+  assert.equal(summary.valid.length,2);
+  assert.equal(summary.pace,30);
+  assert.equal(summary.reference,20);
+  assert.match(adaptivePaceCard(summary),/30,0.*Media anterior: 20,0.*↑ 10,0 más/);
+  assert.match(adaptivePaceCard({pace:15,reference:20}),/↓ 5,0 menos/);
+  assert.match(adaptivePaceCard({pace:20,reference:20}),/En tu media/);
+  assert.match(adaptivePaceCard({pace:30,reference:null}),/Sin media anterior/);
+  assert.match(adaptivePaceCard({pace:null,reference:20}),/Sin medida/);
+  assert.equal(adaptiveReadingSummary({events:[base('first',1,100,3,6000)]},'first').reference,null);
 });
