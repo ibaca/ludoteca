@@ -32,13 +32,19 @@
   background:var(--mist);border-color:var(--line);padding:12px;
   color:var(--accent-deep);text-align:start;font-weight:650;
 }
-/* Compact illustrated choice: the image is decorative and title contrast is independent of it. */
-.ui-button--photo{position:relative;overflow:hidden;isolation:isolate;min-block-size:var(--ui-control-large);
-  padding:10px 12px;color:#fff;background:#29353a;border-color:transparent;justify-content:space-between}
-.ui-button--photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
-.ui-button--photo::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.79),rgba(0,0,0,.52));z-index:-1}
-.ui-button--photo .ui-photo-label{min-inline-size:0;text-shadow:0 1px 3px #000;line-height:1.35}
+/* Compact illustrated choice: preserve the entire image and contrast of the
+   title independently. Never obscure the subject with a full-width scrim. */
+.ui-button--photo{display:flex;align-items:center;gap:.65rem;overflow:hidden;
+  min-block-size:var(--ui-control-large);padding:3px 8px 3px 3px;text-align:start;
+  justify-content:flex-start;background:var(--mist);color:var(--accent-deep);border-color:var(--line)}
+.ui-button--photo>img{display:block;flex:none;inline-size:88px;block-size:59px;
+  max-inline-size:34%;object-fit:contain;object-position:center;border-radius:calc(var(--card-radius,1rem)*.5)}
+.ui-button--photo .ui-photo-label{min-inline-size:0;flex:1;line-height:1.28}
 .ui-photo-mark{flex:none;font-size:1.15rem}
+/* Per-illustration presentation, applied equally to full reader and thumbnail.
+   Intentional night scenes keep their mood and all other images are unchanged. */
+img[data-art-tone="lift"]{filter:brightness(1.2) contrast(.94)}
+img[data-art-tone="strong"]{filter:brightness(1.4) contrast(.91)}
 .ui-button--brand{font:inherit;letter-spacing:inherit;padding:0 2px;color:inherit}
 .ui-button--word{
   display:inline-block;vertical-align:baseline;min-block-size:0;max-inline-size:100%;

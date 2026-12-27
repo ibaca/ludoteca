@@ -2,6 +2,7 @@
 export const scienceCuriosities=[
   {
     "id": "gota-lupa",
+    "conceptLevel": 3,
     "title": "Una lupa diminuta",
     "topic": "Física",
     "image": "gota-lupa",
@@ -18,6 +19,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "imanes-papel",
+    "conceptLevel": 2,
     "title": "Una fuerza invisible",
     "topic": "Física",
     "image": "imanes-papel",
@@ -34,6 +36,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "globo-agua",
+    "conceptLevel": 3,
     "title": "El globo que mueve agua",
     "topic": "Física",
     "image": "globo-agua",
@@ -50,6 +53,8 @@ export const scienceCuriosities=[
   },
   {
     "id": "sonido-mar",
+    "conceptLevel": 3,
+    "artTone": "lift",
     "title": "El sonido bajo el mar",
     "topic": "Física",
     "image": "sonido-mar",
@@ -66,6 +71,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "pluma-martillo",
+    "conceptLevel": 3,
     "title": "Una carrera en la Luna",
     "topic": "Física",
     "image": "pluma-martillo",
@@ -82,6 +88,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "ventosa-cristal",
+    "conceptLevel": 3,
     "title": "¿Qué la mantiene pegada?",
     "topic": "Física",
     "image": "ventosa-cristal",
@@ -98,6 +105,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "globo-aerostatico",
+    "conceptLevel": 3,
     "title": "Volar sin alas",
     "topic": "Física",
     "image": "globo-aerostatico",
@@ -114,6 +122,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "patinadora-giro",
+    "conceptLevel": 2,
     "title": "Un giro muy rápido",
     "topic": "Física",
     "image": "patinadora-giro",
@@ -130,11 +139,12 @@ export const scienceCuriosities=[
   },
   {
     "id": "copos-seis-brazos",
+    "conceptLevel": 1,
     "title": "Estrellas de hielo",
     "topic": "Ciencia",
     "image": "copos-seis-brazos",
     "alt": "Un cristal de nieve con seis brazos sobre un fondo oscuro.",
-    "text": "Muchos copos de nieve tienen seis brazos.\n\nCada brazo es de hielo. ¡Parecen pequeñas estrellas!",
+    "text": "Muchos copos de nieve tienen seis brazos.\n\nSon como estrellas de hielo.",
     "question": "¿Cuántos brazos pueden tener esos copos?",
     "options": [
       "Cuatro",
@@ -146,6 +156,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "rayo-electricidad",
+    "conceptLevel": 3,
     "title": "Una chispa gigante",
     "topic": "Ciencia",
     "image": "rayo-electricidad",
@@ -162,6 +173,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "dunas-caminantes",
+    "conceptLevel": 2,
     "title": "Montañas que se mueven",
     "topic": "Ciencia",
     "image": "dunas-caminantes",
@@ -178,6 +190,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "iceberg-agua-dulce",
+    "conceptLevel": 3,
     "title": "Un gigante de agua dulce",
     "topic": "Ciencia",
     "image": "iceberg-agua-dulce",
@@ -194,6 +207,8 @@ export const scienceCuriosities=[
   },
   {
     "id": "estrellas-fugaces",
+    "conceptLevel": 2,
+    "artTone": "strong",
     "title": "La estrella que no es estrella",
     "topic": "Ciencia",
     "image": "estrellas-fugaces",
@@ -210,6 +225,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "ambar-resina",
+    "conceptLevel": 3,
     "title": "El tesoro de los árboles",
     "topic": "Ciencia",
     "image": "ambar-resina",
@@ -226,6 +242,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "cristales-gigantes",
+    "conceptLevel": 2,
     "title": "Cristales de gigante",
     "topic": "Ciencia",
     "image": "cristales-gigantes",
@@ -242,6 +259,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "rio-gran-canon",
+    "conceptLevel": 2,
     "title": "Un río que corta la roca",
     "topic": "Ciencia",
     "image": "rio-gran-canon",
@@ -258,6 +276,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "diamante-grafito",
+    "conceptLevel": 3,
     "title": "El lápiz y el diamante",
     "topic": "Química",
     "image": "diamante-grafito",
@@ -274,6 +293,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "sal-cubos",
+    "conceptLevel": 2,
     "title": "Cubitos de sal",
     "topic": "Química",
     "image": "sal-cubos",
@@ -290,6 +310,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "hierro-oxido",
+    "conceptLevel": 3,
     "title": "Hierro que cambia de color",
     "topic": "Química",
     "image": "hierro-oxido",
@@ -306,6 +327,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "manzana-marron",
+    "conceptLevel": 3,
     "title": "La manzana que se oscurece",
     "topic": "Química",
     "image": "manzana-marron",
@@ -322,11 +344,12 @@ export const scienceCuriosities=[
   },
   {
     "id": "jabon-grasa",
+    "conceptLevel": 1,
     "title": "El jabón y la grasa",
     "topic": "Química",
     "image": "jabon-grasa",
     "alt": "Una esponja con espuma al lado de un plato con restos de grasa.",
-    "text": "El agua sola no arrastra bien la grasa.\n\nEl jabón atrapa la grasa en gotas pequeñas y ayuda a retirarla con agua.",
+    "text": "El agua sola no quita bien la grasa.\n\nEl jabón ayuda a quitarla con agua.",
     "question": "¿Qué ayuda a retirar la grasa?",
     "options": [
       "El papel",
@@ -338,6 +361,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "levadura-pizza",
+    "conceptLevel": 2,
     "title": "Una masa que crece",
     "topic": "Química",
     "image": "levadura-pizza",
@@ -354,6 +378,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "agua-con-gas",
+    "conceptLevel": 3,
     "title": "Burbujas que suben",
     "topic": "Química",
     "image": "agua-con-gas",
@@ -370,6 +395,7 @@ export const scienceCuriosities=[
   },
   {
     "id": "lombarda-color",
+    "conceptLevel": 3,
     "title": "La col que cambia de color",
     "topic": "Química",
     "image": "lombarda-color",

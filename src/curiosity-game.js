@@ -44,6 +44,10 @@ export function openCuriosityReview(root,opener,onDismiss=()=>{}){
 }
 
 const eligibleCards=profile=>curiosities.filter(card=>practiceEligible(card,profile.settings));
+const levelChoices=[['1','Nivel 1 · Fácil'],['2','Nivel 2 · Intermedio'],['3','Nivel 3 · Avanzado'],['all','Todos los niveles']];
+export const preferredCuriosityLevel=profile=>levelChoices.some(([id])=>id===profile.curiosityOptions?.level)?profile.curiosityOptions.level:'1';
+export const curiosityLevelCards=(cards,level)=>level==='all'?cards:cards.filter(card=>curiosityDifficulty(card).level===Number(level));
+const selectedCards=profile=>curiosityLevelCards(eligibleCards(profile),preferredCuriosityLevel(profile));
 const entryFor=card=>({...curiosityGame,level:curiosityDifficulty(card).level,chapters:[card]});
 const validSeen=seen=>Array.isArray(seen)?[...new Set(seen.filter(id=>curiosities.some(card=>card.id===id)))]:[];
 
@@ -86,7 +90,7 @@ function discoveryTiles(cards,profile){
     const {src}=storyArt(curiosityGame,card),done=completed.has(card.id);
     return '<button type="button" class="'+buttonClass('secondary','block','start','photo')+
       '" data-curiosity="'+esc(card.id)+'" aria-label="'+esc(card.title+(done?', descubierta':''))+'">'+
-      '<img src="'+esc(src)+'" alt="" loading="lazy"><span class="ui-photo-label">'+esc(card.title)+'</span>'+
+      '<img src="'+esc(src)+'"'+(card.artTone?' data-art-tone="'+esc(card.artTone)+'"':'')+' alt="" loading="lazy"><span class="ui-photo-label">'+esc(card.title)+'</span>'+
       (done?'<span class="ui-photo-mark" aria-hidden="true">✅</span>':'')+'</button>';
   }).join('')+'</div>';
 }
@@ -108,7 +112,7 @@ export function curiosityActive(_entry,profile){
 
 // Only an explicit selection changes the deck; opening the catalogue is read-only.
 function prepareCuriosity(profile,save,id){
-  const cards=eligibleCards(profile),deck=profile.curiosityDeck??{};
+  const cards=selectedCards(profile),deck=profile.curiosityDeck??{};
   const {card,progress}=currentProgress(profile,cards);
   if(card&&progress.phase!=='done'&&(!id||card.id===id))return true;
   const chosen=id?cards.find(candidate=>candidate.id===id):null;
@@ -121,19 +125,32 @@ function prepareCuriosity(profile,save,id){
   return true;
 }
 export function openCuriosityCatalogue(root,shell,profile,save,{openReader}){
-  const cards=eligibleCards(profile),completed=completedCuriosities(profile);
-  const active=curiosityActive(curiosityGame,profile);
   const choose=id=>{if(prepareCuriosity(profile,save,id))openReader();};
   shell('<section class="illustrated-story curiosity-catalogue-view"><h2>Un mundo de curiosidades</h2>'+
-    (cards.length?'<button type="button" class="'+buttonClass('primary','large','block')+'" id="curiosity-start">'+
+    '<div class="curiosity-topic-control"><label for="curiosity-level">Nivel</label><select id="curiosity-level">'+
+    levelChoices.map(([id,label])=>'<option value="'+id+'">'+esc(label)+'</option>').join('')+
+    '</select></div><div id="curiosity-level-content"></div></section>',null,true,{showRestart:false});
+  const select=root.querySelector('#curiosity-level'),content=root.querySelector('#curiosity-level-content');
+  select.value=preferredCuriosityLevel(profile);
+  function draw(){
+    const cards=selectedCards(profile),completed=completedCuriosities(profile);
+    const {card,progress}=currentProgress(profile,cards);
+    const active=Boolean(card&&progress.phase!=='done');
+    content.innerHTML=cards.length?'<button type="button" class="'+buttonClass('primary','large','block')+'" id="curiosity-start">'+
       (active?'Continuar curiosidad':'🎲 Curiosidad al azar')+'</button>'+
-      curiosityRecommendationsMarkup(cards,profile)+'<h3>Todas las curiosidades</h3>'+
+      curiosityRecommendationsMarkup(cards,profile)+'<h3>'+(select.value==='all'?'Todas las curiosidades':'Curiosidades del nivel '+select.value)+'</h3>'+
       '<p class="muted" id="curiosity-progress">'+cards.filter(card=>completed.has(card.id)).length+' de '+cards.length+' descubiertas</p>'+
       '<div id="curiosity-catalogue">'+discoveryTiles(cards,profile)+'</div>':
-      '<p>No hay curiosidades compatibles con los filtros de Familia.</p>')+
-    '</section>',null,true,{showRestart:false});
-  root.querySelector('#curiosity-start')?.addEventListener('click',()=>choose());
-  bindDiscoveryTiles(root,choose);
+      '<p>No hay curiosidades de este nivel compatibles con los filtros de Familia.</p>';
+    content.querySelector('#curiosity-start')?.addEventListener('click',()=>choose());
+    bindDiscoveryTiles(content,choose);
+  }
+  select.addEventListener('change',()=>{
+    profile.curiosityOptions={...profile.curiosityOptions,level:select.value};save();draw();
+  });
+  // An old in-progress reading can be resumed by selecting its level (or all).
+  // Do not change the stored checkpoint until a new reading is actually chosen.
+  draw();
 }
 
 export function playCuriosity(root,shell,profile,save,log,{next,home,pausePlay}={}){
@@ -148,7 +165,7 @@ export function playCuriosity(root,shell,profile,save,log,{next,home,pausePlay}=
     reopen:true,map:home,pausePlay,independent:{
       review:curiosityReviewControl,openReview:openCuriosityReview,
       title:card.title,preview:true,
-      nextMarkup:()=>curiosityRecommendationsMarkup(cards,profile),
+      nextMarkup:()=>curiosityRecommendationsMarkup(selectedCards(profile),profile),
       bindNext:()=>bindDiscoveryTiles(root,id=>{if(prepareCuriosity(profile,save,id))next();}),
       mistake:()=>{
         const current=profile.curiosityDeck;

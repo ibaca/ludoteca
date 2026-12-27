@@ -21,6 +21,7 @@ test('curiosidades: independent illustrated nonfiction, source, answer and suita
     assert.equal(new Set(card.options).size,3);
     assert.match(card.source,/^https:\/\//);
     assert.ok(card.alt&&card.question&&card.topic);
+    assert.ok([1,2,3].includes(card.conceptLevel),card.id);
   }
   assert.ok(curiosities.filter(c=>practiceEligible(c,{maxWords:30})).length<curiosities.length);
 });
@@ -74,14 +75,21 @@ test('family review uses the same illustrated question template with all facts a
   assert.match(reviewButton({...curiosityReviewControl,iconOnly:true}),/aria-label="Ver todas las curiosidades"/);
 });
 
-test('difficulty is derived from total text and word length, not fixed counts',async()=>{
+test('difficulty combines calculated text size with conceptual vocabulary and comprehension',async()=>{
   const {curiosityDifficulty}=await import('../src/curiosity-difficulty.js');
   const short=curiosityDifficulty({text:'El sol da luz.'});
   const longerWords=curiosityDifficulty({text:'Astronomía, constelaciones, planetario, telescopio.'});
   assert.equal(short.words,longerWords.words);
   assert.ok(short.letters<longerWords.letters);
   assert.ok(short.level<longerWords.level);
-  assert.equal(curiosities.filter(c=>curiosityDifficulty(c).level===1).length>=4,true);
+  const get=id=>curiosityDifficulty(curiosities.find(c=>c.id===id));
+  // These two passages are nearly the same size, but their ideas are not.
+  assert.equal(get('elefante-salto').level,1);
+  assert.equal(get('hierro-oxido').textLevel,1);
+  assert.equal(get('hierro-oxido').level,3);
+  assert.equal(get('diamante-grafito').conceptLevel,3);
+  assert.ok(curiosities.filter(c=>curiosityDifficulty(c).level===1).length>=12);
+  assert.ok(curiosities.filter(c=>curiosityDifficulty(c).level===1).every(c=>readingTextSize(c.text).words<=20));
 });
 
 test('selection starts simple, calibrates to actual letters and gives slow readers shorter texts',async()=>{
@@ -150,4 +158,31 @@ test('recommendations are unique, adapt to reading time and do not consume the b
   oneRemaining.curiosityDeck.seen.push('velcro');
   const afterCycle=suggestedCuriosities(curiosities,oneRemaining);
   assert.ok(afterCycle.every(c=>c.id!=='pulpo'));
+});
+
+test('selected level is strict, defaults to 1, and its bag repeats only after exhausting it',async()=>{
+  const {curiosityLevelCards,preferredCuriosityLevel,suggestedCuriosities}=await import('../src/curiosity-game.js');
+  const {curiosityDifficulty}=await import('../src/curiosity-difficulty.js');
+  assert.equal(preferredCuriosityLevel({}),'1');
+  assert.equal(preferredCuriosityLevel({curiosityOptions:{level:'invalid'}}),'1');
+  assert.equal(preferredCuriosityLevel({curiosityOptions:{level:'3'}}),'3');
+  assert.equal(curiosityLevelCards(curiosities,'all').length,curiosities.length);
+  for(const level of ['1','2','3']){
+    const cards=curiosityLevelCards(curiosities,level);
+    assert.ok(cards.length>0);
+    assert.ok(cards.every(c=>curiosityDifficulty(c).level===Number(level)));
+    const other=curiosities.filter(c=>!cards.includes(c)).map(c=>c.id);
+    let deck={seen:other};const visited=new Set();
+    for(let i=0;i<cards.length;i++){
+      const profile={curiosityDeck:deck};
+      assert.ok(suggestedCuriosities(cards,profile,()=>.9).every(c=>!visited.has(c.id)));
+      deck=nextCuriosity(cards,deck,()=>.9,profile);
+      assert.ok(!visited.has(deck.current));visited.add(deck.current);
+      deck={...deck,seen:[...deck.seen,deck.current]};
+    }
+    const last=deck.current;
+    deck=nextCuriosity(cards,deck,()=>.9);
+    assert.notEqual(deck.current,last);
+    assert.ok(other.every(id=>deck.seen.includes(id)));
+  }
 });

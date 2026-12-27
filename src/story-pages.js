@@ -18,7 +18,7 @@ export function storyArt(entry,page,styleId) {
 export function storyImage(entry,page,{lazy=false,style}={}) {
   const {src,width,height}=storyArt(entry,page,style);
   return '<img class="illustrated-art" src="'+esc(src)+'" width="'+width+
-    '" height="'+height+'" alt="'+esc(page.alt)+'"'+(lazy?' loading="lazy"':'')+'>';
+    '" height="'+height+'" alt="'+esc(page.alt)+'"'+(page.artTone?' data-art-tone="'+esc(page.artTone)+'"':'')+(lazy?' loading="lazy"':'')+'>';
 }
 
 export function pageProgress({id,total,index,read,done,label='Página',choose='Elegir página'}) {

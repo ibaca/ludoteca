@@ -8,8 +8,13 @@ export function curiosityDifficulty(card){
   const {words,letters}=readingTextSize(card.text);
   const meanLetters=words?letters/words:0;
   // Shorter words help early readers, independently of total passage length.
-  const level=words<=20&&meanLetters<=5?1:words<=40&&meanLetters<=5.5?2:3;
-  return {words,letters,meanLetters,level};
+  const textLevel=words<=20&&meanLetters<=5?1:words<=40&&meanLetters<=5.5?2:3;
+  // The key concepts and vocabulary required to answer independently are
+  // assessed editorially (including the question and its options). A short
+  // text about atoms is not a beginner text just because it has few words.
+  const conceptLevel=[1,2,3].includes(card.conceptLevel)?card.conceptLevel:1;
+  const level=Math.max(textLevel,conceptLevel);
+  return {words,letters,meanLetters,textLevel,conceptLevel,level};
 }
 const median=values=>{
   const sorted=[...values].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);

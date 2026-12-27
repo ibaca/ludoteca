@@ -1,5 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {curiosities} from '../src/curiosity-content.js';
+import {curiosityDifficulty} from '../src/curiosity-difficulty.js';
 import {readingTextSize} from '../src/metrics.js';
 
 test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y métricas',async({page})=>{
@@ -13,6 +14,7 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
   await expect(launch).toHaveText('Ver curiosidades');
   await launch.tap();
   await expect(page).toHaveURL(/#curiosidades\/catalogo$/);
+  await page.locator('#curiosity-level').selectOption('all');
   await page.locator('#curiosity-start').tap();
   await expect(page).toHaveURL(/#curiosidades\/leer$/);
   const title=page.locator('#illustrated-book');
@@ -185,7 +187,7 @@ test('curiosidades: una lectura de dos minutos prioriza una ficha breve sin repe
   await page.getByRole('button',{name:'Guardar perfil'}).click();
   // A returning reader has already read a medium-length fact. Simulate a
   // comparable timing without real child data and let the normal UI choose.
-  const medium=curiosities.find(c=>c.id==='pulpo');
+  const medium=curiosities.find(c=>c.id==='velcro');
   await page.evaluate(({id,words,letters})=>{
     const key='ludoteca-profiles-v3',store=JSON.parse(localStorage.getItem(key)),p=store.profiles[0];
     p.curiosityDeck={current:id,seen:[id]};
@@ -232,6 +234,7 @@ test('el catálogo ofrece tres recomendaciones y elección directa; marca solo f
   await page.clock.install();
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0]);
   await page.locator('#curiosidades').tap();
+  await page.locator('#curiosity-level').selectOption('all');
   const tiles=page.locator('#curiosity-catalogue [data-curiosity]');
   const choices=page.locator('.curiosity-recommendations [data-curiosity]');
   await expect(tiles).toHaveCount(curiosities.length);
@@ -261,5 +264,47 @@ test('el catálogo ofrece tres recomendaciones y elección directa; marca solo f
   await expect(page.locator('#curiosity-catalogue [data-curiosity="grillo"]')).toHaveAttribute('aria-label',card.title+', descubierta');
   await page.reload();
   await expect(page.locator('#curiosity-progress')).toHaveText('1 de '+curiosities.length+' descubiertas');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+
+test('curiosidades: nivel inicial fácil, selector persistente, dificultad conceptual y fotos claras',async({page})=>{
+  await page.setViewportSize({width:320,height:680});await page.goto('./');
+  await page.getByRole('button',{name:'Crear perfil'}).click();await page.getByLabel('Apodo').fill('Nube');
+  await page.getByRole('button',{name:'Guardar perfil'}).click();
+  await page.locator('#curiosidades').tap();
+  const select=page.locator('#curiosity-level');
+  const choices=page.locator('.curiosity-recommendations [data-curiosity]');
+  const catalogue=page.locator('#curiosity-catalogue [data-curiosity]');
+  const idsForLevel=level=>curiosities.filter(c=>curiosityDifficulty(c).level===level).map(c=>c.id);
+  const ids=locator=>locator.evaluateAll(els=>els.map(el=>el.dataset.curiosity));
+  await expect(select).toHaveValue('1');
+  expect(await ids(catalogue)).toEqual(idsForLevel(1));
+  expect(await ids(choices)).not.toContain('hierro-oxido');
+  await expect(page.locator('#curiosity-catalogue [data-curiosity="elefante-salto"]')).toBeVisible();
+  await page.locator('#curiosity-start').tap();
+  const picked=await page.locator('#illustrated-book').textContent();
+  expect(idsForLevel(1)).toContain(curiosities.find(c=>c.title===picked)?.id);
+  await page.locator('#game-local-back').tap();
+  await select.selectOption('3');
+  expect(await ids(catalogue)).toEqual(idsForLevel(3));
+  expect((await ids(choices)).every(id=>idsForLevel(3).includes(id))).toBe(true);
+  await page.reload();await expect(select).toHaveValue('3');
+  const iron=page.locator('#curiosity-catalogue [data-curiosity="hierro-oxido"]');
+  await expect(iron).toBeVisible();
+  const photo=iron.locator('img');
+  await expect.poll(()=>photo.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  expect(await photo.evaluate(img=>getComputedStyle(img).objectFit)).toBe('contain');
+  expect(await iron.evaluate(el=>getComputedStyle(el,'::before').content)).toBe('none');
+  await iron.tap();await expect(page.locator('#illustrated-book')).toHaveText('Hierro que cambia de color');
+  await page.getByRole('button',{name:'Empezar a leer'}).tap();
+  await page.getByRole('button',{name:'Ver pregunta',exact:true}).tap();
+  await page.locator('[data-quiz-answer]').first().tap();
+  await page.getByRole('dialog').getByRole('button',{name:'Terminar'}).tap();
+  expect((await ids(choices)).every(id=>idsForLevel(3).includes(id))).toBe(true);
+  await page.locator('#game-local-back').tap();await select.selectOption('1');
+  await expect(catalogue).toHaveCount(idsForLevel(1).length);
+  await expect(page.locator('#curiosity-catalogue [data-curiosity="pulpo"] img')).toHaveAttribute('data-art-tone','lift');
+  await page.locator('#curiosity-catalogue [data-curiosity="pulpo"]').tap();
+  expect(await page.locator('.illustrated-art').evaluate(img=>getComputedStyle(img).filter)).not.toBe('none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

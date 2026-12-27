@@ -1,7 +1,8 @@
-// Short verified readings, grouped by source topic. No hardcoded size or level.
+// Short verified readings, grouped by source topic. Conceptual level is editorial; text size is always calculated.
 export const expandedCuriosities=[
   {
     "id": "estribo",
+    "conceptLevel": 2,
     "title": "Un hueso diminuto",
     "topic": "Cuerpo humano",
     "image": "estribo",
@@ -18,6 +19,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "huesos-bebe",
+    "conceptLevel": 2,
     "title": "Los huesos del bebé",
     "topic": "Cuerpo humano",
     "image": "huesos-bebe",
@@ -34,6 +36,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "altura-manana",
+    "conceptLevel": 2,
     "title": "Más alto al despertar",
     "topic": "Cuerpo humano",
     "image": "altura-manana",
@@ -50,6 +53,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "cosquillas",
+    "conceptLevel": 2,
     "title": "¡No hay sorpresa!",
     "topic": "Cuerpo humano",
     "image": "cosquillas",
@@ -66,6 +70,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "parpadeo",
+    "conceptLevel": 2,
     "title": "Ojos siempre húmedos",
     "topic": "Cuerpo humano",
     "image": "parpadeo",
@@ -82,6 +87,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "nariz-sabor",
+    "conceptLevel": 2,
     "title": "Sabores y olores",
     "topic": "Cuerpo humano",
     "image": "nariz-sabor",
@@ -98,12 +104,13 @@ export const expandedCuriosities=[
   },
   {
     "id": "caballito-mar",
+    "conceptLevel": 1,
     "title": "Un papá con barriga",
     "topic": "Animales marinos",
     "image": "caballito-mar",
     "alt": "Un caballito de mar macho con el vientre abultado se sujeta a una planta marina.",
-    "text": "En los caballitos de mar, la mamá pasa sus huevos al papá.\n\n¡Él los lleva en su bolsa hasta que nacen!",
-    "question": "¿Quién lleva los huevos hasta que nacen?",
+    "text": "En los caballitos de mar, el padre lleva los huevos en su bolsa.\n\n¡De allí salen las crías!",
+    "question": "¿Quién lleva los huevos?",
     "options": [
       "El papá",
       "La mamá",
@@ -114,6 +121,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "nutria-marina",
+    "conceptLevel": 2,
     "title": "Una cama de algas",
     "topic": "Animales marinos",
     "image": "nutria-marina",
@@ -130,6 +138,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "delfin-sueno",
+    "conceptLevel": 2,
     "title": "Dormir sin dejar de nadar",
     "topic": "Animales marinos",
     "image": "delfin-sueno",
@@ -146,6 +155,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "ballena-azul",
+    "conceptLevel": 2,
     "title": "Un gigante del mar",
     "topic": "Animales marinos",
     "image": "ballena-azul",
@@ -162,6 +172,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "pez-payaso",
+    "conceptLevel": 2,
     "title": "Un pez con escudo",
     "topic": "Animales marinos",
     "image": "pez-payaso",
@@ -178,6 +189,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "estrella-mar",
+    "conceptLevel": 1,
     "title": "Una estrella con pies",
     "topic": "Animales marinos",
     "image": "estrella-mar",
@@ -194,6 +206,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "tiranosaurio-huesos",
+    "conceptLevel": 2,
     "title": "Una caca de dinosaurio",
     "topic": "Dinosaurios",
     "image": "tiranosaurio-huesos",
@@ -210,6 +223,8 @@ export const expandedCuriosities=[
   },
   {
     "id": "microraptor-alas",
+    "conceptLevel": 2,
+    "artTone": "lift",
     "title": "Cuatro alas",
     "topic": "Dinosaurios",
     "image": "microraptor-alas",
@@ -226,6 +241,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "braquiosaurio-arboles",
+    "conceptLevel": 2,
     "title": "El gigante de los árboles",
     "topic": "Dinosaurios",
     "image": "braquiosaurio-arboles",
@@ -242,6 +258,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "diplodocus-dientes",
+    "conceptLevel": 2,
     "title": "Dientes nuevos",
     "topic": "Dinosaurios",
     "image": "diplodocus-dientes",
@@ -258,6 +275,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "huevo-dinosaurio",
+    "conceptLevel": 2,
     "title": "Una sorpresa dentro del huevo",
     "topic": "Dinosaurios",
     "image": "huevo-dinosaurio",
@@ -274,6 +292,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "estegosaurio-cola",
+    "conceptLevel": 2,
     "title": "Una cola con pinchos",
     "topic": "Dinosaurios",
     "image": "estegosaurio-cola",
@@ -290,6 +309,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "hormiga-fuerte",
+    "conceptLevel": 2,
     "title": "Una fuerza diminuta",
     "topic": "Insectos",
     "image": "hormiga-fuerte",
@@ -306,6 +326,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "libelula-agua",
+    "conceptLevel": 2,
     "title": "Volar de muchas formas",
     "topic": "Insectos",
     "image": "libelula-agua",
@@ -322,6 +343,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "mariquita-defensa",
+    "conceptLevel": 2,
     "title": "Un truco para defenderse",
     "topic": "Insectos",
     "image": "mariquita-defensa",
@@ -338,6 +360,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "elefante-salto",
+    "conceptLevel": 1,
     "title": "Un gigante en marcha",
     "topic": "Animales",
     "image": "elefante-salto",
@@ -354,6 +377,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "abeja-bailarina",
+    "conceptLevel": 1,
     "title": "Un mensaje sin palabras",
     "topic": "Insectos",
     "image": "abeja-bailarina",
@@ -370,6 +394,8 @@ export const expandedCuriosities=[
   },
   {
     "id": "ornitorrinco-huevos",
+    "conceptLevel": 2,
+    "artTone": "lift",
     "title": "Un animal muy raro",
     "topic": "Animales",
     "image": "ornitorrinco-huevos",
@@ -386,6 +412,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "silencio-espacio",
+    "conceptLevel": 3,
     "title": "Un viaje en silencio",
     "topic": "Espacio",
     "image": "silencio-espacio",
@@ -402,6 +429,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "zanahorias-colores",
+    "conceptLevel": 2,
     "title": "Zanahorias de colores",
     "topic": "Naturaleza",
     "image": "zanahorias-colores",
@@ -418,6 +446,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "primer-avion-wright",
+    "conceptLevel": 1,
     "title": "Un vuelo muy corto",
     "topic": "Inventos",
     "image": "primer-avion-wright",
@@ -434,6 +463,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "marte-azul",
+    "conceptLevel": 3,
     "title": "Un cielo de otro color",
     "topic": "Espacio",
     "image": "marte-azul",
@@ -450,6 +480,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "salar-uyuni",
+    "conceptLevel": 2,
     "title": "Un espejo gigante",
     "topic": "Países",
     "image": "salar-uyuni",
@@ -466,6 +497,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "papiro-egipto",
+    "conceptLevel": 2,
     "title": "Una planta para escribir",
     "topic": "Historia",
     "image": "papiro-egipto",
@@ -482,11 +514,12 @@ export const expandedCuriosities=[
   },
   {
     "id": "olor-recuerdo",
+    "conceptLevel": 1,
     "title": "Un olor que trae recuerdos",
     "topic": "Cuerpo humano",
     "image": "olor-recuerdo",
     "alt": "Una niña sonríe al oler un bizcocho recién hecho.",
-    "text": "El olor de un bizcocho puede hacerte recordar algo de hace tiempo.\n\nLos olores pueden despertar recuerdos muy especiales.",
+    "text": "El olor de un bizcocho puede hacerte recordar algo.\n\n¡Los olores nos traen recuerdos!",
     "question": "¿Qué puede despertar recuerdos?",
     "options": [
       "Un olor",
@@ -498,6 +531,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "sonido-mmm",
+    "conceptLevel": 2,
     "title": "El sonido de la nariz",
     "topic": "Cuerpo humano",
     "image": "sonido-mmm",
@@ -514,6 +548,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "escudo-estomago",
+    "conceptLevel": 3,
     "title": "El escudo de la barriga",
     "topic": "Cuerpo humano",
     "image": "escudo-estomago",
@@ -530,6 +565,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "cerebro-dolor",
+    "conceptLevel": 3,
     "title": "El cerebro y el dolor",
     "topic": "Cuerpo humano",
     "image": "cerebro-dolor",
@@ -546,6 +582,7 @@ export const expandedCuriosities=[
   },
   {
     "id": "estegosaurio-cerebro",
+    "conceptLevel": 2,
     "title": "Una cabeza diminuta",
     "topic": "Dinosaurios",
     "image": "estegosaurio-cerebro",
@@ -562,6 +599,8 @@ export const expandedCuriosities=[
   },
   {
     "id": "tiranosaurio-dientes",
+    "conceptLevel": 2,
+    "artTone": "lift",
     "title": "Dientes como plátanos",
     "topic": "Dinosaurios",
     "image": "tiranosaurio-dientes",
