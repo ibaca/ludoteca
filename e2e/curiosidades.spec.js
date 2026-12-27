@@ -69,7 +69,12 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
       await page.reload();
       await expect(page.getByRole('heading',{name:'¡Curiosidad descubierta!'})).toBeVisible();
     }
-    if(i<curiosities.length-1)await page.locator('.curiosity-recommendations [data-curiosity]').first().tap();
+    if(i<curiosities.length-1){
+      await expect(page.locator('#curiosity-start')).toHaveText('🎲 Curiosidad al azar');
+      // Both ways of moving forward use the same bag.
+      if(i%2===0)await page.locator('#curiosity-start').tap();
+      else await page.locator('.curiosity-recommendations [data-curiosity]').first().tap();
+    }
   }
   expect(seen.size).toBe(curiosities.length);
   const records=await page.evaluate(count=>{
@@ -91,7 +96,7 @@ test('curiosidades: lectura autónoma, audio compartido, corrección, bolsa y m�
   expect(outcomes[0].firstTry).toBe(false);
   expect(outcomes.slice(1).every(e=>e.firstTry)).toBe(true);
   const last=await title.textContent();
-  await page.locator('.curiosity-recommendations [data-curiosity]').first().tap();
+  await page.locator('#curiosity-start').tap();
   await expect(title).not.toHaveText(last);
   await page.locator('#game-local-back').tap();
   await expect(page.locator('#curiosity-progress')).toHaveText(curiosities.length+' de '+curiosities.length+' descubiertas');
@@ -301,6 +306,11 @@ test('curiosidades: nivel inicial fácil, selector persistente, dificultad conce
   await page.locator('[data-quiz-answer]').first().tap();
   await page.getByRole('dialog').getByRole('button',{name:'Terminar'}).tap();
   expect((await ids(choices)).every(id=>idsForLevel(3).includes(id))).toBe(true);
+  await page.locator('#curiosity-start').tap();
+  const next=await page.locator('#illustrated-book').textContent();
+  expect(next).not.toBe('Hierro que cambia de color');
+  expect(idsForLevel(3)).toContain(curiosities.find(c=>c.title===next)?.id);
+  await expect(page.locator('#illustrated-text')).toHaveCount(0);
   await page.locator('#game-local-back').tap();await select.selectOption('1');
   await expect(catalogue).toHaveCount(idsForLevel(1).length);
   await expect(page.locator('#curiosity-catalogue [data-curiosity="pulpo"] img')).toHaveAttribute('data-art-tone','lift');
