@@ -132,7 +132,7 @@ export function playTracing(root,shell,home,profile,save,{view,openView}={}) {
   const font=()=>tracingFont(fontChoice,profile.reading);
   const on=(id,fn)=>root.querySelector('#'+id)?.addEventListener('click',fn);
   const frame=html=>{
-    shell('<section class="trace-game" data-read-font="'+font()+'">'+html+'</section>',null,true);
+    shell('<section class="trace-game" data-read-case="natural" data-read-font="'+font()+'">'+html+'</section>',null,true);
     root.querySelector('.trace-game h2').focus();
   };
   function choose() {

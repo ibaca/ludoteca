@@ -163,7 +163,7 @@ export function playDictation(root,shell,profile,save,log,entry,{view,key,openVi
     const index=state.items.indexOf(state.item);
     const item=pack.items.find(item=>item.id===state.item);
     const review=state.phase==='review';
-    const feedback='<p id="dictation-model" class="story"></p>'+
+    const feedback='<p id="dictation-model" class="story" data-read-case="natural"></p>'+
       '<p>Compara lo que escribiste. Si cambiarías algo, elige un detalle y vuelve a escribir esa parte en el papel.</p>'+
       '<details class="dictation-tip"><summary>💡 Una pista para revisar</summary><p class="reader-hint">'+esc(item.cue)+'</p></details>';
     const writing='<p>Usa papel y lápiz. Puedes repetir el audio.</p>'+

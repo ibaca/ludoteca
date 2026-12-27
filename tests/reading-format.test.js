@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readingOptions, readingTokens, readingUnits, sentences} from '../src/reading-format.js';
+import {applyReadingStyle, readingOptions, readingTokens, readingUnits, sentences} from '../src/reading-format.js';
 
 test('marks starts and terminal punctuation in Spanish without changing the text',()=>{
   const text='Mía lleva un farol. La luz brilla. ¿Qué verá? ¡Dice «hola»!';
@@ -26,4 +26,18 @@ test('closing punctuation stays in the word or number unit without adding spaces
     assert.deepEqual(units.filter(unit=>unit.suffix).map(unit=>[unit.text,unit.suffix.map(x=>x.text).join('')]),
       [['luz','»,'],['sí','».'],['12','?'],['Va','!']]);
   }
+});
+
+test('letter case is independent of font and punctuation and older profiles stay natural',()=>{
+  const target={dataset:{}};
+  assert.equal(readingOptions({font:'andika'}).letterCase,'natural');
+  assert.equal(readingOptions({letterCase:'lowercase'}).letterCase,'natural');
+  const format=applyReadingStyle(target,{font:'andika',letterCase:'uppercase',punctuation:'lines'});
+  assert.equal(target.dataset.readCase,'uppercase');
+  assert.equal(target.dataset.readFont,'andika');
+  assert.equal(format.punctuation,'lines');
+  const text='Mía vio una cigüeña. ¿Qué hará?';
+  assert.equal(readingTokens(text,true).flat().map(token=>token.text).join(''),text);
+  applyReadingStyle(target,{});
+  assert.equal(target.dataset.readCase,'natural');
 });

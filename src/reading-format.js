@@ -1,12 +1,13 @@
 export const readingFonts=[
   ['system','Del dispositivo'],['andika','Andika (iniciación a la lectura)'],['opendyslexic','OpenDyslexic']
 ];
-const defaults={font:'system',size:'normal',spacing:'normal',punctuation:'natural'};
+const defaults={font:'system',size:'normal',spacing:'normal',punctuation:'natural',letterCase:'natural'};
 const values={
   font:readingFonts.map(([id])=>id),
   size:['normal','large','larger'],
   spacing:['normal','roomy'],
-  punctuation:['natural','marked','lines']
+  punctuation:['natural','marked','lines'],
+  letterCase:['natural','uppercase']
 };
 export function readingOptions(value) {
   return Object.fromEntries(Object.entries(defaults).map(([key,fallback])=>
@@ -17,6 +18,7 @@ export function applyReadingStyle(target,value) {
   target.dataset.readFont=options.font;
   target.dataset.readSize=options.size;
   target.dataset.readSpacing=options.spacing;
+  target.dataset.readCase=options.letterCase;
   return options;
 }
 export function sentences(text) {

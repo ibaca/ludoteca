@@ -252,18 +252,19 @@ function readingFields(value) {
   const prefs=readingOptions(value);
   const fields=[
     ['font','Tipo de letra',readingFonts],
+    ['letterCase','Mayúsculas y minúsculas',[['natural','Como en un libro'],['uppercase','TODO EN MAYÚSCULAS']]],
     ['size','Tamaño de letra',[['normal','Normal'],['large','Grande'],['larger','Muy grande']]],
     ['spacing','Espacio entre letras',[['normal','Normal'],['roomy','Un poco más']]],
-    ['punctuation','Inicio y final de frase',[['natural','Como en un libro'],['marked','Marcar mayúscula y punto'],['lines','Marcar y separar frases']]]
+    ['punctuation','Inicio y final de frase',[['natural','Como en un libro'],['marked','Marcar inicio y punto'],['lines','Marcar y separar frases']]]
   ];
   return '<fieldset class="reading-settings"><legend>Cómo se ve la lectura</legend><div class="reading-fields">'+fields.map(([id,label,choices])=>
     '<label>'+label+'<select name="read-'+id+'">'+choices.map(([key,text])=>
     '<option value="'+key+'"'+(key===prefs[id]?' selected':'')+'>'+text+'</option>').join('')+'</select></label>'
-  ).join('')+'</div><p class="muted">Prueba la letra y las pausas; no hay una combinación que funcione mejor para todos.</p><div id="reading-preview"><p class="muted">Vista previa</p><article class="story"></article><div class="cue-preview"><p class="reader-hint"><strong>💡 Pista:</strong> Lee la primera frase.</p><p class="reader-question">¿Qué lleva Mía?</p><p class="'+buttonClass('tonal','large','reading','start','raised')+' reader-answer-sample">Un farol</p></div></div></fieldset>';
+  ).join('')+'</div><p class="muted">Prueba la letra y las pausas; no hay una combinación que funcione mejor para todos. Las mayúsculas son solo para leer, no cambian la ortografía de los dictados.</p><div id="reading-preview"><p class="muted">Vista previa</p><article class="story"></article><div class="cue-preview"><p class="reader-hint"><strong>💡 Pista:</strong> Lee la primera frase.</p><p class="reader-question">¿Qué lleva Mía?</p><p class="'+buttonClass('tonal','large','reading','start','raised')+' reader-answer-sample">Un farol</p></div></div></fieldset>';
 }
 function readFormat(form) {
   const data=new FormData(form);
-  return readingOptions(Object.fromEntries(['font','size','spacing','punctuation'].map(key=>[key,data.get('read-'+key)])));
+  return readingOptions(Object.fromEntries(['font','size','spacing','punctuation','letterCase'].map(key=>[key,data.get('read-'+key)])));
 }
 function castFields(value) {
   const cast=normalizeCast(value);

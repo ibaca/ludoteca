@@ -24,6 +24,7 @@
 .ui-button--reading{
   font-family:var(--read-font,system-ui);font-size:var(--reader-answer,1.125rem);
   letter-spacing:var(--read-letter,normal);word-spacing:var(--read-word,normal);line-height:1.32;
+  text-transform:var(--read-case,none);
 }
 .ui-button--raised,.ui-button--tile{box-shadow:0 3px 0 color-mix(in srgb,var(--accent),var(--line) 50%)}
 .ui-button--tile{display:grid;place-items:center;gap:2px;min-block-size:3.1em;padding:4px 7px;font-weight:750}
@@ -49,7 +50,7 @@ img[data-art-tone="strong"]{filter:brightness(1.4) contrast(.91)}
 .ui-button--word{
   display:inline-block;vertical-align:baseline;min-block-size:0;max-inline-size:100%;
   border:0;border-radius:.18em;padding:0;color:inherit;font:inherit;letter-spacing:inherit;
-  word-spacing:inherit;line-height:inherit;text-wrap:wrap;
+  word-spacing:inherit;line-height:inherit;text-wrap:wrap;text-transform:inherit;
 }
 .ui-button:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 .ui-button[aria-pressed="true"],.ui-button--word[data-speaking="true"]{

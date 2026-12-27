@@ -47,10 +47,12 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 [data-read-size="normal"]{--read-size:clamp(23px,5vw,33px)}
 [data-read-size="large"]{--read-size:clamp(27px,6.1vw,39px)}
 [data-read-size="larger"]{--read-size:clamp(32px,7vw,46px)}
+[data-read-case="natural"]{--read-case:none}
+[data-read-case="uppercase"]{--read-case:uppercase}
 [data-read-spacing="normal"]{--read-letter:.01em;--read-word:normal}
 [data-read-spacing="roomy"]{--read-letter:.055em;--read-word:.12em}
-.story{font-family:var(--read-font,system-ui),sans-serif;font-size:var(--read-size);letter-spacing:var(--read-letter);word-spacing:var(--read-word);line-height:1.57;overflow-wrap:anywhere}
-.story--adult{font-family:system-ui,sans-serif;font-size:clamp(23px,5vw,33px);letter-spacing:normal;word-spacing:normal}
+.story{font-family:var(--read-font,system-ui),sans-serif;font-size:var(--read-size);text-transform:var(--read-case,none);letter-spacing:var(--read-letter);word-spacing:var(--read-word);line-height:1.57;overflow-wrap:anywhere}
+.story--adult{text-transform:none;font-family:system-ui,sans-serif;font-size:clamp(23px,5vw,33px);letter-spacing:normal;word-spacing:normal}
 .reading-paragraph{margin:0}.reading-paragraph+.reading-paragraph{margin-block-start:.62em}
 .reading-sentence .sentence-start,.reading-sentence .sentence-end{color:#603016;background:#ffedc8;border-radius:.16em}
 .reading-punctuation-tail{white-space:nowrap;overflow-wrap:normal;word-break:normal}
@@ -70,6 +72,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
   font-family:var(--read-font,system-ui);
   letter-spacing:var(--read-letter);
   word-spacing:var(--read-word);
+  text-transform:var(--read-case,none);
 }
 .reader-page .world-trail,.reader-page :is(.branch-game,.pizza-game) .muted{
   margin:12px 0 0;padding:0;border-radius:0;background:none;
@@ -308,7 +311,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .word-build-instruction{font-size:clamp(16px,4.4vw,20px);margin:8px 0 12px}
 .word-build-utilities{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-top:12px}
 .word-build-clue-text{margin:0;font-size:16px}
-.word-build-target{font:750 var(--read-size)/1.2 var(--read-font,system-ui);letter-spacing:var(--read-letter);margin:.5em 0}
+.word-build-target{text-transform:var(--read-case,none);font:750 var(--read-size)/1.2 var(--read-font,system-ui);letter-spacing:var(--read-letter);margin:.5em 0}
 .word-build-phrase-word{margin:2px 0}
 
 /* Read-along scenes animate the scenery, not the words. */
