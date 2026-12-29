@@ -1500,8 +1500,13 @@ test('catálogo de vocabulario: revisión compacta, búsqueda y vuelta sin inici
   const before=await state();
   await page.getByRole('button',{name:'Ver vocabulario'}).tap();
   await expect(page.getByRole('heading',{name:'Catálogo de vocabulario'})).toBeVisible();
-  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(272);
-  await expect(page.locator('#vocabulary-count')).toHaveText('272 de 272 retos');
+  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(410);
+  await expect(page.locator('#vocabulary-count')).toHaveText('410 de 410 retos');
+  await page.locator('#vocabulary-level').selectOption('basic');
+  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(216);
+  await page.locator('#vocabulary-search').fill('fruta');
+  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(13);
+  await page.locator('#vocabulary-search').fill('');
   await page.locator('#vocabulary-level').selectOption('expressions');
   await expect(page.locator('[data-vocabulary-id]')).toHaveCount(44);
   await page.locator('#vocabulary-search').fill('camion de bomberos');
@@ -1513,7 +1518,7 @@ test('catálogo de vocabulario: revisión compacta, búsqueda y vuelta sin inici
   await page.getByRole('button',{name:'Ver vocabulario'}).tap();
   await page.reload();
   await expect(page.getByRole('heading',{name:'Catálogo de vocabulario'})).toBeVisible();
-  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(272);
+  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(410);
   await page.getByRole('button',{name:'Elegir nivel'}).tap();
   await expect(page.getByRole('heading',{name:'Reto de lectura'})).toBeVisible();
   expect(await state()).toEqual(before);

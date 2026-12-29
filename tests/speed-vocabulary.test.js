@@ -20,7 +20,7 @@ test('both fixed vocabularies and the dynamic mode use the same catalog without 
     'rana','gato','perro','robot','pato','oso','zorro','mono','pizza','pera','libro','llave',
     'pelota','globo','fresa','caja','dado','silla','flor','regalo'
   ].map(id=>'palabra-'+id));
-  assert.equal(basic.items.length,78);
+  assert.equal(basic.items.length,216);
   assert.equal(advanced.items.length,194);
   assert.equal(advanced.items.filter(item=>item.text.includes(' ')).length,44);
   const all=[...basic.items,...advanced.items];
@@ -42,17 +42,23 @@ test('family catalogue covers all playable prompts, with search by type and acce
   const all=speedLevels.filter(level=>level.unit).flatMap(level=>level.items);
   const review=vocabularyCatalogue().flatMap(group=>group.items);
   assert.equal(review.length,all.length);
+  const groups=vocabularyCatalogue();
+  assert.equal(new Set(groups.map(group=>group.level+':'+group.topic)).size,groups.length);
+  assert.equal(groups.find(group=>group.level==='basic'&&group.topic==='fruta').items.length,13);
+  assert.equal(groups.find(group=>group.level==='basic'&&group.topic==='comida').items.length,25);
+  assert.equal(groups.find(group=>group.level==='basic'&&group.topic==='transporte').items.length,12);
+  assert.ok(groups.find(group=>group.level==='basic'&&group.topic==='animales').items.some(item=>item.text==='Conejo'));
   assert.equal(new Set(review.map(item=>item.id)).size,all.length);
   const byId=new Map(all.map(item=>[item.id,item]));
   for(const item of review){
     assert.equal(item.text,byId.get(item.id).text);
     assert.equal(item.icon,byId.get(item.id).choices[0].art[0]);
   }
-  assert.equal(filteredVocabulary('basic').flatMap(group=>group.items).length,78);
+  assert.equal(filteredVocabulary('basic').flatMap(group=>group.items).length,216);
   assert.equal(filteredVocabulary('advanced').flatMap(group=>group.items).length,194);
   assert.equal(filteredVocabulary('expressions').flatMap(group=>group.items).length,44);
   assert.deepEqual(filteredVocabulary('all','camion de bomberos').flatMap(group=>group.items).map(item=>item.text),['Camión de bomberos']);
   assert.ok(filteredVocabulary('basic','escuela').flatMap(group=>group.items).some(item=>item.text==='Lápiz'));
   assert.equal(filteredVocabulary('all','una palabra inexistente').length,0);
-  assert.match(vocabularyReviewMarkup(),/272 de 272 retos/);
+  assert.match(vocabularyReviewMarkup(),/410 de 410 retos/);
 });

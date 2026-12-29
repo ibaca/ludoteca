@@ -1,6 +1,6 @@
 # Vocabulario para iniciarse en la lectura
 
-El catálogo común de Reto de lectura contiene **272 retos**: 78 palabras básicas y 194 palabras y expresiones, de las cuales 44 tienen varias palabras. Las palabras se comparten con Lectura dinámica; no se duplican pictogramas, aunque puede existir un alias declarado (pelota / pelota de fútbol).
+El catálogo común de Reto de lectura contiene **410 retos**: 216 palabras básicas y 194 palabras y expresiones, de las cuales 44 tienen varias palabras. Las palabras se comparten con Lectura dinámica; no se duplican pictogramas, aunque puede existir un alias declarado (pelota / pelota de fútbol).
 
 Desde **Reto de lectura → Ver vocabulario** las familias pueden revisar todos los retos con su pictograma correcto, filtrar por tipo y buscar por palabra o tema. La vista no inicia una partida ni registra lectura; se genera del catálogo jugable.
 
@@ -13,7 +13,7 @@ Desde **Reto de lectura → Ver vocabulario** las familias pueden revisar todos 
 
 Se seleccionan términos cotidianos reconocibles, de distintos campos semánticos, con ilustración clara y distractores sin otra respuesta válida. Palabras abstractas, nexos y verbos como ayer, porque, aunque o pensar se trabajan mejor dentro de frases. Se conserva la mezcla de longitudes de las rondas fijas (5 palabras de hasta cuatro letras, 4 de cinco y 1 más larga) y las opciones de todos los retos anteriores; los nuevos grupos tienen distractores propios. Se usan pictogramas de [Unicode Emoji 16.0](https://unicode.org/emoji/charts-16.0/emoji-list.html) o anteriores. Estas listas son una selección editorial propia, no una copia literal de un test o corpus.
 
-## Ampliación: 138 retos nuevos
+## Primera ampliación: 138 retos nuevos
 
 ### 58 palabras básicas
 
@@ -40,3 +40,21 @@ Se seleccionan términos cotidianos reconocibles, de distintos campos semántico
 - **Deporte** (6): 🎾 Pelota de tenis, 🏀 Balón de baloncesto, ⚾ Pelota de béisbol, 🏉 Balón de rugby, 🥊 Guante de boxeo, 🏆 Trofeo.
 - **Paisaje** (6): 🌧️ Nube de lluvia, 🧊 Cubo de hielo, 🌴 Palmera, ⛰️ Montaña, 🐚 Caracola, 🪨 Roca.
 - **Cuento** (6): 🏰 Castillo, 👑 Corona, 👸 Princesa, 🤴 Príncipe, 🧚 Hada, 🧛 Vampiro.
+
+## Segunda ampliación: 138 palabras básicas adicionales
+
+123 pictogramas nuevos y 15 figuras ya presentes en las escenas, ahora disponibles como palabras sueltas. Se mantienen los 272 retos anteriores con exactamente las mismas opciones y se agrupan los nuevos bloques por el mismo tema en el catálogo familiar. No se asigna un emoji arbitrario a una palabra sin representación clara (por ejemplo, yogur no tiene un emoji específico; 🥣 representa un cuenco).
+
+- **Cuerpo** (+7): 💪 Brazo, 🦵 Pierna, 🦴 Hueso, 🫀 Corazón, 🧠 Cerebro, 🫁 Pulmones, 🩸 Sangre.
+- **Salud** (+6): 🩹 Tirita, 💉 Jeringa, 💊 Pastilla, 🌡️ Termómetro, 🩼 Muleta, 🧑‍⚕️ Médico.
+- **Casa** (+15): 🛁 Bañera, 🚽 Retrete, 🪮 Peine, 💡 Bombilla, 🖼️ Cuadro, 🪴 Planta, 🍽️ Plato, 🔪 Cuchillo, 🥣 Cuenco, 🍲 Olla, 🍳 Sartén, 🥤 Vaso, 🍼 Biberón, 🫖 Tetera, 🫙 Tarro.
+- **Escuela** (+8): 🖊️ Bolígrafo, 🖌️ Pincel, 🖍️ Cera, 📎 Clip, ✉️ Sobre, 📅 Calendario, 📁 Carpeta, 🗺️ Mapa.
+- **Ropa** (+8): 👒 Sombrero, 👙 Bikini, 🩱 Bañador, 👡 Sandalia, 👢 Bota, 👟 Zapatilla, 👔 Corbata, 💍 Anillo.
+- **Fruta** (+7): 🍎 Manzana, 🍌 Plátano, 🍊 Naranja, 🍍 Piña, 🍋‍🟩 Lima, 🥑 Aguacate, 🫒 Aceituna.
+- **Comida** (+19): 🥛 Leche, 🥚 Huevo, 🧀 Queso, 💧 Agua, 🍞 Pan, 🥕 Zanahoria, 🥩 Filete, 🍗 Pollo, 🥓 Beicon, 🥗 Ensalada, 🧈 Mantequilla, 🧇 Gofre, 🥞 Tortitas, 🧄 Ajo, 🥬 Lechuga, 🫘 Judías, 🫛 Guisantes, 🌰 Castaña, 🎃 Calabaza.
+- **Animales** (+26): 🐰 Conejo, 🐢 Tortuga, 🐄 Vaca, 🐑 Oveja, 🐦 Pájaro, 🐐 Cabra, 🐓 Gallo, 🐤 Pollito, 🦃 Pavo, 🪿 Ganso, 🕊️ Paloma, 🦅 Águila, 🦌 Ciervo, 🐃 Búfalo, 🐪 Camello, 🦙 Llama, 🐼 Panda, 🦫 Castor, 🦝 Mapache, 🐋 Ballena, 🪱 Gusano, 🪰 Mosca, 🦂 Escorpión, 🐍 Serpiente, 🪳 Cucaracha, 🦧 Orangután.
+- **Entorno** (+12): 🌲 Pino, 🍃 Hoja, 💐 Ramo, 🌹 Rosa, 🌷 Tulipán, ☘️ Trébol, 🔥 Fuego, 🌨️ Nieve, 🌫️ Niebla, 🌬️ Viento, 🌉 Puente, ⛲ Fuente.
+- **Transporte** (+6): 🚕 Taxi, 🚇 Metro, 🚊 Tranvía, 🚐 Furgoneta, ⚓ Ancla, 🏗️ Grúa.
+- **Ciudad** (+8): 🏠 Casa, 🏨 Hotel, 🏥 Hospital, 🏫 Colegio, ⛪ Iglesia, 🏪 Tienda, ⛽ Gasolinera, 🛣️ Carretera.
+- **Objetos** (+9): 🧩 Puzle, 🛼 Patín, 🎯 Diana, 🎳 Bolos, 🧵 Hilo, 🪡 Aguja, 🔔 Campana, 📻 Radio, 📺 Tele.
+- **Herramientas** (+7): 🧲 Imán, 🔨 Martillo, 🔩 Tornillo, 🪚 Serrucho, 🔋 Pila, 🔌 Enchufe, 🪓 Hacha.

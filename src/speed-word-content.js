@@ -9,12 +9,10 @@ const groups=[
     ['dado','dado','🎲'],['silla','silla','🪑'],['flor','flor','🌸'],['regalo','regalo','🎁']
   ]],
   ['escenas',[
-    ['conejo','Conejo','🐰'],['tortuga','Tortuga','🐢'],
-    ['manzana','manzana','🍎'],['plátano','plátano','🍌'],
-    ['vaca','Vaca','🐄'],['oveja','Oveja','🐑'],['leche','leche','🥛'],['huevo','huevo','🥚'],
-    ['queso','queso','🧀'],['pájaro','Pájaro','🐦'],['agua','agua','💧'],['pan','pan','🍞'],
-    ['zanahoria','zanahoria','🥕'],['telaaraña','tela','🕸️'],['casa','casa','🏠'],
-    ['bombero','Bombero','🧑‍🚒'],['fuego','fuego','🔥'],['pintor','Pintor','🧑‍🎨'],['paleta','paleta','🎨']
+    ['telaaraña','tela','🕸️'],
+    ['bombero','Bombero','🧑‍🚒'],
+    ['pintor','Pintor','🧑‍🎨'],
+    ['paleta','paleta','🎨']
   ]],
   ['fantasía',[
     ['pirata','Pirata','🏴‍☠️'],['genio','Genio','🧞'],['unicornio','Unicornio','🦄'],
@@ -201,6 +199,118 @@ const groups=[
     ['castillo','Castillo','🏰'],['corona','Corona','👑'],
     ['princesa','Princesa','👸'],['príncipe','Príncipe','🤴'],
     ['hada','Hada','🧚'],['vampiro','Vampiro','🧛']
+  ]],
+  ['básico:cuerpo:2',[
+    ['brazo','Brazo','💪'],['pierna','Pierna','🦵'],
+    ['hueso','Hueso','🦴'],['corazón','Corazón','🫀'],
+    ['cerebro','Cerebro','🧠'],['pulmones','Pulmones','🫁'],
+    ['sangre','Sangre','🩸']
+  ]],
+  ['básico:salud',[
+    ['tirita','Tirita','🩹'],['jeringa','Jeringa','💉'],
+    ['pastilla','Pastilla','💊'],['termómetro','Termómetro','🌡️'],
+    ['muleta','Muleta','🩼'],['médico','Médico','🧑‍⚕️']
+  ]],
+  ['básico:casa:2',[
+    ['bañera','Bañera','🛁'],['retrete','Retrete','🚽'],
+    ['peine','Peine','🪮'],['bombilla','Bombilla','💡'],
+    ['cuadro','Cuadro','🖼️'],['planta','Planta','🪴']
+  ]],
+  ['básico:casa:3',[
+    ['plato','Plato','🍽️'],['cuchillo','Cuchillo','🔪'],
+    ['cuenco','Cuenco','🥣'],['olla','Olla','🍲'],
+    ['sartén','Sartén','🍳'],['vaso','Vaso','🥤'],
+    ['biberón','Biberón','🍼'],['tetera','Tetera','🫖'],
+    ['tarro','Tarro','🫙']
+  ]],
+  ['básico:escuela:2',[
+    ['bolígrafo','Bolígrafo','🖊️'],['pincel','Pincel','🖌️'],
+    ['cera','Cera','🖍️'],['clip','Clip','📎'],
+    ['sobre','Sobre','✉️'],['calendario','Calendario','📅'],
+    ['carpeta','Carpeta','📁'],['mapa','Mapa','🗺️']
+  ]],
+  ['básico:ropa:2',[
+    ['sombrero','Sombrero','👒'],['bikini','Bikini','👙'],
+    ['bañador','Bañador','🩱'],['sandalia','Sandalia','👡'],
+    ['bota','Bota','👢'],['zapatilla','Zapatilla','👟'],
+    ['corbata','Corbata','👔'],['anillo','Anillo','💍']
+  ]],
+  ['básico:fruta:2',[
+    ['manzana','manzana','🍎'],['plátano','plátano','🍌'],
+    ['naranja','Naranja','🍊'],['piña','Piña','🍍'],
+    ['lima','Lima','🍋‍🟩'],['aguacate','Aguacate','🥑'],
+    ['aceituna','Aceituna','🫒']
+  ]],
+  ['básico:comida:2',[
+    ['leche','leche','🥛'],['huevo','huevo','🥚'],
+    ['queso','queso','🧀'],['agua','agua','💧'],
+    ['pan','pan','🍞'],['zanahoria','zanahoria','🥕']
+  ]],
+  ['básico:comida:3',[
+    ['filete','Filete','🥩'],['pollo','Pollo','🍗'],
+    ['beicon','Beicon','🥓'],['ensalada','Ensalada','🥗'],
+    ['mantequilla','Mantequilla','🧈'],['gofre','Gofre','🧇'],
+    ['tortitas','Tortitas','🥞']
+  ]],
+  ['básico:comida:4',[
+    ['ajo','Ajo','🧄'],['lechuga','Lechuga','🥬'],
+    ['judías','Judías','🫘'],['guisantes','Guisantes','🫛'],
+    ['castaña','Castaña','🌰'],['calabaza','Calabaza','🎃']
+  ]],
+  ['básico:animales:2',[
+    ['conejo','Conejo','🐰'],['tortuga','Tortuga','🐢'],
+    ['vaca','Vaca','🐄'],['oveja','Oveja','🐑'],
+    ['pájaro','Pájaro','🐦'],['cabra','Cabra','🐐']
+  ]],
+  ['básico:animales:3',[
+    ['gallo','Gallo','🐓'],['pollito','Pollito','🐤'],
+    ['pavo','Pavo','🦃'],['ganso','Ganso','🪿'],
+    ['paloma','Paloma','🕊️'],['águila','Águila','🦅']
+  ]],
+  ['básico:animales:4',[
+    ['ciervo','Ciervo','🦌'],['búfalo','Búfalo','🐃'],
+    ['camello','Camello','🐪'],['llama','Llama','🦙'],
+    ['panda','Panda','🐼'],['castor','Castor','🦫'],
+    ['mapache','Mapache','🦝'],['ballena','Ballena','🐋']
+  ]],
+  ['básico:animales:5',[
+    ['gusano','Gusano','🪱'],['mosca','Mosca','🪰'],
+    ['escorpión','Escorpión','🦂'],['serpiente','Serpiente','🐍'],
+    ['cucaracha','Cucaracha','🪳'],['orangután','Orangután','🦧']
+  ]],
+  ['básico:entorno:2',[
+    ['pino','Pino','🌲'],['hoja','Hoja','🍃'],
+    ['ramo','Ramo','💐'],['rosa','Rosa','🌹'],
+    ['tulipán','Tulipán','🌷'],['trébol','Trébol','☘️']
+  ]],
+  ['básico:entorno:3',[
+    ['fuego','fuego','🔥'],['nieve','Nieve','🌨️'],
+    ['niebla','Niebla','🌫️'],['viento','Viento','🌬️'],
+    ['puente','Puente','🌉'],['fuente','Fuente','⛲']
+  ]],
+  ['básico:transporte:2',[
+    ['taxi','Taxi','🚕'],['metro','Metro','🚇'],
+    ['tranvía','Tranvía','🚊'],['furgoneta','Furgoneta','🚐'],
+    ['ancla','Ancla','⚓'],['grúa','Grúa','🏗️']
+  ]],
+  ['básico:ciudad',[
+    ['casa','casa','🏠'],['hotel','Hotel','🏨'],
+    ['hospital','Hospital','🏥'],['colegio','Colegio','🏫'],
+    ['iglesia','Iglesia','⛪'],['tienda','Tienda','🏪'],
+    ['gasolinera','Gasolinera','⛽'],['carretera','Carretera','🛣️']
+  ]],
+  ['básico:objetos',[
+    ['puzle','Puzle','🧩'],['patín','Patín','🛼'],
+    ['diana','Diana','🎯'],['bolos','Bolos','🎳'],
+    ['hilo','Hilo','🧵'],['aguja','Aguja','🪡'],
+    ['campana','Campana','🔔'],['radio','Radio','📻'],
+    ['tele','Tele','📺']
+  ]],
+  ['básico:herramientas',[
+    ['imán','Imán','🧲'],['martillo','Martillo','🔨'],
+    ['tornillo','Tornillo','🔩'],['serrucho','Serrucho','🪚'],
+    ['pila','Pila','🔋'],['enchufe','Enchufe','🔌'],
+    ['hacha','Hacha','🪓']
   ]]
 ];
 
@@ -244,13 +354,18 @@ export const advancedWords=groups.filter(([group])=>!isBasicGroup(group)&&group!
 // list of words. Scene-only figures do not become vocabulary challenges.
 export function vocabularyCatalogue(){
   const bank=new Map([...singleWords,...advancedWords].map(item=>[item.id,item]));
-  return groups.filter(([group])=>group!=='escenas')
-    .sort(([a],[b])=>Number(isBasicGroup(b))-Number(isBasicGroup(a))).map(([group,items])=>{
+  const merged=new Map();
+  for(const [group,items] of groups.filter(([group])=>group!=='escenas')
+    .sort(([a],[b])=>Number(isBasicGroup(b))-Number(isBasicGroup(a)))){
     const basic=isBasicGroup(group);
     const topic=group==='básico'?'Vocabulario inicial':basic?group.split(':')[1]:group;
-    return {group,topic,level:basic?'basic':'advanced',items:items.map(([id])=>{
+    const level=basic?'basic':'advanced',key=level+':'+topic;
+    if(!merged.has(key))merged.set(key,{group,topic,level,items:[]});
+    merged.get(key).items.push(...items.map(([id])=>{
       const item=bank.get((basic?'palabra-':'vocabulario-')+id);
       return {id:item.id,text:item.text,icon:item.choices[item.correct].art[0]};
-    }).sort((a,b)=>pictogramKey(a.icon).localeCompare(pictogramKey(b.icon)))};
-  });
+    }));
+  }
+  return [...merged.values()].map(group=>({...group,items:group.items.sort((a,b)=>
+    pictogramKey(a.icon).localeCompare(pictogramKey(b.icon)))}));
 }
