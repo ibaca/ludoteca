@@ -41,7 +41,7 @@ test('new round lengths finish exactly, preserve historical volume and delete ev
     assert.equal(removed.speedRuns[basic.id],undefined);
     assert.equal(removed.events.length,0);
   }
-  assert.equal(startSpeed(basic,{avoid:'a'},'too-many',random,[],20),null);
+  assert.equal(startSpeed({...basic,items:basic.items.slice(0,20)},{avoid:'a'},'too-many',random,[],20),null);
   assert.equal(startSpeed(basic,{},'unsupported',random,[],30),null);
 });
 

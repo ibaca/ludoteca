@@ -74,7 +74,9 @@ function pick(groups,band,state,random) {
   const recent=state?.recent??[], prior=recentKinds(state);
   // Respect family filters even if a single kind or word remains.
   const basic=candidates.filter(item=>basicIds.has(item.id));
-  const warm=band===0&&(state?.solved??0)<windowSize&&basic.length>=windowSize?basic:candidates;
+  const shortBasic=basic.filter(item=>item.letters<=5);
+  const initial=shortBasic.length>=windowSize?shortBasic:basic;
+  const warm=band===0&&(state?.solved??0)<windowSize&&initial.length>=windowSize?initial:candidates;
   const other=warm.filter(item=>item.kind!=='figures');
   const eligible=prior.includes('figures')&&other.length?other:warm;
   const alternatives=eligible.filter(item=>item.id!==state?.prompt.id);

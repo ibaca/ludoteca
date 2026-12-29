@@ -10,7 +10,7 @@ import {countWords,readingTextSize} from '../src/metrics.js';
 
 test('banks provide short, single sentences and four visually distinct, labelled options',()=>{
   const questions=game.levels.flatMap(level=>level.items);
-  assert.equal(game.levels.filter(level=>level.id!=='vocabulario').flatMap(level=>level.items).length,112);
+  assert.equal(game.levels.filter(level=>!level.unit).flatMap(level=>level.items).length,92);
   assert.equal(new Set(questions.map(x=>x.id)).size,questions.length);
   for(const level of game.levels){
     assert.ok(level.items.length>=10);
@@ -241,7 +241,7 @@ test('advanced vocabulary rotates all themes and records the real length of each
   const ids=round=>round.round.map(({id})=>id);
   const first=startSpeed(level,{},'uno',()=>.4);
   const second=startSpeed(level,{},'dos',()=>.4,first.round);
-  assert.equal(level.items.length,114);
+  assert.equal(level.items.length,194);
   assert.equal(new Set(first.round.map(({id})=>level.items.find(item=>item.id===id).group)).size,10);
   assert.ok(ids(second).every(id=>!ids(first).includes(id)));
   for(const text of ['Zombi','Mago','Ninja','Astronauta','Nido con huevos','Galleta','Yoyó'])

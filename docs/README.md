@@ -11,6 +11,7 @@ Empieza aquí para retomar el proyecto. El [README principal](../README.md) expl
 - [Diseño de ejercicios de lectura](diseno-lectura.md): pilotos, evidencia, catálogo y plan por fases.
 - [Dictado en papel](dictado.md): escuchar, escribir y revisar con un modelo.
 - [Reto de lectura](reto-lectura.md): diseño de frases, ritmo y cálculo de la marca.
+- [Catálogo de vocabulario](vocabulario-lectura.md): referentes educativos y ampliaciones por temas.
 - [Acertijos](acertijos.md): juego sin reloj de ordenar y colocar dibujos.
 - [Un mundo de curiosidades](curiosidades.md): lecturas informativas independientes, arte y fuentes.
 - [Contenido y privacidad](contenido-y-privacidad.md): cómo escribir historias y personalizar personajes.

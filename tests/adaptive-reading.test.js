@@ -20,6 +20,7 @@ test('starts with three distinct single words, then expressions, then sentences'
   for(let turn=0;turn<3;turn++){
     assert.match(item(state).id,/^palabra-/);
     assert.equal(item(state).words,1);
+    assert.ok(item(state).letters<=5);
     words.add(state.prompt.id);
     const next=solve(state);
     assert.equal(next.shift,turn===2?1:0);
