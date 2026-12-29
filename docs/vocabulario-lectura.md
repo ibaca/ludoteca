@@ -2,6 +2,8 @@
 
 El catálogo común de Reto de lectura contiene **272 retos**: 78 palabras básicas y 194 palabras y expresiones, de las cuales 44 tienen varias palabras. Las palabras se comparten con Lectura dinámica; no se duplican pictogramas, aunque puede existir un alias declarado (pelota / pelota de fútbol).
 
+Desde **Reto de lectura → Ver vocabulario** las familias pueden revisar todos los retos con su pictograma correcto, filtrar por tipo y buscar por palabra o tema. La vista no inicia una partida ni registra lectura; se genera del catálogo jugable.
+
 ## Criterio educativo
 
 - El [Real Decreto 157/2022, currículo de Educación Primaria](https://www.boe.es/buscar/act.php?id=BOE-A-2022-3296) fomenta la adquisición de vocabulario mediante familias léxicas y semánticas. No prescribe un listado nacional de palabras que todo niño de seis años deba leer.

@@ -239,3 +239,18 @@ export const advancedWords=groups.filter(([group])=>!isBasicGroup(group)&&group!
     const left=pictogramKey(a.choices[a.correct].art[0]),right=pictogramKey(b.choices[b.correct].art[0]);
     return left<right?-1:left>right?1:0;
   });
+
+// Family catalogue is generated from the exact playable prompts, not another
+// list of words. Scene-only figures do not become vocabulary challenges.
+export function vocabularyCatalogue(){
+  const bank=new Map([...singleWords,...advancedWords].map(item=>[item.id,item]));
+  return groups.filter(([group])=>group!=='escenas')
+    .sort(([a],[b])=>Number(isBasicGroup(b))-Number(isBasicGroup(a))).map(([group,items])=>{
+    const basic=isBasicGroup(group);
+    const topic=group==='básico'?'Vocabulario inicial':basic?group.split(':')[1]:group;
+    return {group,topic,level:basic?'basic':'advanced',items:items.map(([id])=>{
+      const item=bank.get((basic?'palabra-':'vocabulario-')+id);
+      return {id:item.id,text:item.text,icon:item.choices[item.correct].art[0]};
+    }).sort((a,b)=>pictogramKey(a.icon).localeCompare(pictogramKey(b.icon)))};
+  });
+}

@@ -35,3 +35,24 @@ test('both fixed vocabularies and the dynamic mode use the same catalog without 
   assert.equal(dynamic.get('palabra-pelota').words,1);
   assert.equal(dynamic.get('vocabulario-pelotafutbol').words,3);
 });
+
+test('family catalogue covers all playable prompts, with search by type and accent-insensitive text',async()=>{
+  const {vocabularyCatalogue}=await import('../src/speed-word-content.js');
+  const {filteredVocabulary,vocabularyReviewMarkup}=await import('../src/vocabulary-review.js');
+  const all=speedLevels.filter(level=>level.unit).flatMap(level=>level.items);
+  const review=vocabularyCatalogue().flatMap(group=>group.items);
+  assert.equal(review.length,all.length);
+  assert.equal(new Set(review.map(item=>item.id)).size,all.length);
+  const byId=new Map(all.map(item=>[item.id,item]));
+  for(const item of review){
+    assert.equal(item.text,byId.get(item.id).text);
+    assert.equal(item.icon,byId.get(item.id).choices[0].art[0]);
+  }
+  assert.equal(filteredVocabulary('basic').flatMap(group=>group.items).length,78);
+  assert.equal(filteredVocabulary('advanced').flatMap(group=>group.items).length,194);
+  assert.equal(filteredVocabulary('expressions').flatMap(group=>group.items).length,44);
+  assert.deepEqual(filteredVocabulary('all','camion de bomberos').flatMap(group=>group.items).map(item=>item.text),['Camión de bomberos']);
+  assert.ok(filteredVocabulary('basic','escuela').flatMap(group=>group.items).some(item=>item.text==='Lápiz'));
+  assert.equal(filteredVocabulary('all','una palabra inexistente').length,0);
+  assert.match(vocabularyReviewMarkup(),/272 de 272 retos/);
+});

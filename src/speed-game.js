@@ -8,6 +8,8 @@ import {adaptiveMinutesControl,bindAdaptiveMinutes,playAdaptiveReading} from './
 import {estimateSpeedRound,nextReadingLevel,speedPaceReferences,readingSeconds as sec,speedRecordedSizes,speedRoundTextSize,sizeSpeedTurns} from './reading-history.js';
 import {speedChart,bindSpeedChart} from './speed-chart.js';
 import {playCelebration} from './celebration.js';
+import {reviewButton} from './review-dialog.js';
+import {vocabularyReviewMarkup,bindVocabularyReview} from './vocabulary-review.js';
 import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedComplete,speedLength,speedMinLength,speedMaxLength,validSpeedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
 
 export {speedChart};
@@ -133,7 +135,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     }
     show('<header class="selection-page-header speed-menu-header">'+heading('Reto de lectura')+
       '<p>Lee el texto entero y elige el dibujo. No hay cuenta atrás.</p>'+
-      '<div class="row">'+button('speed-history','Ver mi evolución')+'</div></header>'+
+      '<div class="row">'+button('speed-history','Ver mi evolución')+reviewButton({id:'speed-vocabulary',label:'Ver vocabulario',icon:'📚',page:true})+'</div></header>'+
       '<div class="speed-levels"><article class="speed-level dynamic-entry"><h3>🌟 Lectura dinámica</h3>'+
       '<p>El texto cambia contigo. Colecciona emojis mientras lees.</p>'+
       (dynamicActive?'<p class="session-progress">Sesión en curso: '+adaptiveMinutesFor(dynamic)+' min</p>':'')+
@@ -147,6 +149,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     bind('speed-dynamic',()=>openView('dinamico'));
     bind('speed-duel',()=>openView('duelo'));
     bind('speed-history',()=>openView('historial'));
+    bind('speed-vocabulary',()=>openView('catalogo'));
     for(const card of cards){
       const {item,max}=card,id=item.id,slider=find('speed-length-'+id);
       slider?.addEventListener('input',()=>{
@@ -282,7 +285,10 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
     unlock=since+180;
   }
 
-  if(view==='jugar'){
+  if(view==='catalogo'){
+    show(heading('Catálogo de vocabulario')+vocabularyReviewMarkup(),{flat:true});
+    bindVocabularyReview(root);
+  } else if(view==='jugar'){
     if(level&&state){
       const updated=upgradeSpeedRound(level,state,profile.settings);
       if(updated!==state){keep(updated);save();}

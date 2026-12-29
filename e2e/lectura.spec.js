@@ -1489,3 +1489,32 @@ test('gráfica de reto fijo: recuerda la medida compartida y conserva filas anti
   await page.reload();
   await expect(measure).toHaveValue('time');
 });
+
+test('catálogo de vocabulario: revisión compacta, búsqueda y vuelta sin iniciar partida',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.locator('#reto-lectura').tap();
+  const state=()=>page.evaluate(()=>{
+    const {events,speedRuns,speedResults,adaptiveReading,lastGame}=JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0];
+    return {events,speedRuns,speedResults,adaptiveReading,lastGame};
+  });
+  const before=await state();
+  await page.getByRole('button',{name:'Ver vocabulario'}).tap();
+  await expect(page.getByRole('heading',{name:'Catálogo de vocabulario'})).toBeVisible();
+  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(272);
+  await expect(page.locator('#vocabulary-count')).toHaveText('272 de 272 retos');
+  await page.locator('#vocabulary-level').selectOption('expressions');
+  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(44);
+  await page.locator('#vocabulary-search').fill('camion de bomberos');
+  await expect(page.locator('[data-vocabulary-id]')).toHaveText('🚒Camión de bomberos');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  expect(await state()).toEqual(before);
+  await page.goBack();
+  await expect(page.getByRole('heading',{name:'Reto de lectura'})).toBeVisible();
+  await page.getByRole('button',{name:'Ver vocabulario'}).tap();
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'Catálogo de vocabulario'})).toBeVisible();
+  await expect(page.locator('[data-vocabulary-id]')).toHaveCount(272);
+  await page.getByRole('button',{name:'Elegir nivel'}).tap();
+  await expect(page.getByRole('heading',{name:'Reto de lectura'})).toBeVisible();
+  expect(await state()).toEqual(before);
+});

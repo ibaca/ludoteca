@@ -731,3 +731,14 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .evolution-reference-values li{display:grid;grid-template-columns:5em minmax(0,1fr) 3.1em;gap:.45em;align-items:center}
 .evolution-reference-values meter{width:100%;accent-color:var(--accent)}
 .evolution-reference-values strong{text-align:end;font-variant-numeric:tabular-nums}
+
+/* Family view of the shared word bank. No game controls or reading font. */
+.vocabulary-review-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem}
+.vocabulary-review-controls label {display:grid;gap:.2rem;margin:0;font:650 .9rem/1.3 system-ui,sans-serif}
+.vocabulary-review-controls :is(select,input) {min-inline-size:0;width:100%;min-block-size:44px}
+.vocabulary-review-group h3 {margin:.8rem 0 .25rem;font-size:1.04rem}
+.vocabulary-review-group h3 small {font-size:.77rem;font-weight:500;color:var(--accent-deep)}
+.vocabulary-review-list {list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));column-gap:.7rem}
+.vocabulary-review-list li {display:flex;align-items:center;gap:.4rem;border-block-end:1px solid var(--line);min-block-size:2.1rem;font-size:1rem;line-height:1.25;padding:.22rem 0}
+.vocabulary-review-list li span:first-child {font-size:1.5rem;flex:none;width:2rem;text-align:center}
+.vocabulary-review-list li span:last-child {min-inline-size:0;overflow-wrap:anywhere}
