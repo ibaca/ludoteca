@@ -286,3 +286,27 @@ test('a saved vocabulary round keeps its times when a pictogram is retired',()=>
   assert.equal(resumed.carry,0);
   assert.notEqual(resumed.round[1].id,'vocabulario-orca');
 });
+
+test('shared chart shows real words per minute and a weighted included mean',async()=>{
+  const {speedChartData}=await import('../src/speed-chart.js');
+  const results=[
+    {ms:2000,words:1,misses:0},
+    {ms:10000,words:8,misses:0},
+    {ms:30000,words:4,misses:1,excluded:true},
+    {ms:5000,misses:0},
+    {ms:0,words:2,misses:0}
+  ];
+  const pace=speedChartData(results,'wpm');
+  assert.deepEqual(pace.rows.map(row=>row.value),[30,48,8,null,null]);
+  assert.equal(pace.mean,45);
+  assert.equal(speedChartData(results,'time').mean,4250);
+  assert.equal(speedChartData([{ms:1000,words:1,excluded:true}],'wpm').mean,null);
+  assert.equal(speedChartData([{ms:0,words:1}],'wpm').mean,null);
+  const markup=speedChart(results,'wpm');
+  assert.match(markup,/Media: 45,0 ppm/);
+  assert.match(markup,/48,0 ppm/);
+  assert.match(markup,/speed-time-excluded/);
+  assert.match(markup,/Sin medida/);
+  assert.doesNotMatch(markup,/Infinity|NaN/);
+  assert.match(speedChart(results,'unknown'),/data-speed-chart="time"/);
+});

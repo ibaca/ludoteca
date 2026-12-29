@@ -978,10 +978,21 @@ test('reto dinámico: acaba al acertar el último y muestra tiempos y media',asy
   await expect(page.getByText('Tiempo medio por reto')).toBeVisible();
   await expect(page.locator('.speed-chart')).toHaveAttribute('style',/--mean:/);
   await expect(page.locator('.speed-chart li')).toHaveCount(1);
+  const measure=page.locator('#speed-chart-metric');
+  await expect(measure).toHaveValue('time');
+  const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].events);
+  const pace=await page.locator('[data-adaptive-pace] dd').first().textContent();
+  await measure.selectOption('wpm');
+  await expect(page.locator('.speed-chart-heading')).toContainText('Media: '+pace+' ppm');
+  await expect(page.locator('.speed-chart li').first()).toContainText(pace+' ppm');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('ludoteca-profiles-v3')).profiles[0].events)).toEqual(before);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   await page.reload();
   await expect(page.getByRole('heading',{name:'¡Meta conseguida!'})).toBeVisible();
+  await expect(measure).toHaveValue('wpm');
   await expect(page.locator('.speed-chart li')).toHaveCount(1);
+  await measure.selectOption('time');
+  await expect(page.locator('.speed-chart-heading')).toContainText('Tiempos por reto');
 });
 
 test('Teatro de Mara: reparto de tres lectores, cambios de voz y lectura sin métricas',async({page})=>{
@@ -1443,4 +1454,38 @@ test('Responder al final: todas las páginas primero, preguntas después y progr
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
   await page.reload();
   expect((await snapshot()).finished).toBe(1);
+});
+
+test('gráfica de reto fijo: recuerda la medida compartida y conserva filas antiguas',async({page})=>{
+  await page.setViewportSize({width:320,height:680});
+  await page.evaluate(async()=>{
+    const script=document.querySelector('script[type="module"]').src;
+    const moduleUrl=name=>{const url=new URL(name,script);url.search=new URL(script).search;return url.href;};
+    const {speedLevels}=await import(moduleUrl('speed-content.js'));
+    const {startSpeed}=await import(moduleUrl('speed-engine.js'));
+    const level=speedLevels.find(level=>level.id==='2');
+    const key='ludoteca-profiles-v3',data=JSON.parse(localStorage.getItem(key));
+    const profile=data.profiles[0];
+    const state=startSpeed(level,profile.settings,'fixed-chart',()=>.4,[],5);
+    state.results=[{ms:2000,words:1,misses:0},{ms:10000,words:8,misses:0},
+      {ms:30000,words:4,misses:1},{ms:5000,misses:0},{ms:0,words:2,misses:0}];
+    profile.speedResults={'2':state};
+    profile.speedChartMetric='wpm';
+    localStorage.setItem(key,JSON.stringify(data));
+    history.replaceState(null,'','#reto-lectura/resultado/2');
+  });
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'¡Ronda completa!'})).toBeVisible();
+  const measure=page.locator('#speed-chart-metric');
+  await expect(measure).toHaveValue('wpm');
+  await expect(page.locator('.speed-chart li')).toHaveCount(5);
+  await expect(page.locator('.speed-chart li').nth(3)).toContainText('Sin medida');
+  await expect(page.locator('.speed-chart li').nth(4)).toContainText('Sin medida');
+  const tracks=await page.locator('.speed-bar-track').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().width));
+  expect(new Set(tracks).size).toBe(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await measure.selectOption('time');
+  await expect(page.locator('.speed-chart li').nth(3)).toContainText('5,0 s');
+  await page.reload();
+  await expect(measure).toHaveValue('time');
 });

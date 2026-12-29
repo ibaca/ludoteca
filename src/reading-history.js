@@ -38,7 +38,7 @@ export function speedRecordedSizes(events,level) {
   }
   return runs;
 }
-function sizeSpeedTurns(level,turns,recorded){
+export function sizeSpeedTurns(level,turns,recorded){
   return turns.map((turn,i)=>({...turn,...(storedTextSize(turn)??recorded?.get(i+1)??
     // Historical rounds explicitly marked Palabras consisted of single words.
     (level.unit==='palabra'?{words:1,letters:null}:{words:null,letters:null}))}));

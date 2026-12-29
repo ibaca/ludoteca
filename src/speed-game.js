@@ -5,8 +5,8 @@ import {emojiArt} from './speed-figures.js';
 import {playReadingDuel} from './reading-duel.js';
 import {adaptiveMinutesFor,adaptiveState} from './adaptive-reading.js';
 import {adaptiveMinutesControl,bindAdaptiveMinutes,playAdaptiveReading} from './adaptive-reading-game.js';
-import {estimateSpeedRound,nextReadingLevel,speedPaceReferences,readingSeconds as sec,speedRecordedSizes,speedRoundTextSize} from './reading-history.js';
-import {speedChart} from './speed-chart.js';
+import {estimateSpeedRound,nextReadingLevel,speedPaceReferences,readingSeconds as sec,speedRecordedSizes,speedRoundTextSize,sizeSpeedTurns} from './reading-history.js';
+import {speedChart,bindSpeedChart} from './speed-chart.js';
 import {playCelebration} from './celebration.js';
 import {answerSpeed,availableSpeed,canRunSpeed,hasRetiredTurns,pauseSpeed,speedEdition,speedItem,speedComplete,speedLength,speedMinLength,speedMaxLength,validSpeedLength,startSpeed,speedState,speedSummary,upgradeSpeedRound} from './speed-engine.js';
 
@@ -181,6 +181,7 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
   }
   function results() {
     const summary=speedSummary(state.results);
+    const turns=sizeSpeedTurns(level,state.results,speedRecordedSizes(profile.events,key).get(state.run));
     const mixed=hasRetiredTurns(level,state);
     const best=eligibleBest()?profile.speedBests?.[bestKey()]:null;
     const next=entry.levels.find(candidate=>candidate.id===nextReadingLevel(profile,level));
@@ -195,10 +196,11 @@ export function playSpeed(root,shell,profile,save,log,entry,{view,key,openView,r
       '<div class="row">'+button('speed-again',view==='resultado'&&savedFor(entry,profile,key)&&!speedComplete(savedFor(entry,profile,key))?'Continuar partida':'Volver a jugar','primary',requestedLength(profile,level)?'':'disabled')+'</div>'+
       (invite?'<p>Ya tienes dos buenas rondas a este ritmo. ¿Probamos el siguiente nivel?</p><div class="row">'+button('speed-next','Probar nivel '+esc(next.id))+'</div>':'')+
       '<div class="row">'+button('speed-history','Ver mi evolución','quiet')+'</div>'+
-      speedChart(state.results)+
+      speedChart(turns,profile.speedChartMetric)+
       (mixed?'<p class="session-progress">Esta ronda incluye un reto retirado. Se conservan sus tiempos, pero no cuenta para la mejor marca.</p>':'')+
       (speedEdition(level,state)==='filtros'?'<p class="session-progress">Los filtros de Familia han cambiado la mezcla habitual de longitudes. Esta ronda no cuenta para la mejor marca.</p>':'')+
       '<details><summary>Cómo se cuenta la marca</summary><p>El tiempo incluye leer, mirar los dibujos y tocar. No cuenta cuando el juego está pausado. ↻ indica un reintento.</p></details>');
+    bindSpeedChart(root,profile,save,turns);
     bind('speed-history',()=>openView('historial'));
     bind('speed-next',()=>{
       const saved=savedFor(entry,profile,next.id);

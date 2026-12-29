@@ -6,7 +6,7 @@ import {celebrationTheme,playCelebration} from './celebration.js';
 import {renderReading} from './reading-format.js';
 import {duration,validReadingPace} from './metrics.js';
 import {dynamicPromptEvents,dynamicPromptKey,dynamicReadingEvents,readingSeconds as sec} from './reading-history.js';
-import {speedChart} from './speed-chart.js';
+import {speedChart,bindSpeedChart} from './speed-chart.js';
 import {readingPaceValue} from './reading-pace.js';
 import {globalReadingSamples} from './global-reading.js';
 
@@ -133,9 +133,10 @@ export function playAdaptiveReading(root,shell,profile,{save,log,mode,openView,g
       ' y practicado <strong>'+state.words+'</strong> '+(state.words===1?'palabra':'palabras')+'.</p>'+
       (turns.length?stats:'')+adaptiveMinutesControl(profile,'Minutos de la próxima sesión')+'<div class="ui-session-actions">'+button('adaptive-again','Volver a jugar','primary')+
       button('adaptive-history','Ver mi evolución','quiet')+'</div>'+
-      (turns.length?speedChart(turns)+
+      (turns.length?speedChart(turns,profile.speedChartMetric)+
         (turns.some(row=>row.excluded)?'<p class="session-progress">Las barras tenues no cuentan para la media: incluyen reintentos o tiempos fuera del rango.</p>':'')+
         '<details><summary>Cómo se cuenta el tiempo</summary><p>Incluye leer y elegir el dibujo. No cuenta en pausa ni con la pantalla oculta. Las palabras por minuto se calculan con los mismos retos válidos que el tiempo medio por palabra. La media anterior usa las lecturas dinámicas válidas del perfil, sin incluir esta sesión.</p></details>':''));
+    bindSpeedChart(root,profile,save,turns);
     bindAdaptiveMinutes(root,profile,save);
     bind('adaptive-history',()=>openView('historial'));
     bind('adaptive-again',nextSession);
