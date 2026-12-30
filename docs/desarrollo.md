@@ -19,3 +19,7 @@ GitHub Actions ejecuta estas pruebas antes de subir el artefacto a Pages. Si fal
 Cada WebP publicado tiene una URL con hash de su contenido. El build genera el mapa de URLs que usan portadas, cuentos y referencias de arte. Si una ilustración cambia de página o se retoca, no puede confundirse con otra que tuviera el mismo nombre en una edición anterior. Se conservan las URLs antiguas para enlaces directos; la app usa solo las nuevas. Pages controla la caducidad HTTP: la reutilización entre versiones no depende de configurar sus cabeceras.
 
 Al instalar otra versión, el service worker recupera de la caché anterior solo los WebP con la misma URL inmutable. Descarga los que faltan, y activa la versión cuando todo el conjunto está disponible sin conexión. No se toca el progreso guardado.
+
+## Actualizar en iPad / PWA instalada
+
+En Inicio, «Actualizar» guarda el perfil, consulta la nueva versión del service worker y activa la que esté completamente instalada antes de recargar. Si está sin conexión o la descarga tarda, la recarga conserva la versión disponible y el almacenamiento. No se desinstala la PWA ni se borran datos. Al abrir la app desde la pantalla de inicio de iPadOS no siempre hay gesto de recarga del navegador. La portada y los juegos amplían el ancho disponible en tablet táctil (desde 768 px); se conservan los tamaños de móvil y escritorio.

@@ -1,0 +1,5 @@
+# Aprendo a dibujar
+
+Primer piloto: unicornio y sirena. Cada paso añade una forma al modelo acumulativo; el papel muestra solo la guía del paso actual y conserva la tinta propia. La marca verde indica dónde empezar. No se califica la precisión ni se mide el tiempo; se avanza voluntariamente después de dibujar. La voz española compartida lee la consigna, y tocar una palabra la pronuncia. El audio depende de las voces disponibles del dispositivo.
+
+El papel SVG transforma coordenadas de pantalla a su espacio de dibujo y usa Pointer Events, captura del puntero, y muestras coalescidas cuando están disponibles. El modo «Solo lápiz» acepta lápiz/ratón y evita tocar con la mano; al detectar lápiz, también ignora toques posteriores hasta desmarcarlo. Hay deshacer, ocultar guía, pasos anteriores y reinicio confirmado. Se guardan trazos y posición por perfil y por dibujo en el almacenamiento local con límites de tamaño; no se envían a ningún servidor. No se mezcla con estadísticas de lectura. La pantalla y controles de navegación son los compartidos del catálogo.

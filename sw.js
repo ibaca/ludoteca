@@ -31,6 +31,10 @@ async function prepareRelease() {
 self.addEventListener('install', event => {
   event.waitUntil(prepareRelease());
 });
+// Activate only on an explicit update from the home screen.
+self.addEventListener('message', event => {
+  if(event.data?.type==='LUDOTECA_ACTIVATE_UPDATE')self.skipWaiting();
+});
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys=>Promise.all(
     keys.filter(key=>key.startsWith('ludoteca-')&&key!==cacheName).map(key=>caches.delete(key))

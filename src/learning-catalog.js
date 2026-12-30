@@ -1,3 +1,4 @@
+import {drawingGame} from './drawing-content.js';
 import {curiosityGame} from './curiosity-content.js';
 import {riddlesGame} from './riddle-content.js';
 import {branchRoutes} from './catalog.js';
@@ -36,6 +37,7 @@ export const activities=[
   speedGame,
   riddlesGame,
   dictation,
+  drawingGame,
   {kind:'word-build',id:'word-build',screen:'palabras',level:1,skill:'phonics',title:'Construye y lee',icon:'🧩',
     description:'Junta las sílabas de una palabra y encuéntrala en una frase.',action:'Construir palabras'},
   {kind:'trace',id:'trace-launch',screen:'trazos',views:{elegir:{restart:false},dibujar:{back:{view:'elegir',label:'Elegir letra o número'}}},title:'El camino de las letras',icon:'✏️',

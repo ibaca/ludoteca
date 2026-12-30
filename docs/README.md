@@ -19,3 +19,5 @@ Empieza aquí para retomar el proyecto. El [README principal](../README.md) expl
 - [Desarrollo y publicación](desarrollo.md): qué probar y cómo cerrar una iteración.
 
 **Reglas rápidas:** facilitar que el niño pueda leer y jugar por su cuenta, mantener preferencias y progreso separados por perfil, no publicar datos reales y anotar qué decisión cambia y por qué. No se copian conversaciones al repositorio.
+
+- [Aprendo a dibujar](dibujo.md): taller de trazos libres y guía progresiva para lápiz y dedo.

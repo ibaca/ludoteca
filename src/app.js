@@ -1,3 +1,5 @@
+import {refreshRelease} from './release-update.js';
+import {playDrawing} from './drawing-game.js';
 import {reviewButton,restoreReviewPage} from './review-dialog.js';
 import {curiosityActive,playCuriosity,openCuriosityCatalogue,openCuriosityReview,curiosityReviewControl,curiosityReviewPageMarkup,bindCuriosityReviewFilter} from './curiosity-game.js';
 import {playRiddles} from './riddle-game.js';
@@ -38,6 +40,7 @@ import {openFamilyBook} from './family-book.js';
 import {openStoryTheater} from './story-theater.js';
 
 const formats={
+  drawing:{defaultView:()=>({view:'catalogo'}),render:(_entry,options)=>playDrawing(root,shell,db,save,options)},
   branch:{
     active:hasLanternToResume,
     allowed:(entry,profile)=>lanternAllowed(profile.settings,personalizeStory(entry.story,profile.cast)),
@@ -387,6 +390,13 @@ function home() {
   bind('home-story-resume',()=>launchEntry(recentStory,undefined,true));
   bind('change-world',changeWorld);
   bind('home-reading-stats',()=>leave(readingStats));
+  bind('home-update',async()=>{
+    const button=root.querySelector('#home-update');
+    if(button.disabled)return;
+    if(!save())return;
+    button.disabled=true;button.textContent='Actualizando…';
+    await refreshRelease(navigator.serviceWorker,()=>location.reload());
+  });
   bind('home-map',()=>storyMap());
   bind('home-resume-route',()=>launchEntry(routeGame,undefined,true));
   for(const entry of activities){
