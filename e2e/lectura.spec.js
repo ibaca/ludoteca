@@ -591,7 +591,8 @@ test('lector adulto: el farol puede leerse por sus rutas sin jugar ni guardar pr
 test('Cuentos: portadas separadas, variante infantil y lector adulto',async({page})=>{
   await page.setViewportSize({width:320,height:680});
   const gameCards=page.locator('.game-card .game-start');
-  await expect(gameCards).toHaveCount(7);
+  await expect(gameCards).toHaveCount(8);
+  await expect(page.locator('.game-card #aprendo-dibujar')).toBeVisible();
   await expect(gameCards.nth(0)).toHaveAttribute('id','reto-lectura');
   await expect(gameCards.nth(1)).toHaveAttribute('id','curiosidades');
   await expect(page.locator('.game-card').filter({has:page.locator('#curiosidades')})).toContainText('3 niveles de lectura');
