@@ -49,3 +49,8 @@ movimiento se pinta inmediatamente en SVG; la textura WebGL se copia a una capa
 2D de previsualización, limitada a unos 30 fps. Si se detectan dos frames lentos,
 se conserva SVG en directo y se aplica la textura al terminar el gesto. Se comprueba transparencia real del resultado y del
 lienzo vacío; ante fallo continúa SVG sin perder datos.
+
+La cámara conserva además un pequeño checkpoint síncrono (posición y zoom, no
+píxeles ni trazos), para que un refresco inmediato no pierda la posición elegida
+mientras termina IndexedDB. Las escrituras de trazos se encolan directamente
+en IndexedDB en orden, sin una segunda cola JavaScript.

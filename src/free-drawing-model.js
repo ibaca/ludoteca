@@ -45,6 +45,12 @@ export function newScene(){return {strokes:[],camera:{x:0,y:0,zoom:1},guide:null
 export function sceneStore(profileId){
   // Separate metadata and individual strokes. A pan only writes the metadata;
   // a new stroke writes one small record, never a copy of the whole world.
+  let connection;
+  const cameraKey='ludoteca-free-camera:'+profileId;
+  // Camera changes must survive an immediate reload even if an asynchronous
+  // IndexedDB transaction is interrupted. Store only this tiny viewport state.
+  const readCamera=()=>{try{return JSON.parse(localStorage.getItem(cameraKey));}catch{return null;}};
+  const saveCamera=camera=>{try{localStorage.setItem(cameraKey,JSON.stringify(camera));}catch{/* IndexedDB remains the fallback. */}};
   const db=new Promise((resolve,reject)=>{
     if(!globalThis.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
     const req=indexedDB.open('ludoteca-dibujo-libre',1);
@@ -52,21 +58,24 @@ export function sceneStore(profileId){
       req.result.createObjectStore('scenes');
       req.result.createObjectStore('strokes',{keyPath:['profile','id']}).createIndex('profile','profile');
     };
-    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Storage blocked'));
+    req.onsuccess=()=>{connection=req.result;resolve(connection);};req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Storage blocked'));
   });
-  async function transaction(mode,action){
-    const connection=await db;return new Promise((resolve,reject)=>{
+  function transaction(mode,action){
+    const run=connection=>new Promise((resolve,reject)=>{
       const tx=connection.transaction(['scenes','strokes'],mode);
       const result=action(tx.objectStore('scenes'),tx.objectStore('strokes'));
       tx.oncomplete=()=>resolve(result());tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
     });
+    // Once open, enqueue immediately. IDB serializes read-write transactions
+    // in creation order, so no additional JavaScript promise queue is needed.
+    return connection?run(connection):db.then(run);
   }
   return {
     get:()=>transaction('readonly',(scenes,strokes)=>{
       const metadata=scenes.get(profileId),marks=strokes.index('profile').getAll(profileId);
-      return ()=>({...metadata.result,strokes:marks.result.map(({profile:_profile,...stroke})=>stroke)});
+      return ()=>({...metadata.result,camera:readCamera()??metadata.result?.camera,strokes:marks.result.map(({profile:_profile,...stroke})=>stroke)});
     }),
-    put:(metadata,change)=>transaction('readwrite',(scenes,strokes)=>{
+    put:(metadata,change)=>{saveCamera(metadata.camera);return transaction('readwrite',(scenes,strokes)=>{
       scenes.put(metadata,profileId);
       if(change?.add)strokes.put({...change.add,profile:profileId});
       if(change?.remove!=null)strokes.delete([profileId,change.remove]);
@@ -75,7 +84,7 @@ export function sceneStore(profileId){
         cursor.onsuccess=()=>{const c=cursor.result;if(c){strokes.delete(c.primaryKey);c.continue();}};
       }
       return ()=>undefined;
-    }),
+    });},
     close:()=>db.then(d=>d.close()).catch(()=>{})
   };
 }

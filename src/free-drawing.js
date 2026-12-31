@@ -30,7 +30,10 @@ export function playFreeDrawing(root,frame,profile,save){
     if(!loaded)return;
     const {strokes:_strokes,...metadata}=scene;
     const snapshot=structuredClone(metadata),delta=change?structuredClone(change):null;
-    writeQueue=writeQueue.catch(()=>{}).then(()=>store.put(snapshot,delta)).catch(()=>{if(!disposed)root.querySelector('#free-storage')?.replaceChildren('No se puede guardar este dibujo en este navegador.');});
+    // Start the transaction now, rather than delaying it behind previous
+    // camera writes; IndexedDB already preserves transaction ordering.
+    const write=store.put(snapshot,delta);
+    writeQueue=write.catch(()=>{if(!disposed)root.querySelector('#free-storage')?.replaceChildren('No se puede guardar este dibujo en este navegador.');});
   };
   const cleanups=[];
   const listen=(target,type,fn,opts)=>{target.addEventListener(type,fn,opts);cleanups.push(()=>target.removeEventListener(type,fn,opts));};
