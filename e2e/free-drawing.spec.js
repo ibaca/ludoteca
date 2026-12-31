@@ -43,6 +43,9 @@ test('virtual paper: draw, pan offscreen, add another mark, return and persist',
   await expect(pad.locator('.drawing-ink path')).toHaveAttribute('d',first);
   await page.locator('#free-undo').click();
   await expect(pad.locator('.drawing-ink path')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#free-storage')).toHaveText('Guardado en este dispositivo');
+  await expect(pad.locator('.drawing-ink path')).toHaveCount(0);
 });
 test('drag a mountain guide, draw the steps, and drop another without stamping art',async({page})=>{
   await page.setViewportSize({width:1024,height:768});

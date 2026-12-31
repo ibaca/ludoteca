@@ -35,3 +35,14 @@ test('individual stroke sampling is bounded while retaining full extent',()=>{
   const points=[];for(let i=0;i<10000;i++)appendFreePoint(points,[i,0,.5]);
   assert.ok(points.length<=1200);assert.deepEqual(points[0],[0,0,.5]);assert.deepEqual(points.at(-1),[9999,0,.5]);
 });
+
+test('reload journal retains all uncommitted changes and newest metadata, acknowledges only completed writes',async()=>{
+  const {journalAppend,journalAcknowledge}=await import('../src/free-drawing-model.js');
+  const first=journalAppend(null,{camera:{x:4},guide:{id:'montana',placing:true}},{add:{id:1}},'a');
+  const second=journalAppend(first,{camera:{x:8},guide:{id:'montana',placing:false}},{remove:1},'b');
+  const third=journalAppend(second,{camera:{x:0},guide:{id:'pajaro',placing:false}},null,'c');
+  assert.deepEqual(third.pending.map(x=>x.id),['a','b']);
+  const acknowledged=journalAcknowledge(third,['a']);
+  assert.deepEqual(acknowledged.pending.map(x=>x.id),['b']);
+  assert.deepEqual(acknowledged.metadata,third.metadata);
+});

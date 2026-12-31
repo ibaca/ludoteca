@@ -42,15 +42,21 @@ export function appendFreePoint(points,p){
   points.push(p);
 }
 export function newScene(){return {strokes:[],camera:{x:0,y:0,zoom:1},guide:null,penOnly:false,nextId:1};}
+// Keep only the tiny latest scene metadata and not-yet-committed changes
+// in a synchronous journal. The actual drawing remains in IndexedDB.
+export const journalAppend=(journal,metadata,change,id)=>({
+  metadata,pending:[...(journal?.pending??[]),...(change?[{id,change}]:[])]
+});
+export const journalAcknowledge=(journal,ids)=>({
+  metadata:journal.metadata,pending:journal.pending.filter(record=>!ids.includes(record.id))
+});
 export function sceneStore(profileId){
-  // Separate metadata and individual strokes. A pan only writes the metadata;
-  // a new stroke writes one small record, never a copy of the whole world.
   let connection;
-  const cameraKey='ludoteca-free-camera:'+profileId;
-  // Camera changes must survive an immediate reload even if an asynchronous
-  // IndexedDB transaction is interrupted. Store only this tiny viewport state.
-  const readCamera=()=>{try{return JSON.parse(localStorage.getItem(cameraKey));}catch{return null;}};
-  const saveCamera=camera=>{try{localStorage.setItem(cameraKey,JSON.stringify(camera));}catch{/* IndexedDB remains the fallback. */}};
+  const journalKey='ludoteca-free-journal:'+profileId,cameraKey='ludoteca-free-camera:'+profileId;
+  const readJournal=()=>{try{const value=JSON.parse(localStorage.getItem(journalKey));return value&&Array.isArray(value.pending)&&value.metadata?value:null;}catch{return null;}};
+  const saveJournal=journal=>{try{localStorage.setItem(journalKey,JSON.stringify(journal));}catch{/* IndexedDB remains the fallback. */}};
+  const readLegacyCamera=()=>{try{return JSON.parse(localStorage.getItem(cameraKey));}catch{return null;}};
+  const acknowledge=ids=>{const current=readJournal();if(current&&ids.length)saveJournal(journalAcknowledge(current,ids));};
   const db=new Promise((resolve,reject)=>{
     if(!globalThis.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
     const req=indexedDB.open('ludoteca-dibujo-libre',1);
@@ -66,25 +72,37 @@ export function sceneStore(profileId){
       const result=action(tx.objectStore('scenes'),tx.objectStore('strokes'));
       tx.oncomplete=()=>resolve(result());tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
     });
-    // Once open, enqueue immediately. IDB serializes read-write transactions
-    // in creation order, so no additional JavaScript promise queue is needed.
     return connection?run(connection):db.then(run);
   }
+  function apply(strokes,change){
+    if(change?.clear)strokes.delete(IDBKeyRange.bound([profileId,0],[profileId,Number.MAX_SAFE_INTEGER]));
+    if(change?.add)strokes.put({...change.add,profile:profileId});
+    if(change?.remove!=null)strokes.delete([profileId,change.remove]);
+  }
   return {
-    get:()=>transaction('readonly',(scenes,strokes)=>{
-      const metadata=scenes.get(profileId),marks=strokes.index('profile').getAll(profileId);
-      return ()=>({...metadata.result,camera:readCamera()??metadata.result?.camera,strokes:marks.result.map(({profile:_profile,...stroke})=>stroke)});
-    }),
-    put:(metadata,change)=>{saveCamera(metadata.camera);return transaction('readwrite',(scenes,strokes)=>{
-      scenes.put(metadata,profileId);
-      if(change?.add)strokes.put({...change.add,profile:profileId});
-      if(change?.remove!=null)strokes.delete([profileId,change.remove]);
-      if(change?.clear){
-        const cursor=strokes.index('profile').openKeyCursor(profileId);
-        cursor.onsuccess=()=>{const c=cursor.result;if(c){strokes.delete(c.primaryKey);c.continue();}};
-      }
-      return ()=>undefined;
-    });},
+    async get(){
+      const journal=readJournal(),ids=journal?.pending.map(r=>r.id)??[];
+      const scene=await transaction('readwrite',(scenes,strokes)=>{
+        // Interrupted writes are replayed in order. Each op is idempotent:
+        // same stroke key, delete same key, or clear a single profile range.
+        if(journal){for(const record of journal.pending)apply(strokes,record.change);scenes.put(journal.metadata,profileId);}
+        const metadata=scenes.get(profileId),marks=strokes.index('profile').getAll(profileId);
+        return ()=>({...metadata.result,camera:journal?.metadata.camera??readLegacyCamera()??metadata.result?.camera,strokes:marks.result.map(({profile:_profile,...stroke})=>stroke)});
+      });
+      acknowledge(ids);return scene;
+    },
+    put(metadata,change){
+      const id=globalThis.crypto?.randomUUID?.()??String(Date.now())+':'+Math.random();
+      // Journal first, then directly enqueue the IDB transaction. Later
+      // metadata commits supersede earlier ones; acknowledge only this op.
+      const journal=journalAppend(readJournal(),metadata,change,id);
+      saveJournal(journal);
+      // Replay the short pending prefix as well: if an earlier transaction
+      // failed, a later success cannot silently skip or reorder it.
+      return transaction('readwrite',(scenes,strokes)=>{
+        scenes.put(metadata,profileId);for(const record of journal.pending)apply(strokes,record.change);return ()=>undefined;
+      }).then(()=>acknowledge(journal.pending.map(record=>record.id)));
+    },
     close:()=>db.then(d=>d.close()).catch(()=>{})
   };
 }

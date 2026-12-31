@@ -54,3 +54,9 @@ La cámara conserva además un pequeño checkpoint síncrono (posición y zoom, 
 píxeles ni trazos), para que un refresco inmediato no pierda la posición elegida
 mientras termina IndexedDB. Las escrituras de trazos se encolan directamente
 en IndexedDB en orden, sin una segunda cola JavaScript.
+
+Para evitar perder una guía o un trazo si se recarga inmediatamente, el checkpoint
+síncrono incluye los metadatos de la escena (cámara, guía y modo lápiz) y solo
+las operaciones aún no confirmadas por IndexedDB. Se reejecutan en orden si se
+interrumpe una transacción; cada operación usa una clave estable y es idempotente.
+Se descarta cada operación al confirmarse, no se duplica el papel completo.
