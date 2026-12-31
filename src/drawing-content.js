@@ -1,7 +1,12 @@
 // Cada instrucción corresponde a un único gesto. Coordenadas de un papel 420 × 380.
 const step=(instruction,d,x,y)=>({instruction,d,x,y});
+const color=(name,hex)=>({name,hex});
 export const drawings=[
-  {id:'unicornio',title:'Unicornio',steps:[
+  {id:'unicornio',title:'Unicornio',
+    palette:[color('Rosa','#F6A8D0'),color('Rosa oscuro','#CE679C'),color('Lila','#BAA0EF'),color('Morado','#7760BB'),color('Azul cielo','#8BC9F4'),color('Turquesa','#55C9CB'),color('Amarillo','#F9D56A'),color('Melocotón','#F7BFA6')],
+    sketch:{until:10,paths:['M151 140 C151 79 183 57 224 80 C263 102 259 169 221 193 C183 217 151 194 151 140 Z','M146 130 Q201 116 252 137'],hint:'Fíjate en el óvalo y la rayita: ayudan a colocar el ojo.'},
+    shadeHint:'Prueba el rosa claro en la melena y un rosa más oscuro en un lado.',
+    steps:[
     step('Haz una curva para la frente.','M239 80 Q195 51 171 99 Q155 124 136 137',239,80),
     step('Dibuja el hocico redondito.','M136 137 Q112 147 91 149 Q75 169 89 190 Q99 205 119 204',136,137),
     step('Dibuja la mandíbula con una curva.','M119 204 Q153 210 187 205',119,204),
@@ -19,7 +24,11 @@ export const drawings=[
     step('Une la parte de abajo del cuello.','M165 295 Q237 328 336 291',165,295),
     step('¡Haz una estrella mágica a su lado!','M76 236 L82 253 L100 253 L86 264 L91 281 L76 271 L61 281 L66 264 L52 253 L70 253 Z',76,236)
   ]},
-  {id:'sirena',title:'Sirena',steps:[
+  {id:'sirena',title:'Sirena',
+    palette:[color('Menta','#9DE3BC'),color('Verde mar','#369B92'),color('Turquesa','#56C8D6'),color('Azul océano','#4E83CE'),color('Coral','#F18D91'),color('Rosa','#EEB1D0'),color('Piel clara','#F6C5A8'),color('Castaño','#A86E57'),color('Amarillo','#F6D46A')],
+    sketch:{until:7,paths:['M150 91 C150 56 246 56 246 91 C257 133 225 156 200 156 C174 156 140 133 150 91 Z','M200 65 L200 155','M151 110 L245 110'],hint:'Mira la rayita de los ojos: así quedan a la misma altura.'},
+    shadeHint:'Pinta la cola con menta y añade un poquito de verde mar por un lado.',
+    steps:[
     step('Haz una curva redonda para la cara.','M153 75 Q135 111 157 137 Q181 165 210 151 Q245 137 245 91',153,75),
     step('Dibuja el pelo de arriba.','M153 75 Q161 26 208 34 Q250 33 261 78 Q237 92 213 72 Q194 101 153 75',153,75),
     step('Baja el pelo con una onda larga.','M150 76 Q114 108 122 151 Q130 181 110 203 Q151 224 170 168',150,76),

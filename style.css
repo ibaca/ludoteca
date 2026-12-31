@@ -751,9 +751,6 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .drawing-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;max-width:660px}
 .drawing-card{display:flex;flex-direction:column;align-items:center;gap:6px}
 .drawing-preview{display:block;width:100%;max-width:210px;height:auto;fill:none;stroke:#354c79;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.drawing-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:14px;align-items:start}
-.drawing-model{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;text-align:center}
-.drawing-model p{margin:0;font-size:14px}
 .drawing-pad{width:100%;max-width:700px;max-height:58vh;display:block;margin:auto;background:#fff;border:2px solid var(--line);border-radius:18px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
 .drawing-guide,.drawing-ink{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .drawing-guide{stroke:#b6c8d9;stroke-width:9;stroke-dasharray:4 11}
@@ -762,7 +759,7 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 .drawing-controls,.drawing-actions{margin-top:8px;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .drawing-pencil{display:flex;align-items:center;gap:6px;font-size:14px}
 .drawing-pencil input{width:22px;height:22px}
-@media(max-width:600px){.drawing-workspace{grid-template-columns:minmax(0,1fr)}.drawing-model{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px}.drawing-model .drawing-preview{width:80px}.drawing-pad{max-height:49vh}.drawing-instruction .story{font-size:20px}}
+
 
 /* Tabletas táctiles: ampliar la portada y juegos, sin alterar móvil/PC. */
 .home-reading-stats{display:flex;align-items:center;gap:8px;max-width:none;flex-wrap:wrap}
@@ -774,3 +771,45 @@ main:is(.reader-page,.home-page){padding-block-start:0}
   #app.home-page .world-art{min-height:clamp(110px,21vh,180px)}
 }
 @media(max-width:767px){.home-reading-stats>.ui-button--block{width:min(100%,19rem)}}
+
+/* Dibujar primero, colorear después; las ayudas quedan bajo los trazos reales. */
+.drawing-ghost,.drawing-sketch,.drawing-paint{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.drawing-ghost{stroke:#d9dce1;stroke-width:3.2;opacity:.72}
+.drawing-sketch{stroke:#bbc3cf;stroke-width:1.6;stroke-dasharray:6 6;opacity:.72}
+.drawing-help{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.drawing-help select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#354c79;max-width:100%}
+.drawing-color-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:10px 0}
+.drawing-swatches,.drawing-tools{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.drawing-swatch{flex:none}
+.drawing-color-dot{display:block;width:30px;height:30px;border-radius:50%;background:var(--swatch);border:1px solid #8794a3}
+.drawing-tip{font-size:13px;font-weight:500;color:#526079;margin:4px 0;text-align:center;flex-basis:100%}
+
+/* Full-width paper in the workshop. The bottom bar stays in view, not under
+   the drawing; the gallery and every other game keep their usual layout. */
+#app:has(.drawing-workshop){display:flex;flex-direction:column;width:100%;max-width:none;height:100dvh;min-height:560px;padding:0 clamp(6px,1vw,12px) max(6px,env(safe-area-inset-bottom))}
+#app:has(.drawing-workshop) .game-toolbar{position:static;flex:none;margin-inline:0;min-height:44px}
+#app:has(.drawing-workshop) .game-local-nav{margin:0;flex:none}
+.drawing-workshop{display:flex;flex:1;flex-direction:column;min-height:0;width:100%;max-width:none;margin:0;gap:4px}
+.drawing-workshop .drawing-title h2{margin:0;font-size:clamp(18px,2.4vw,25px)}
+.drawing-workshop .ui-phase-track{margin:0}
+.reader-page .drawing-workshop .drawing-instruction .story{padding:7px 10px;font-size:clamp(18px,2.4vw,25px);line-height:1.28;margin:0}
+.drawing-sketch-tip{margin:0;flex-basis:auto}
+.drawing-paper{position:relative;flex:1;min-height:160px;min-width:0}
+.drawing-workshop .drawing-pad{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;overscroll-behavior:contain}
+.drawing-bottom{position:sticky;bottom:0;z-index:2;flex:none;background:color-mix(in srgb,var(--mist),white 65%);border-radius:12px;padding:4px}
+.drawing-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.drawing-workshop .drawing-controls,.drawing-workshop .drawing-actions{margin:0;gap:5px}
+.drawing-workshop .drawing-actions{margin-inline-start:auto}
+.drawing-workshop .drawing-help,.drawing-workshop .drawing-pencil{margin:0}
+.drawing-help select{min-width:0}
+.drawing-workshop .drawing-color-controls{margin:0 0 4px;gap:5px}
+.drawing-workshop .drawing-tip{flex-basis:auto}
+@media(max-width:767px){
+  .drawing-workshop .drawing-title h2{font-size:20px}
+  .drawing-workshop .drawing-bar{display:flex;flex-direction:column-reverse;align-items:stretch}
+  .drawing-workshop .drawing-actions{margin:0;justify-content:flex-end}
+  .drawing-workshop .drawing-controls{justify-content:center}
+  .drawing-workshop .drawing-instruction{flex-wrap:nowrap;gap:4px}
+  .reader-page .drawing-workshop .drawing-instruction .story{min-width:0;font-size:18px}
+  .drawing-workshop .drawing-tip{font-size:12px}
+}
