@@ -38,3 +38,14 @@ guarda en IndexedDB local por perfil, separado de los datos de las lecturas. Cad
 se escribe como registro independiente y la cámara como metadatos, sin reescribir todo el mundo. No requiere
 backend y en esta primera versión no forma parte del export de perfil de localStorage
 ni se sincroniza entre dispositivos.
+
+### Corrección de Chrome móvil
+Tras la prueba física en Android, el modo por defecto es **Fluido** (SVG, sin GPU);
+el selector Trazo activa **Natural (P5)** opcionalmente y comparte la preferencia
+entre los talleres. El lienzo WebGL queda desconectado del DOM, nunca puede cubrir
+la guía ni los controles. Únicamente se muestran las dos texturas 2D recortadas
+dentro del papel; el SVG transparente de guía/trazo activo queda encima. Durante el
+movimiento se pinta inmediatamente en SVG; la textura WebGL se copia a una capa
+2D de previsualización, limitada a unos 30 fps. Si se detectan dos frames lentos,
+se conserva SVG en directo y se aplica la textura al terminar el gesto. Se comprueba transparencia real del resultado y del
+lienzo vacío; ante fallo continúa SVG sin perder datos.

@@ -153,6 +153,7 @@ test('pinceles: un dispositivo sin WebGL2 conserva papel, pasos y dibujo',async(
   await page.getByRole('button',{name:'Guardar perfil'}).click();
   await page.locator('#aprendo-dibujar').click();
   await page.locator('#drawing-unicornio').click();
+  await page.getByLabel('Estilo de trazo').selectOption('natural');
   await expect(page.locator('.drawing-paper')).toHaveAttribute('data-renderer','svg');
   const box=await page.locator('#drawing-pad').boundingBox();
   await page.mouse.move(box.x+box.width*.3,box.y+box.height*.3);

@@ -44,7 +44,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if(request.method!=='GET'||!request.url.startsWith(root.href))return;
   if(request.mode==='navigate') {
-    event.respondWith(fetch(request,{cache:'no-cache'}).catch(async()=>{
+    event.respondWith(fetch(request,{cache:new URL(request.url).searchParams.has('fresh')?'reload':'no-cache'}).catch(async()=>{
       const cache=await caches.open(cacheName);
       return await cache.match(root.href) || Response.error();
     }));

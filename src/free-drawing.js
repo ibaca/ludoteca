@@ -1,5 +1,5 @@
 import {sceneGuides} from './drawing-content.js';
-import {createNaturalRenderer,penPressure,linePath} from './drawing-brush.js';
+import {createNaturalRenderer,penPressure,linePath,brushStyle,brushStyleOptions} from './drawing-brush.js';
 import {buttonClass,escapeHtml as esc,confirmAction} from './ui.js';
 import {enableWordAudio,stopReading,storyVoice} from './word-audio.js';
 import {WORLD_LIMIT,worldPoint,cameraBox,moveCamera,zoomCamera,StrokeIndex,appendFreePoint,newScene,sceneStore,clamp} from './free-drawing-model.js';
@@ -21,7 +21,7 @@ function readScene(saved){
   scene.nextId=scene.strokes.reduce((id,s)=>Math.max(id,s.id+1),Number.isSafeInteger(saved.nextId)&&saved.nextId>0?saved.nextId:1);
   return scene;
 }
-export function playFreeDrawing(root,frame,profile){
+export function playFreeDrawing(root,frame,profile,save){
   let disposed=false,scene=newScene(),index=new StrokeIndex(),natural=null,observer=null,raf=0,writeQueue=Promise.resolve(),loaded=false;
   const store=sceneStore(profile.id),doc=root.ownerDocument;
   let mode='draw',tool='pencil',color=colors[0][1],penSeen=false,active=null,entry=null,activePath=null,ghost=false;
@@ -38,11 +38,12 @@ export function playFreeDrawing(root,frame,profile){
   frame('<div class="drawing-title free-title"><h2>Mi mundo de dibujos</h2><span id="free-storage" role="status">Abriendo tu papel…</span></div>'+
     '<div class="free-guide-bar"><p id="free-instruction" class="story"></p><div class="free-guide-actions">'+button('free-listen','🔊 Escuchar')+button('free-size-minus','− Tamaño')+button('free-size-plus','+ Tamaño')+button('free-start','Empezar guía','primary')+button('free-ghost-toggle','Ver dibujo suave')+button('free-prev','Anterior')+button('free-next','Siguiente paso','primary')+button('free-cancel','Quitar guía')+'</div></div>'+
     '<div class="drawing-paper free-paper"><svg class="drawing-pad" id="free-pad" role="img" aria-label="Papel infinito para dibujar" viewBox="-200 -200 400 400"><g class="drawing-ghost" id="free-ghost"></g><g class="drawing-sketch" id="free-sketch"></g><g class="drawing-guide" id="free-guide"></g><g class="drawing-paint"></g><g class="drawing-ink"></g></svg></div>'+
-    '<div class="drawing-bottom free-bottom"><div class="free-toolbar">'+button('free-draw','✏️ Dibujar','tonal')+button('free-pan','✋ Mover papel')+button('free-zoom-out','−')+button('free-zoom-in','+')+button('free-home','⌂ Centrar')+button('free-undo','↶ Deshacer')+'<label class="drawing-pencil"><input type="checkbox" id="free-pen"> Solo lápiz</label>'+button('free-clear','Borrar todo','quiet')+'</div>'+
+    '<div class="drawing-bottom free-bottom"><div class="free-toolbar">'+button('free-draw','✏️ Dibujar','tonal')+button('free-pan','✋ Mover papel')+button('free-zoom-out','−')+button('free-zoom-in','+')+button('free-home','⌂ Centrar')+button('free-undo','↶ Deshacer')+'<label class="drawing-help">Trazo <select id="free-brush-style" aria-label="Estilo de trazo">'+brushStyleOptions(profile)+'</select></label><label class="drawing-pencil"><input type="checkbox" id="free-pen"> Solo lápiz</label>'+button('free-clear','Borrar todo','quiet')+'</div>'+
     '<div class="free-tools"><div class="drawing-swatches">'+colors.map(([name,hex])=>'<button class="'+buttonClass('secondary','icon')+' drawing-swatch" type="button" data-free-color="'+hex+'" title="'+name+'" aria-label="'+name+'"><span class="drawing-color-dot" style="--swatch:'+hex+'"></span></button>').join('')+'</div><div class="drawing-tools">'+Object.entries({pencil:'✏️ Lápiz',color:'🖍️ Cera',shadow:'🌗 Sombra'}).map(([v,label])=>'<button type="button" class="'+buttonClass('secondary','compact')+'" data-free-tool="'+v+'">'+label+'</button>').join('')+'</div></div>'+
     '<div class="free-templates" aria-label="Guías para colocar"><strong>Arrastra una guía al papel:</strong>'+sceneGuides.map(g=>'<button type="button" data-free-guide="'+g.id+'" class="'+buttonClass('secondary','compact')+'">'+g.icon+' '+esc(g.title)+'</button>').join('')+'</div></div>',{workshop:true,onLeave:dispose});
   const $=id=>root.querySelector('#'+id),svg=$('free-pad'),paper=svg.parentElement,inkGroup=svg.querySelector('.drawing-ink'),paintGroup=svg.querySelector('.drawing-paint');
   const template=()=>guideById(scene.guide?.id);
+  const brushRenderer=()=>{natural?.dispose();natural=createNaturalRenderer(svg,{lines:ink,paint,coloring:true,activeStroke:()=>entry,enabled:brushStyle(profile)==='natural'});};
   const bind=(id,fn)=>listen($(id),'click',()=>{if(loaded)fn();});
   const rect=()=>svg.getBoundingClientRect();
   const box=()=>cameraBox(scene.camera,Math.max(1,rect().width-4),Math.max(1,rect().height-4));
@@ -174,11 +175,12 @@ export function playFreeDrawing(root,frame,profile){
   bind('free-home',()=>{scene.camera={x:0,y:0,zoom:1};settle();});
   bind('free-undo',()=>{const s=scene.strokes.pop();if(s){index.remove(s);redraw();persist({remove:s.id});updateGuideUI();updateTools();}});
   bind('free-clear',()=>confirmAction(root,{id:'free-clear-confirm',title:'¿Borrar todo tu mundo?',note:'Se borran solo tus trazos de dibujo libre.',label:'Borrar dibujo',value:'clear'},()=>{scene=newScene();index=new StrokeIndex();redraw();persist({clear:true});updateGuideUI();updateTools();}));
+  listen($('free-brush-style'),'change',e=>{profile.drawingBrushStyle=e.target.value;save();brushRenderer();});
   listen($('free-pen'),'change',e=>{scene.penOnly=e.target.checked;if(!scene.penOnly)penSeen=false;persist();});
   root.querySelectorAll('[data-free-tool]').forEach(b=>listen(b,'click',()=>{tool=b.dataset.freeTool;mode='draw';updateTools();}));
   root.querySelectorAll('[data-free-color]').forEach(b=>listen(b,'click',()=>{color=b.dataset.freeColor;if(tool==='pencil')tool='color';mode='draw';updateTools();}));
   observer=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(!active)redraw();}):null;
   observer?.observe(svg);
-  store.get().then(saved=>{if(disposed)return;scene=readScene(saved);index=new StrokeIndex(scene.strokes);loaded=true;$('free-storage').textContent='Guardado en este dispositivo';redraw();natural=createNaturalRenderer(svg,{lines:ink,paint,coloring:true,activeStroke:()=>entry});updateGuideUI();updateTools();}).catch(()=>{if(disposed)return;loaded=true;$('free-storage').textContent='No hay almacenamiento disponible';redraw();updateGuideUI();updateTools();});
+  store.get().then(saved=>{if(disposed)return;scene=readScene(saved);index=new StrokeIndex(scene.strokes);loaded=true;$('free-storage').textContent='Guardado en este dispositivo';redraw();brushRenderer();updateGuideUI();updateTools();}).catch(()=>{if(disposed)return;loaded=true;$('free-storage').textContent='No hay almacenamiento disponible';redraw();updateGuideUI();updateTools();});
   updateGuideUI();updateTools();
 }

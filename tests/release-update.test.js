@@ -43,3 +43,17 @@ test('waiting worker on an established session is offered; first install is quie
     assert.equal(notices,controller?1:0);watcher.dispose();
   }
 });
+
+test('waiting worker must not advertise an update when the running static version matches',async()=>{
+  const registration=new EventTarget();registration.waiting={};let notices=0;
+  const watcher=watchRelease({workers:{getRegistration:async()=>registration,controller:{}},localVersion:'0123456789ab',fetchVersion:async()=>'0123456789ab',target:new EventTarget(),visibility:{hidden:false},onAvailable:()=>notices++,intervalMs:600000});
+  await new Promise(setImmediate);assert.equal(notices,0);watcher.dispose();
+});
+test('cache-busted navigation retains route and temporarily prevents repeated offers for the attempted release',async()=>{
+  const {reloadUrl,recentlyAttempted}=await import('../src/release-update.js');
+  const href=reloadUrl('https://example.com/ludoteca/?x=1#dibujar/libre','0123456789ab',()=>1000);
+  assert.equal(new URL(href).hash,'#dibujar/libre');assert.equal(new URL(href).searchParams.get('x'),'1');
+  assert.equal(recentlyAttempted(href,'0123456789ab',()=>2000),true);
+  assert.equal(recentlyAttempted(href,'ffffffffffff',()=>2000),false);
+  assert.equal(recentlyAttempted(href,'0123456789ab',()=>121001),false);
+});

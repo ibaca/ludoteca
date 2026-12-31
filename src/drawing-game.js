@@ -1,5 +1,5 @@
 import {drawings} from './drawing-content.js';
-import {createNaturalRenderer,penPressure,linePath} from './drawing-brush.js';
+import {createNaturalRenderer,penPressure,linePath,brushStyle,brushStyleOptions} from './drawing-brush.js';
 import {buttonClass,escapeHtml as esc,confirmAction,phaseTrack} from './ui.js';
 import {playFreeDrawing} from './free-drawing.js';
 import {storyVoice,enableWordAudio,stopReading} from './word-audio.js';
@@ -43,7 +43,7 @@ const option=(value,label,selected)=>'<option value="'+value+'"'+(selected===val
 export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
   const bind=(id,fn)=>root.querySelector('#'+id)?.addEventListener('click',fn);
   const frame=(html,{workshop=false,...options}={})=>shell('<section class="drawing-game'+(workshop?' drawing-workshop':'')+'">'+html+'</section>',null,true,{showRestart:false,...options});
-  if(view==='libre')return playFreeDrawing(root,frame,profile);
+  if(view==='libre')return playFreeDrawing(root,frame,profile,save);
   const lesson=drawings.find(d=>d.id===key);
   if(view!=='taller'||!lesson){
     frame('<h2>Aprendo a dibujar</h2><p>Elige tu dibujo. Primero dibujamos, después lo llenamos de color.</p><button class="'+buttonClass('primary','large','block')+' free-drawing-card" id="drawing-free" type="button">🎨 Dibujo libre · Crea tu mundo</button><div class="drawing-catalog">'+drawings.map(d=>{
@@ -78,7 +78,7 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
       '<g class="drawing-guide">'+(!coloring&&state.guide!=='none'?'<path d="'+current.d+'"/><circle cx="'+current.x+'" cy="'+current.y+'" r="5"/>':'')+'</g><g class="drawing-paint"></g><g class="drawing-ink"></g></svg></div>'+
       '<p class="word-status" id="drawing-status" role="status"></p><div class="drawing-bottom">'+
       palette+
-      '<div class="drawing-bar"><div class="row drawing-controls">'+btn('drawing-undo','↶ Deshacer','secondary','compact')+guideMarkup+
+      '<div class="drawing-bar"><div class="row drawing-controls">'+btn('drawing-undo','↶ Deshacer','secondary','compact')+guideMarkup+'<label class="drawing-help">Trazo <select id="drawing-brush-style" aria-label="Estilo de trazo">'+brushStyleOptions(profile)+'</select></label>'+
       '<label class="drawing-pencil"><input id="drawing-pen" type="checkbox"'+(state.penOnly?' checked':'')+'> Solo lápiz</label>'+
       btn('drawing-reset','Reiniciar','quiet','compact')+'</div>'+
       '<div class="row drawing-actions">'+(state.step>0?btn('drawing-back',coloring?'Volver al dibujo':'Anterior','secondary','compact'):'')+
@@ -102,7 +102,7 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
     const add=(l,isPaint=false)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',linePath(l.points));if(isPaint){const tool=paintTools[l.tool];p.setAttribute('stroke',l.color);p.setAttribute('stroke-width',tool.width);p.setAttribute('opacity',tool.opacity);} (isPaint?paint:ink).append(p);return p;};
     state.lines.forEach(l=>add(l));
     if(coloring)state.paint.forEach(l=>add(l,true));
-    natural=createNaturalRenderer(svg,{lines:state.lines,paint:state.paint,coloring,activeStroke:()=>entry});stopNatural=()=>natural.dispose();
+    natural=createNaturalRenderer(svg,{lines:state.lines,paint:state.paint,coloring,activeStroke:()=>entry,enabled:brushStyle(profile)==='natural'});stopNatural=()=>natural.dispose();
     function status(){root.querySelector('#drawing-undo').disabled=!activeLines.length;const next=root.querySelector('#drawing-next');if(next)next.disabled=!state.lines.some(l=>l.step===state.step);}
     function end(event){if(active!==event.pointerId)return;if(event.type==='pointerup'){const p=drawingPoint(svg,event);if(p)appendPoint(entry.points,p);line.setAttribute('d',linePath(entry.points));}natural.commit(entry,coloring);active=null;line=null;entry=null;persist();status();}
     svg.addEventListener('pointerdown',event=>{
@@ -145,6 +145,7 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
     };
     stopInk=()=>{if(active!==null){const pointer=active;natural.commit(entry,coloring);active=null;entry=null;line=null;if(svg.hasPointerCapture(pointer))svg.releasePointerCapture(pointer);persist();}};
     bind('drawing-undo',()=>{stopInk();activeLines.pop();persist();render();});
+    root.querySelector('#drawing-brush-style').addEventListener('change',e=>{profile.drawingBrushStyle=e.target.value;save();render();});
     root.querySelector('#drawing-guide').addEventListener('change',e=>{state.guide=e.target.value;persist();render();});
     root.querySelector('#drawing-pen').addEventListener('change',e=>{state.penOnly=e.target.checked;if(!state.penOnly)penSeen=false;persist();});
     root.querySelectorAll('[data-color]').forEach(button=>button.addEventListener('click',()=>{stopInk();state.color=button.dataset.color;persist();root.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===state.color)));}));

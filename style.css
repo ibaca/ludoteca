@@ -870,3 +870,17 @@ main:is(.reader-page,.home-page){padding-block-start:0}
   .free-guide-actions,.free-toolbar,.free-tools{gap:3px}
   .free-tools .drawing-color-dot{width:21px;height:21px}
 }
+
+/* The raw GPU surface is never visible. Final texture is clipped to the
+   actual paper; the interactive SVG (guide and live path) stays on top. */
+.drawing-paper{overflow:hidden;isolation:isolate;border-radius:18px;background:white}
+.drawing-natural-live{display:none!important}
+.drawing-paper[data-renderer="p5"] .drawing-pad{z-index:4;background:transparent}
+.drawing-paper[data-renderer="p5"] .drawing-active{visibility:visible}
+.drawing-paper[data-renderer="p5"] :is(.drawing-natural-paint,.drawing-natural-ink){mix-blend-mode:multiply;inset:2px!important;width:calc(100% - 4px)!important;height:calc(100% - 4px)!important}
+@media(min-width:768px) and (any-pointer:coarse), (min-width:768px) and (display-mode:standalone){.drawing-paper{border-radius:0}}
+
+.drawing-natural-preview{position:absolute;inset:2px!important;width:calc(100% - 4px)!important;height:calc(100% - 4px)!important;pointer-events:none;display:none;mix-blend-mode:multiply;z-index:3}
+.drawing-paper[data-renderer="p5"] .drawing-natural-preview{display:block}
+.drawing-paper[data-renderer="p5"].free-moving .drawing-natural-preview{display:none}
+.drawing-paper[data-renderer="p5"][data-live-preview="natural"] .drawing-active{opacity:.42}

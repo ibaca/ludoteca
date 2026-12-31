@@ -1,4 +1,4 @@
-import {refreshRelease,watchRelease} from './release-update.js';
+import {refreshRelease,watchRelease,reloadUrl,fetchRelease} from './release-update.js';
 import {playDrawing} from './drawing-game.js';
 import {reviewButton,restoreReviewPage} from './review-dialog.js';
 import {curiosityActive,playCuriosity,openCuriosityCatalogue,openCuriosityReview,curiosityReviewControl,curiosityReviewPageMarkup,bindCuriosityReviewFilter} from './curiosity-game.js';
@@ -133,22 +133,24 @@ const log=(type,extra={})=>{
   db.events.push({type,at:Date.now(),item:item?.id,...context,...extra});save();
 };
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
-let updateAvailable=false,updateDismissed=false;
+let updateAvailable=false,updateDismissed=false,updateTarget=null;
 const updateNotice=()=>updateAvailable&&!updateDismissed?'<aside id="release-notice" class="release-notice" role="status"><span>✨ Nueva versión disponible</span><div class="row"><button id="release-accept" class="'+buttonClass('primary','compact')+'" type="button">Actualizar ahora</button><button id="release-later" class="'+buttonClass('quiet','compact')+'" type="button">Luego</button></div></aside>':'';
 async function requestReload(button){
   if(!button||button.disabled||!save())return;
   button.disabled=true;const original=button.textContent;button.textContent='Actualizando…';
+  const target=updateTarget??await fetchRelease().catch(()=>null);
   await refreshRelease(navigator.serviceWorker,()=>{
     storeReadingScroll();clock.flush();
     if(!save()){button.disabled=false;button.textContent=original;return;}
-    disposeView();clock.suspend();save();location.reload();
-  },{timeout:30000});
+    disposeView();clock.suspend();save();location.replace(reloadUrl(location.href,target));
+  },{timeout:2500});
 }
 function bindUpdateNotice(){
   bind('release-accept',()=>requestReload(root.querySelector('#release-accept')));
   bind('release-later',()=>{updateDismissed=true;root.querySelector('#release-notice')?.remove();});
 }
-function showUpdateNotice(){
+function showUpdateNotice(version){
+  if(updateTarget!==version){updateDismissed=false;updateTarget=version;}
   updateAvailable=true;
   if(updateDismissed||root.querySelector('#release-notice'))return;
   const header=root.querySelector('header');

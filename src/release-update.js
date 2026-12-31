@@ -31,18 +31,30 @@ export async function refreshRelease(workers,reload,{timeout=8000}={}){
 // visible. The service worker prepares the new cache but never forces a reload.
 export const releaseId=url=>new URL(url).searchParams.get('v');
 export const validRelease=value=>typeof value==='string'&&/^[a-f0-9]{12}$/.test(value);
+export function reloadUrl(href,version,now=Date.now){
+  const url=new URL(href);url.searchParams.set('fresh',String(now()));
+  if(validRelease(version))url.searchParams.set('update',version);else url.searchParams.delete('update');
+  return url.href;
+}
+export function recentlyAttempted(href,version,now=Date.now){
+  if(!href||!validRelease(version))return false;
+  const url=new URL(href),stamp=Number(url.searchParams.get('fresh'));
+  return url.searchParams.get('update')===version&&stamp>0&&now()-stamp>=0&&now()-stamp<120000;
+}
 export async function fetchRelease(fetcher=globalThis.fetch,now=Date.now){
   const url=new URL('../release.json',import.meta.url);url.searchParams.set('check',String(now()));
-  const response=await fetcher(url.href,{cache:'no-store'});
+  const response=await fetcher(url.href,{cache:'no-store',signal:typeof globalThis.AbortSignal?.timeout==='function'?globalThis.AbortSignal.timeout(3500):undefined});
   if(!response.ok)return null;
   const {version}=await response.json();
   return validRelease(version)?version:null;
 }
 export function watchRelease({workers,localVersion=releaseId(import.meta.url),fetchVersion=fetchRelease,onAvailable,
-  target=globalThis.window,visibility=globalThis.document,intervalMs=60000,now=Date.now,minCheckMs=15000}={}){
-  let disposed=false,inflight=false,last=-Infinity,registration,installing,notified=false;
-  const notify=()=>{if(!disposed&&!notified){notified=true;onAvailable?.();}};
-  const workerState=()=>{if(workers?.controller&&registration?.waiting)notify();};
+  target=globalThis.window,visibility=globalThis.document,intervalMs=60000,now=Date.now,minCheckMs=15000,href=()=>target?.location?.href}={}){
+  let disposed=false,inflight=false,last=-Infinity,registration,installing,notified;
+  const notify=version=>{if(!disposed&&notified!==version&&!recentlyAttempted(href(),version,now)){notified=version;onAvailable?.(version);}};
+  // A waiting worker is not evidence that the actual running HTML/modules
+  // are old. Only the static release ID is authoritative in built versions.
+  const workerState=()=>{if(!validRelease(localVersion)&&workers?.controller&&registration?.waiting)notify(null);};
   const watchInstalling=()=>{
     installing?.removeEventListener?.('statechange',workerState);
     installing=registration?.installing;
@@ -62,7 +74,7 @@ export function watchRelease({workers,localVersion=releaseId(import.meta.url),fe
     inflight=true;last=now();
     try{
       await Promise.allSettled([
-        (async()=>{const remote=await fetchVersion();if(validRelease(localVersion)&&validRelease(remote)&&remote!==localVersion)notify();})(),
+        (async()=>{const remote=await fetchVersion();if(validRelease(localVersion)&&validRelease(remote)&&remote!==localVersion)notify(remote);})(),
         (async()=>{if(!workers?.getRegistration)return;const reg=await workers.getRegistration();if(disposed)return;observe(reg);if(reg&&!reg.waiting){await reg.update();if(!disposed)watchInstalling();}})()
       ]);
     }finally{inflight=false;}
