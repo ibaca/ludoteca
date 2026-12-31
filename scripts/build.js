@@ -6,8 +6,9 @@ const icons=(await readdir('icons')).filter(name=>name.endsWith('.png')).sort().
 const fonts=(await readdir('fonts')).sort().map(name=>'fonts/'+name);
 const art=(await readdir('art',{recursive:true})).map(name=>name.replaceAll('\\','/')).filter(name=>name.endsWith('.webp')).sort().map(name=>'art/'+name);
 const styles=['ui.css','style.css'];
+const vendorFiles=(await readdir('vendor')).sort().map(file=>'vendor/'+file);
 const pilotFiles=['index.html','drive.css','drive.js'].map(file=>'copia-drive/'+file);
-const files=['index.html','manifest.webmanifest',...styles,'sw.js',...js,...icons,...fonts,...art,...pilotFiles];
+const files=['index.html','manifest.webmanifest',...styles,'sw.js',...js,...icons,...fonts,...art,...pilotFiles,...vendorFiles];
 const assets=new Map(await Promise.all(files.map(async file=>[file,await readFile(file)])));
 const publishedArt=Object.fromEntries(art.map(file=>{
   const digest=createHash('sha256').update(assets.get(file)).digest('hex').slice(0,20);
@@ -17,7 +18,7 @@ const hash=createHash('sha256').update(await readFile(new URL(import.meta.url)))
 for(const [file,body] of assets)hash.update(file+'\0').update(body);
 const tag=hash.digest('hex').slice(0,12);
 const version='?v='+tag;
-const precache=['./','./manifest.webmanifest',...Object.values(publishedArt),...icons.map(file=>'./'+file),...fonts.filter(file=>file.endsWith('.woff2')).map(file=>'./'+file),...[...styles,...js].map(file=>'./'+file+version)];
+const precache=['./','./manifest.webmanifest',...Object.values(publishedArt),...icons.map(file=>'./'+file),...fonts.filter(file=>file.endsWith('.woff2')).map(file=>'./'+file),...[...styles,...js].map(file=>'./'+file+version),...vendorFiles.filter(file=>file.endsWith('.js')).map(file=>'./'+file)];
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist/src',{recursive:true});
 // Preserve old direct links, but only fingerprinted images are used by the app.
@@ -25,11 +26,12 @@ await cp('art','dist/art',{recursive:true});
 await Promise.all(art.map(file=>writeFile('dist/'+publishedArt['./'+file].slice(2),assets.get(file))));
 await cp('icons','dist/icons',{recursive:true});
 await cp('fonts','dist/fonts',{recursive:true});
+await cp('vendor','dist/vendor',{recursive:true});
 // The isolated WebRTC lab is intentionally not precached with the game.
 await cp('laboratorio-red','dist/laboratorio-red',{recursive:true});
 await cp('copia-drive','dist/copia-drive',{recursive:true});
 for(const [file,body] of assets) {
-  if(file.startsWith('art/')||file.startsWith('icons/')||file.startsWith('fonts/')||pilotFiles.includes(file))continue;
+  if(file.startsWith('art/')||file.startsWith('icons/')||file.startsWith('fonts/')||pilotFiles.includes(file)||vendorFiles.includes(file))continue;
   let content=body.toString();
   if(file==='index.html')for(const asset of [...styles,'src/app.js'])content=content.replace(asset+'"',asset+version+'"');
   if(js.includes(file))content=content.replace(/(from ['"]\.\/[^'"?]+\.js)(?:\?[^'"]*)?(['"])/g,'$1'+version+'$2');

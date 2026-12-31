@@ -813,3 +813,12 @@ main:is(.reader-page,.home-page){padding-block-start:0}
   .reader-page .drawing-workshop .drawing-instruction .story{min-width:0;font-size:18px}
   .drawing-workshop .drawing-tip{font-size:12px}
 }
+
+/* Natural brush compositor: two retained bitmaps + a single active GPU stroke.
+   SVG is still the input surface and always remains available as fallback. */
+.drawing-natural-paint,.drawing-natural-ink,.drawing-natural-live{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);pointer-events:none;display:none;border-radius:16px}
+.drawing-natural-paint{z-index:1}
+.drawing-natural-live{z-index:2}
+.drawing-natural-ink{z-index:3}
+.drawing-paper[data-renderer="p5"] :is(.drawing-natural-paint,.drawing-natural-ink,.drawing-natural-live){display:block}
+.drawing-paper[data-renderer="p5"] :is(.drawing-ink,.drawing-paint){visibility:hidden}

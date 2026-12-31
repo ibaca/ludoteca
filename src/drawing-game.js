@@ -1,4 +1,5 @@
 import {drawings} from './drawing-content.js';
+import {createNaturalRenderer,penPressure} from './drawing-brush.js';
 import {buttonClass,escapeHtml as esc,confirmAction,phaseTrack} from './ui.js';
 import {storyVoice,enableWordAudio,stopReading} from './word-audio.js';
 const size={w:420,h:380},coordinateLimit=4096;
@@ -24,11 +25,11 @@ export function drawingPoint(svg,event){
   const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
   const {x,y}=point.matrixTransform(matrix.inverse()),box=svg.viewBox.baseVal;
   const clamp=(n,min,max)=>Math.round(Math.max(-coordinateLimit,Math.min(coordinateLimit,Math.max(min,Math.min(max,n))))*10)/10;
-  return [clamp(x,box.x,box.x+box.width),clamp(y,box.y,box.y+box.height)];
+  return [clamp(x,box.x,box.x+box.width),clamp(y,box.y,box.y+box.height),penPressure(event)];
 }
-export const linePath=points=>'M'+points.map(p=>p.join(' ')).join(' L')+' l.01 0';
+export const linePath=points=>'M'+points.map(p=>p.slice(0,2).join(' ')).join(' L')+' l.01 0';
 const appendPoint=(points,p)=>{const last=points.at(-1);if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])<.7)return;if(points.length>=maxPoints)points.splice(1,points.length-2,...points.slice(1,-1).filter((_,i)=>i%2===0));points.push(p);};
-const validPoints=points=>Array.isArray(points)?points.slice(0,maxPoints).filter(p=>Array.isArray(p)&&p.length===2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=coordinateLimit&&Math.abs(p[1])<=coordinateLimit):[];
+const validPoints=points=>Array.isArray(points)?points.slice(0,maxPoints).filter(p=>Array.isArray(p)&&(p.length===2||p.length===3)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=coordinateLimit&&Math.abs(p[1])<=coordinateLimit).map(p=>p.length===3&&Number.isFinite(p[2])&&p[2]>=0&&p[2]<=1?p:p.slice(0,2)):[];
 export function restoreDrawing(saved,count,palette=[]){
   const step=Math.min(count,Math.max(0,Number.isInteger(saved?.step)?saved.step:0));
   const lines=Array.isArray(saved?.lines)?saved.lines.slice(0,maxInk).filter(line=>Number.isInteger(line?.step)&&line.step>=0&&line.step<count).map(line=>({step:line.step,points:validPoints(line.points)})).filter(l=>l.points.length):[];
@@ -52,7 +53,7 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
   }
   const total=lesson.steps.length;
   const state=restoreDrawing(profile.drawingLessons?.[key],total,lesson.palette);
-  let stopInk=()=>{},removeInputGuards=()=>{},stopResize=()=>{},penSeen=false;
+  let stopInk=()=>{},removeInputGuards=()=>{},stopResize=()=>{},stopNatural=()=>{},penSeen=false;
   const persist=()=>{profile.drawingLessons={...profile.drawingLessons,[key]:state};save();};
   function render(speak=false){
     stopInk();stopReading();
@@ -63,7 +64,7 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
     const sketch=!coloring&&state.guide!=='none'&&state.step<lesson.sketch.until;
     const ghost=state.guide==='ghost';
     const guideMarkup='<label class="drawing-help">Ayuda <select id="drawing-guide" aria-label="Modo de ayuda">'+option('none','Sin guía',state.guide)+option('step','Paso a paso',state.guide)+option('ghost','Dibujo suave + guía',state.guide)+'</select></label>';
-    const palette=coloring?'<div class="drawing-color-controls" aria-label="Paleta de colores"><div class="drawing-swatches">'+lesson.palette.map(c=>'<button type="button" class="'+buttonClass('secondary','icon')+' drawing-swatch" data-color="'+c.hex+'" title="'+esc(c.name)+'" aria-label="'+esc(c.name)+'" aria-pressed="'+(state.color===c.hex)+'"><span class="drawing-color-dot" style="--swatch:'+c.hex+'" aria-hidden="true"></span></button>').join('')+'</div><div class="drawing-tools" aria-label="Estilo de pintura">'+Object.entries({color:'🖌️ Color',shadow:'🌗 Sombra suave'}).map(([v,label])=>'<button type="button" class="'+buttonClass(state.tool===v?'tonal':'secondary','compact')+'" data-paint-tool="'+v+'" aria-pressed="'+(state.tool===v)+'">'+label+'</button>').join('')+'</div><p class="drawing-tip">'+esc(lesson.shadeHint)+'</p></div>':'';
+    const palette=coloring?'<div class="drawing-color-controls" aria-label="Paleta de colores"><div class="drawing-swatches">'+lesson.palette.map(c=>'<button type="button" class="'+buttonClass('secondary','icon')+' drawing-swatch" data-color="'+c.hex+'" title="'+esc(c.name)+'" aria-label="'+esc(c.name)+'" aria-pressed="'+(state.color===c.hex)+'"><span class="drawing-color-dot" style="--swatch:'+c.hex+'" aria-hidden="true"></span></button>').join('')+'</div><div class="drawing-tools" aria-label="Estilo de pintura">'+Object.entries({color:'🖍️ Cera',shadow:'🌗 Sombra suave'}).map(([v,label])=>'<button type="button" class="'+buttonClass(state.tool===v?'tonal':'secondary','compact')+'" data-paint-tool="'+v+'" aria-pressed="'+(state.tool===v)+'">'+label+'</button>').join('')+'</div><p class="drawing-tip">'+esc(lesson.shadeHint)+'</p></div>':'';
     frame('<div class="drawing-title"><h2>'+esc(lesson.title)+'</h2><span class="level-pill">'+(coloring?(finished?'¡Terminado!':'2 · Colorear'):'Paso '+(state.step+1)+' de '+total)+'</span></div>'+
       phaseTrack(['1 · Dibujar','2 · Colorear'],coloring?1:0,'Fases del dibujo')+
       '<div class="drawing-instruction"><p class="story" id="drawing-instruction"></p>'+btn('drawing-listen','🔊 Escuchar paso','tonal','compact')+'</div>'+
@@ -80,7 +81,7 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
       '<div class="row drawing-actions">'+(state.step>0?btn('drawing-back',coloring?'Volver al dibujo':'Anterior','secondary','compact'):'')+
       (coloring?(finished?btn('drawing-other','Otro dibujo','primary'):btn('drawing-finish','¡He terminado!','primary')):btn('drawing-next',state.step===total-1?'Ahora, colorear':'Siguiente paso','primary'))+
       '</div></div></div>',
-      {workshop:true,onLeave:()=>{stopInk();removeInputGuards();stopResize();stopReading();}});
+      {workshop:true,onLeave:()=>{stopInk();removeInputGuards();stopResize();stopNatural();stopReading();}});
     const article=root.querySelector('#drawing-instruction');
     enableWordAudio(article,instruction,undefined,profile.reading,new Set(),{showGuide:false});
     const say=()=>storyVoice.speak(instruction,{error:()=>root.querySelector('#drawing-status')?.replaceChildren('No se ha podido reproducir la voz. Puedes leer el paso aquí.')});
@@ -89,8 +90,8 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
     const svg=root.querySelector('#drawing-pad'),ink=svg.querySelector('.drawing-ink'),paint=svg.querySelector('.drawing-paint');
     const activeLines=coloring?state.paint:state.lines;
     let active=null,line=null,entry=null;
-    const blockedPointers=new Set(),doc=svg.ownerDocument;
-    const fitPaper=()=>{if(active!==null)return;const rect=svg.getBoundingClientRect();if(rect.width>0&&rect.height>0)svg.setAttribute('viewBox',drawingViewBox(rect.width-4,rect.height-4,[...state.lines,...state.paint]).join(' '));};
+    const blockedPointers=new Set(),doc=svg.ownerDocument;let natural=null;
+    const fitPaper=()=>{if(active!==null)return;const rect=svg.getBoundingClientRect();if(rect.width>0&&rect.height>0)svg.setAttribute('viewBox',drawingViewBox(rect.width-4,rect.height-4,[...state.lines,...state.paint]).join(' '));natural?.redraw();};
     fitPaper();
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(fitPaper):null;
     observer?.observe(svg);
@@ -98,8 +99,9 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
     const add=(l,isPaint=false)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',linePath(l.points));if(isPaint){const tool=paintTools[l.tool];p.setAttribute('stroke',l.color);p.setAttribute('stroke-width',tool.width);p.setAttribute('opacity',tool.opacity);} (isPaint?paint:ink).append(p);return p;};
     state.lines.forEach(l=>add(l));
     if(coloring)state.paint.forEach(l=>add(l,true));
+    natural=createNaturalRenderer(svg,{lines:state.lines,paint:state.paint,coloring,activeStroke:()=>entry});stopNatural=()=>natural.dispose();
     function status(){root.querySelector('#drawing-undo').disabled=!activeLines.length;const next=root.querySelector('#drawing-next');if(next)next.disabled=!state.lines.some(l=>l.step===state.step);}
-    function end(event){if(active!==event.pointerId)return;if(event.type==='pointerup'){const p=drawingPoint(svg,event);if(p)appendPoint(entry.points,p);line.setAttribute('d',linePath(entry.points));}active=null;line=null;entry=null;persist();status();}
+    function end(event){if(active!==event.pointerId)return;if(event.type==='pointerup'){const p=drawingPoint(svg,event);if(p)appendPoint(entry.points,p);line.setAttribute('d',linePath(entry.points));}natural.commit(entry,coloring);active=null;line=null;entry=null;persist();status();}
     svg.addEventListener('pointerdown',event=>{
       if(event.button!==0||activeLines.length>=(coloring?maxPaint:maxInk))return;
       // The first pointer owns its stroke. A second contact never removes or replaces it.
@@ -108,14 +110,14 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
       const p=drawingPoint(svg,event);if(!p)return;
       event.preventDefault();active=event.pointerId;try{svg.setPointerCapture(active);}catch{/* Document listeners also handle uncaptured pointers. */}
       entry=coloring?{color:state.color,tool:state.tool,points:[p]}:{step:state.step,points:[p]};
-      activeLines.push(entry);line=add(entry,coloring);
+      activeLines.push(entry);line=add(entry,coloring);natural.preview(entry,coloring);
     });
     const move=event=>{
       if(active!==event.pointerId)return;
       for(const sample of event.getCoalescedEvents?.()?.length?event.getCoalescedEvents():[event]){
         const p=drawingPoint(svg,sample);if(p)appendPoint(entry.points,p);
       }
-      line.setAttribute('d',linePath(entry.points));
+      line.setAttribute('d',linePath(entry.points));natural.preview(entry,coloring);
     };
     // Capture at document level even if Safari drops SVG capture. Ignore other
     // fingers/pencils over the paper *and* controls until the owning pointer ends.
@@ -138,7 +140,7 @@ export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
     removeInputGuards=()=>{
       for(const [type,fn] of [['pointerdown',blockDown],['pointermove',move],['pointerup',blockEnd],['pointercancel',blockEnd],['click',blockClick],['touchstart',blockTouch],['touchmove',blockTouch]])doc.removeEventListener(type,fn,true);
     };
-    stopInk=()=>{if(active!==null){const pointer=active;active=null;entry=null;line=null;if(svg.hasPointerCapture(pointer))svg.releasePointerCapture(pointer);persist();}};
+    stopInk=()=>{if(active!==null){const pointer=active;natural.commit(entry,coloring);active=null;entry=null;line=null;if(svg.hasPointerCapture(pointer))svg.releasePointerCapture(pointer);persist();}};
     bind('drawing-undo',()=>{stopInk();activeLines.pop();persist();render();});
     root.querySelector('#drawing-guide').addEventListener('change',e=>{state.guide=e.target.value;persist();render();});
     root.querySelector('#drawing-pen').addEventListener('change',e=>{state.penOnly=e.target.checked;if(!state.penOnly)penSeen=false;persist();});
