@@ -49,4 +49,31 @@ export const drawings=[
     step('¡Dibuja una burbuja junto a la sirena!','M77 72 A12 12 0 0 1 77 96 A12 12 0 0 1 77 72',77,72)
   ]}
 ];
-export const drawingGame={kind:'drawing',id:'aprendo-dibujar',screen:'dibujar',title:'Aprendo a dibujar',icon:'🎨',description:'Dibuja despacito, un trazo cada vez, con ayuda de la voz.',action:'Elegir dibujo',views:{catalogo:{restart:false},taller:{keys:drawings.map(d=>d.id),back:{view:'catalogo',label:'Elegir dibujo'},restart:false}}};
+export const drawingGame={kind:'drawing',id:'aprendo-dibujar',screen:'dibujar',title:'Aprendo a dibujar',icon:'🎨',description:'Dibuja despacito, un trazo cada vez, con ayuda de la voz.',action:'Elegir dibujo',views:{catalogo:{restart:false},libre:{back:{view:'catalogo',label:'Elegir dibujo'},restart:false},taller:{keys:drawings.map(d=>d.id),back:{view:'catalogo',label:'Elegir dibujo'},restart:false}}};
+
+// Small reusable scene guides, in the same 420×380 coordinate system.
+const landscapePalette=[color('Verde','#70B878'),color('Azul','#66B6E9'),color('Amarillo','#F4CA55'),color('Marrón','#A57955'),color('Gris','#8694A4')];
+export const sceneGuides=[
+  {id:'montana',title:'Montaña',icon:'⛰️',steps:[
+    step('Sube hasta la cima y baja por el otro lado.','M55 300 L190 75 L320 300',55,300),
+    step('Dibuja otra montaña detrás.','M268 210 L320 130 L400 300',268,210),
+    step('Haz tres piquitos para la nieve.','M151 140 L176 163 L196 141 L226 160',151,140),
+    step('Une el suelo con una línea suave.','M20 300 Q210 315 405 300',20,300)]},
+  {id:'pajaro',title:'Pájaro',icon:'🐦',steps:[
+    step('Dibuja una barriga como una curva redonda.','M115 183 Q144 281 259 231 Q290 218 290 173',115,183),
+    step('Dibuja la cabeza, redondita.','M290 173 C316 102 235 85 214 142',290,173),
+    step('Haz un piquito.','M289 143 L330 157 L290 170',289,143),
+    step('Dibuja el ala como una hoja.','M220 165 Q135 145 115 183 Q160 227 220 165 Z',220,165),
+    step('Pon un ojito.','M269 137 A4 4 0 1 1 268 137',269,137),
+    step('Haz dos patitas pequeñas.','M195 242 L191 273 M237 241 L242 273',195,242)]},
+  {id:'arbol',title:'Árbol',icon:'🌳',steps:[
+    step('Dibuja un tronco con dos rayas.','M174 319 L184 190 M237 190 L248 319',174,319),
+    step('Haz una nube grande para las hojas.','M184 235 Q94 250 95 175 Q43 140 107 99 Q113 26 194 51 Q260 10 298 77 Q366 70 366 142 Q395 218 237 235',184,235),
+    step('Dibuja una rayita en el tronco.','M207 217 L211 280',207,217)]},
+  {id:'sol',title:'Sol',icon:'☀️',steps:[
+    step('Dibuja un círculo grande.','M210 90 A100 100 0 1 1 209.9 90 Z',210,90),
+    step('Haz rayitos arriba y abajo.','M210 25 L210 65 M210 315 L210 355',210,25),
+    step('Haz rayitos a los lados.','M45 190 L85 190 M335 190 L375 190',45,190),
+    step('Y cuatro rayitos más en diagonal.','M92 72 L122 102 M298 278 L328 308 M92 308 L122 278 M298 102 L328 72',92,72)]},
+  ...drawings.map(d=>({...d,icon:d.id==='unicornio'?'🦄':'🧜‍♀️'}))
+].map(g=>({...g,palette:g.palette??landscapePalette}));

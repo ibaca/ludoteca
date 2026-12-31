@@ -843,3 +843,30 @@ main:is(.reader-page,.home-page){padding-block-start:0}
 @media(max-width:600px){.release-notice{justify-content:center;text-align:center}}
 /* A new deploy must never resize a paper or interrupt a timed exercise. */
 #app.reader-page:not(.home-page) .release-notice{position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10;width:max-content;max-width:calc(100% - 16px);border-radius:11px;box-shadow:0 3px 8px #0002}
+
+/* Virtual paper: only strokes intersecting the viewport are rendered. */
+.free-drawing-card{margin-block:12px;max-width:660px}
+.free-title{padding-inline:8px}
+.free-title #free-storage{font:500 12px/1.25 system-ui,sans-serif;color:#667085}
+.free-guide-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:0 6px}
+.free-guide-bar .story{margin:0;flex:1;min-width:120px;font-size:clamp(16px,2vw,22px);line-height:1.2}
+.free-guide-actions,.free-toolbar,.free-tools,.free-templates{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.free-guide-bar [hidden]{display:none}
+.free-toolbar,.free-tools{justify-content:center}
+.free-templates{flex-wrap:wrap;padding:4px 0;justify-content:center}
+.free-templates strong{font:600 12px system-ui,sans-serif;white-space:nowrap}
+.free-templates button{white-space:nowrap;flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.free-tools .drawing-color-dot{width:24px;height:24px}
+.free-tools .drawing-swatches{gap:2px}
+.free-bottom{padding:4px;display:grid;gap:3px}
+.free-paper{overflow:hidden}
+.free-paper.free-moving :is(.drawing-natural-paint,.drawing-natural-ink,.drawing-natural-live){display:none}
+.free-paper.free-moving :is(.drawing-ink,.drawing-paint){visibility:visible}
+.free-paper .drawing-pad{border-radius:0}
+.free-toolbar button[aria-pressed=true],.free-tools button[aria-pressed=true]{outline:2px solid #477dae;outline-offset:-2px}
+@media(max-width:767px){
+  .free-title #free-storage{font-size:11px}
+  .free-guide-bar .story{font-size:15px}
+  .free-guide-actions,.free-toolbar,.free-tools{gap:3px}
+  .free-tools .drawing-color-dot{width:21px;height:21px}
+}

@@ -17,3 +17,24 @@ Fuente: https://github.com/acamposuribe/p5.brush ; paquete npm p5.brush@3.3.2, S
 ## Marco de tableta y nuevas versiones
 
 El lienzo llega a los bordes de la ventana web en tabletas, con fondo uniforme y los controles respetando las zonas reservadas por iPadOS. El navegador no puede eliminar la barra de estado o las esquinas físicas del dispositivo. La app comprueba el identificador de contenido en `release.json` (archivo estático, sin backend y excluido de la caché del service worker) al abrir, volver al primer plano, reconectar y mientras está visible. También prepara una nueva caché mediante el service worker. Si detecta una versión diferente, ofrece «Actualizar ahora» y «Luego»; nunca recarga automáticamente una partida. El aviso en un juego no cambia el tamaño del papel y la recarga guarda el perfil y las sesiones recuperables.
+
+## Dibujo libre: «Mi mundo de dibujos»
+
+La ruta `#dibujar/libre` abre un papel virtual por perfil. La cámara (posición y zoom)
+muestra una ventana de coordenadas del mundo; se permiten ±1.000.000 unidades por eje,
+sin crear una imagen de esas dimensiones. Un índice espacial de celdas de 512 unidades
+recupera únicamente los trazos visibles (los trazos excepcionalmente largos se comprueban
+aparte). El SVG se usa como superficie de entrada y respaldo; P5 usa los mismos lienzos
+acotados al viewport y se actualiza al soltar la cámara. No se asigna un bitmap por celda.
+Los puntos retenidos por trazo están acotados y conservan sus extremos.
+
+El niño puede dibujar, colorear, mover papel, ampliar/reducir y volver al centro.
+Arrastrar una guía (o tocar su botón) permite posicionarla y ajustar su escala antes
+de empezar. Las guías son grupos SVG independientes: nunca se estampan ni se incorporan
+a la tinta. Al completar los pasos desaparecen y quedan solo los trazos del niño.
+Guías iniciales: montaña, pájaro, árbol, sol y los dos tutoriales existentes.
+El primer puntero tiene prioridad; se puede optar por solo lápiz. El trabajo se
+guarda en IndexedDB local por perfil, separado de los datos de las lecturas. Cada trazo
+se escribe como registro independiente y la cámara como metadatos, sin reescribir todo el mundo. No requiere
+backend y en esta primera versión no forma parte del export de perfil de localStorage
+ni se sincroniza entre dispositivos.

@@ -1,6 +1,7 @@
 import {drawings} from './drawing-content.js';
-import {createNaturalRenderer,penPressure} from './drawing-brush.js';
+import {createNaturalRenderer,penPressure,linePath} from './drawing-brush.js';
 import {buttonClass,escapeHtml as esc,confirmAction,phaseTrack} from './ui.js';
+import {playFreeDrawing} from './free-drawing.js';
 import {storyVoice,enableWordAudio,stopReading} from './word-audio.js';
 const size={w:420,h:380},coordinateLimit=4096;
 const pathsMarkup=steps=>steps.map(({d})=>'<path d="'+d+'"/>').join('');
@@ -27,7 +28,7 @@ export function drawingPoint(svg,event){
   const clamp=(n,min,max)=>Math.round(Math.max(-coordinateLimit,Math.min(coordinateLimit,Math.max(min,Math.min(max,n))))*10)/10;
   return [clamp(x,box.x,box.x+box.width),clamp(y,box.y,box.y+box.height),penPressure(event)];
 }
-export const linePath=points=>'M'+points.map(p=>p.slice(0,2).join(' ')).join(' L')+' l.01 0';
+export {linePath};
 const appendPoint=(points,p)=>{const last=points.at(-1);if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])<.7)return;if(points.length>=maxPoints)points.splice(1,points.length-2,...points.slice(1,-1).filter((_,i)=>i%2===0));points.push(p);};
 const validPoints=points=>Array.isArray(points)?points.slice(0,maxPoints).filter(p=>Array.isArray(p)&&(p.length===2||p.length===3)&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=coordinateLimit&&Math.abs(p[1])<=coordinateLimit).map(p=>p.length===3&&Number.isFinite(p[2])&&p[2]>=0&&p[2]<=1?p:p.slice(0,2)):[];
 export function restoreDrawing(saved,count,palette=[]){
@@ -42,12 +43,14 @@ const option=(value,label,selected)=>'<option value="'+value+'"'+(selected===val
 export function playDrawing(root,shell,profile,save,{view,key,openView,reopen}){
   const bind=(id,fn)=>root.querySelector('#'+id)?.addEventListener('click',fn);
   const frame=(html,{workshop=false,...options}={})=>shell('<section class="drawing-game'+(workshop?' drawing-workshop':'')+'">'+html+'</section>',null,true,{showRestart:false,...options});
+  if(view==='libre')return playFreeDrawing(root,frame,profile);
   const lesson=drawings.find(d=>d.id===key);
   if(view!=='taller'||!lesson){
-    frame('<h2>Aprendo a dibujar</h2><p>Elige tu dibujo. Primero dibujamos, después lo llenamos de color.</p><div class="drawing-catalog">'+drawings.map(d=>{
+    frame('<h2>Aprendo a dibujar</h2><p>Elige tu dibujo. Primero dibujamos, después lo llenamos de color.</p><button class="'+buttonClass('primary','large','block')+' free-drawing-card" id="drawing-free" type="button">🎨 Dibujo libre · Crea tu mundo</button><div class="drawing-catalog">'+drawings.map(d=>{
       const state=restoreDrawing(profile.drawingLessons?.[d.id],d.steps.length,d.palette);
       return '<button class="'+buttonClass('card','large','block')+' drawing-card" type="button" id="drawing-'+d.id+'">'+preview(d.steps)+'<strong>'+esc(d.title)+'</strong><span>'+ (state.finished?'¡Terminado!':state.step===d.steps.length?'Colorear':state.step||state.lines.length?'Continuar':'Empezar')+'</span></button>';
     }).join('')+'</div>');
+    bind('drawing-free',()=>openView('libre'));
     drawings.forEach(d=>bind('drawing-'+d.id,()=>openView('taller',d.id)));
     return;
   }

@@ -8,6 +8,7 @@ export const naturalTools=Object.freeze({
   color:{brush:'crayon',weight:7},
   shadow:{brush:'pastel',weight:4}
 });
+export const linePath=points=>'M'+points.map(p=>p.slice(0,2).join(' ')).join(' L')+' l.01 0';
 export function penPressure(event){
   return event.pointerType==='pen'&&Number.isFinite(event.pressure)?Math.round(Math.max(0,Math.min(1,event.pressure))*100)/100:.5;
 }
@@ -81,7 +82,7 @@ export function createNaturalRenderer(svg,{lines,paint,coloring,activeStroke=()=
     if(!ready||disposed||owner!==api)return;
     try{
       const changed=measure();if(!force&&!changed)return;
-      clearFrame();const active=activeStroke();pass(coloring?paint.filter(l=>l!==active):[],true,paintCtx,true);pass(lines.filter(l=>l!==active),false,inkCtx,true);if(active)preview(active,coloring);
+      clearFrame();const active=activeStroke();pass(coloring?paint.filter(l=>l!==active):[],true,paintCtx,true);pass(lines.filter(l=>l!==active),false,inkCtx,true);if(active)preview(active,active.tool?active.tool!=='pencil':coloring);
     }catch(error){fail(error);}
   }
   function live(){
