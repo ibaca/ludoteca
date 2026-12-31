@@ -1,4 +1,4 @@
-import {refreshRelease} from './release-update.js';
+import {refreshRelease,watchRelease} from './release-update.js';
 import {playDrawing} from './drawing-game.js';
 import {reviewButton,restoreReviewPage} from './review-dialog.js';
 import {curiosityActive,playCuriosity,openCuriosityCatalogue,openCuriosityReview,curiosityReviewControl,curiosityReviewPageMarkup,bindCuriosityReviewFilter} from './curiosity-game.js';
@@ -133,6 +133,28 @@ const log=(type,extra={})=>{
   db.events.push({type,at:Date.now(),item:item?.id,...context,...extra});save();
 };
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
+let updateAvailable=false,updateDismissed=false;
+const updateNotice=()=>updateAvailable&&!updateDismissed?'<aside id="release-notice" class="release-notice" role="status"><span>✨ Nueva versión disponible</span><div class="row"><button id="release-accept" class="'+buttonClass('primary','compact')+'" type="button">Actualizar ahora</button><button id="release-later" class="'+buttonClass('quiet','compact')+'" type="button">Luego</button></div></aside>':'';
+async function requestReload(button){
+  if(!button||button.disabled||!save())return;
+  button.disabled=true;const original=button.textContent;button.textContent='Actualizando…';
+  await refreshRelease(navigator.serviceWorker,()=>{
+    storeReadingScroll();clock.flush();
+    if(!save()){button.disabled=false;button.textContent=original;return;}
+    disposeView();clock.suspend();save();location.reload();
+  },{timeout:30000});
+}
+function bindUpdateNotice(){
+  bind('release-accept',()=>requestReload(root.querySelector('#release-accept')));
+  bind('release-later',()=>{updateDismissed=true;root.querySelector('#release-notice')?.remove();});
+}
+function showUpdateNotice(){
+  updateAvailable=true;
+  if(updateDismissed||root.querySelector('#release-notice'))return;
+  const header=root.querySelector('header');
+  if(header){header.insertAdjacentHTML('afterend',updateNotice());bindUpdateNotice();}
+}
+
 function leave(next) {
   storeReadingScroll();
   clock.change(db,null);
@@ -206,7 +228,8 @@ function shell(html,mode=null,reader=Boolean(mode),{onLeave,onSuspend,showRestar
     '>No se puede guardar en este navegador. No borres sus datos ni desinstales Ludoteca.</p>';
   const backupNotice=onHome&&profileStore.status.recovered?
     '<p class="muted" role="status">Ludoteca ha abierto una copia anterior de este navegador. Comprueba el progreso.</p>':'';
-  root.innerHTML=header+storageNotice+backupNotice+localNav+html;
+  root.innerHTML=header+updateNotice()+storageNotice+backupNotice+localNav+html;
+  bindUpdateNotice();
   if(back)bind('game-local-back',()=>launchEntry(route.game,undefined,false,{view:back.view}));
   if(restartable)bind('game-restart',()=>screen==='lectura'?restartReading():restartGame(route.game,route));
   syncSoundButton();
@@ -390,13 +413,7 @@ function home() {
   bind('home-story-resume',()=>launchEntry(recentStory,undefined,true));
   bind('change-world',changeWorld);
   bind('home-reading-stats',()=>leave(readingStats));
-  bind('home-update',async()=>{
-    const button=root.querySelector('#home-update');
-    if(button.disabled)return;
-    if(!save())return;
-    button.disabled=true;button.textContent='Actualizando…';
-    await refreshRelease(navigator.serviceWorker,()=>location.reload());
-  });
+  bind('home-update',()=>requestReload(root.querySelector('#home-update')));
   bind('home-map',()=>storyMap());
   bind('home-resume-route',()=>launchEntry(routeGame,undefined,true));
   for(const entry of activities){
@@ -716,8 +733,7 @@ history.scrollRestoration='manual';
 window.addEventListener('popstate',()=>restoreNavigation(true));
 restoreNavigation();
 
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {
-    // La instalación no es necesaria para jugar en el navegador.
-  });
-}
+const workers=navigator.serviceWorker;
+const startVersionWatch=()=>watchRelease({workers,onAvailable:showUpdateNotice});
+if(workers)workers.register('./sw.js').then(startVersionWatch,startVersionWatch);
+else startVersionWatch();

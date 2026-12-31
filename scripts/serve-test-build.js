@@ -5,7 +5,7 @@ import {extname,resolve,sep} from 'node:path';
 const dist=resolve('dist');
 const prefix='/ludoteca/';
 const types={
-  '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
+  '.json':'application/json; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
   '.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json',
   '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'
 };

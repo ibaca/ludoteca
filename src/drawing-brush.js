@@ -43,7 +43,7 @@ export function createNaturalRenderer(svg,{lines,paint,coloring,activeStroke=()=
   const paintCtx=paintCanvas.getContext('2d'),inkCtx=inkCanvas.getContext('2d');
   let brush,disposed=false,ready=false,raf=0,pending=null,lastFrame=0,w=0,h=0,box;
   const clearFrame=()=>{if(raf)cancelAnimationFrame(raf);raf=0;pending=null;};
-  const fail=()=>{ready=false;disabled=true;clearFrame();paper.dataset.renderer='svg';if(owner===api){gpu?.remove();owner=null;}};
+  const fail=error=>{if(error)console.warn('[Ludoteca pinceles]',String(error.message||error));ready=false;disabled=true;clearFrame();paper.dataset.renderer='svg';if(owner===api){gpu?.remove();owner=null;}};
   const api={fail,redraw,preview,commit,dispose};
   paper.dataset.renderer='svg';
   function measure(){
@@ -82,12 +82,12 @@ export function createNaturalRenderer(svg,{lines,paint,coloring,activeStroke=()=
     try{
       const changed=measure();if(!force&&!changed)return;
       clearFrame();const active=activeStroke();pass(coloring?paint.filter(l=>l!==active):[],true,paintCtx,true);pass(lines.filter(l=>l!==active),false,inkCtx,true);if(active)preview(active,coloring);
-    }catch{fail();}
+    }catch(error){fail(error);}
   }
   function live(){
     raf=0;if(!ready||disposed||!pending||owner!==api)return;
     // Render just the live stroke, coalescing samples; remaining strokes stay on 2D layers.
-    try{lastFrame=performance.now();begin();try{draw(pending.stroke,pending.isPaint);}finally{finish();}}catch{fail();}
+    try{lastFrame=performance.now();begin();try{draw(pending.stroke,pending.isPaint);}finally{finish();}}catch(error){fail(error);}
   }
   function preview(stroke,isPaint){
     if(!ready||disposed||owner!==api)return;
@@ -99,7 +99,7 @@ export function createNaturalRenderer(svg,{lines,paint,coloring,activeStroke=()=
   function commit(stroke,isPaint){
     if(!ready||disposed||owner!==api)return;
     clearFrame();
-    try{pass([stroke],isPaint,isPaint?paintCtx:inkCtx);}catch{fail();}
+    try{pass([stroke],isPaint,isPaint?paintCtx:inkCtx);}catch(error){fail(error);}
   }
   function dispose(){
     disposed=true;clearFrame();
@@ -122,7 +122,7 @@ export function createNaturalRenderer(svg,{lines,paint,coloring,activeStroke=()=
       }
       redraw(true);
       if(ready)paper.dataset.renderer='p5';
-    }catch{fail();}
+    }catch(error){fail(error);}
   });
   return api;
 }

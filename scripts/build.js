@@ -47,4 +47,6 @@ for(const file of ['index.html','drive.css','drive.js']){
   if(file==='drive.js')content=content.replace('../src/drive-backup.js','../src/drive-backup.js'+version);
   await writeFile(path,content);
 }
+// Deliberately outside the service worker precache: a small static version probe.
+await writeFile('dist/release.json',JSON.stringify({version:tag})+'\n');
 console.log('Ludoteca: release '+tag);
